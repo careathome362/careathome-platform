@@ -1,5 +1,11 @@
 # Current progress
 
+## Administrator limit and separate demo passwords — November 19 (branch, not deployed)
+
+Migration 018 limits CareAtHome to three active administrators. A database trigger refuses any promotion or reactivation beyond the limit, and administrator invitations count pending invitations toward it. The invitation panel states the limit, and the new refusal message is shown to the inviter. The demo-account script now gives the patient, provider and administrator accounts separate generated passwords; `--rotate` replaces an older shared password and signs those accounts out. The admin overview button shows how many professionals are waiting for review and opens the Pending filter.
+
+Verified: all migrations 000–018 apply in a local in-memory Postgres (PGlite 0.5.15), and 17 admin-limit checks pass. Typecheck, zero-warning lint, 64 unit tests (including three new demo-manifest tests) and the optimized build pass. Not yet run: migration 018 against Neon, the demo-account rotation against Neon, and the Playwright suites that read the updated password helper. Next: after the November 20 supervisor session, apply migration 018 with `npm.cmd run db:migrate`, run `npm.cmd run local:seed-accounts -- --rotate`, then the database and browser suites before merging.
+
 ## Security patch — November 17
 
 Upgraded Next.js 16.4.0 → 16.4.6 (critical advisories GHSA-2464-fhr4-w9xw, GHSA-673q-mjm6-r5xr and others fixed from 16.4.5) and nodemailer 10.1.2 → 10.1.7 (address-parser advisories fixed from 10.1.4); eslint-config-next follows Next.js. Typecheck, zero-warning lint, 61 unit tests and the optimized build pass. `npm audit --omit=dev` still reports a high-severity picomatch ReDoS inside vitest/vite (pulled in by better-auth); its only offered fix is a breaking vitest downgrade, so it remains open.

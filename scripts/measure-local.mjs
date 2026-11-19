@@ -1,6 +1,8 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
+import { readDemoManifest } from "./demo-manifest.mjs";
 const origin = "http://127.0.0.1:3000";
-const password = readFileSync(".env.demo", "utf8").trim().split("=")[1];
+const password = readDemoManifest()?.passwords.patient;
+if (!password) throw new Error("Run npm.cmd run local:seed-accounts first");
 const login = await fetch(origin + "/api/auth/sign-in/email", {
   method: "POST",
   headers: { origin, "content-type": "application/json" },

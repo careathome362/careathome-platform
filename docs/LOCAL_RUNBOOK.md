@@ -10,7 +10,7 @@ Docker is not used. The application runs on the laptop; its development database
 - npm.cmd run dev starts local development at http://127.0.0.1:3000.
 - For an optimized local review: npm.cmd run build, then npm.cmd run start.
 
-Synthetic accounts: patient@careathome.test, provider@careathome.test, admin@careathome.test. The generated password is in ignored .env.demo. These are demonstration accounts only.
+Synthetic accounts: patient@careathome.test, provider@careathome.test, admin@careathome.test. Each account has its own generated password in ignored .env.demo (`npm.cmd run local:seed-accounts -- --rotate` replaces an older shared password and signs those accounts out). These are demonstration accounts only.
 
 ## Database and fixtures
 

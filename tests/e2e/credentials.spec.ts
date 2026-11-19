@@ -1,13 +1,13 @@
 import { finishSyntheticSignIn } from "./otp-helpers";
+import { demoPassword } from "./demo-passwords";
 import { test, expect } from "@playwright/test";
 test.use({ trace: "off" });
-import { readFileSync } from "node:fs";
 
 test("provider uploads a full 5 MiB private credential and rejects disguised content", async ({
   page,
 }) => {
   test.setTimeout(240000);
-  const password = readFileSync(".env.demo", "utf8").trim().split("=")[1];
+  const password = demoPassword("provider");
   await page.goto("/auth");
   await page.getByLabel("Email address").fill("provider@careathome.test");
   await page.getByLabel("Password", { exact: true }).fill(password);

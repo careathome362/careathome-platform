@@ -1,7 +1,7 @@
 import { finishSyntheticSignIn } from "./otp-helpers";
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { readFileSync } from "node:fs";
+import { demoPassword } from "./demo-passwords";
 
 async function openAppearance(page: Page) {
   await page
@@ -126,7 +126,7 @@ for (const role of ["patient", "provider", "admin"]) {
   test(`${role} dark workspace and reading settings`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/auth");
-    const password = readFileSync(".env.demo", "utf8").trim().split("=")[1];
+    const password = demoPassword(role);
     await page.getByLabel("Email address").fill(`${role}@careathome.test`);
     await page.getByLabel("Password", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();

@@ -109,7 +109,9 @@ export async function AdministratorInvitations() {
     <Panel title="Invite an administrator">
       <p className="security-current">
         Use a new, dedicated email address. Invitations expire after 24 hours
-        and can be revoked before acceptance.
+        and can be revoked before acceptance. CareAtHome allows at most three
+        active administrators, and pending invitations count toward that
+        limit.
       </p>
       <p className="hint">
         Confirm your password and verify two-step security in{" "}

@@ -1,5 +1,11 @@
 # Test evidence
 
+## Administrator limit and demo passwords — November 19 (local only)
+
+- Migrations 000–018 applied in order to an in-memory PostgreSQL (PGlite 0.5.15 with pgcrypto and btree_gist). 17 checks passed: three promotions allowed, a fourth refused and rolled back, edits to existing administrators unaffected, deactivation frees a place, reactivation over the limit refused, invitations refused at the limit, pending invitations counted, re-sending to the same address replaces the pending invitation, email-change links unaffected, acceptance refused when the limit filled after invitation and allowed once a place is free.
+- Typecheck, zero-warning lint, 64 unit tests (three new demo-manifest tests) and the optimized build passed.
+- Not run: Neon migration, `--rotate` against Neon, Playwright suites. PGlite is not the production database engine build, so Neon checks remain required before merge.
+
 ## Hosted Pakistan-brand release — October 22
 
 PR #3 merged as `65d1503a65c10dfb422efaba623a78c10325acb5`. Public `/api/app-version` returned this SHA, and browser inspection confirmed Sukoonara Care branding. All 12 hosted public/PWA/role-workspace scenarios passed in 2.8 minutes. The unconfigured payment webhook returned 503. Master application run `39664998712` and Android run `39664998617` passed. Initial command-line verification encountered transient connection/TLS timeouts; subsequent browser and hosted test verification succeeded. No provider checkout or real-money acceptance was performed.

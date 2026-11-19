@@ -62,8 +62,14 @@ export default async function Dashboard({
           .from("support_requests")
           .select("id", { count: "exact", head: true })
           .neq("status", "Resolved"),
+        client
+          .from("provider_profiles")
+          .select("id", { count: "exact", head: true })
+          .eq("verification", "Pending"),
       ])
     : null;
+  // Applications waiting for review are the admin's most common next task.
+  const awaitingReview = adminCounts?.[4].count ?? 0;
   const metrics = [
     {
       label: admin ? "Total bookings" : "Upcoming visits",
@@ -126,9 +132,18 @@ export default async function Dashboard({
           ) : (
             <Link
               className="primary-link"
-              href={admin ? "/dashboard/providers" : "/dashboard/schedule"}
+              href={
+                admin
+                  ? "/dashboard/providers" +
+                    (awaitingReview ? "?status=Pending" : "")
+                  : "/dashboard/schedule"
+              }
             >
-              {admin ? "Review professionals" : "Manage availability"}
+              {admin
+                ? awaitingReview
+                  ? `Review professionals (${awaitingReview} waiting)`
+                  : "Review professionals"
+                : "Manage availability"}
               <ArrowUpRight size={16} />
             </Link>
           )

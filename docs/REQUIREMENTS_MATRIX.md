@@ -185,7 +185,7 @@ Neon migrations 000-009 are applied. Docker is no longer required. Public Vercel
 | --- | --- | --- |
 | Change own password | Current-password confirmation, password policy, session retirement and audit | Implemented; current evidence in TEST_RESULTS.md |
 | Change own login email | Verify new address before applying; expiring/cancellable single-use link | Synthetic delivery implemented; real sender configuration pending |
-| Add another administrator | Dedicated new account, verified MFA for inviter, recipient-chosen password, expiring/revocable invitation | Database protection and browser activation checked; real delivery pending |
+| Add another administrator | Dedicated new account, verified MFA for inviter, recipient-chosen password, expiring/revocable invitation, at most three active administrators | Database protection and browser activation checked; real delivery pending. Three-administrator limit (migration 018) verified only in a local in-memory Postgres; pending Neon application |
 | Manage active sessions | Own-session list and password-protected revocation of other sessions | Database ownership and token non-disclosure checked |
 
 Migration 010 adds these controls without changing migrations 000–009. Operational setup and remaining quality acceptance are tracked in [ACCOUNT_SECURITY.md](ACCOUNT_SECURITY.md).

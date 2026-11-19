@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
 import {
   owner,
   auth,
   clientFor,
   close,
 } from "../tests/integration/neon-fixtures.mjs";
-const password = readFileSync(".env.demo", "utf8").trim().split("=")[1];
+import { readDemoManifest } from "./demo-manifest.mjs";
+const manifest = readDemoManifest();
+if (!manifest) throw new Error("Run npm.cmd run local:seed-accounts first");
 const svc = "10000000-0000-4000-8000-000000000001";
 async function ok(result) {
   if (result.error) throw result.error;
@@ -14,7 +15,10 @@ async function ok(result) {
 }
 async function login(role) {
   const data = await auth.api.signInEmail({
-    body: { email: role + "@careathome.test", password },
+    body: {
+      email: role + "@careathome.test",
+      password: manifest.passwords[role],
+    },
   });
   return { client: clientFor(data.user.id), id: data.user.id };
 }

@@ -124,6 +124,7 @@ export function securityError(error: unknown) {
     "Link is invalid, expired or already used",
     "Invitation is no longer available",
     "Use a separate new administrator account",
+    "The administrator limit has been reached",
     "Email delivery is not configured for real addresses",
     "Email delivery failed. Try again later",
   ];
