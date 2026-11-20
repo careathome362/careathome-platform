@@ -79,8 +79,20 @@ describe("administrator offers and patient re-choice", () => {
   });
 
   it("late offer is refused", async () => {
-    const id = await request(hoursFromNow(5));
+    const id = await request(hoursFromNow(48));
+    // Time passes: the visit is now five hours away.
+    await db.query(
+      "update public.bookings set starts_at=now()+interval '5 hours',ends_at=now()+interval '6 hours',busy_until=now()+interval '6.5 hours' where id=$1",
+      [id],
+    );
     await expect(offer(id, sara)).rejects.toThrow("Visit too soon for a decision");
+  });
+
+  it("rescheduling a visit that is not yet accepted keeps the notice period", async () => {
+    const id = await request(hoursFromNow(150));
+    await expect(
+      call(ayesha, "select public.reschedule_booking($1,$2,$3)", [id, hoursFromNow(8).toISOString(), "Sooner please"]),
+    ).rejects.toThrow("Visit too soon for a decision");
   });
 
   it("patient chooses another professional after a decline", async () => {

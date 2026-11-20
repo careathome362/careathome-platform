@@ -92,6 +92,12 @@ describe("booking requests with a chosen professional", () => {
     );
   });
 
+  it("a care-team request inside the notice period is refused too", async () => {
+    await expect(request({ start: hoursFromNow(10) })).rejects.toThrow(
+      "Visit too soon for a decision",
+    );
+  });
+
   it("idempotent retry returns the same booking", async () => {
     const key = randomUUID();
     const start = hoursFromNow(54);

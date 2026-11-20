@@ -56,13 +56,15 @@ begin
  if length(trim(p_address)) not between 5 and 500 or length(trim(p_area)) not between 2 and 100 then raise exception 'Invalid location'; end if;
  select * into config from public.settings where id;
  end_time:=p_start+make_interval(mins=>svc.duration_minutes);
+ -- Every new request leaves time for a professional's decision (owner-confirmed minimum notice).
+ deadline:=private.decision_deadline(p_start);
  if p_provider is null then
   initial:='Pending Assignment';
+  deadline:=null;
  else
   if not private.eligible(p_provider,svc.id,trim(p_area),p_start,end_time,end_time+make_interval(mins=>config.travel_buffer_minutes)) then
    raise exception 'Professional unavailable';
   end if;
-  deadline:=private.decision_deadline(p_start);
   initial:='Requested';
  end if;
  insert into public.bookings(patient_id,service_id,provider_id,starts_at,ends_at,busy_until,address,area,status,respond_by,price_minor,currency,request_key)
@@ -206,6 +208,8 @@ begin
  if not private.admin_allowed() and b.starts_at<now()+make_interval(hours=>conf.cancellation_cutoff_hours) then raise exception 'Rescheduling cutoff reached; contact support'; end if;
  new_end:=p_start+(b.ends_at-b.starts_at);
  if b.status='Confirmed' and not private.eligible(b.provider_id,b.service_id,b.area,p_start,new_end,new_end+make_interval(mins=>conf.travel_buffer_minutes),b.id) then raise exception 'Provider unavailable at the new time'; end if;
+ -- A visit nobody has accepted yet must still leave time for a decision at its new time.
+ if b.status in ('Requested','Pending Assignment') then perform private.decision_deadline(p_start); end if;
  if b.status='Requested' and b.provider_id is not null and b.accepted_at is null then
   if private.eligible(b.provider_id,b.service_id,b.area,p_start,new_end,new_end+make_interval(mins=>conf.travel_buffer_minutes),b.id) then
    deadline:=private.decision_deadline(p_start);
