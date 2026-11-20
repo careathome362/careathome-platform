@@ -28,7 +28,7 @@ describe("database foundation on in-memory Postgres", () => {
     expect(limit.rows[0].limit).toBe(3);
   });
 
-  it("a patient request starts as Requested today", async () => {
+  it("a request without a professional waits for the care team", async () => {
     const patient = await createAccount(db, "patient", "Ayesha Khan");
     const id = await asUser(db, patient, async (tx) => {
       const result = await tx.query<{ id: string }>(
@@ -41,6 +41,6 @@ describe("database foundation on in-memory Postgres", () => {
       "select status from public.bookings where id=$1",
       [id],
     );
-    expect(status.rows[0].status).toBe("Requested");
+    expect(status.rows[0].status).toBe("Pending Assignment");
   });
 });

@@ -1,0 +1,79 @@
+-- Booking decisions (SRS v1.0 FR-020 – FR-024, BR-003): the chosen professional accepts or
+-- declines a request before it becomes Confirmed. Administrators offer unchosen, declined or
+-- unanswered requests to another professional, who must also accept.
+
+alter table public.bookings add column respond_by timestamptz, add column accepted_at timestamptz;
+-- Visits assigned before this change were confirmed by administrators; count those as accepted
+-- so their professionals keep access once access requires acceptance.
+update public.bookings b set accepted_at=coalesce(
+ (select min(h.created_at) from public.booking_history h where h.booking_id=b.id and h.new_status='Confirmed'),now())
+where b.provider_id is not null;
+alter table public.bookings add constraint bookings_confirmed_needs_acceptance
+ check(status not in ('Confirmed','In Progress','Completed') or accepted_at is not null);
+
+create table public.booking_declines (
+ id uuid primary key default gen_random_uuid(),
+ booking_id uuid not null references public.bookings(id),
+ provider_id uuid not null references public.provider_profiles(id),
+ reason text not null check(length(reason) between 3 and 500),
+ created_at timestamptz not null default now(),
+ unique(booking_id,provider_id)
+);
+alter table public.booking_declines enable row level security;
+create policy booking_declines_read on public.booking_declines for select to authenticated using(
+ private.active_user() and (private.has_role('admin')
+ or exists(select 1 from public.bookings b where b.id=booking_id and b.patient_id=auth.uid())));
+grant select on public.booking_declines to authenticated;
+
+alter table public.settings
+ add column decision_window_hours integer not null default 24 check(decision_window_hours between 1 and 72),
+ add column decision_lead_hours integer not null default 12 check(decision_lead_hours between 1 and 48);
+
+-- Respond-by rule: the window after the request, closing no later than the lead time before the visit.
+create function private.decision_deadline(p_start timestamptz) returns timestamptz
+language plpgsql stable security definer set search_path='' as $$
+declare c public.settings; deadline timestamptz;
+begin
+ select * into c from public.settings where id;
+ deadline:=least(now()+make_interval(hours=>c.decision_window_hours),p_start-make_interval(hours=>c.decision_lead_hours));
+ if deadline<now()+interval '1 hour' then raise exception 'Visit too soon for a decision'; end if;
+ return deadline;
+end; $$;
+
+drop function public.request_booking(uuid,timestamptz,text,text,uuid);
+create function public.request_booking(p_service uuid,p_start timestamptz,p_address text,p_area text,p_request_key uuid,p_provider uuid default null)
+returns uuid language plpgsql security definer set search_path='' as $$
+declare svc public.services; config public.settings; new_id uuid; end_time timestamptz; deadline timestamptz; initial public.booking_status;
+begin
+ if not private.has_role('patient') then raise exception 'Not permitted'; end if;
+ -- Serialise retries per patient; return the original request, never change it.
+ perform pg_advisory_xact_lock(hashtextextended(auth.uid()::text,0));
+ select id into new_id from public.bookings where patient_id=auth.uid() and request_key=p_request_key;
+ if new_id is not null then return new_id; end if;
+ select * into svc from public.services where id=p_service and active for share;
+ if not found then raise exception 'Service unavailable'; end if;
+ if p_start<=now() or p_start>now()+interval '180 days' then raise exception 'Choose a future visit within 180 days'; end if;
+ if length(trim(p_address)) not between 5 and 500 or length(trim(p_area)) not between 2 and 100 then raise exception 'Invalid location'; end if;
+ select * into config from public.settings where id;
+ end_time:=p_start+make_interval(mins=>svc.duration_minutes);
+ if p_provider is null then
+  initial:='Pending Assignment';
+ else
+  if not private.eligible(p_provider,svc.id,trim(p_area),p_start,end_time,end_time+make_interval(mins=>config.travel_buffer_minutes)) then
+   raise exception 'Professional unavailable';
+  end if;
+  deadline:=private.decision_deadline(p_start);
+  initial:='Requested';
+ end if;
+ insert into public.bookings(patient_id,service_id,provider_id,starts_at,ends_at,busy_until,address,area,status,respond_by,price_minor,currency,request_key)
+ values(auth.uid(),svc.id,p_provider,p_start,end_time,end_time+make_interval(mins=>config.travel_buffer_minutes),trim(p_address),trim(p_area),
+ initial,deadline,svc.price_minor,svc.currency,p_request_key)
+ returning id into new_id;
+ insert into public.booking_history(booking_id,new_status,new_provider,actor,reason)
+ values(new_id,initial,p_provider,auth.uid(),case when p_provider is null then 'Patient asked the care team to choose' else 'Patient chose a professional' end);
+ return new_id;
+end; $$;
+
+revoke all on function private.decision_deadline(timestamptz) from public;
+revoke all on function public.request_booking(uuid,timestamptz,text,text,uuid,uuid) from public;
+grant execute on function public.request_booking(uuid,timestamptz,text,text,uuid,uuid) to authenticated;
