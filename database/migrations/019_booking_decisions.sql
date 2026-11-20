@@ -141,3 +141,134 @@ $$;
 
 revoke all on function public.accept_booking(uuid),public.decline_booking(uuid,text),public.provider_requests(uuid) from public;
 grant execute on function public.accept_booking(uuid),public.decline_booking(uuid,text),public.provider_requests(uuid) to authenticated;
+
+-- Assignment becomes an offer: the professional must still accept before the visit is confirmed.
+create or replace function public.assign_booking(p_booking uuid,p_provider uuid,p_reason text) returns void language plpgsql security definer set search_path='' as $$
+declare b public.bookings; buffer integer; deadline timestamptz;
+begin
+ if not private.admin_allowed() then raise exception 'Not permitted'; end if;
+ perform 1 from public.provider_profiles where id=p_provider for update;
+ select * into b from public.bookings where id=p_booking for update;
+ if not found or not (b.status in ('Pending Assignment','Reassignment Required')
+  or (b.status='Requested' and b.accepted_at is null and b.respond_by<now()))
+  or b.starts_at<=now() or length(trim(p_reason)) not between 3 and 500 then
+  raise exception 'Booking must be in an assignment queue with a future time and reason';
+ end if;
+ if not private.account_active(b.patient_id) then raise exception 'Patient account is inactive'; end if;
+ if exists(select 1 from public.booking_declines d where d.booking_id=b.id and d.provider_id=p_provider) then
+  raise exception 'This professional already declined this visit';
+ end if;
+ select travel_buffer_minutes into buffer from public.settings where id;
+ if not private.eligible(p_provider,b.service_id,b.area,b.starts_at,b.ends_at,b.ends_at+make_interval(mins=>buffer),b.id) then
+  raise exception 'Provider is ineligible or unavailable for this visit';
+ end if;
+ deadline:=private.decision_deadline(b.starts_at);
+ update public.bookings set provider_id=p_provider,status='Requested',respond_by=deadline,accepted_at=null where id=b.id;
+ insert into public.booking_history(booking_id,old_status,new_status,old_provider,new_provider,actor,reason)
+ values(b.id,b.status,'Requested',b.provider_id,p_provider,auth.uid(),trim(p_reason));
+ perform private.audit('booking_offered',b.id);
+end; $$;
+
+-- The patient picks someone else after a decline, a missed deadline or a professional dropping out.
+create function public.choose_provider(p_booking uuid,p_provider uuid) returns void language plpgsql security definer set search_path='' as $$
+declare b public.bookings; buffer integer; deadline timestamptz;
+begin
+ if not private.has_role('patient') then raise exception 'Not permitted'; end if;
+ perform 1 from public.provider_profiles where id=p_provider for update;
+ select * into b from public.bookings where id=p_booking for update;
+ if not found or b.patient_id<>auth.uid() or b.starts_at<=now() or not (b.status in ('Pending Assignment','Reassignment Required')
+  or (b.status='Requested' and b.accepted_at is null and b.respond_by<now())) then
+  raise exception 'Request is no longer open';
+ end if;
+ if exists(select 1 from public.booking_declines d where d.booking_id=b.id and d.provider_id=p_provider) then
+  raise exception 'This professional already declined this visit';
+ end if;
+ select travel_buffer_minutes into buffer from public.settings where id;
+ if not private.eligible(p_provider,b.service_id,b.area,b.starts_at,b.ends_at,b.ends_at+make_interval(mins=>buffer),b.id) then
+  raise exception 'Professional unavailable';
+ end if;
+ deadline:=private.decision_deadline(b.starts_at);
+ update public.bookings set provider_id=p_provider,status='Requested',respond_by=deadline,accepted_at=null where id=b.id;
+ insert into public.booking_history(booking_id,old_status,new_status,old_provider,new_provider,actor,reason)
+ values(b.id,b.status,'Requested',b.provider_id,p_provider,auth.uid(),'Patient chose another professional');
+end; $$;
+
+-- Rescheduling an open request keeps the professional only if they are free at the new time.
+create or replace function public.reschedule_booking(p_booking uuid,p_start timestamptz,p_reason text) returns void language plpgsql security definer set search_path='' as $$
+declare b public.bookings; new_end timestamptz; conf public.settings; deadline timestamptz;
+begin
+ -- Lock provider first, in the same order used by assignment/availability.
+ perform 1 from public.provider_profiles where id=(select provider_id from public.bookings where id=p_booking) for update;
+ select * into b from public.bookings where id=p_booking for update;
+ if not found or not(private.admin_allowed() or (private.has_role('patient') and b.patient_id=auth.uid())) then raise exception 'Not permitted'; end if;
+ select * into conf from public.settings where id;
+ if b.status not in ('Requested','Pending Assignment','Confirmed','Reassignment Required') or p_start<=now() or p_start>now()+interval '180 days' or length(trim(p_reason)) not between 3 and 500 then raise exception 'Invalid reschedule'; end if;
+ if not private.admin_allowed() and b.starts_at<now()+make_interval(hours=>conf.cancellation_cutoff_hours) then raise exception 'Rescheduling cutoff reached; contact support'; end if;
+ new_end:=p_start+(b.ends_at-b.starts_at);
+ if b.status='Confirmed' and not private.eligible(b.provider_id,b.service_id,b.area,p_start,new_end,new_end+make_interval(mins=>conf.travel_buffer_minutes),b.id) then raise exception 'Provider unavailable at the new time'; end if;
+ if b.status='Requested' and b.provider_id is not null and b.accepted_at is null then
+  if private.eligible(b.provider_id,b.service_id,b.area,p_start,new_end,new_end+make_interval(mins=>conf.travel_buffer_minutes),b.id) then
+   deadline:=private.decision_deadline(p_start);
+   update public.bookings set starts_at=p_start,ends_at=new_end,busy_until=new_end+make_interval(mins=>conf.travel_buffer_minutes),respond_by=deadline where id=b.id;
+   insert into public.booking_history(booking_id,old_status,new_status,old_provider,new_provider,actor,reason,old_start,new_start)
+   values(b.id,b.status,b.status,b.provider_id,b.provider_id,auth.uid(),p_reason,b.starts_at,p_start);
+  else
+   update public.bookings set starts_at=p_start,ends_at=new_end,busy_until=new_end+make_interval(mins=>conf.travel_buffer_minutes),
+    status='Pending Assignment',provider_id=null,respond_by=null where id=b.id;
+   insert into public.booking_history(booking_id,old_status,new_status,old_provider,new_provider,actor,reason,old_start,new_start)
+   values(b.id,b.status,'Pending Assignment',b.provider_id,null,auth.uid(),'Rescheduled; professional not available at the new time',b.starts_at,p_start);
+  end if;
+  return;
+ end if;
+ update public.bookings set starts_at=p_start,ends_at=new_end,busy_until=new_end+make_interval(mins=>conf.travel_buffer_minutes) where id=b.id;
+ insert into public.booking_history(booking_id,old_status,new_status,old_provider,new_provider,actor,reason,old_start,new_start) values(b.id,b.status,b.status,b.provider_id,b.provider_id,auth.uid(),p_reason,b.starts_at,p_start);
+end; $$;
+
+-- Requests nobody answered in time go back to the care team. Overdue state is also derived in queries,
+-- so nothing depends on this running on a schedule.
+create function public.expire_overdue_requests() returns integer language plpgsql security definer set search_path='' as $$
+declare b public.bookings; n integer:=0;
+begin
+ if not private.admin_allowed() then raise exception 'Not permitted'; end if;
+ for b in select * from public.bookings where status='Requested' and accepted_at is null and respond_by<now() for update loop
+  update public.bookings set status='Pending Assignment',provider_id=null,respond_by=null where id=b.id;
+  insert into public.booking_history(booking_id,old_status,new_status,old_provider,new_provider,actor,reason)
+  values(b.id,b.status,'Pending Assignment',b.provider_id,null,auth.uid(),'No reply by deadline');
+  n:=n+1;
+ end loop;
+ return n;
+end; $$;
+
+-- A professional who is suspended, deactivated or back under review also gives up open requests.
+create or replace function private.release_provider(p_provider uuid,p_reason text) returns void language plpgsql security definer set search_path='' as $$
+declare b public.bookings;
+begin
+ for b in select * from public.bookings where provider_id=p_provider and status='Confirmed' and ends_at>now() for update loop
+  update public.bookings set status='Reassignment Required' where id=b.id;
+  insert into public.booking_history(booking_id,old_status,new_status,old_provider,new_provider,actor,reason)
+  values(b.id,b.status,'Reassignment Required',p_provider,p_provider,auth.uid(),p_reason);
+ end loop;
+ for b in select * from public.bookings where provider_id=p_provider and status='Requested' and accepted_at is null for update loop
+  update public.bookings set status='Pending Assignment',provider_id=null,respond_by=null where id=b.id;
+  insert into public.booking_history(booking_id,old_status,new_status,old_provider,new_provider,actor,reason)
+  values(b.id,b.status,'Pending Assignment',p_provider,null,auth.uid(),p_reason);
+ end loop;
+end; $$;
+
+drop function public.save_settings(text,text,integer,integer,boolean,boolean);
+create function public.save_settings(p_timezone text,p_currency text,p_buffer integer,p_cutoff integer,p_expiry boolean,p_mfa boolean,
+ p_window integer default null,p_lead integer default null) returns void language plpgsql security definer set search_path='' as $$
+begin
+ if not private.admin_allowed() then raise exception 'Not permitted'; end if;
+ if p_timezone not in ('Asia/Karachi','UTC','Asia/Dubai') or p_currency !~ '^[A-Z]{3}$' then raise exception 'Unsupported settings'; end if;
+ if p_mfa and coalesce(auth.jwt()->>'aal','')<>'aal2' then raise exception 'Verify your authenticator before requiring MFA'; end if;
+ update public.settings set timezone=p_timezone,currency=p_currency,travel_buffer_minutes=p_buffer,cancellation_cutoff_hours=p_cutoff,
+  enforce_credential_expiry=p_expiry,require_admin_mfa=p_mfa,
+  decision_window_hours=coalesce(p_window,decision_window_hours),decision_lead_hours=coalesce(p_lead,decision_lead_hours) where id;
+ perform private.audit('settings_updated',auth.uid());
+end; $$;
+
+revoke all on function public.choose_provider(uuid,uuid),public.expire_overdue_requests(),
+ public.save_settings(text,text,integer,integer,boolean,boolean,integer,integer) from public;
+grant execute on function public.choose_provider(uuid,uuid),public.expire_overdue_requests(),
+ public.save_settings(text,text,integer,integer,boolean,boolean,integer,integer) to authenticated;
