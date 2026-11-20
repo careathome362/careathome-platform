@@ -36,6 +36,7 @@ export const bookingSchema = z.object({
   address: z.string().trim().min(5).max(500),
   area: z.string().trim().min(2).max(100),
   requestKey: z.uuid(),
+  provider: z.union([z.uuid(), z.literal("")]).default(""),
 });
 export const states = [
   "Requested",

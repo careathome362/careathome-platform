@@ -135,6 +135,8 @@ export const definitions: Record<
       p_cutoff: number(0, 168),
       p_expiry: flag,
       p_mfa: flag,
+      p_window: number(1, 72),
+      p_lead: number(1, 48),
     }),
     rpc: "save_settings",
     tab: "settings",
@@ -212,6 +214,21 @@ export const definitions: Record<
   cancel: {
     schema: z.object({ p_booking: uuid, p_reason: text(3) }),
     rpc: "cancel_booking",
+    tab: "bookings",
+  },
+  accept: {
+    schema: z.object({ p_booking: uuid }),
+    rpc: "accept_booking",
+    tab: "bookings",
+  },
+  decline: {
+    schema: z.object({ p_booking: uuid, p_reason: text(3) }),
+    rpc: "decline_booking",
+    tab: "bookings",
+  },
+  choose: {
+    schema: z.object({ p_booking: uuid, p_provider: uuid }),
+    rpc: "choose_provider",
     tab: "bookings",
   },
 };

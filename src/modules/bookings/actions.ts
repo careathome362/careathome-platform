@@ -25,7 +25,7 @@ export async function requestBooking(
   const v = parsed.data;
   const { data: settings, error: settingsError } = await client
     .from("settings")
-    .select("timezone")
+    .select("timezone,decision_lead_hours")
     .single();
   if (settingsError || !settings)
     return {
@@ -41,23 +41,28 @@ export async function requestBooking(
     p_address: v.address,
     p_area: v.area,
     p_request_key: v.requestKey,
+    p_provider: v.provider || null,
   });
+  if (error?.message === "Professional unavailable")
+    return {
+      error:
+        "This professional isn't available at that time. Choose another time or professional, or let the care team choose.",
+    };
+  if (error?.message === "Visit too soon for a decision")
+    return {
+      error: `This visit is too soon for a professional to respond. Choose a time at least ${Number(settings.decision_lead_hours) + 1} hours from now.`,
+    };
   if (error || !id)
     return {
       error:
         "We could not save your request. Your details are still here. Check that the service is available and try again, or contact your care team.",
     };
-  const preferred = z.uuid().safeParse(form.get("preferred"));
-  if (preferred.success)
-    await client.rpc("prefer_provider", {
-      p_booking: id,
-      p_provider: preferred.data,
-    });
   revalidatePath("/dashboard", "layout");
+  const message = v.provider
+    ? "Request sent. We'll let you know as soon as the professional responds."
+    : "Request saved. Your care team will find a professional for you.";
   redirect(
-    "/dashboard/bookings/" +
-      id +
-      "?message=Request%20saved.%20Your%20care%20team%20will%20coordinate%20confirmation.",
+    "/dashboard/bookings/" + id + "?message=" + encodeURIComponent(message),
   );
 }
 export async function cancelBooking(form: FormData) {

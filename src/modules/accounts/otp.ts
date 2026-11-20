@@ -25,6 +25,8 @@ export const otpPurposes = {
     "p_cutoff",
     "p_expiry",
     "p_mfa",
+    "p_window",
+    "p_lead",
   ],
   account: ["p_user", "p_active"],
   "close-account": [],

@@ -6,6 +6,7 @@ import { randomBytes, createHash } from "node:crypto";
 import { requireAccount } from "@/modules/accounts/session";
 import { getSummaryAdapter } from "@/modules/reports/adapter";
 import { definitions } from "./action-definitions";
+import { safeError } from "./action-errors";
 import { securitySession } from "@/modules/accounts/security";
 import { consumeOtp, securityNotice } from "@/modules/accounts/otp";
 import { paymentMode } from "@/modules/payments/safepay";
@@ -14,24 +15,6 @@ function back(form: FormData, fallback: string) {
   return /^\/dashboard\/(bookings\/[a-f0-9-]{36}|[a-z]+)$/.test(path)
     ? path
     : "/dashboard/" + fallback;
-}
-function safeError(raw: string) {
-  const allowed = [
-    "Not permitted",
-    "Administrator verification required",
-    "Provider is ineligible or unavailable for this visit",
-    "Visit can start within 30 minutes of its scheduled time",
-    "No authorised session records in this period",
-    "Provider unavailable at the new time",
-    "Cancellation cutoff reached. Contact support.",
-    "Reassign confirmed visits before adding time off",
-    "Reassign or cancel associated visits first",
-    "Complete profile, eligible service and current credential required",
-    "Verify your authenticator before requiring MFA",
-  ];
-  return allowed.includes(raw)
-    ? raw
-    : "Unable to save. Check the fields, your access, and the current visit status. An overlapping time or duplicate entry may already exist.";
 }
 export async function careAction(form: FormData) {
   const { client, user } = await requireAccount();
