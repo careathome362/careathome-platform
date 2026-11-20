@@ -82,10 +82,13 @@ describe("booking validation", () => {
       expect(canTransition("Cancelled", status)).toBe(false);
     }
   });
-  it("requires an assignment queue before confirmation", () => {
-    expect(canTransition("Requested", "Confirmed")).toBe(false);
+  it("confirms only from a professional's pending request", () => {
+    expect(canTransition("Requested", "Confirmed")).toBe(true);
     expect(canTransition("Requested", "Pending Assignment")).toBe(true);
-    expect(canTransition("Reassignment Required", "Confirmed")).toBe(true);
+    expect(canTransition("Pending Assignment", "Confirmed")).toBe(false);
+    expect(canTransition("Pending Assignment", "Requested")).toBe(true);
+    expect(canTransition("Reassignment Required", "Confirmed")).toBe(false);
+    expect(canTransition("Reassignment Required", "Requested")).toBe(true);
   });
 });
 

@@ -13,7 +13,7 @@ import { PasswordField } from "./security-form";
 import { money } from "@/lib/utils";
 import { dateTime, initials } from "@/lib/format";
 import type { Booking, Service } from "@/modules/care/types";
-export function Badge({ status }: { status: string }) {
+export function Badge({ status, label }: { status: string; label?: string }) {
   const tone = [
     "Confirmed",
     "Verified",
@@ -36,7 +36,7 @@ export function Badge({ status }: { status: string }) {
   return (
     <span className={"status-badge " + tone}>
       <i />
-      {status}
+      {label ?? status}
     </span>
   );
 }

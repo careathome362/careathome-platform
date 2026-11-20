@@ -28,6 +28,21 @@ export type Booking = {
   price_minor: number;
   currency: string;
   created_at: string;
+  respond_by: string | null;
+  accepted_at: string | null;
+};
+/** An open request as the chosen professional sees it before accepting (no street address). */
+export type ProviderRequest = {
+  id: string;
+  service_name: string;
+  duration_minutes: number;
+  price_minor: number;
+  currency: string;
+  starts_at: string;
+  ends_at: string;
+  area: string;
+  patient_label: string;
+  respond_by: string;
 };
 export type Provider = {
   id: string;

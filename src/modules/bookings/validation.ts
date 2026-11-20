@@ -48,13 +48,13 @@ export const states = [
 ] as const;
 export type BookingStatus = (typeof states)[number];
 const transitions: Record<BookingStatus, readonly BookingStatus[]> = {
-  Requested: ["Pending Assignment", "Cancelled"],
-  "Pending Assignment": ["Confirmed", "Cancelled"],
+  Requested: ["Confirmed", "Pending Assignment", "Cancelled"],
+  "Pending Assignment": ["Requested", "Cancelled"],
   Confirmed: ["In Progress", "Reassignment Required", "Cancelled"],
   "In Progress": ["Completed"],
   Completed: [],
   Cancelled: [],
-  "Reassignment Required": ["Confirmed", "Cancelled"],
+  "Reassignment Required": ["Requested", "Cancelled"],
 };
 export function canTransition(from: BookingStatus, to: BookingStatus) {
   return transitions[from].includes(to);
@@ -62,9 +62,9 @@ export function canTransition(from: BookingStatus, to: BookingStatus) {
 
 export const bookingGuidance: Record<BookingStatus, string> = {
   Requested:
-    "We have received your request. Your care team will review the details before confirming a professional and time.",
+    "Your request is waiting for the professional to accept. You'll be notified as soon as they respond.",
   "Pending Assignment":
-    "Your care team is finding an eligible professional. This visit is not confirmed yet.",
+    "Your care team is finding a professional for this visit. It is not confirmed yet.",
   Confirmed:
     "Your visit is confirmed. Check the time, address and assigned professional below before the visit.",
   "In Progress":
@@ -74,7 +74,7 @@ export const bookingGuidance: Record<BookingStatus, string> = {
   Cancelled:
     "This visit has been cancelled and will not take place. You can request a new visit if you still need care.",
   "Reassignment Required":
-    "Your previous professional is no longer assigned. Your care team must confirm a replacement before this visit can proceed.",
+    "Your previous professional can no longer attend. Your care team is finding a replacement; the new professional must accept before the visit is confirmed.",
 };
 
 export function bookingStatusGuidance(status: string): string {
