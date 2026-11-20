@@ -77,3 +77,67 @@ end; $$;
 revoke all on function private.decision_deadline(timestamptz) from public;
 revoke all on function public.request_booking(uuid,timestamptz,text,text,uuid,uuid) from public;
 grant execute on function public.request_booking(uuid,timestamptz,text,text,uuid,uuid) to authenticated;
+
+-- The chosen professional accepts: availability is rechecked and the exclusion constraint is the final guard.
+create function public.accept_booking(p_booking uuid) returns void language plpgsql security definer set search_path='' as $$
+declare b public.bookings; buffer integer;
+begin
+ if not private.has_role('provider') then raise exception 'Not permitted'; end if;
+ perform 1 from public.provider_profiles where id=auth.uid() for update;
+ select * into b from public.bookings where id=p_booking for update;
+ if not found or b.provider_id is distinct from auth.uid() or b.status<>'Requested' or b.accepted_at is not null
+ or b.respond_by is null or b.respond_by<=now() then raise exception 'Request is no longer open'; end if;
+ select travel_buffer_minutes into buffer from public.settings where id;
+ if not private.eligible(b.provider_id,b.service_id,b.area,b.starts_at,b.ends_at,b.ends_at+make_interval(mins=>buffer),b.id) then
+  raise exception 'You are no longer available for this visit';
+ end if;
+ begin
+  update public.bookings set status='Confirmed',accepted_at=now(),respond_by=null,busy_until=ends_at+make_interval(mins=>buffer) where id=b.id;
+ exception when exclusion_violation then
+  raise exception 'You are no longer available for this visit';
+ end;
+ insert into public.booking_history(booking_id,old_status,new_status,old_provider,new_provider,actor,reason)
+ values(b.id,b.status,'Confirmed',b.provider_id,b.provider_id,auth.uid(),'Professional accepted');
+ perform private.audit('booking_accepted',b.id);
+end; $$;
+
+-- Declining records why, keeps the professional from being offered this visit again, and returns it to the queue.
+create function public.decline_booking(p_booking uuid,p_reason text) returns void language plpgsql security definer set search_path='' as $$
+declare b public.bookings;
+begin
+ if not private.has_role('provider') then raise exception 'Not permitted'; end if;
+ select * into b from public.bookings where id=p_booking for update;
+ if not found or b.provider_id is distinct from auth.uid() or b.status<>'Requested' or b.accepted_at is not null then
+  raise exception 'Request is no longer open';
+ end if;
+ if length(trim(coalesce(p_reason,''))) not between 3 and 500 then raise exception 'Reason is required'; end if;
+ insert into public.booking_declines(booking_id,provider_id,reason) values(b.id,b.provider_id,trim(p_reason))
+ on conflict(booking_id,provider_id) do update set reason=excluded.reason,created_at=now();
+ update public.bookings set status='Pending Assignment',provider_id=null,respond_by=null where id=b.id;
+ insert into public.booking_history(booking_id,old_status,new_status,old_provider,new_provider,actor,reason)
+ values(b.id,b.status,'Pending Assignment',b.provider_id,null,auth.uid(),'Declined: '||trim(p_reason));
+ perform private.audit('booking_declined',b.id);
+end; $$;
+
+-- Professionals read a booking, its address and history only after accepting it.
+drop policy booking_access on public.bookings;
+create policy booking_access on public.bookings for select to authenticated using(private.active_user() and (
+ patient_id=auth.uid() or (provider_id=auth.uid() and accepted_at is not null) or private.has_role('admin')));
+
+-- Open requests for the signed-in professional, without the street address or full patient name.
+create function public.provider_requests(p_booking uuid default null)
+returns table(id uuid,service_name text,duration_minutes integer,price_minor integer,currency text,starts_at timestamptz,
+ ends_at timestamptz,area text,patient_label text,respond_by timestamptz)
+language sql stable security definer set search_path='' as $$
+ select b.id,s.name,s.duration_minutes,b.price_minor,b.currency,b.starts_at,b.ends_at,b.area,
+  split_part(trim(p.name),' ',1)||case when split_part(trim(p.name),' ',2)<>''
+   then ' '||upper(left(split_part(trim(p.name),' ',2),1))||'.' else '' end,
+  b.respond_by
+ from public.bookings b join public.services s on s.id=b.service_id join public.profiles p on p.id=b.patient_id
+ where private.has_role('provider') and b.provider_id=auth.uid() and b.status='Requested' and b.accepted_at is null
+ and b.respond_by>now() and (p_booking is null or b.id=p_booking)
+ order by b.respond_by;
+$$;
+
+revoke all on function public.accept_booking(uuid),public.decline_booking(uuid,text),public.provider_requests(uuid) from public;
+grant execute on function public.accept_booking(uuid),public.decline_booking(uuid,text),public.provider_requests(uuid) to authenticated;

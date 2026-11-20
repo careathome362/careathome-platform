@@ -163,5 +163,10 @@ describe("existing visits when the migration is applied", () => {
     );
   });
 
-  it.todo("existing confirmed visits keep their professional's access");
+  it("existing confirmed visits keep their professional's access", async () => {
+    const seen = await asUser(older, olderProvider, (tx) =>
+      tx.query("select id from public.bookings where id=$1", [visit]),
+    );
+    expect(seen.rows).toHaveLength(1);
+  });
 });
