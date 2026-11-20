@@ -1,5 +1,16 @@
 # Current progress
 
+## Booking decisions: professionals accept or decline — November 20 (branch, not deployed)
+
+Branch `feat/booking-decisions` (on top of the administrator-limit branch) implements SRS v1.0 FR-020 – FR-024, FR-036, FR-037 and BR-003. Design: [docs/design/2026-11-20-booking-decision.md](design/2026-11-20-booking-decision.md); plan: [docs/design/2026-11-20-booking-decision-plan.md](design/2026-11-20-booking-decision-plan.md).
+
+- Patients choose a professional free at their visit time, or let the care team choose. A chosen professional's request is Pending with a respond-by time; the professional accepts (Confirmed) or declines with a reason. Declined, unchosen and unanswered requests go to the administrator, whose "Offer to a professional" still needs acceptance. Patients can choose someone else after a decline or missed deadline.
+- Migration 019 adds `respond_by`, `accepted_at`, `booking_declines`, response window and lead-time settings, and a database rule that Confirmed, In Progress and Completed visits must have been accepted. Professionals see a request's address and history only after accepting; before that they read safe fields through `provider_requests`. Existing assigned visits are marked accepted by the migration.
+- Every new request needs the owner-confirmed minimum notice (13 hours with defaults: 24-hour window, 12-hour lead). Notifications name what happened ("Your visit is confirmed", "<name> couldn't take this visit").
+- Screens use SRS status names (Pending, Finding a professional, Finding a new professional, No reply) over the unchanged stored statuses.
+
+Verified locally: database rules on an in-memory Postgres (PGlite 0.5.15, now part of `npm test`), unit tests, typecheck, zero-warning lint. Not yet run: migration 019 on Neon, the Neon integration and seed scripts, and the Playwright suites (including the new `booking-decisions.spec.ts`). Next: the owner creates a Neon development branch and adds its host to `approvedHosts` in `database/neon-target.json`; then run `db:migrate`, the seed scripts, `test:workflows`, `test:integration` and the browser suites there; merge 018, then 019, and deploy together.
+
 ## Administrator limit and separate demo passwords — November 19 (branch, not deployed)
 
 Migration 018 limits CareAtHome to three active administrators. A database trigger refuses any promotion or reactivation beyond the limit, and administrator invitations count pending invitations toward it. The invitation panel states the limit, and the new refusal message is shown to the inviter. The demo-account script now gives the patient, provider and administrator accounts separate generated passwords; `--rotate` replaces an older shared password and signs those accounts out. The admin overview button shows how many professionals are waiting for review and opens the Pending filter.

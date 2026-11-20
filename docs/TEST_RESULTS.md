@@ -1,5 +1,11 @@
 # Test evidence
 
+## Booking decisions — November 20 (local only)
+
+- New database suite on PGlite 0.5.15 (`tests/db`, run by `npm test`) applies migrations 000–019 and checks: requests with a chosen professional and respond-by deadline; care-team requests going straight to the queue; eligibility and minimum-notice refusals; idempotent retries; the older five-argument call; the "Confirmed needs acceptance" rule; backfill and access for existing visits; accept, decline and their refusals; overlapping accepts (only one wins); professionals seeing open requests only through the safe function; cancelled requests disappearing; offers needing acceptance; no re-offer to a decliner; re-offering unanswered requests; late offers refused; patient re-choice; reschedule keeping or releasing the professional; expiry; suspension releasing open requests; settings compatibility; all notification titles.
+- Unit tests for status labels, overdue detection, decline reasons, action schemas, allowed messages and the approved database target list. Typecheck and zero-warning lint pass.
+- Not run: Neon migration 019, `test:workflows`, `test:integration`, the seed scripts and Playwright suites (`booking-decisions.spec.ts`, updated `admin.spec.ts` and `accounts.spec.ts`). PGlite is not the production engine build, so Neon checks remain required before merge.
+
 ## Administrator limit and demo passwords — November 19 (local only)
 
 - Migrations 000–018 applied in order to an in-memory PostgreSQL (PGlite 0.5.15 with pgcrypto and btree_gist). 17 checks passed: three promotions allowed, a fourth refused and rolled back, edits to existing administrators unaffected, deactivation frees a place, reactivation over the limit refused, invitations refused at the limit, pending invitations counted, re-sending to the same address replaces the pending invitation, email-change links unaffected, acceptance refused when the limit filled after invitation and allowed once a place is free.

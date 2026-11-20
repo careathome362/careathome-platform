@@ -1,5 +1,9 @@
 # Requirements-to-tests matrix
 
+## SRS v1.0 booking decision — November 20 (branch, not deployed)
+
+The owner selected SRS v1.0 as the baseline on November 17. Its booking requirements are implemented on branch `feat/booking-decisions`: FR-020 (request for a selected verified professional), FR-021 (new requests start Pending; stored as Requested and shown as Pending), FR-022 (the professional accepts or rejects), FR-023 (status updates visible to patient and professional), FR-024 and BR-003 (Confirmed only after acceptance, enforced by a database constraint), FR-036 (notifications for request creation and decisions) and FR-037 (professionals notified of new requests). Status: **DB-tested locally (PGlite); Neon and browser acceptance pending.** Rows below keep the earlier v1.1 numbering.
+
 ## Pakistan payment extension — October 21
 
 FR-068/069 additionally have a Safepay hosted-checkout foundation: signed callbacks, separate online ledger, server prices, ownership checks, duplicate handling and monotonic refunds. Six adapter unit tests and 22 database checks pass. Provider sandbox/live acceptance, reconciliation, invoicing and merchant approval remain **pending**; older simulation evidence is not real-payment acceptance. See [payment launch guide](PAKISTAN_PAYMENTS.md).

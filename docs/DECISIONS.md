@@ -4,6 +4,7 @@ The user selected Neon, GitHub and Vercel, removed Docker, and authorised public
 
 | Topic | Current decision |
 | --- | --- |
+| Booking model (Nov 20) | SRS v1.0 option A, owner approved: the patient's chosen professional accepts or declines; administrators offer unchosen, declined or unanswered requests, and those offers also need acceptance. Stored statuses are unchanged and shown with SRS names. Minimum notice is 13 hours with defaults (24-hour response window, 12-hour lead), confirmed by the owner; administrators can change both in Settings. See docs/design/2026-11-20-booking-decision.md. |
 | Platform | Responsive Next.js/TypeScript web app with PWA installation. Android TWA preparation and production-readiness work authorized October 20; final Play identity/signing and physical-device acceptance pending. Separate iPhone App Store/native clinical-offline clients remain undecided. |
 | Identity | Patient, provider (nurse/physiotherapist), administrator. No separate doctor/platform-owner account. Better Auth with Neon. |
 | Assignment | Administrator assigns; no autonomous assignment or provider acceptance step. |
