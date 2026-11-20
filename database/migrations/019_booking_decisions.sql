@@ -272,3 +272,50 @@ revoke all on function public.choose_provider(uuid,uuid),public.expire_overdue_r
  public.save_settings(text,text,integer,integer,boolean,boolean,integer,integer) from public;
 grant execute on function public.choose_provider(uuid,uuid),public.expire_overdue_requests(),
  public.save_settings(text,text,integer,integer,boolean,boolean,integer,integer) to authenticated;
+
+-- Status names as people see them (SRS wording); stored values are unchanged.
+create function private.status_label(p_status public.booking_status,p_has_provider boolean) returns text
+language sql immutable set search_path='' as $$
+ select case p_status
+  when 'Requested' then case when p_has_provider then 'Pending' else 'Pending review' end
+  when 'Pending Assignment' then 'Finding a professional'
+  when 'Reassignment Required' then 'Finding a new professional'
+  else p_status::text end;
+$$;
+
+-- Notifications say what happened and what comes next.
+create or replace function private.booking_event() returns trigger language plpgsql security definer set search_path='' as $$
+declare b public.bookings; tz text; patient_title text; provider_title text; previous_title text;
+ new_name text; old_name text;
+begin
+ select * into b from public.bookings where id=new.booking_id;
+ select timezone into tz from public.settings where id;
+ select public_name into new_name from public.provider_profiles where id=new.new_provider;
+ select public_name into old_name from public.provider_profiles where id=new.old_provider;
+ if new.new_status='Requested' and new.new_provider is not null
+  and (new.old_status is distinct from 'Requested' or new.old_provider is distinct from new.new_provider) then
+  provider_title:='New visit request: respond by '||to_char(b.respond_by at time zone tz,'Dy DD Mon, HH12:MI AM');
+  patient_title:='Request sent to '||coalesce(new_name,'your professional');
+ elsif new.old_status='Requested' and new.new_status='Confirmed' then
+  patient_title:='Your visit is confirmed';
+  provider_title:='Visit confirmed';
+ elsif new.reason like 'Declined:%' then
+  patient_title:=coalesce(old_name,'Your professional')||' couldn''t take this visit';
+ elsif new.reason='No reply by deadline' then
+  patient_title:='No reply yet: your care team is finding a professional';
+  previous_title:='A visit request expired without a reply';
+ else
+  patient_title:='Visit update: '||private.status_label(new.new_status,new.new_provider is not null);
+  provider_title:=patient_title;
+  previous_title:='Your visit assignment changed';
+ end if;
+ perform private.notify(b.patient_id,new.booking_id,patient_title,'history:'||new.id||':patient');
+ if provider_title is not null then
+  perform private.notify(new.new_provider,new.booking_id,provider_title,'history:'||new.id||':provider');
+ end if;
+ if previous_title is not null and new.old_provider is distinct from new.new_provider then
+  perform private.notify(new.old_provider,new.booking_id,previous_title,'history:'||new.id||':previous');
+ end if;
+ return new;
+end; $$;
+revoke all on function private.status_label(public.booking_status,boolean) from public;
