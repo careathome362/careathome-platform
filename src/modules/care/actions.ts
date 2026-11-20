@@ -7,6 +7,7 @@ import { requireAccount } from "@/modules/accounts/session";
 import { getSummaryAdapter } from "@/modules/reports/adapter";
 import { definitions } from "./action-definitions";
 import { safeError } from "./action-errors";
+import { declineReason } from "@/modules/bookings/decline";
 import { securitySession } from "@/modules/accounts/security";
 import { consumeOtp, securityNotice } from "@/modules/accounts/otp";
 import { paymentMode } from "@/modules/payments/safepay";
@@ -31,6 +32,20 @@ export async function careAction(form: FormData) {
       .map((v) => v.trim())
       .filter(Boolean);
     values.p_services = form.getAll("p_services");
+  }
+  if (op === "decline") {
+    values.p_reason = declineReason(
+      String(form.get("reason_choice") ?? ""),
+      String(form.get("reason_note") ?? ""),
+    );
+    if (!values.p_reason)
+      redirect(
+        back(form, definition.tab) +
+          "?error=" +
+          encodeURIComponent(
+            "Choose a reason for declining, and add a note when you pick Other.",
+          ),
+      );
   }
   for (const name of ["p_start", "p_end"]) {
     if (

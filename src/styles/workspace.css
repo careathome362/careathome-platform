@@ -778,3 +778,25 @@ details[open] > summary {
   border-radius: 15px;
   margin: 20px 0;
 }
+
+/* Booking requests a professional can accept or decline. */
+.request-card {
+  display: grid;
+  gap: 10px;
+}
+.request-card .visit-meta {
+  margin: 0;
+}
+.request-actions {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.request-actions details {
+  min-width: min(100%, 280px);
+}
+.request-list {
+  display: grid;
+  gap: 14px;
+}

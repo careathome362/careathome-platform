@@ -13,9 +13,21 @@ import {
   Avatar,
 } from "@/components/care-ui";
 import { RecordView } from "@/components/record-view";
+import { ProviderRequestCard } from "@/components/provider-request-card";
+import {
+  bookingDisplayLabel,
+  bookingStatusLabel,
+  isOverdueRequest,
+  startsInFuture,
+} from "@/modules/bookings/status";
 import { dateTime, localInput } from "@/lib/format";
 import { money } from "@/lib/utils";
-import type { Booking, RecordEntry, Provider } from "@/modules/care/types";
+import type {
+  Booking,
+  RecordEntry,
+  Provider,
+  ProviderRequest,
+} from "@/modules/care/types";
 export default async function Visit({
   params,
   searchParams,
@@ -32,9 +44,62 @@ export default async function Visit({
     .select("*")
     .eq("id", id)
     .single();
-  if (error || !data) notFound();
+  if (error || !data) {
+    // A professional reads an open request only through the safe request view.
+    if (profile.role !== "provider") notFound();
+    const [{ data: open }, { data: zone }] = await Promise.all([
+      client.rpc("provider_requests", { p_booking: id }),
+      client.from("settings").select("timezone").single(),
+    ]);
+    const request = (open as ProviderRequest[] | null)?.[0];
+    return (
+      <>
+        <Link href="/dashboard/bookings" className="text-link mb-5">
+          ← All visits
+        </Link>
+        {q.error && (
+          <p className="notice error" role="alert">
+            {q.error}
+          </p>
+        )}
+        {request ? (
+          <>
+            <PageHeading
+              eyebrow={"REQUEST " + id.slice(0, 8).toUpperCase()}
+              title="A visit request for you"
+              description="Accept or decline before the respond-by time."
+            />
+            <ProviderRequestCard
+              request={request}
+              timezone={zone?.timezone ?? "Asia/Karachi"}
+              back={"/dashboard/bookings/" + id}
+            />
+          </>
+        ) : (
+          <>
+            <PageHeading
+              eyebrow={"VISIT " + id.slice(0, 8).toUpperCase()}
+              title="This request is no longer open."
+              description="It may have been cancelled, answered already or passed its respond-by time."
+            />
+            <Link className="primary-link" href="/dashboard/bookings">
+              Back to your visits
+            </Link>
+          </>
+        )}
+      </>
+    );
+  }
   const b = data as Booking;
-  const [s, p, h, c, r, a, pay, review, eligible] = await Promise.all([
+  const overdue = isOverdueRequest(b);
+  const choosing =
+    startsInFuture(b.starts_at) &&
+    (["Pending Assignment", "Reassignment Required"].includes(b.status) ||
+      overdue);
+  const wantsCandidates =
+    profile.role === "admin" || (profile.role === "patient" && choosing);
+  const [s, p, h, c, r, a, pay, review, eligible, declines, names] =
+    await Promise.all([
     client.from("services").select("*").eq("id", b.service_id).single(),
     b.provider_id
       ? client
@@ -57,14 +122,38 @@ export default async function Visit({
     client.from("record_amendments").select("*").order("created_at"),
     client.from("payments").select("*").eq("booking_id", id).maybeSingle(),
     client.from("reviews").select("id").eq("booking_id", id).maybeSingle(),
-    profile.role === "admin"
+    wantsCandidates
       ? client.rpc("discover_providers", {
           p_area: b.area,
           p_service: b.service_id,
           p_start: b.starts_at,
         })
       : Promise.resolve({ data: [] }),
+    profile.role === "provider"
+      ? Promise.resolve({ data: [] })
+      : client
+          .from("booking_declines")
+          .select("provider_id,reason,created_at")
+          .eq("booking_id", id)
+          .order("created_at"),
+    profile.role === "admin"
+      ? client.from("provider_profiles").select("id,public_name")
+      : Promise.resolve({ data: [] }),
   ]);
+  const declined = (declines.data ?? []) as {
+    provider_id: string;
+    reason: string;
+    created_at: string;
+  }[];
+  const declinedIds = new Set(declined.map((d) => d.provider_id));
+  // Offer only to professionals who are free, have not declined, and did not let this request lapse.
+  const candidates = ((eligible.data ?? []) as Provider[]).filter(
+    (x) => !declinedIds.has(x.id) && !(overdue && x.id === b.provider_id),
+  );
+  const nameOf = (providerId: string) =>
+    (names.data as { id: string; public_name: string }[] | null)?.find(
+      (x) => x.id === providerId,
+    )?.public_name ?? "A professional";
   const tz = c.data?.timezone ?? "Asia/Karachi";
   const admin = profile.role === "admin",
     patient = profile.role === "patient",
@@ -80,9 +169,13 @@ export default async function Visit({
         eyebrow={"VISIT " + id.slice(0, 8).toUpperCase()}
         title={s.data?.name ?? "Your home visit"}
         description={dateTime(b.starts_at, tz) + " · " + tz}
-        action={<Badge status={b.status} />}
+        action={<Badge status={b.status} label={bookingDisplayLabel(b)} />}
       />
-      <p className="notice">{bookingStatusGuidance(b.status)}</p>
+      <p className="notice">
+        {overdue
+          ? "No reply yet. Your care team is finding a professional, and you can choose someone else below."
+          : bookingStatusGuidance(b.status)}
+      </p>
       {q.message && (
         <p className="notice" role="status">
           {q.message}
@@ -131,7 +224,13 @@ export default async function Visit({
             </dl>
           </Panel>
           {p.data && (
-            <Panel title="Your care professional">
+            <Panel
+              title={
+                b.accepted_at
+                  ? "Your care professional"
+                  : "Your chosen professional"
+              }
+            >
               <div className="provider-head">
                 <Avatar name={p.data.public_name} size="large" />
                 <div>
@@ -167,7 +266,10 @@ export default async function Visit({
               <div className="activity-item" key={x.id}>
                 <i />
                 <div>
-                  <Badge status={x.new_status} />
+                  <Badge
+                    status={x.new_status}
+                    label={bookingStatusLabel(x.new_status, !!x.new_provider)}
+                  />
                   <p>{x.reason}</p>
                   {x.old_start && (
                     <p>
@@ -185,7 +287,50 @@ export default async function Visit({
           </Panel>
         </div>
         <div className="stack">
-          {admin && b.status === "Requested" && (
+          {patient && b.status === "Requested" && b.provider_id && !overdue && (
+            <Panel
+              title={"Waiting for " + (p.data?.public_name ?? "your professional")}
+            >
+              <p className="muted text-xs">
+                They can accept or decline until{" "}
+                {b.respond_by ? dateTime(b.respond_by, tz) : "shortly"}. If they
+                can&apos;t take it, your care team will help you find someone
+                else.
+              </p>
+            </Panel>
+          )}
+          {patient && choosing && (
+            <Panel title="Choose another professional">
+              {candidates.length ? (
+                <ActionForm
+                  op="choose"
+                  fields={{ p_booking: id }}
+                  back={back}
+                  label="Send request"
+                >
+                  <label>
+                    Available professional
+                    <select name="p_provider" required>
+                      {candidates.map((x) => (
+                        <option key={x.id} value={x.id}>
+                          {x.public_name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <small>
+                    They must accept before your visit is confirmed.
+                  </small>
+                </ActionForm>
+              ) : (
+                <p className="notice">
+                  No one else is free at this time. Your care team is looking,
+                  or you can reschedule below.
+                </p>
+              )}
+            </Panel>
+          )}
+          {admin && b.status === "Requested" && !b.provider_id && (
             <Panel title="Review this request">
               <p className="muted text-xs mb-5">
                 Check the location and requested service, then move the visit to
@@ -200,27 +345,38 @@ export default async function Visit({
             </Panel>
           )}
           {admin &&
-            ["Pending Assignment", "Reassignment Required"].includes(
+            (["Pending Assignment", "Reassignment Required"].includes(
               b.status,
-            ) && (
-              <Panel title="Assign an eligible professional">
+            ) ||
+              overdue) && (
+              <Panel title="Offer to a professional">
                 {b.preferred_provider_id && (
                   <p className="notice">
                     Patient preference: {b.preferred_provider_id.slice(0, 8)}.
                     Assign only if eligible and available.
                   </p>
                 )}
-                {eligible.data?.length ? (
+                {declined.length > 0 && (
+                  <div className="mb-4">
+                    <p className="text-xs font-semibold">Declined by</p>
+                    {declined.map((d) => (
+                      <p className="muted text-xs" key={d.provider_id}>
+                        {nameOf(d.provider_id)}: {d.reason}
+                      </p>
+                    ))}
+                  </div>
+                )}
+                {candidates.length ? (
                   <ActionForm
                     op="assign"
                     fields={{ p_booking: id }}
                     back={back}
-                    label="Assign and confirm visit"
+                    label="Send offer"
                   >
                     <label>
                       Available professional
                       <select name="p_provider" required>
-                        {(eligible.data as Provider[]).map((p) => (
+                        {candidates.map((p) => (
                           <option key={p.id} value={p.id}>
                             {p.public_name}
                             {p.id === b.preferred_provider_id
@@ -241,8 +397,9 @@ export default async function Visit({
                       />
                     </label>
                     <small>
-                      Credentials, services, area, availability, time off, and
-                      travel buffers are rechecked at confirmation.
+                      The professional must accept before the visit is
+                      confirmed. Credentials, services, area, availability and
+                      travel buffers are rechecked when they accept.
                     </small>
                   </ActionForm>
                 ) : (

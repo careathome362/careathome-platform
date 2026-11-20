@@ -13,8 +13,14 @@ import {
 } from "lucide-react";
 import { requireAccount } from "@/modules/accounts/session";
 import { PageHeading, Panel, Empty, BookingCard } from "@/components/care-ui";
+import { ProviderRequestCard } from "@/components/provider-request-card";
 import { dateTime } from "@/lib/format";
-import type { Booking, Service, Settings } from "@/modules/care/types";
+import type {
+  Booking,
+  ProviderRequest,
+  Service,
+  Settings,
+} from "@/modules/care/types";
 export default async function Dashboard({
   searchParams,
 }: {
@@ -22,7 +28,7 @@ export default async function Dashboard({
 }) {
   const query = await searchParams;
   const { client, profile } = await requireAccount();
-  const [b, s, n, r, settings] = await Promise.all([
+  const [b, s, n, r, settings, open] = await Promise.all([
     client.from("bookings").select("*").order("starts_at"),
     client.from("services").select("*"),
     client
@@ -33,7 +39,11 @@ export default async function Dashboard({
       .limit(4),
     client.from("session_records").select("id", { count: "exact", head: true }),
     client.from("settings").select("*").single(),
+    profile.role === "provider"
+      ? client.rpc("provider_requests", {})
+      : Promise.resolve({ data: [] }),
   ]);
+  const requests = (open.data ?? []) as ProviderRequest[];
   const bookings = (b.data ?? []) as Booking[];
   const services = (s.data ?? []) as Service[];
   const config = settings.data as Settings;
@@ -204,6 +214,29 @@ export default async function Dashboard({
             </div>
             <HeartHandshake />
           </div>
+          {requests.length > 0 && (
+            <Panel
+              title="Requests for you"
+              description="Accept or decline before the respond-by time."
+            >
+              <div className="request-list">
+                {requests.slice(0, 3).map((request) => (
+                  <ProviderRequestCard
+                    key={request.id}
+                    request={request}
+                    timezone={config?.timezone ?? "Asia/Karachi"}
+                    back="/dashboard/bookings"
+                  />
+                ))}
+              </div>
+              {requests.length > 3 && (
+                <Link className="text-link mt-4" href="/dashboard/bookings">
+                  See all {requests.length} requests{" "}
+                  <ArrowUpRight size={14} />
+                </Link>
+              )}
+            </Panel>
+          )}
           <Panel
             title={admin ? "Requests needing attention" : "Your next visits"}
             description={config?.timezone ?? "Asia/Karachi"}

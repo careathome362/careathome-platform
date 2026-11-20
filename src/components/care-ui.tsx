@@ -13,6 +13,7 @@ import { PasswordField } from "./security-form";
 import { money } from "@/lib/utils";
 import { dateTime, initials } from "@/lib/format";
 import type { Booking, Service } from "@/modules/care/types";
+import { bookingDisplayLabel, isOverdueRequest } from "@/modules/bookings/status";
 export function Badge({ status, label }: { status: string; label?: string }) {
   const tone = [
     "Confirmed",
@@ -173,15 +174,22 @@ export function BookingCard({
       <div className="visit-main">
         <div className="visit-title">
           <h3>{service?.name ?? "Home care visit"}</h3>
-          <Badge status={booking.status} />
+          <Badge
+            status={booking.status}
+            label={bookingDisplayLabel(booking)}
+          />
         </div>
         <p>
-          {providerName ??
-            (booking.provider_id
-              ? "Care professional assigned — view visit for details"
-              : booking.status === "Cancelled"
-                ? "This visit has been cancelled"
-                : "Your care team will arrange a provider")}
+          {isOverdueRequest(booking)
+            ? "No reply yet. Your care team is finding a professional."
+            : booking.status === "Requested" && booking.provider_id
+              ? `Waiting for ${providerName ?? "the professional"} to respond`
+              : (providerName ??
+                (booking.provider_id
+                  ? "Care professional assigned. View the visit for details."
+                  : booking.status === "Cancelled"
+                    ? "This visit has been cancelled"
+                    : "Your care team is finding a professional"))}
         </p>
         <div className="visit-meta">
           <span>

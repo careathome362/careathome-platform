@@ -1,27 +1,39 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { PageHeading, Panel, Empty, BookingCard } from "@/components/care-ui";
-import type { Booking, Service } from "../types";
+import { ProviderRequestCard } from "@/components/provider-request-card";
+import { bookingStatusLabel, isOverdueRequest } from "@/modules/bookings/status";
+import type { Booking, ProviderRequest, Service } from "../types";
 import type { SectionProps } from "./types";
 
 export async function BookingsSection({ account, query }: SectionProps) {
   const { client, profile } = account;
   const patient = profile.role === "patient";
+  const provider = profile.role === "provider";
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";
 
-  const [b, s, p] = await Promise.all([
+  const [b, s, p, open] = await Promise.all([
     client
       .from("bookings")
       .select("*")
       .order("starts_at", { ascending: false }),
     client.from("services").select("*"),
     client.from("provider_profiles").select("id,public_name"),
+    provider
+      ? client.rpc("provider_requests", {})
+      : Promise.resolve({ data: [] }),
   ]);
+  const requests = (open.data ?? []) as ProviderRequest[];
   const all = (b.data ?? []) as Booking[];
-  const bookings = all.filter(
-    (b) => !query.status || b.status === query.status,
-  );
+  // Unanswered requests belong with the care team's queue, not under Pending.
+  const matches = (x: Booking, status: string) =>
+    status === "Pending Assignment"
+      ? x.status === status || isOverdueRequest(x)
+      : status === "Requested"
+        ? x.status === status && !isOverdueRequest(x)
+        : x.status === status;
+  const bookings = all.filter((x) => !query.status || matches(x, query.status));
   return (
     <>
       <PageHeading
@@ -59,13 +71,30 @@ export async function BookingsSection({ account, query }: SectionProps) {
               (s ? "?status=" + encodeURIComponent(s) : "")
             }
           >
-            {s || "All visits"}{" "}
+            {s ? bookingStatusLabel(s) : "All visits"}{" "}
             <small>
-              ({s ? all.filter((b) => b.status === s).length : all.length})
+              ({s ? all.filter((x) => matches(x, s)).length : all.length})
             </small>
           </Link>
         ))}
       </div>
+      {requests.length > 0 && (
+        <Panel
+          title="Requests for you"
+          description="Accept or decline before the respond-by time."
+        >
+          <div className="request-list">
+            {requests.map((request) => (
+              <ProviderRequestCard
+                key={request.id}
+                request={request}
+                timezone={tz}
+                back="/dashboard/bookings"
+              />
+            ))}
+          </div>
+        </Panel>
+      )}
       <Panel>
         {b.error ? (
           <p className="notice error">

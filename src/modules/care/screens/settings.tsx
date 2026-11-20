@@ -82,6 +82,35 @@ export async function SettingsSection({ account }: SectionProps) {
                   />
                 </label>
               </div>
+              <div className="form-row">
+                <label>
+                  Response window, hours
+                  <input
+                    name="p_window"
+                    type="number"
+                    min={1}
+                    max={72}
+                    defaultValue={config?.decision_window_hours ?? 24}
+                    required
+                  />
+                </label>
+                <label>
+                  Response lead time, hours
+                  <input
+                    name="p_lead"
+                    type="number"
+                    min={1}
+                    max={48}
+                    defaultValue={config?.decision_lead_hours ?? 12}
+                    required
+                  />
+                </label>
+              </div>
+              <small>
+                Professionals answer within the response window, and no later
+                than the lead time before the visit. Patients book at least the
+                lead time plus one hour ahead.
+              </small>
               <label className="check-label">
                 <input
                   name="p_expiry"

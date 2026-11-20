@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { bookingStatusLabel } from "../../src/modules/bookings/status";
+import {
+  bookingDisplayLabel,
+  bookingStatusLabel,
+  isOverdueRequest,
+  startsInFuture,
+} from "../../src/modules/bookings/status";
 import { bookingStatusGuidance } from "../../src/modules/bookings/validation";
 
 describe("booking status names on screen", () => {
@@ -24,5 +29,29 @@ describe("booking status names on screen", () => {
     expect(bookingStatusGuidance("Reassignment Required")).toBe(
       "Your previous professional can no longer attend. Your care team is finding a replacement; the new professional must accept before the visit is confirmed.",
     );
+  });
+});
+
+describe("overdue requests", () => {
+  const now = Date.parse("2026-11-20T10:00:00Z");
+  const open = { status: "Requested", provider_id: "p1", accepted_at: null, respond_by: "2026-11-20T12:00:00Z" };
+  it("is overdue only for an unaccepted request past its deadline", () => {
+    expect(isOverdueRequest(open, now)).toBe(false);
+    expect(isOverdueRequest({ ...open, respond_by: "2026-11-20T09:59:00Z" }, now)).toBe(true);
+    expect(isOverdueRequest({ ...open, respond_by: "2026-11-20T09:59:00Z", accepted_at: "2026-11-20T09:00:00Z" }, now)).toBe(false);
+    expect(isOverdueRequest({ ...open, status: "Confirmed", respond_by: null }, now)).toBe(false);
+  });
+  it("labels an unanswered request as No reply", () => {
+    expect(bookingDisplayLabel({ ...open, respond_by: "2026-11-20T09:59:00Z" }, now)).toBe("No reply");
+    expect(bookingDisplayLabel(open, now)).toBe("Pending");
+    expect(bookingDisplayLabel({ ...open, provider_id: null, respond_by: null }, now)).toBe("Pending review");
+  });
+});
+
+describe("future visits", () => {
+  it("is true only for a start time after now", () => {
+    const now = Date.parse("2026-11-20T10:00:00Z");
+    expect(startsInFuture("2026-11-20T10:01:00Z", now)).toBe(true);
+    expect(startsInFuture("2026-11-20T09:59:00Z", now)).toBe(false);
   });
 });

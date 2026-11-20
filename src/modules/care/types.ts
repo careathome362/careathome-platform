@@ -103,4 +103,6 @@ export type Settings = {
   cancellation_cutoff_hours: number;
   enforce_credential_expiry: boolean;
   require_admin_mfa: boolean;
+  decision_window_hours: number;
+  decision_lead_hours: number;
 };
