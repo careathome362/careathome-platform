@@ -169,13 +169,18 @@ try {
       }),
     );
   }
+  // Without a chosen professional, a request goes straight to the care team's queue.
   async function queued(at = start, service = svc, zone = area) {
-    const id = await booking(at, service, zone);
-    ok(await admin.client.rpc("queue_booking", { p_booking: id }));
-    return id;
+    return booking(at, service, zone);
   }
   const b1 = await queued(),
     b2 = await queued();
+  assert.equal(
+    ok(await patient.client.from("bookings").select("status").eq("id", b1).single())
+      .status,
+    "Pending Assignment",
+  );
+  pass("request without a professional waits in the care team queue");
   denied(
     await patient.client.rpc("assign_booking", {
       p_booking: b1,
@@ -192,17 +197,31 @@ try {
     }),
     "pending provider assignment denied",
   );
-  const race = await Promise.all(
-    [b1, b2].map((id) =>
-      admin.client.rpc("assign_booking", {
+  for (const id of [b1, b2])
+    ok(
+      await admin.client.rpc("assign_booking", {
         p_booking: id,
         p_provider: provider.id,
-        p_reason: "Concurrent assignment test",
+        p_reason: "Overlapping offer test",
       }),
+    );
+  assert.equal(
+    ok(await patient.client.from("bookings").select("status").eq("id", b1).single())
+      .status,
+    "Requested",
+  );
+  pass("an offer waits for the professional's decision");
+  denied(
+    await patient.client.rpc("accept_booking", { p_booking: b1 }),
+    "patient cannot accept for the professional",
+  );
+  const race = await Promise.all(
+    [b1, b2].map((id) =>
+      provider.client.rpc("accept_booking", { p_booking: id }),
     ),
   );
   assert.equal(race.filter((r) => !r.error).length, 1);
-  pass("concurrent assignment permits exactly one conflicting visit");
+  pass("concurrent acceptance permits exactly one conflicting visit");
   const assigned = race[0].error ? b2 : b1,
     waiting = assigned === b1 ? b2 : b1;
   denied(
@@ -251,6 +270,58 @@ try {
     }),
     "profession mismatch rejected",
   );
+  const declinedVisit = await queued(start + 6 * 86400000);
+  ok(
+    await admin.client.rpc("assign_booking", {
+      p_booking: declinedVisit,
+      p_provider: provider.id,
+      p_reason: "Decline test offer",
+    }),
+  );
+  ok(
+    await provider.client.rpc("decline_booking", {
+      p_booking: declinedVisit,
+      p_reason: "Outside my area",
+    }),
+  );
+  assert.equal(
+    ok(
+      await patient.client
+        .from("bookings")
+        .select("status,provider_id")
+        .eq("id", declinedVisit)
+        .single(),
+    ).status,
+    "Pending Assignment",
+  );
+  pass("a declined offer returns to the care team queue");
+  denied(
+    await admin.client.rpc("assign_booking", {
+      p_booking: declinedVisit,
+      p_provider: provider.id,
+      p_reason: "Re-offer after decline",
+    }),
+    "a professional who declined is not offered the visit again",
+  );
+  const lapsed = await queued(start + 7 * 86400000);
+  ok(
+    await admin.client.rpc("assign_booking", {
+      p_booking: lapsed,
+      p_provider: provider.id,
+      p_reason: "Expiry test offer",
+    }),
+  );
+  await owner.query(
+    "update public.bookings set respond_by=now()-interval '1 minute' where id=$1",
+    [lapsed],
+  );
+  assert.ok(ok(await admin.client.rpc("expire_overdue_requests")) >= 1);
+  assert.equal(
+    ok(await patient.client.from("bookings").select("status").eq("id", lapsed).single())
+      .status,
+    "Pending Assignment",
+  );
+  pass("an unanswered offer expires to the care team queue");
   const offStart = start + 4 * 86400000;
   ok(
     await provider.client.rpc("manage_time_off", {
@@ -611,13 +682,8 @@ try {
     "Resolved",
   );
   pass("support response and resolution persisted");
-  ok(
-    await admin.client.rpc("assign_booking", {
-      p_booking: waiting,
-      p_provider: provider.id,
-      p_reason: "Reusing released window",
-    }),
-  );
+  // The released window lets the professional accept the request still waiting for them.
+  ok(await provider.client.rpc("accept_booking", { p_booking: waiting }));
   ok(
     await admin.client.rpc("verify_provider", {
       p_provider: provider.id,

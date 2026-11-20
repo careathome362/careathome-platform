@@ -107,7 +107,6 @@ try {
       }),
     );
     if (i === 4) continue;
-    await ok(await admin.client.rpc("queue_booking", { p_booking: id }));
     await ok(
       await admin.client.rpc("assign_booking", {
         p_booking: id,
@@ -115,6 +114,7 @@ try {
         p_reason: "Synthetic care visit coordination",
       }),
     );
+    await ok(await provider.client.rpc("accept_booking", { p_booking: id }));
     if (i < 3) {
       const past = new Date(now - (7 - i * 2) * 86400000);
       const end = new Date(past.getTime() + 3600000);

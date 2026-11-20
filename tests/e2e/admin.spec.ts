@@ -6,7 +6,7 @@ import { Pool, type PoolClient, type QueryResult } from "pg";
 import { withDatabaseIdentity } from "../../src/lib/database/transaction";
 import { applicationDatabaseConfig } from "../../src/lib/database/config";
 
-test("administrator reviews a persisted patient request", async ({ page }) => {
+test("administrator sees a persisted request in the offer queue", async ({ page }) => {
   process.loadEnvFile(".env.neon");
   const url = new URL(process.env.DATABASE_MIGRATION_URL!);
   if (
@@ -69,11 +69,11 @@ test("administrator reviews a persisted patient request", async ({ page }) => {
   await finishSyntheticSignIn(page);
   await expect(page.getByText("CARE OPERATIONS")).toBeVisible();
   await page.goto("/dashboard/bookings/" + booking);
-  const card = page;
-  await card.getByRole("button", { name: "Move to assignment queue" }).click();
-  await expect(page.getByRole("status")).toContainText("Changes saved");
   await expect(
-    page.getByText("Pending Assignment", { exact: true }).first(),
+    page.getByText("Finding a professional", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Offer to a professional" }),
   ).toBeVisible();
   const verificationPool = new Pool(applicationDatabaseConfig(process.env));
   try {

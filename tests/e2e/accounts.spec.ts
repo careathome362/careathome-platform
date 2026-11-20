@@ -38,6 +38,8 @@ test("patient registers, requests, saves profile, cancels and signs out", async 
     .getByLabel("Date and time")
     .fill(new Date(Date.now() + 96 * 3600000).toISOString().slice(0, 16));
   await page.getByRole("button", { name: "Continue", exact: true }).click();
+  // Leave the choice to the care team, then review.
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   // A service can become unavailable between selection and submission.
   const selectedService = page.locator('input[name="service"]:checked');
   const realService = await selectedService.inputValue();
@@ -56,10 +58,11 @@ test("patient registers, requests, saves profile, cancels and signs out", async 
     input.value = value;
   }, realService);
   await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("button", { name: "Send visit request" }).click();
   await expect(page.getByRole("status")).toContainText("Request saved");
   await expect(
-    page.getByText("Requested", { exact: true }).first(),
+    page.getByText("Finding a professional", { exact: true }).first(),
   ).toBeVisible();
   const visitUrl = page.url();
   await page.goto("/dashboard/profile");

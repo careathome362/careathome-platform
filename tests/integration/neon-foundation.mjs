@@ -172,7 +172,6 @@ try {
     ),
   );
   check("other patients cannot see or cancel the booking");
-  await query(admin, "select public.queue_booking($1)", [booking]);
   await assert.rejects(
     query(admin, "select public.assign_booking($1,$2,'Synthetic assignment')", [
       booking,
@@ -210,15 +209,15 @@ try {
     "select public.assign_booking($1,$2,'Synthetic verified assignment')",
     [booking, provider.id],
   );
+  await query(provider, "select public.accept_booking($1)", [booking]);
   check(
-    "verified provider with service, area and availability can be assigned",
+    "verified provider with service, area and availability can be offered the visit and accept it",
   );
   const collision = await query(
     bob,
     "select public.request_booking($1,$2,'Another synthetic address','Lahore',$3) as id",
     [service, start.toISOString(), randomUUID()],
   );
-  await query(admin, "select public.queue_booking($1)", [collision.rows[0].id]);
   await assert.rejects(
     query(
       admin,
