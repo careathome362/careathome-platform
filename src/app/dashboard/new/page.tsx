@@ -21,7 +21,7 @@ export default async function NewBooking({
     client.from("patient_profiles").select("*").eq("id", profile.id).single(),
     client
       .from("settings")
-      .select("timezone,cancellation_cutoff_hours")
+      .select("timezone,cancellation_cutoff_hours,decision_lead_hours")
       .single(),
   ]);
   if (s.error || patient.error || config.error || !config.data)
@@ -47,16 +47,18 @@ export default async function NewBooking({
           preferred={p.provider}
           timezone={config.data.timezone}
           cancellationHours={config.data.cancellation_cutoff_hours}
+          minimumNoticeHours={Number(config.data.decision_lead_hours) + 1}
         />
         <aside className="surface">
           <p className="eyebrow">WHAT HAPPENS NEXT</p>
-          <h2>You choose. We coordinate.</h2>
+          <h2>You choose. They confirm.</h2>
           <p className="muted text-sm mt-4">
-            Your care team reviews your request, checks professional credentials
-            and availability, and confirms your visit.
+            Your chosen professional accepts or declines. If they can&apos;t,
+            your care team helps you find someone else.
           </p>
           <p className="notice">
-            A requested time is a preference until your visit is confirmed.
+            Book at least {Number(config.data.decision_lead_hours) + 1} hours
+            ahead. A visit is confirmed only once a professional accepts it.
           </p>
           <p className="muted text-xs">
             Need something urgent? This service is not for emergencies. Contact
