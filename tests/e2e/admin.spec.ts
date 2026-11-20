@@ -3,18 +3,15 @@ import { test, expect } from "@playwright/test";
 test.use({ trace: "off" });
 import { randomUUID } from "node:crypto";
 import { Pool, type PoolClient, type QueryResult } from "pg";
+// @ts-expect-error Operational script is intentionally executable JavaScript.
+import { assertApprovedTarget } from "../../scripts/neon-approved-target.mjs";
 import { withDatabaseIdentity } from "../../src/lib/database/transaction";
 import { applicationDatabaseConfig } from "../../src/lib/database/config";
 
 test("administrator sees a persisted request in the offer queue", async ({ page }) => {
   process.loadEnvFile(".env.neon");
   const url = new URL(process.env.DATABASE_MIGRATION_URL!);
-  if (
-    url.hostname !==
-      "ep-long-sunset-b3s9l8hr.c-4.ap-southeast-1.aws.neon.tech" ||
-    url.pathname !== "/careathome"
-  )
-    throw new Error("Unexpected synthetic test target");
+  assertApprovedTarget(url);
   url.search = "";
   const pool = new Pool({
     connectionString: url.toString(),

@@ -6,6 +6,7 @@
   "branchId": "br-nameless-glitter-b395hmhx",
   "region": "aws-ap-southeast-1",
   "database": "careathome",
+  "approvedHosts": ["ep-long-sunset-b3s9l8hr.c-4.ap-southeast-1.aws.neon.tech"],
   "applicationRole": "careathome_app",
   "credentialBucket": "credentials",
   "credentialBucketAccess": "private"

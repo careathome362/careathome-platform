@@ -2,15 +2,12 @@ import { expect, type Page, type Locator } from "@playwright/test";
 import { createDecipheriv, createHmac } from "node:crypto";
 import { loadEnvFile } from "node:process";
 import { Pool } from "pg";
+// @ts-expect-error Operational script is intentionally executable JavaScript.
+import { assertApprovedTarget } from "../../scripts/neon-approved-target.mjs";
 export function otpTestPool() {
   loadEnvFile(".env.neon");
   const url = new URL(process.env.DATABASE_MIGRATION_URL!);
-  if (
-    url.hostname !==
-      "ep-long-sunset-b3s9l8hr.c-4.ap-southeast-1.aws.neon.tech" ||
-    url.pathname !== "/careathome"
-  )
-    throw new Error("Unexpected test database");
+  assertApprovedTarget(url);
   url.search = "";
   return new Pool({
     connectionString: url.toString(),

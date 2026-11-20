@@ -7,14 +7,11 @@ import { withDatabaseIdentity } from "../../src/lib/database/transaction.ts";
 import { createDataClient } from "../../src/lib/database/data-client.ts";
 import { createHttpExecutor } from "../../src/lib/database/http.ts";
 import { privateStorage } from "../../src/lib/database/storage.ts";
+import { assertApprovedTarget } from "../../scripts/neon-approved-target.mjs";
 const url = new URL(
   process.env.DATABASE_MIGRATION_URL ?? "postgresql://invalid",
 );
-if (
-  url.hostname !== "ep-long-sunset-b3s9l8hr.c-4.ap-southeast-1.aws.neon.tech" ||
-  url.pathname !== "/careathome"
-)
-  throw new Error("Synthetic fixture target refused");
+assertApprovedTarget(url);
 url.search = "";
 export const owner = new Pool({
   connectionString: url.toString(),

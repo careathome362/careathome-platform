@@ -2,14 +2,11 @@
 import { Pool } from "pg";
 import { createDecipheriv } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { assertApprovedTarget } from "./neon-approved-target.mjs";
 const url = new URL(
   process.env.DATABASE_MIGRATION_URL ?? "postgresql://invalid",
 );
-if (
-  url.hostname !== "ep-long-sunset-b3s9l8hr.c-4.ap-southeast-1.aws.neon.tech" ||
-  url.pathname !== "/careathome"
-)
-  throw new Error("Unexpected development inbox target");
+assertApprovedTarget(url);
 url.search = "";
 const pool = new Pool({
   connectionString: url.toString(),
