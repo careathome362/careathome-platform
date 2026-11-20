@@ -1,6 +1,6 @@
 # Booking decision workflow (professional accepts or declines)
 
-Status: draft for owner approval · 20 November 2026 · Week 6 target
+Status: approved by the owner · 20 November 2026 · Week 6 target
 
 ## Why
 
@@ -99,7 +99,8 @@ or reminders breaking.
   `settings.decision_lead_hours` (default 12, 1 – 48).
 - Respond-by rule: `least(now() + window, starts_at − lead)`. It must be at least
   one hour from now, otherwise the request or offer is refused with a clear
-  message. With defaults, visits need booking at least 13 hours ahead.
+  message. With defaults, visits need booking at least 13 hours ahead; the owner
+  confirmed this minimum notice. Administrators can shorten the lead time.
 
 ### Database actions (security definer, explicit grants, history row per change)
 
@@ -178,8 +179,7 @@ or reminders breaking.
 ## Builder's calls (marked as such)
 
 - Respond-by minimum of one hour.
-- Default notice: with a 24-hour window and 12-hour lead, visits must be booked at
-  least 13 hours ahead (administrators can shorten the lead time in Settings).
+
 - Decline reasons: "Not available at this time", "Outside my area", "Service not
   suitable", "Other" (note required for Other).
 - Patient name shown before acceptance: first name and last initial.
