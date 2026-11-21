@@ -156,6 +156,23 @@ export function ActionForm({
     </form>
   );
 }
+/** Opens a short warning first, so a destructive action always takes a second, deliberate click. */
+export function ConfirmAction({
+  summary,
+  warning,
+  ...form
+}: {
+  summary: string;
+  warning: string;
+} & Parameters<typeof ActionForm>[0]) {
+  return (
+    <details className="confirm-action">
+      <summary>{summary}</summary>
+      <p className="muted text-xs mt-2">{warning}</p>
+      <ActionForm {...form} />
+    </details>
+  );
+}
 export function BookingCard({
   booking,
   service,

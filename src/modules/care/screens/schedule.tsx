@@ -1,4 +1,10 @@
-import { PageHeading, Panel, ActionForm, Empty } from "@/components/care-ui";
+import {
+  ConfirmAction,
+  PageHeading,
+  Panel,
+  ActionForm,
+  Empty,
+} from "@/components/care-ui";
 import { dateTime, localInput } from "@/lib/format";
 import type { SectionProps } from "./types";
 
@@ -97,7 +103,9 @@ export async function ScheduleSection({ account }: SectionProps) {
                       </ActionForm>
                     </details>
                   </div>
-                  <ActionForm
+                  <ConfirmAction
+                    summary="Remove…"
+                    warning="Patients will no longer be able to book this time."
                     op="availability"
                     fields={{
                       p_id: x.id,
@@ -105,8 +113,8 @@ export async function ScheduleSection({ account }: SectionProps) {
                       p_end: x.ends_at,
                       p_delete: "true",
                     }}
-                    label="Remove"
-                    variant="ghost"
+                    label="Yes, remove this window"
+                    variant="outline"
                   />
                 </div>
               ))
@@ -154,7 +162,9 @@ export async function ScheduleSection({ account }: SectionProps) {
                       Until {dateTime(x.ends_at, tz)} · {x.reason}
                     </p>
                   </div>
-                  <ActionForm
+                  <ConfirmAction
+                    summary="Remove…"
+                    warning="This time becomes bookable again where it falls inside your availability."
                     op="timeoff"
                     fields={{
                       p_id: x.id,
@@ -163,8 +173,8 @@ export async function ScheduleSection({ account }: SectionProps) {
                       p_reason: x.reason ?? "",
                       p_delete: "true",
                     }}
-                    label="Remove"
-                    variant="ghost"
+                    label="Yes, remove time off"
+                    variant="outline"
                   />
                 </div>
               ))

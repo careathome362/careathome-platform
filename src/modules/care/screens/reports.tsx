@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import {
+  ConfirmAction,
   PageHeading,
   Panel,
   Empty,
@@ -87,10 +88,12 @@ export async function ReportsSection({ account, query }: SectionProps) {
                             access events
                           </p>
                           {!x.revoked_at && (
-                            <ActionForm
+                            <ConfirmAction
+                              summary="Revoke access…"
+                              warning="Anyone using this link loses access straight away. This cannot be undone."
                               op="revoke"
                               fields={{ p_share: x.id }}
-                              label="Revoke access"
+                              label="Yes, revoke access"
                               variant="outline"
                             />
                           )}

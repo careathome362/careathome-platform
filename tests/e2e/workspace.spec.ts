@@ -49,7 +49,8 @@ test("patient report review, PDF export, bearer sharing and revocation", async (
   await expect(
     shared.getByText("DEMO / TEMPLATE SUMMARY.", { exact: false }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Revoke access" }).last().click();
+  await page.getByText("Revoke access…", { exact: true }).last().click();
+  await page.getByRole("button", { name: "Yes, revoke access" }).last().click();
   await expect(page.getByRole("status")).toContainText("Changes saved");
   await expect(page.getByText("Revoked", { exact: true }).last()).toBeVisible();
   await shared.reload();
