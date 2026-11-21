@@ -1,5 +1,12 @@
 # Test evidence
 
+## SRS gap closure — November 21 (local only)
+
+- `tests/db/verification.test.ts` (PGlite): resubmission decision with a required note and notification; return to Pending by saving the profile or uploading a document; no search or booking while resubmission is required; reject allowed and direct verify refused afterwards; minimum-experience search filter.
+- Unit tests: verification next-step messages and the verification action schema. Full run: 132 tests passed. Typecheck, zero-warning lint and optimized build passed.
+- Browser look (local production build, no database): help page, privacy page, footer links and the sign-up privacy checkbox render as intended.
+- Not run: Neon migration 020 and Playwright suites (`accounts.spec.ts` now ticks the privacy checkbox; `workspace.spec.ts` confirms report revocation).
+
 ## Booking decisions — November 20 (local only)
 
 - New database suite on PGlite 0.5.15 (`tests/db`, run by `npm test`) applies migrations 000–019 and checks: requests with a chosen professional and respond-by deadline; care-team requests going straight to the queue; eligibility and minimum-notice refusals; idempotent retries; the older five-argument call; the "Confirmed needs acceptance" rule; backfill and access for existing visits; accept, decline and their refusals; overlapping accepts (only one wins); professionals seeing open requests only through the safe function; cancelled requests disappearing; offers needing acceptance; no re-offer to a decliner; re-offering unanswered requests; late offers refused; patient re-choice; reschedule keeping or releasing the professional; expiry; suspension releasing open requests; settings compatibility; all notification titles.

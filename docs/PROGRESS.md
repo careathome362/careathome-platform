@@ -1,5 +1,17 @@
 # Current progress
 
+## SRS v1.0 gap closure — November 21 (branch, not deployed)
+
+Branch `feat/srs-gap-closure` (on top of `feat/booking-decisions`) closes four partial requirements and the safety/privacy notices:
+
+- FR-011 / FR-013: administrators can mark an application **Resubmission Required** with a note; the professional sees what to do next for every status and returns to review by saving the profile or uploading a document (migration 020). Such professionals stay out of search and booking.
+- FR-017: professional search gains a minimum-experience filter (any, 2+, 5+, 10+ years).
+- FR-053: public help page with common questions and how to reach the care team; linked from the footer and Help & support.
+- FR-054: removing availability, removing time off and revoking a shared report now need a second, deliberate click with a warning.
+- NFR-006 – NFR-008 and NFR-019: a safety notice (booking platform, not a medical or emergency service; Rescue 1122) on search, booking and help; a privacy notice page; sign-up requires confirming the privacy notice.
+
+Verified locally: 7 new database checks on PGlite, unit tests (132 in total), typecheck, zero-warning lint, optimized build, and a browser look at the help, privacy and sign-up pages on a local production build. Not yet run: migrations 019–020 on Neon and the Playwright suites (sign-up and report-revocation steps were updated). Remaining SRS v1.0 work: care courses (FR-029 – FR-033), patient–professional messaging (FR-034, FR-035, FR-038), complaints and moderation (FR-041, FR-042, FR-049, NFR-010), optional earnings (FR-055), and the NFR measurement, compatibility, retention and requirement-to-test documents.
+
 ## Booking decisions: professionals accept or decline — November 20 (branch, not deployed)
 
 Branch `feat/booking-decisions` (on top of the administrator-limit branch) implements SRS v1.0 FR-020 – FR-024, FR-036, FR-037 and BR-003. Design: [docs/design/2026-11-20-booking-decision.md](design/2026-11-20-booking-decision.md); plan: [docs/design/2026-11-20-booking-decision-plan.md](design/2026-11-20-booking-decision-plan.md).
