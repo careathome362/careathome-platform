@@ -17,6 +17,7 @@ alter table public.care_courses enable row level security;
 grant select on public.care_courses to authenticated;
 
 alter table public.bookings add column course_id uuid references public.care_courses(id);
+alter table public.notifications add column course_id uuid references public.care_courses(id);
 create index bookings_course on public.bookings(course_id) where course_id is not null;
 
 -- Weekly schedule in the service timezone: the first start, then each following listed weekday at
@@ -43,6 +44,26 @@ end; $$;
 
 revoke all on function public.course_schedule(timestamptz,integer[],integer) from public;
 grant execute on function public.course_schedule(timestamptz,integer[],integer) to authenticated;
+
+-- One notification per person per course change (never one per visit).
+create function private.notify_course(p_course uuid,p_user uuid,p_title text,p_action text) returns void
+language plpgsql security definer set search_path='' as $$
+declare nid uuid;
+begin
+ if p_user is null then return; end if;
+ insert into public.notifications(user_id,course_id,title,body,event_key)
+ values(p_user,p_course,p_title,'Open your workspace for the latest care course information.',
+  'course:'||p_course||':'||p_action||':'||p_user||':'||gen_random_uuid())
+ on conflict(event_key) do nothing returning id into nid;
+ if nid is not null then insert into private.email_outbox(notification_id) values(nid); end if;
+end; $$;
+
+create function private.course_request_title(p_visits integer,p_deadline timestamptz) returns text
+language sql stable security definer set search_path='' as $$
+ select 'New care course request: '||p_visits||' visits, respond by '||
+  to_char(p_deadline at time zone (select timezone from public.settings where id),'Dy DD Mon, HH12:MI AM');
+$$;
+revoke all on function private.notify_course(uuid,uuid,text,text),private.course_request_title(integer,timestamptz) from public;
 
 -- The dates on which a professional cannot take this service in this area.
 create function public.course_conflicts(p_provider uuid,p_service uuid,p_area text,p_starts timestamptz[]) returns timestamptz[]
@@ -102,6 +123,12 @@ begin
   insert into public.booking_history(booking_id,new_status,new_provider,actor,reason)
   values(visit,initial,p_provider,auth.uid(),case when p_provider is null then 'Course: patient asked the care team to choose' else 'Course: patient chose a professional' end);
  end loop;
+ if p_provider is null then
+  perform private.notify_course(course,auth.uid(),'Care course request received: your care team will find a professional','requested');
+ else
+  perform private.notify_course(course,p_provider,private.course_request_title(p_visits,deadline),'requested');
+  perform private.notify_course(course,auth.uid(),'Care course request sent to '||(select public_name from public.provider_profiles where id=p_provider),'requested');
+ end if;
  return course;
 end; $$;
 
@@ -179,6 +206,8 @@ begin
   insert into public.booking_history(booking_id,old_status,new_status,old_provider,new_provider,actor,reason)
   values(v.id,v.status,'Confirmed',v.provider_id,v.provider_id,auth.uid(),'Course: professional accepted');
  end loop;
+ perform private.notify_course(p_course,(select patient_id from public.care_courses where id=p_course),'Your care course is confirmed','accepted');
+ perform private.notify_course(p_course,auth.uid(),'Care course confirmed','accepted');
  perform private.audit('course_accepted',p_course);
 end; $$;
 
@@ -198,13 +227,15 @@ begin
   insert into public.booking_history(booking_id,old_status,new_status,old_provider,new_provider,actor,reason)
   values(v.id,v.status,'Pending Assignment',v.provider_id,null,auth.uid(),'Course: declined: '||trim(p_reason));
  end loop;
+ perform private.notify_course(p_course,(select patient_id from public.care_courses where id=p_course),
+  coalesce((select public_name from public.provider_profiles where id=auth.uid()),'Your professional')||' couldn''t take this care course','declined');
  perform private.audit('course_declined',p_course);
 end; $$;
 
 -- Shared by the administrator's offer and the patient's choice: every queue visit goes to one professional.
 create function private.hand_course_to(p_course uuid,p_provider uuid,p_reason text,p_unavailable text) returns void
 language plpgsql security definer set search_path='' as $$
-declare v public.bookings; buffer integer; deadline timestamptz;
+declare v public.bookings; buffer integer; deadline timestamptz; handed integer:=0;
 begin
  perform 1 from public.provider_profiles where id=p_provider for update;
  if exists(select 1 from public.booking_declines d join public.bookings b on b.id=d.booking_id where b.course_id=p_course and d.provider_id=p_provider) then
@@ -221,7 +252,11 @@ begin
   update public.bookings set provider_id=p_provider,status='Requested',respond_by=deadline,accepted_at=null where id=v.id;
   insert into public.booking_history(booking_id,old_status,new_status,old_provider,new_provider,actor,reason)
   values(v.id,v.status,'Requested',v.provider_id,p_provider,auth.uid(),p_reason);
+  handed:=handed+1;
  end loop;
+ perform private.notify_course(p_course,p_provider,private.course_request_title(handed,deadline),'offered');
+ perform private.notify_course(p_course,(select patient_id from public.care_courses where id=p_course),
+  'Care course request sent to '||(select public_name from public.provider_profiles where id=p_provider),'offered');
 end; $$;
 
 create function public.offer_course(p_course uuid,p_provider uuid,p_reason text) returns void language plpgsql security definer set search_path='' as $$
@@ -245,7 +280,7 @@ end; $$;
 
 -- Cancels the course's future visits; patients keep any visit already inside the cancellation cutoff.
 create function public.cancel_course(p_course uuid,p_reason text) returns integer language plpgsql security definer set search_path='' as $$
-declare v public.bookings; n integer:=0; admin boolean:=private.has_role('admin'); cutoff integer;
+declare v public.bookings; n integer:=0; admin boolean:=private.has_role('admin'); cutoff integer; pros uuid[]:='{}'; pro uuid;
 begin
  if not (admin or (private.has_role('patient') and exists(select 1 from public.care_courses where id=p_course and patient_id=auth.uid()))) then
   raise exception 'Not permitted';
@@ -258,8 +293,13 @@ begin
   update public.bookings set status='Cancelled' where id=v.id;
   insert into public.booking_history(booking_id,old_status,new_status,old_provider,new_provider,actor,reason)
   values(v.id,v.status,'Cancelled',v.provider_id,v.provider_id,auth.uid(),'Course: cancelled: '||trim(p_reason));
+  if v.provider_id is not null and not v.provider_id=any(pros) then pros:=pros||v.provider_id; end if;
   n:=n+1;
  end loop;
+ if n>0 then
+  perform private.notify_course(p_course,(select patient_id from public.care_courses where id=p_course),'Care course cancelled','cancelled');
+  foreach pro in array pros loop perform private.notify_course(p_course,pro,'Care course cancelled','cancelled'); end loop;
+ end if;
  perform private.audit('course_cancelled',p_course);
  return n;
 end; $$;
@@ -273,3 +313,102 @@ grant execute on function public.accept_booking(uuid),public.decline_booking(uui
  public.choose_provider(uuid,uuid),public.reschedule_booking(uuid,timestamptz,text),public.accept_course(uuid),
  public.decline_course(uuid,text),public.offer_course(uuid,uuid,text),public.choose_course_provider(uuid,uuid),
  public.cancel_course(uuid,text) to authenticated;
+
+-- Course actions notify once per person themselves, so per-visit notifications skip them.
+create or replace function private.booking_event() returns trigger language plpgsql security definer set search_path='' as $$
+declare b public.bookings; tz text; patient_title text; provider_title text; previous_title text;
+ new_name text; old_name text;
+begin
+ if new.reason like 'Course:%' then return new; end if;
+ select * into b from public.bookings where id=new.booking_id;
+ select timezone into tz from public.settings where id;
+ select public_name into new_name from public.provider_profiles where id=new.new_provider;
+ select public_name into old_name from public.provider_profiles where id=new.old_provider;
+ if new.new_status='Requested' and new.new_provider is not null
+  and (new.old_status is distinct from 'Requested' or new.old_provider is distinct from new.new_provider) then
+  provider_title:='New visit request: respond by '||to_char(b.respond_by at time zone tz,'Dy DD Mon, HH12:MI AM');
+  patient_title:='Request sent to '||coalesce(new_name,'your professional');
+ elsif new.old_status='Requested' and new.new_status='Confirmed' then
+  patient_title:='Your visit is confirmed';
+  provider_title:='Visit confirmed';
+ elsif new.reason like 'Declined:%' then
+  patient_title:=coalesce(old_name,'Your professional')||' couldn''t take this visit';
+ elsif new.reason='No reply by deadline' then
+  patient_title:='No reply yet: your care team is finding a professional';
+  previous_title:='A visit request expired without a reply';
+ else
+  patient_title:='Visit update: '||private.status_label(new.new_status,new.new_provider is not null);
+  provider_title:=patient_title;
+  previous_title:='Your visit assignment changed';
+ end if;
+ perform private.notify(b.patient_id,new.booking_id,patient_title,'history:'||new.id||':patient');
+ if provider_title is not null then
+  perform private.notify(new.new_provider,new.booking_id,provider_title,'history:'||new.id||':provider');
+ end if;
+ if previous_title is not null and new.old_provider is distinct from new.new_provider then
+  perform private.notify(new.old_provider,new.booking_id,previous_title,'history:'||new.id||':previous');
+ end if;
+ return new;
+end; $$;
+
+create or replace function public.expire_overdue_requests() returns integer language plpgsql security definer set search_path='' as $$
+declare b public.bookings; n integer:=0; courses uuid[]:='{}'; previous uuid[]:='{}'; i integer;
+begin
+ if not private.admin_allowed() then raise exception 'Not permitted'; end if;
+ for b in select * from public.bookings where status='Requested' and accepted_at is null and respond_by<now() order by course_id,starts_at for update loop
+  update public.bookings set status='Pending Assignment',provider_id=null,respond_by=null where id=b.id;
+  insert into public.booking_history(booking_id,old_status,new_status,old_provider,new_provider,actor,reason)
+  values(b.id,b.status,'Pending Assignment',b.provider_id,null,auth.uid(),
+   case when b.course_id is null then 'No reply by deadline' else 'Course: no reply by deadline' end);
+  if b.course_id is not null and not b.course_id=any(courses) then
+   courses:=courses||b.course_id;
+   previous:=previous||b.provider_id;
+  end if;
+  n:=n+1;
+ end loop;
+ for i in 1..coalesce(cardinality(courses),0) loop
+  perform private.notify_course(courses[i],(select patient_id from public.care_courses where id=courses[i]),
+   'No reply yet: your care team is finding a professional for your care course','expired');
+  perform private.notify_course(courses[i],previous[i],'A care course request expired without a reply','expired');
+ end loop;
+ return n;
+end; $$;
+
+create or replace function private.release_provider(p_provider uuid,p_reason text) returns void language plpgsql security definer set search_path='' as $$
+declare b public.bookings; courses uuid[]:='{}'; c uuid;
+begin
+ for b in select * from public.bookings where provider_id=p_provider and status='Confirmed' and ends_at>now() for update loop
+  update public.bookings set status='Reassignment Required' where id=b.id;
+  insert into public.booking_history(booking_id,old_status,new_status,old_provider,new_provider,actor,reason)
+  values(b.id,b.status,'Reassignment Required',p_provider,p_provider,auth.uid(),
+   case when b.course_id is null then p_reason else 'Course: '||p_reason end);
+  if b.course_id is not null and not b.course_id=any(courses) then courses:=courses||b.course_id; end if;
+ end loop;
+ for b in select * from public.bookings where provider_id=p_provider and status='Requested' and accepted_at is null for update loop
+  update public.bookings set status='Pending Assignment',provider_id=null,respond_by=null where id=b.id;
+  insert into public.booking_history(booking_id,old_status,new_status,old_provider,new_provider,actor,reason)
+  values(b.id,b.status,'Pending Assignment',p_provider,null,auth.uid(),
+   case when b.course_id is null then p_reason else 'Course: '||p_reason end);
+  if b.course_id is not null and not b.course_id=any(courses) then courses:=courses||b.course_id; end if;
+ end loop;
+ foreach c in array courses loop
+  perform private.notify_course(c,(select patient_id from public.care_courses where id=c),'Your care course needs a new professional','released');
+ end loop;
+end; $$;
+
+drop function public.provider_requests(uuid);
+create function public.provider_requests(p_booking uuid default null)
+returns table(id uuid,service_name text,duration_minutes integer,price_minor integer,currency text,starts_at timestamptz,
+ ends_at timestamptz,area text,patient_label text,respond_by timestamptz,course_id uuid)
+language sql stable security definer set search_path='' as $$
+ select b.id,s.name,s.duration_minutes,b.price_minor,b.currency,b.starts_at,b.ends_at,b.area,
+  split_part(trim(p.name),' ',1)||case when split_part(trim(p.name),' ',2)<>''
+   then ' '||upper(left(split_part(trim(p.name),' ',2),1))||'.' else '' end,
+  b.respond_by,b.course_id
+ from public.bookings b join public.services s on s.id=b.service_id join public.profiles p on p.id=b.patient_id
+ where private.has_role('provider') and b.provider_id=auth.uid() and b.status='Requested' and b.accepted_at is null
+ and b.respond_by>now() and (p_booking is null or b.id=p_booking)
+ order by b.respond_by,b.starts_at;
+$$;
+revoke all on function public.provider_requests(uuid) from public;
+grant execute on function public.provider_requests(uuid) to authenticated;
