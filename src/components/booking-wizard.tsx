@@ -2,8 +2,12 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ShieldCheck, Star } from "lucide-react";
 import { requestBooking } from "@/modules/bookings/actions";
+import { requestCourse } from "@/modules/courses/actions";
+import { weekdayLabel } from "@/modules/courses/display";
 import {
   availableProfessionals,
+  courseProfessionals,
+  coursePreview,
   type AvailableProfessional,
 } from "@/modules/bookings/available";
 import { visitInstant, visitTimeError } from "@/modules/bookings/validation";
@@ -31,7 +35,21 @@ export function BookingWizard({
   cancellationHours: number;
   minimumNoticeHours: number;
 }) {
-  const [result, action, pending] = useActionState(requestBooking, {});
+  const [single, singleAction, singlePending] = useActionState(
+    requestBooking,
+    {},
+  );
+  const [course, courseAction, coursePending] = useActionState(
+    requestCourse,
+    {},
+  );
+  const [mode, setMode] = useState<"single" | "course">("single");
+  const [visits, setVisits] = useState(4);
+  const [weekdays, setWeekdays] = useState<number[]>([]);
+  const [courseDates, setCourseDates] = useState<string[]>([]);
+  const result = mode === "course" ? course : single;
+  const action = mode === "course" ? courseAction : singleAction;
+  const pending = singlePending || coursePending;
   const [timeError, setTimeError] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const errorSummary = useRef<HTMLDivElement>(null);
@@ -70,6 +88,54 @@ export function BookingWizard({
         setChosen("");
       });
   }
+  /** ISO weekday (1 = Monday) of a datetime-local value, read as a calendar date. */
+  function startWeekday(value: string): number {
+    const day = new Date(value + ":00Z");
+    if (Number.isNaN(day.getTime())) return 0;
+    return day.getUTCDay() === 0 ? 7 : day.getUTCDay();
+  }
+  function toggleWeekday(day: number) {
+    setWeekdays((current) =>
+      current.includes(day)
+        ? current.filter((d) => d !== day)
+        : current.length >= 3
+          ? current
+          : [...current, day].sort((a, b) => a - b),
+    );
+  }
+  /** Works out the course dates, then finds professionals free on all of them. */
+  async function loadCourse(): Promise<string | null> {
+    setProfessionals(null);
+    const preview = await coursePreview({ start, weekdays, visits });
+    if (preview.error || preview.dates.length === 0)
+      return preview.error ?? "Check the course schedule.";
+    setCourseDates(preview.dates);
+    courseProfessionals({ service, area: location.area, dates: preview.dates })
+      .then((list) => {
+        setProfessionals(list);
+        setChosen((current) =>
+          list.some((p) => p.id === current)
+            ? current
+            : preferred && list.some((p) => p.id === preferred)
+              ? preferred
+              : "",
+        );
+      })
+      .catch(() => {
+        setProfessionals([]);
+        setChosen("");
+      });
+    return null;
+  }
+  const visitDate = (iso: string) =>
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: timezone,
+      weekday: "short",
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(iso));
   function noticeError(value: string): string | null {
     const instant = visitInstant(value, timezone);
     return instant &&
@@ -153,6 +219,38 @@ export function BookingWizard({
                 </div>
               </label>
             ))}
+            <fieldset className="stack mt-4">
+              <legend className="text-xs font-semibold mb-2">
+                How many visits?
+              </legend>
+              <label className="choice-card">
+                <input
+                  type="radio"
+                  name="booking_mode"
+                  checked={mode === "single"}
+                  onChange={() => setMode("single")}
+                />
+                <div>
+                  <strong>Single visit</strong>
+                  <p>One home visit at a time that suits you.</p>
+                </div>
+              </label>
+              <label className="choice-card">
+                <input
+                  type="radio"
+                  name="booking_mode"
+                  checked={mode === "course"}
+                  onChange={() => setMode("course")}
+                />
+                <div>
+                  <strong>Care course</strong>
+                  <p>
+                    2 to 12 visits on a weekly schedule with the same
+                    professional, accepted together.
+                  </p>
+                </div>
+              </label>
+            </fieldset>
           </div>
           <div hidden={step !== 2}>
             <div className="form-stack">
@@ -170,6 +268,9 @@ export function BookingWizard({
                   onChange={(e) => {
                     setStart(e.target.value);
                     setTimeError(null);
+                    const day = startWeekday(e.target.value);
+                    if (mode === "course" && day && weekdays.length === 0)
+                      setWeekdays([day]);
                   }}
                   required={step === 2}
                 />
@@ -182,6 +283,55 @@ export function BookingWizard({
                 >
                   {timeError}
                 </p>
+              )}
+              {mode === "course" && (
+                <fieldset className="form-stack">
+                  <legend className="text-xs font-semibold">
+                    Course schedule
+                  </legend>
+                  <label>
+                    Number of visits
+                    <select
+                      name="visits"
+                      value={visits}
+                      onChange={(e) => setVisits(Number(e.target.value))}
+                    >
+                      {Array.from({ length: 11 }, (_, i) => i + 2).map((n) => (
+                        <option key={n} value={n}>
+                          {n} visits
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <div
+                    className="weekday-picker"
+                    role="group"
+                    aria-label="Repeat on, up to 3 days"
+                  >
+                    <span className="text-xs">Repeat on (up to 3 days)</span>
+                    {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
+                      (label, i) => (
+                        <label key={label} className="check-label">
+                          <input
+                            type="checkbox"
+                            name="weekdays"
+                            value={i + 1}
+                            checked={weekdays.includes(i + 1)}
+                            disabled={
+                              !weekdays.includes(i + 1) && weekdays.length >= 3
+                            }
+                            onChange={() => toggleWeekday(i + 1)}
+                          />
+                          {label}
+                        </label>
+                      ),
+                    )}
+                  </div>
+                  <small>
+                    Visits repeat each chosen day at the same time, starting
+                    from the date above.
+                  </small>
+                </fieldset>
               )}
               <label htmlFor="visit-area">
                 Service area
@@ -271,8 +421,9 @@ export function BookingWizard({
               ))}
               {professionals?.length === 0 && (
                 <p className="muted" role="status">
-                  No one is free at that time. You can still send the request
-                  and the care team will help.
+                  {mode === "course"
+                    ? "No one is free on every date. You can still send the request and the care team will help."
+                    : "No one is free at that time. You can still send the request and the care team will help."}
                 </p>
               )}
             </fieldset>
@@ -293,13 +444,28 @@ export function BookingWizard({
                     </small>
                   </dd>
                 </div>
-                <div>
-                  <dt>Requested time</dt>
-                  <dd>
-                    {start.replace("T", " · ")}
-                    <small className="block">{timezone}</small>
-                  </dd>
-                </div>
+                {mode === "course" ? (
+                  <div>
+                    <dt>Course schedule</dt>
+                    <dd>
+                      {courseDates.length} visits · {weekdayLabel(weekdays)}
+                      <ul className="course-dates">
+                        {courseDates.map((iso) => (
+                          <li key={iso}>{visitDate(iso)}</li>
+                        ))}
+                      </ul>
+                      <small className="block">{timezone}</small>
+                    </dd>
+                  </div>
+                ) : (
+                  <div>
+                    <dt>Requested time</dt>
+                    <dd>
+                      {start.replace("T", " · ")}
+                      <small className="block">{timezone}</small>
+                    </dd>
+                  </div>
+                )}
                 <div>
                   <dt>Visit location</dt>
                   <dd>
@@ -313,8 +479,13 @@ export function BookingWizard({
                   <dd>{chosenName ?? "Your care team will choose"}</dd>
                 </div>
                 <div>
-                  <dt>Visit price</dt>
-                  <dd>{item && money(item.price_minor, item.currency)}</dd>
+                  <dt>{mode === "course" ? "Course price" : "Visit price"}</dt>
+                  <dd>
+                    {item &&
+                      (mode === "course"
+                        ? `${money(item.price_minor * courseDates.length, item.currency)} · ${money(item.price_minor, item.currency)} per visit`
+                        : money(item.price_minor, item.currency))}
+                  </dd>
                 </div>
               </dl>
               <p className="muted mt-4">
@@ -323,9 +494,13 @@ export function BookingWizard({
               </p>
               <p className="notice">
                 <ShieldCheck size={16} className="inline mr-2" />
-                {chosenName
-                  ? `${chosenName} will accept or decline your request, and you'll be notified either way.`
-                  : "Your care team will offer this visit to a professional, who must accept it before it is confirmed."}{" "}
+                {mode === "course"
+                  ? chosenName
+                    ? `${chosenName} will accept or decline the whole course, and you'll be notified either way.`
+                    : "Your care team will offer the whole course to a professional, who must accept it before any visit is confirmed."
+                  : chosenName
+                    ? `${chosenName} will accept or decline your request, and you'll be notified either way.`
+                    : "Your care team will offer this visit to a professional, who must accept it before it is confirmed."}{" "}
                 No real payment is collected.
               </p>
             </div>
@@ -346,7 +521,7 @@ export function BookingWizard({
                 type="button"
                 className="primary-link"
                 disabled={!item}
-                onClick={(e) => {
+                onClick={async (e) => {
                   const form = e.currentTarget.form;
                   if (
                     step === 2 &&
@@ -366,7 +541,13 @@ export function BookingWizard({
                         ?.focus();
                       return;
                     }
-                    loadProfessionals();
+                    if (mode === "course") {
+                      const courseError = await loadCourse();
+                      if (courseError) {
+                        setTimeError(courseError);
+                        return;
+                      }
+                    } else loadProfessionals();
                   }
                   goTo(step + 1);
                 }}
@@ -374,7 +555,11 @@ export function BookingWizard({
                 Continue <ArrowRight size={16} />
               </button>
             ) : (
-              <SubmitButton>Send visit request</SubmitButton>
+              <SubmitButton>
+                {mode === "course"
+                  ? "Send course request"
+                  : "Send visit request"}
+              </SubmitButton>
             )}
           </div>
         </fieldset>

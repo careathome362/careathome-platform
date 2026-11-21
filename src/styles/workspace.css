@@ -800,3 +800,16 @@ details[open] > summary {
   display: grid;
   gap: 14px;
 }
+
+/* Care course schedule in the booking form. */
+.weekday-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+.course-dates {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+}
