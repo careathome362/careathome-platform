@@ -30,6 +30,7 @@ export type Booking = {
   created_at: string;
   respond_by: string | null;
   accepted_at: string | null;
+  course_id: string | null;
 };
 /** An open request as the chosen professional sees it before accepting (no street address). */
 export type ProviderRequest = {
@@ -43,6 +44,25 @@ export type ProviderRequest = {
   area: string;
   patient_label: string;
   respond_by: string;
+  course_id: string | null;
+};
+/** One row of course_overview: a care course's derived progress (SRS FR-030, FR-032). */
+export type CourseOverview = {
+  id: string;
+  service_name: string;
+  provider_id: string | null;
+  provider_name: string | null;
+  planned: number;
+  completed: number;
+  remaining: number;
+  cancelled: number;
+  status: "Pending" | "Not Started" | "In Progress" | "Completed" | "Cancelled";
+  needs_new_professional: number;
+  next_visit: string | null;
+  total_price_minor: number;
+  currency: string | null;
+  weekdays: number[];
+  first_start: string;
 };
 export type Provider = {
   id: string;

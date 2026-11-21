@@ -1,0 +1,24 @@
+const names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/** ISO weekdays (1 = Monday … 7 = Sunday) as "Mon & Thu" or "Mon, Wed & Fri". */
+export function weekdayLabel(days: number[]): string {
+  const labels = [...new Set(days)]
+    .filter((d) => d >= 1 && d <= 7)
+    .sort((a, b) => a - b)
+    .map((d) => names[d - 1]);
+  if (labels.length <= 1) return labels.join("");
+  return labels.slice(0, -1).join(", ") + " & " + labels[labels.length - 1];
+}
+
+export function progressPercent(completed: number, planned: number): number {
+  return planned > 0 ? Math.round((completed / planned) * 100) : 0;
+}
+
+export function courseStatusTone(
+  status: string,
+): "success" | "amber" | "danger" | "neutral" {
+  if (status === "Completed" || status === "In Progress") return "success";
+  if (status === "Pending" || status === "Not Started") return "amber";
+  if (status === "Cancelled") return "danger";
+  return "neutral";
+}
