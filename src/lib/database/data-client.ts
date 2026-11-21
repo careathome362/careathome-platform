@@ -214,6 +214,13 @@ class ReadQuery implements PromiseLike<Result<QueryResultRow[]>> {
   }
 }
 
+// Functions that return rows; everything else returns a single value.
+const setReturningFunctions = new Set([
+  "eligible_providers",
+  "discover_providers",
+  "provider_requests",
+]);
+
 export function createDataClient(execute: QueryExecutor) {
   return {
     from(table: string) {
@@ -232,8 +239,7 @@ export function createDataClient(execute: QueryExecutor) {
       try {
         const entries = Object.entries(args);
         const call = `public.${identifier(name)}(${entries.map(([key], i) => `${identifier(key)} => $${i + 1}`).join(",")})`;
-        const setReturning =
-          name === "eligible_providers" || name === "discover_providers";
+        const setReturning = setReturningFunctions.has(name);
         const result = await execute(
           setReturning
             ? "SELECT * FROM " + call

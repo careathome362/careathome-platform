@@ -25,6 +25,13 @@ describe("Neon application query boundary", () => {
     for (const name of ["accept_booking", "decline_booking", "choose_provider", "provider_requests"])
       expect((await client.rpc(name)).error).toBeNull();
   });
+  it("returns every row from set-returning functions", async () => {
+    const rows = [{ id: "a" }, { id: "b" }];
+    const execute = vi.fn().mockResolvedValue({ rows });
+    const result = await createDataClient(execute).rpc("provider_requests", {});
+    expect(execute.mock.calls[0][0]).toBe('SELECT * FROM public."provider_requests"()');
+    expect(result.data).toEqual(rows);
+  });
   it("never invokes an unapproved RPC", async () => {
     const execute = vi.fn();
     expect(
