@@ -412,3 +412,43 @@ language sql stable security definer set search_path='' as $$
 $$;
 revoke all on function public.provider_requests(uuid) from public;
 grant execute on function public.provider_requests(uuid) to authenticated;
+
+-- Who can see a course: its patient, administrators, and a professional who accepted any of its visits.
+create policy care_courses_read on public.care_courses for select to authenticated using(
+ private.active_user() and (patient_id=auth.uid() or private.has_role('admin')
+ or exists(select 1 from public.bookings b where b.course_id=care_courses.id and b.provider_id=auth.uid() and b.accepted_at is not null)));
+
+-- Progress and status are derived from the course's visits every time (FR-030, FR-032, FR-033, BR-006).
+-- Security invoker: each person sees only courses and visits their existing access allows.
+create function public.course_overview(p_course uuid default null)
+returns table(id uuid,service_name text,provider_id uuid,provider_name text,planned integer,completed integer,remaining integer,
+ cancelled integer,status text,needs_new_professional integer,next_visit timestamptz,total_price_minor integer,currency text,
+ weekdays smallint[],first_start timestamptz)
+language sql stable set search_path='' as $$
+ select c.id,s.name,
+  (select b.provider_id from public.bookings b where b.course_id=c.id and b.status<>'Cancelled' and b.provider_id is not null order by b.starts_at desc limit 1),
+  (select p.public_name from public.bookings b join public.provider_profiles p on p.id=b.provider_id
+    where b.course_id=c.id and b.status<>'Cancelled' order by b.starts_at desc limit 1),
+  x.planned,x.completed,x.planned-x.completed,x.cancelled,
+  case when x.planned=0 then 'Cancelled'
+   when x.planned=x.completed then 'Completed'
+   when x.completed=0 and x.waiting>0 then 'Pending'
+   when x.completed=0 then 'Not Started'
+   else 'In Progress' end,
+  x.needs,x.next_visit,x.total,x.currency,c.weekdays,c.first_start
+ from public.care_courses c join public.services s on s.id=c.service_id
+ cross join lateral (
+  select count(*) filter (where b.status<>'Cancelled')::integer as planned,
+   count(*) filter (where b.status='Completed')::integer as completed,
+   count(*) filter (where b.status='Cancelled')::integer as cancelled,
+   count(*) filter (where b.status in ('Requested','Pending Assignment','Reassignment Required'))::integer as waiting,
+   count(*) filter (where b.status in ('Pending Assignment','Reassignment Required'))::integer as needs,
+   min(b.starts_at) filter (where b.status='Confirmed' and b.starts_at>now()) as next_visit,
+   coalesce(sum(b.price_minor) filter (where b.status<>'Cancelled'),0)::integer as total,
+   max(b.currency) as currency
+  from public.bookings b where b.course_id=c.id) x
+ where p_course is null or c.id=p_course
+ order by c.first_start desc;
+$$;
+revoke all on function public.course_overview(uuid) from public;
+grant execute on function public.course_overview(uuid) to authenticated;
