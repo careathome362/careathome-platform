@@ -34,7 +34,12 @@ export const definitions: Record<
   verify: {
     schema: z.object({
       p_provider: uuid,
-      p_status: z.enum(["Verified", "Rejected", "Suspended"]),
+      p_status: z.enum([
+        "Verified",
+        "Rejected",
+        "Suspended",
+        "Resubmission Required",
+      ]),
       p_reason: text(3),
     }),
     rpc: "verify_provider",

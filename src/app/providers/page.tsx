@@ -36,6 +36,7 @@ export default async function Providers({
         )
         .default(""),
       rating: z.enum(["", "3", "4"]).default(""),
+      experience: z.enum(["", "2", "5", "10"]).default(""),
       start: z.string().default(""),
     })
     .safeParse(p);
@@ -56,6 +57,7 @@ export default async function Providers({
             ? Math.round(Number(values.price) * 100)
             : null,
           p_min_rating: values.rating ? Number(values.rating) : null,
+          p_min_experience: values.experience ? Number(values.experience) : null,
           p_start: start?.toISOString() ?? null,
         })
       : { data: null, error: null };
@@ -130,6 +132,15 @@ export default async function Providers({
               <option value="">Any rating</option>
               <option value="4">4 stars and above</option>
               <option value="3">3 stars and above</option>
+            </select>
+          </label>
+          <label>
+            Experience
+            <select name="experience" defaultValue={p.experience ?? ""}>
+              <option value="">Any experience</option>
+              <option value="2">2+ years</option>
+              <option value="5">5+ years</option>
+              <option value="10">10+ years</option>
             </select>
           </label>
           <button className="primary-link">

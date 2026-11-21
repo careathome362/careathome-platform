@@ -27,6 +27,7 @@ export function Badge({ status, label }: { status: string; label?: string }) {
       ? "danger"
       : [
             "Pending",
+            "Resubmission Required",
             "Requested",
             "Pending Assignment",
             "Reassignment Required",

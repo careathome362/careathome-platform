@@ -4,6 +4,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { CredentialUpload } from "@/components/credential-upload";
 import { updateProfile } from "@/modules/bookings/actions";
 import { dateTime } from "@/lib/format";
+import { verificationNextStep } from "@/modules/care/verification";
 import type { SectionProps } from "./types";
 
 export async function ProfileSection({ account }: SectionProps) {
@@ -94,6 +95,17 @@ export async function ProfileSection({ account }: SectionProps) {
         <Panel title="Professional profile">
           <div className="mb-5">
             <Badge status={provider?.verification ?? "Pending"} />
+            <p className="notice">
+              {verificationNextStep(provider?.verification ?? "Pending")}
+            </p>
+            {["Resubmission Required", "Rejected"].includes(
+              provider?.verification ?? "",
+            ) &&
+              h.data?.[0]?.reason && (
+                <p className="notice">
+                  <strong>Note from the care team:</strong> {h.data[0].reason}
+                </p>
+              )}
             <p className="security-note">
               Changes to a verified profile require a new review and move future
               confirmed visits to reassignment.

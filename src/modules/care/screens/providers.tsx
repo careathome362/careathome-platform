@@ -36,7 +36,14 @@ export async function ProvidersSection({ account, query }: SectionProps) {
         description="Check professional details and private credentials before approving care delivery."
       />
       <div className="filter-row">
-        {["", "Pending", "Verified", "Rejected", "Suspended"].map((v) => (
+        {[
+          "",
+          "Pending",
+          "Resubmission Required",
+          "Verified",
+          "Rejected",
+          "Suspended",
+        ].map((v) => (
           <Link
             key={v}
             aria-current={(query.status ?? "") === v}
@@ -102,16 +109,16 @@ export async function ProvidersSection({ account, query }: SectionProps) {
                     <label>
                       Decision
                       <select name="p_status">
-                        {p.verification === "Verified" ? (
-                          <option>Suspended</option>
-                        ) : (
-                          <>
-                            <option>Verified</option>
-                            {p.verification === "Pending" && (
-                              <option>Rejected</option>
-                            )}
-                          </>
-                        )}
+                        {(p.verification === "Verified"
+                          ? ["Suspended"]
+                          : p.verification === "Pending"
+                            ? ["Verified", "Resubmission Required", "Rejected"]
+                            : p.verification === "Resubmission Required"
+                              ? ["Rejected"]
+                              : ["Verified"]
+                        ).map((option) => (
+                          <option key={option}>{option}</option>
+                        ))}
                       </select>
                     </label>
                     <label>
