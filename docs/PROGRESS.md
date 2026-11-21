@@ -1,5 +1,17 @@
 # Current progress
 
+## Care courses — November 21 (branch, not deployed)
+
+Branch `feat/care-courses` (on top of `feat/srs-gap-closure`) implements SRS v1.0 FR-029 – FR-033 and BR-006. Design: [docs/design/2026-11-21-care-courses.md](design/2026-11-21-care-courses.md); plan: [docs/design/2026-11-21-care-courses-plan.md](design/2026-11-21-care-courses-plan.md).
+
+- Patients book a care course upfront: one service, 2 – 12 visits on 1 – 3 weekdays at one time, with a chosen professional (free on every date) or the care team. The professional accepts or declines the whole course once; declined or unanswered courses go to the administrator, whose offer also needs acceptance; patients can choose another professional for the whole course.
+- Each visit stays an ordinary visit (start, complete with a record, reschedule or cancel after acceptance). Progress (planned, completed, remaining, cancelled) and status (Pending, Not Started, In Progress, Completed, Cancelled) are derived from the visits by `course_overview`, so completed can never exceed planned.
+- Migration 021 adds `care_courses`, `bookings.course_id`, `notifications.course_id`, the weekly schedule, candidates and conflicts, course actions and access rules. Single-visit accept/decline/offer/choose refuse course visits (they are now wrappers over the 019 functions). Course-wide changes send one notification per person.
+- Screens: Single visit / Care course in the booking form, a Care courses section, a course page with a progress bar, course request cards, "Visit n of N" on visit pages, course links in notifications. The demo data script adds one accepted 4-visit course.
+- Two booking-branch defects found while planning were fixed on `feat/booking-decisions` and replayed up the stack: the visit page read `booking_declines` through a table the data client did not allow, and `provider_requests` was read as a single value instead of rows.
+
+Verified locally: 33 new database checks on PGlite (schedule, requests, decisions, guards, notifications, progress, access), unit tests (183 in total), typecheck, zero-warning lint and optimized build. Not yet run: migrations 019 – 021 on Neon, the seed and Neon workflow additions, and the Playwright suites (`care-courses.spec.ts`). The final whole-branch review is still owed.
+
 ## SRS v1.0 gap closure — November 21 (branch, not deployed)
 
 Branch `feat/srs-gap-closure` (on top of `feat/booking-decisions`) closes four partial requirements and the safety/privacy notices:

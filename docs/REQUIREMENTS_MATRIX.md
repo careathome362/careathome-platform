@@ -1,5 +1,9 @@
 # Requirements-to-tests matrix
 
+## SRS v1.0 care courses — November 21 (branch, not deployed)
+
+On branch `feat/care-courses`: FR-029 (a course with a defined number of planned visits), FR-030 (planned, completed and remaining shown), FR-031 (progress changes only through the professional completing a visit), FR-032 (derived Not Started / In Progress / Completed, plus Pending and Cancelled), FR-033 (completed cannot exceed planned) and BR-006 (Completed only when every remaining visit is completed). Status: **DB- and unit-tested locally; Neon and browser acceptance pending.**
+
 ## SRS v1.0 gap closure — November 21 (branch, not deployed)
 
 On branch `feat/srs-gap-closure`: FR-011 (Resubmission Required with a decision note), FR-013 (status and next steps shown to the professional), FR-017 (experience filter alongside rating and availability), FR-053 (help and contact page; sign-out already present), FR-054 (confirmation before removing availability, time off or shared report access), NFR-006 – NFR-008 (platform, medical and emergency notices) and NFR-019 (privacy notice and sign-up consent). Status: **DB- and unit-tested locally; Neon and browser acceptance pending.**

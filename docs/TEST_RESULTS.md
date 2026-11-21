@@ -1,5 +1,11 @@
 # Test evidence
 
+## Care courses — November 21 (local only)
+
+- PGlite suites `course-schedule`, `course-requests`, `course-decisions`, `course-notifications`, `course-progress`: weekly dates in Asia/Karachi time including weeks that wrap; weekday, visit-count and 180-day refusals; every date checked before a course is created, with clashing dates listed; idempotent requests; minimum notice; whole-course accept and decline; overlapping courses (the second accept confirms nothing); cancelling one pending visit then accepting the rest; offers needing acceptance and skipping decliners; patient re-choice; whole-course cancellation skipping visits inside the cutoff; single-visit actions refusing course visits; rescheduling only after acceptance; one notification per person for request, accept, decline, offer, cancel, expiry and release; status Pending → Not Started → In Progress → Completed; cancelled visits leaving the plan; completed never above planned; visits needing a new professional; who can see a course.
+- Unit tests: course display helpers, request grouping, course actions, form rules, data-client rows for set-returning functions and the decline table. Full run: 183 tests passed. Typecheck, zero-warning lint and optimized build passed.
+- Not run: Neon migration 021, seed and workflow additions, Playwright `care-courses.spec.ts`.
+
 ## SRS gap closure — November 21 (local only)
 
 - `tests/db/verification.test.ts` (PGlite): resubmission decision with a required note and notification; return to Pending by saving the profile or uploading a document; no search or booking while resubmission is required; reject allowed and direct verify refused afterwards; minimum-experience search filter.
