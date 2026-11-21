@@ -1,6 +1,6 @@
 # Care courses (multi-visit plans booked upfront)
 
-Status: draft for owner approval · 21 November 2026 · Week 6 target
+Status: approved by the owner · 21 November 2026 · Week 6 target
 
 ## Why
 
