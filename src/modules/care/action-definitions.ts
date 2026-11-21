@@ -236,4 +236,29 @@ export const definitions: Record<
     rpc: "choose_provider",
     tab: "bookings",
   },
+  accept_course: {
+    schema: z.object({ p_course: uuid }),
+    rpc: "accept_course",
+    tab: "courses",
+  },
+  decline_course: {
+    schema: z.object({ p_course: uuid, p_reason: text(3) }),
+    rpc: "decline_course",
+    tab: "courses",
+  },
+  offer_course: {
+    schema: z.object({ p_course: uuid, p_provider: uuid, p_reason: text(3) }),
+    rpc: "offer_course",
+    tab: "courses",
+  },
+  choose_course: {
+    schema: z.object({ p_course: uuid, p_provider: uuid }),
+    rpc: "choose_course_provider",
+    tab: "courses",
+  },
+  cancel_course: {
+    schema: z.object({ p_course: uuid, p_reason: text(3) }),
+    rpc: "cancel_course",
+    tab: "courses",
+  },
 };

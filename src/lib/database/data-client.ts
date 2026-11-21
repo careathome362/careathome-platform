@@ -21,6 +21,7 @@ const tables = new Set([
   "bookings",
   "booking_history",
   "booking_declines",
+  "care_courses",
   "audit_log",
   "provider_contacts",
   "provider_services",
@@ -64,6 +65,16 @@ const functions = new Set([
   "decline_booking",
   "choose_provider",
   "provider_requests",
+  "course_schedule",
+  "course_candidates",
+  "course_conflicts",
+  "request_course",
+  "accept_course",
+  "decline_course",
+  "offer_course",
+  "choose_course_provider",
+  "cancel_course",
+  "course_overview",
   "simulate_payment",
   "refund_payment",
   "submit_review",
@@ -219,6 +230,8 @@ const setReturningFunctions = new Set([
   "eligible_providers",
   "discover_providers",
   "provider_requests",
+  "course_overview",
+  "course_candidates",
 ]);
 
 export function createDataClient(execute: QueryExecutor) {

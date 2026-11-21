@@ -17,6 +17,60 @@ const input = z.object({
   area: z.string().trim().min(2).max(100),
 });
 
+/** The dates of a weekly care course, worked out by the database so the preview matches the request. */
+export async function coursePreview(values: {
+  start: string;
+  weekdays: number[];
+  visits: number;
+}): Promise<{ dates: string[]; error?: string }> {
+  const { client, profile } = await requireAccount();
+  if (profile.role !== "patient") return { dates: [] };
+  const { data: settings } = await client
+    .from("settings")
+    .select("timezone")
+    .single();
+  const start = settings ? visitInstant(values.start, settings.timezone) : null;
+  if (!start) return { dates: [], error: "Enter a valid date and time." };
+  const { data, error } = await client.rpc("course_schedule", {
+    p_first_start: start.toISOString(),
+    p_weekdays: values.weekdays,
+    p_visits: values.visits,
+  });
+  if (error) return { dates: [], error: error.message };
+  return { dates: Array.isArray(data) ? data.map(String) : [] };
+}
+
+/** Verified professionals free on every date of a course. */
+export async function courseProfessionals(values: {
+  service: string;
+  area: string;
+  dates: string[];
+}): Promise<AvailableProfessional[]> {
+  const parsed = z
+    .object({
+      service: z.uuid(),
+      area: z.string().trim().min(2).max(100),
+      dates: z.array(z.string()).min(2).max(12),
+    })
+    .safeParse(values);
+  if (!parsed.success) return [];
+  const { client, profile } = await requireAccount();
+  if (profile.role !== "patient") return [];
+  const { data, error } = await client.rpc("course_candidates", {
+    p_service: parsed.data.service,
+    p_area: parsed.data.area,
+    p_starts: parsed.data.dates,
+  });
+  if (error || !Array.isArray(data)) return [];
+  return (data as Array<Record<string, unknown>>).map((row) => ({
+    id: String(row.id),
+    public_name: String(row.public_name),
+    experience_years: Number(row.experience_years),
+    rating: row.rating === null ? null : Number(row.rating),
+    review_count: Number(row.review_count),
+  }));
+}
+
 /** Verified professionals free for this service, time and area; an empty list on any problem. */
 export async function availableProfessionals(values: {
   service: string;

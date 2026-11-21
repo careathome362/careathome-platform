@@ -13,7 +13,7 @@ import { consumeOtp, securityNotice } from "@/modules/accounts/otp";
 import { paymentMode } from "@/modules/payments/safepay";
 function back(form: FormData, fallback: string) {
   const path = String(form.get("return_to") ?? "");
-  return /^\/dashboard\/(bookings\/[a-f0-9-]{36}|[a-z]+)$/.test(path)
+  return /^\/dashboard\/((bookings|courses)\/[a-f0-9-]{36}|[a-z]+)$/.test(path)
     ? path
     : "/dashboard/" + fallback;
 }
@@ -33,7 +33,7 @@ export async function careAction(form: FormData) {
       .filter(Boolean);
     values.p_services = form.getAll("p_services");
   }
-  if (op === "decline") {
+  if (op === "decline" || op === "decline_course") {
     values.p_reason = declineReason(
       String(form.get("reason_choice") ?? ""),
       String(form.get("reason_note") ?? ""),

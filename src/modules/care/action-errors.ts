@@ -19,6 +19,12 @@ export function safeError(raw: string): string {
     "This professional already declined this visit",
     "Reason is required",
     "Booking must be in an assignment queue with a future time and reason",
+    "Choose 1 to 3 weekdays",
+    "Choose 2 to 12 visits",
+    "Start on one of the chosen weekdays",
+    "Choose a course within 180 days",
+    "Use the course actions for this visit",
+    "Reschedule course visits after the professional accepts",
   ];
   return allowed.includes(raw)
     ? raw
