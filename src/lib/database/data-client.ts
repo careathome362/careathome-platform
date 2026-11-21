@@ -20,6 +20,7 @@ const tables = new Set([
   "availability",
   "bookings",
   "booking_history",
+  "booking_declines",
   "audit_log",
   "provider_contacts",
   "provider_services",

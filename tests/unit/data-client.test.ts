@@ -18,6 +18,13 @@ describe("Neon application query boundary", () => {
     expect(() => client.from("profiles").select("id;delete")).toThrow();
     expect(() => client.from("profiles").order("id desc;--")).toThrow();
   });
+  it("exposes booking decision data the visit page reads", async () => {
+    const execute = vi.fn().mockResolvedValue({ rows: [] });
+    const client = createDataClient(execute);
+    expect(() => client.from("booking_declines")).not.toThrow();
+    for (const name of ["accept_booking", "decline_booking", "choose_provider", "provider_requests"])
+      expect((await client.rpc(name)).error).toBeNull();
+  });
   it("never invokes an unapproved RPC", async () => {
     const execute = vi.fn();
     expect(
