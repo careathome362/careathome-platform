@@ -109,3 +109,16 @@ export async function verifiedProvider(
 export function hoursFromNow(h: number): Date {
   return new Date(Date.now() + h * 3600000);
 }
+
+/** A Karachi (UTC+5) wall-clock time on the next given ISO weekday, at least `minDays` ahead. */
+export function karachiOn(isoWeekday: number, hour: number, minDays = 3): Date {
+  const d = new Date(Date.now() + minDays * 86400000);
+  for (let i = 0; i < 8; i++) {
+    const local = new Date(d.getTime() + 5 * 3600000);
+    const dow = local.getUTCDay() === 0 ? 7 : local.getUTCDay();
+    if (dow === isoWeekday)
+      return new Date(`${local.toISOString().slice(0, 10)}T${String(hour).padStart(2, "0")}:00:00+05:00`);
+    d.setTime(d.getTime() + 86400000);
+  }
+  throw new Error("unreachable");
+}
