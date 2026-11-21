@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { verificationNextStep } from "../../src/modules/care/verification";
+import { definitions } from "../../src/modules/care/action-definitions";
 
 describe("verification next steps shown to professionals (FR-013)", () => {
   it("tells a professional what to do for each status", () => {
@@ -24,7 +25,6 @@ describe("verification next steps shown to professionals (FR-013)", () => {
   });
 });
 
-import { definitions } from "../../src/modules/care/action-definitions";
 describe("verification decision action", () => {
   it("accepts the Resubmission Required decision with a note", () => {
     const valid = { p_provider: "3f1c2b4a-5d6e-4f70-8a9b-0c1d2e3f4a5b", p_status: "Resubmission Required", p_reason: "Upload a current certificate" };

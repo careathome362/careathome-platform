@@ -104,6 +104,13 @@ export async function SupportSection({ account, query }: SectionProps) {
           )}
         </div>
         <Panel title="Start a conversation">
+          <p className="muted text-xs mb-4">
+            Quick answers to common questions are on the{" "}
+            <Link className="text-link" href="/help">
+              help page
+            </Link>
+            .
+          </p>
           <ActionForm op="support" label="Send to care team">
             <label>
               Related visit

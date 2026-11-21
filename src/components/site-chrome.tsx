@@ -49,6 +49,11 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         <footer>
           <Brand />
           <p>Thoughtful care. Familiar surroundings.</p>
+          <nav aria-label="Footer" className="text-xs">
+            <Link href="/help">Help and questions</Link>
+            {" · "}
+            <Link href="/privacy">Privacy notice</Link>
+          </nav>
           <small>
             Demonstration · Synthetic data only
             <br />

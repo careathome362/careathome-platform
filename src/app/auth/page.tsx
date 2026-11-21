@@ -122,6 +122,18 @@ export default async function Auth({
               {mode === "register" && <small>At least 12 characters.</small>}
             </label>
           )}
+          {mode === "register" && (
+            <label className="check-label">
+              <input name="privacy_notice" type="checkbox" required />
+              <span>
+                I have read the{" "}
+                <Link href="/privacy" className="text-link" target="_blank">
+                  privacy notice
+                </Link>{" "}
+                and will use made-up details only.
+              </span>
+            </label>
+          )}
           <Button disabled={!configured()}>
             {mode === "register"
               ? "Create account"

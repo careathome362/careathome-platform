@@ -11,6 +11,7 @@ test("patient registers, requests, saves profile, cancels and signs out", async 
   await page
     .getByLabel("Password", { exact: true })
     .fill("SyntheticOnlyPass123!");
+  await page.getByLabel(/privacy notice/).check();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/auth\/email-code$/);
   await finishSyntheticSignIn(page);
@@ -94,6 +95,7 @@ test("provider registers as Pending", async ({ page }) => {
   await page
     .getByLabel("Password", { exact: true })
     .fill("SyntheticOnlyPass123!");
+  await page.getByLabel(/privacy notice/).check();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/auth\/email-code$/);
   await finishSyntheticSignIn(page);

@@ -6,6 +6,7 @@ import { money } from "@/lib/utils";
 import type { Provider } from "@/modules/care/types";
 import { z } from "zod";
 import { visitInstant } from "@/modules/bookings/validation";
+import { SafetyNotice } from "@/components/safety-notice";
 export default async function Providers({
   searchParams,
 }: {
@@ -71,6 +72,7 @@ export default async function Providers({
           serve. Your care team confirms availability before a visit is booked.
         </p>
       </div>
+      <SafetyNotice compact />
       <Panel>
         <form className="search-form">
           <label>

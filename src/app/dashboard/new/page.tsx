@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { requireAccount } from "@/modules/accounts/session";
 import { PageHeading } from "@/components/care-ui";
 import { BookingWizard } from "@/components/booking-wizard";
+import { SafetyNotice } from "@/components/safety-notice";
 import type { Service } from "@/modules/care/types";
 export default async function NewBooking({
   searchParams,
@@ -60,10 +61,7 @@ export default async function NewBooking({
             Book at least {Number(config.data.decision_lead_hours) + 1} hours
             ahead. A visit is confirmed only once a professional accepts it.
           </p>
-          <p className="muted text-xs">
-            Need something urgent? This service is not for emergencies. Contact
-            your local emergency service.
-          </p>
+          <SafetyNotice />
         </aside>
       </div>
     </>
