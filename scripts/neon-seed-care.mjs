@@ -13,6 +13,60 @@ async function ok(result) {
   if (result.error) throw result.error;
   return result.data;
 }
+/** One accepted 4-visit care course with its first visit completed, unless the patient already has a course. */
+async function seedCourse(patient, provider) {
+  const courses = await ok(
+    await patient.client.rpc("course_overview", {}),
+  );
+  if (Array.isArray(courses) && courses.length) return;
+  // A weekday two weeks ahead at 11:00 Karachi time (UTC+5).
+  const day = new Date(Date.now() + 14 * 86400000 + 5 * 3600000);
+  const first = new Date(day.toISOString().slice(0, 10) + "T11:00:00+05:00");
+  const weekday = ((day.getUTCDay() + 6) % 7) + 1;
+  const course = await ok(
+    await patient.client.rpc("request_course", {
+      p_service: svc,
+      p_first_start: first.toISOString(),
+      p_weekdays: [weekday],
+      p_visits: 4,
+      p_address: "12 Garden Lane, synthetic demonstration address",
+      p_area: "Peshawar",
+      p_request_key: randomUUID(),
+      p_provider: provider.id,
+    }),
+  );
+  await ok(await provider.client.rpc("accept_course", { p_course: course }));
+  const visits = await ok(
+    await patient.client
+      .from("bookings")
+      .select("id")
+      .eq("course_id", course)
+      .order("starts_at"),
+  );
+  // Move the first visit to just now so it can be started and completed.
+  const now = Date.now();
+  await owner.query(
+    "update public.bookings set starts_at=$1,ends_at=$2,busy_until=$3 where id=$4",
+    [
+      new Date(now + 5 * 60000).toISOString(),
+      new Date(now + 65 * 60000).toISOString(),
+      new Date(now + 95 * 60000).toISOString(),
+      visits[0].id,
+    ],
+  );
+  await ok(await provider.client.rpc("start_visit", { p_booking: visits[0].id }));
+  await ok(
+    await provider.client.rpc("complete_visit", {
+      p_booking: visits[0].id,
+      p_observations:
+        "First visit of the synthetic care course. Demonstration record.",
+      p_patient_report: "Patient is comfortable with the weekly plan.",
+      p_notes: "Demonstration notes only. No clinical advice is implied.",
+      p_mobility: 10,
+    }),
+  );
+  console.log("Seeded a synthetic 4-visit care course with one visit completed.");
+}
 async function login(role) {
   const data = await auth.api.signInEmail({
     body: {
@@ -33,6 +87,7 @@ try {
     console.log(
       "Demo care data already present; leaving existing visits unchanged.",
     );
+    await seedCourse(patient, provider);
     process.exit(0);
   }
   await ok(
@@ -174,6 +229,7 @@ try {
   console.log(
     "Seeded 5 synthetic visits, 3 completed records, 3 simulated payments, a verified demo professional and a support request.",
   );
+  await seedCourse(patient, provider);
 } finally {
   await close();
 }

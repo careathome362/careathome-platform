@@ -322,6 +322,32 @@ try {
     "Pending Assignment",
   );
   pass("an unanswered offer expires to the care team queue");
+  // A two-visit care course inside the professional's availability window.
+  const courseFirst = start + 10 * 86400000;
+  const courseDay = ((new Date(courseFirst + 5 * 3600000).getUTCDay() + 6) % 7) + 1;
+  const careCourse = ok(
+    await patient.client.rpc("request_course", {
+      p_service: svc,
+      p_first_start: new Date(courseFirst).toISOString(),
+      p_weekdays: [courseDay],
+      p_visits: 2,
+      p_address: "Synthetic integration address",
+      p_area: area,
+      p_request_key: randomUUID(),
+      p_provider: provider.id,
+    }),
+  );
+  denied(
+    await patient.client.rpc("accept_course", { p_course: careCourse }),
+    "patient cannot accept a course for the professional",
+  );
+  ok(await provider.client.rpc("accept_course", { p_course: careCourse }));
+  const progress = ok(
+    await patient.client.rpc("course_overview", { p_course: careCourse }),
+  );
+  assert.equal(progress[0].status, "Not Started");
+  assert.equal(progress[0].planned, 2);
+  pass("a care course is requested and accepted as a whole");
   const offStart = start + 4 * 86400000;
   ok(
     await provider.client.rpc("manage_time_off", {
