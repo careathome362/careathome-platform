@@ -2,7 +2,7 @@ import { bookingStatusGuidance } from "@/modules/bookings/validation";
 import { CheckoutPanel } from "@/modules/payments/panel";
 import { paymentMode } from "@/modules/payments/safepay";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAccount } from "@/modules/accounts/session";
 import {
@@ -51,7 +51,10 @@ export default async function Visit({
       client.rpc("provider_requests", { p_booking: id }),
       client.from("settings").select("timezone").single(),
     ]);
-    const request = (open as ProviderRequest[] | null)?.[0];
+    const request = (Array.isArray(open) ? open : [])[0] as
+      ProviderRequest | undefined;
+    // Course visits are decided as a whole on the course page.
+    if (request?.course_id) redirect("/dashboard/courses/" + request.course_id);
     return (
       <>
         <Link href="/dashboard/bookings" className="text-link mb-5">
@@ -91,6 +94,16 @@ export default async function Visit({
     );
   }
   const b = data as Booking;
+  const siblings = b.course_id
+    ? ((
+        await client
+          .from("bookings")
+          .select("id")
+          .eq("course_id", b.course_id)
+          .order("starts_at")
+      ).data ?? [])
+    : [];
+  const position = siblings.findIndex((x) => x.id === b.id) + 1;
   const overdue = isOverdueRequest(b);
   const choosing =
     startsInFuture(b.starts_at) &&
@@ -100,46 +113,46 @@ export default async function Visit({
     profile.role === "admin" || (profile.role === "patient" && choosing);
   const [s, p, h, c, r, a, pay, review, eligible, declines, names] =
     await Promise.all([
-    client.from("services").select("*").eq("id", b.service_id).single(),
-    b.provider_id
-      ? client
-          .from("provider_profiles")
-          .select("*")
-          .eq("id", b.provider_id)
-          .single()
-      : Promise.resolve({ data: null }),
-    client
-      .from("booking_history")
-      .select("*")
-      .eq("booking_id", id)
-      .order("created_at"),
-    client.from("settings").select("*").single(),
-    client
-      .from("session_records")
-      .select("*")
-      .eq("booking_id", id)
-      .maybeSingle(),
-    client.from("record_amendments").select("*").order("created_at"),
-    client.from("payments").select("*").eq("booking_id", id).maybeSingle(),
-    client.from("reviews").select("id").eq("booking_id", id).maybeSingle(),
-    wantsCandidates
-      ? client.rpc("discover_providers", {
-          p_area: b.area,
-          p_service: b.service_id,
-          p_start: b.starts_at,
-        })
-      : Promise.resolve({ data: [] }),
-    profile.role === "provider"
-      ? Promise.resolve({ data: [] })
-      : client
-          .from("booking_declines")
-          .select("provider_id,reason,created_at")
-          .eq("booking_id", id)
-          .order("created_at"),
-    profile.role === "admin"
-      ? client.from("provider_profiles").select("id,public_name")
-      : Promise.resolve({ data: [] }),
-  ]);
+      client.from("services").select("*").eq("id", b.service_id).single(),
+      b.provider_id
+        ? client
+            .from("provider_profiles")
+            .select("*")
+            .eq("id", b.provider_id)
+            .single()
+        : Promise.resolve({ data: null }),
+      client
+        .from("booking_history")
+        .select("*")
+        .eq("booking_id", id)
+        .order("created_at"),
+      client.from("settings").select("*").single(),
+      client
+        .from("session_records")
+        .select("*")
+        .eq("booking_id", id)
+        .maybeSingle(),
+      client.from("record_amendments").select("*").order("created_at"),
+      client.from("payments").select("*").eq("booking_id", id).maybeSingle(),
+      client.from("reviews").select("id").eq("booking_id", id).maybeSingle(),
+      wantsCandidates
+        ? client.rpc("discover_providers", {
+            p_area: b.area,
+            p_service: b.service_id,
+            p_start: b.starts_at,
+          })
+        : Promise.resolve({ data: [] }),
+      profile.role === "provider"
+        ? Promise.resolve({ data: [] })
+        : client
+            .from("booking_declines")
+            .select("provider_id,reason,created_at")
+            .eq("booking_id", id)
+            .order("created_at"),
+      profile.role === "admin"
+        ? client.from("provider_profiles").select("id,public_name")
+        : Promise.resolve({ data: [] }),
+    ]);
   const declined = (declines.data ?? []) as {
     provider_id: string;
     reason: string;
@@ -176,6 +189,17 @@ export default async function Visit({
           ? "No reply yet. Your care team is finding a professional, and you can choose someone else below."
           : bookingStatusGuidance(b.status)}
       </p>
+      {b.course_id && (
+        <p className="notice">
+          Visit {position} of {siblings.length} · Part of a care course.{" "}
+          <Link
+            className="text-link"
+            href={"/dashboard/courses/" + b.course_id}
+          >
+            Open the course
+          </Link>
+        </p>
+      )}
       {q.message && (
         <p className="notice" role="status">
           {q.message}
@@ -287,19 +311,25 @@ export default async function Visit({
           </Panel>
         </div>
         <div className="stack">
-          {patient && b.status === "Requested" && b.provider_id && !overdue && (
-            <Panel
-              title={"Waiting for " + (p.data?.public_name ?? "your professional")}
-            >
-              <p className="muted text-xs">
-                They can accept or decline until{" "}
-                {b.respond_by ? dateTime(b.respond_by, tz) : "shortly"}. If they
-                can&apos;t take it, your care team will help you find someone
-                else.
-              </p>
-            </Panel>
-          )}
-          {patient && choosing && (
+          {patient &&
+            !b.course_id &&
+            b.status === "Requested" &&
+            b.provider_id &&
+            !overdue && (
+              <Panel
+                title={
+                  "Waiting for " + (p.data?.public_name ?? "your professional")
+                }
+              >
+                <p className="muted text-xs">
+                  They can accept or decline until{" "}
+                  {b.respond_by ? dateTime(b.respond_by, tz) : "shortly"}. If
+                  they can&apos;t take it, your care team will help you find
+                  someone else.
+                </p>
+              </Panel>
+            )}
+          {patient && choosing && !b.course_id && (
             <Panel title="Choose another professional">
               {candidates.length ? (
                 <ActionForm
@@ -330,21 +360,25 @@ export default async function Visit({
               )}
             </Panel>
           )}
-          {admin && b.status === "Requested" && !b.provider_id && (
-            <Panel title="Review this request">
-              <p className="muted text-xs mb-5">
-                Check the location and requested service, then move the visit to
-                the assignment queue.
-              </p>
-              <ActionForm
-                op="queue"
-                fields={{ p_booking: id }}
-                back={back}
-                label="Move to assignment queue"
-              />
-            </Panel>
-          )}
           {admin &&
+            !b.course_id &&
+            b.status === "Requested" &&
+            !b.provider_id && (
+              <Panel title="Review this request">
+                <p className="muted text-xs mb-5">
+                  Check the location and requested service, then move the visit
+                  to the assignment queue.
+                </p>
+                <ActionForm
+                  op="queue"
+                  fields={{ p_booking: id }}
+                  back={back}
+                  label="Move to assignment queue"
+                />
+              </Panel>
+            )}
+          {admin &&
+            !b.course_id &&
             (["Pending Assignment", "Reassignment Required"].includes(
               b.status,
             ) ||

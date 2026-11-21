@@ -39,6 +39,14 @@ export async function NotificationsSection({ account }: SectionProps) {
                     View visit <ArrowUpRight size={14} />
                   </Link>
                 )}
+                {n.course_id && (
+                  <Link
+                    href={"/dashboard/courses/" + n.course_id}
+                    className="text-link mt-3"
+                  >
+                    View care course <ArrowUpRight size={14} />
+                  </Link>
+                )}
               </div>
               {!n.read_at && (
                 <ActionForm

@@ -5,6 +5,29 @@ import { money } from "@/lib/utils";
 import { declineReasons } from "@/modules/bookings/decline";
 import type { ProviderRequest } from "@/modules/care/types";
 
+/** The agreed decline reasons plus an optional note (required for Other). */
+export function DeclineReasonFields() {
+  return (
+    <>
+      <label>
+        Reason
+        <select name="reason_choice" required defaultValue="">
+          <option value="" disabled>
+            Choose a reason
+          </option>
+          {declineReasons.map((reason) => (
+            <option key={reason}>{reason}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Note for the care team (required for Other)
+        <input name="reason_note" maxLength={400} />
+      </label>
+    </>
+  );
+}
+
 /** An open request as the chosen professional sees it: enough to decide, without the street address. */
 export function ProviderRequestCard({
   request,
@@ -59,21 +82,7 @@ export function ProviderRequestCard({
             label="Decline request"
             variant="outline"
           >
-            <label>
-              Reason
-              <select name="reason_choice" required defaultValue="">
-                <option value="" disabled>
-                  Choose a reason
-                </option>
-                {declineReasons.map((reason) => (
-                  <option key={reason}>{reason}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Note for the care team (required for Other)
-              <input name="reason_note" maxLength={400} />
-            </label>
+            <DeclineReasonFields />
           </ActionForm>
         </details>
       </div>

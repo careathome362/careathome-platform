@@ -20,6 +20,7 @@ import {
   X,
   LogOut,
   ChevronRight,
+  Repeat,
   HeartHandshake,
 } from "lucide-react";
 import { Brand } from "./site-chrome";
@@ -38,6 +39,12 @@ const links = [
     path: "bookings",
     label: "Visits & bookings",
     icon: CalendarDays,
+    roles: ["patient", "provider", "admin"],
+  },
+  {
+    path: "courses",
+    label: "Care courses",
+    icon: Repeat,
     roles: ["patient", "provider", "admin"],
   },
   {

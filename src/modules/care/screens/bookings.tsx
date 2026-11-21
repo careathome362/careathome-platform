@@ -2,7 +2,12 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { PageHeading, Panel, Empty, BookingCard } from "@/components/care-ui";
 import { ProviderRequestCard } from "@/components/provider-request-card";
-import { bookingStatusLabel, isOverdueRequest } from "@/modules/bookings/status";
+import { CourseRequestCard } from "@/components/course-request-card";
+import { splitRequests } from "@/modules/courses/display";
+import {
+  bookingStatusLabel,
+  isOverdueRequest,
+} from "@/modules/bookings/status";
 import type { Booking, ProviderRequest, Service } from "../types";
 import type { SectionProps } from "./types";
 
@@ -24,7 +29,10 @@ export async function BookingsSection({ account, query }: SectionProps) {
       ? client.rpc("provider_requests", {})
       : Promise.resolve({ data: [] }),
   ]);
-  const requests = (open.data ?? []) as ProviderRequest[];
+  const requests = (
+    Array.isArray(open.data) ? open.data : []
+  ) as ProviderRequest[];
+  const { singles, courses } = splitRequests(requests);
   const all = (b.data ?? []) as Booking[];
   // Unanswered requests belong with the care team's queue, not under Pending.
   const matches = (x: Booking, status: string) =>
@@ -84,7 +92,16 @@ export async function BookingsSection({ account, query }: SectionProps) {
           description="Accept or decline before the respond-by time."
         >
           <div className="request-list">
-            {requests.map((request) => (
+            {courses.map((group) => (
+              <CourseRequestCard
+                key={group.courseId}
+                courseId={group.courseId}
+                requests={group.requests}
+                timezone={tz}
+                back="/dashboard/bookings"
+              />
+            ))}
+            {singles.map((request) => (
               <ProviderRequestCard
                 key={request.id}
                 request={request}

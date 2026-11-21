@@ -21,3 +21,22 @@ describe("care course display", () => {
     expect(courseStatusTone("Something else")).toBe("neutral");
   });
 });
+
+import { splitRequests } from "../../src/modules/courses/display";
+describe("grouping a professional's open requests", () => {
+  const base = { service_name: "Home nursing visit", duration_minutes: 60, price_minor: 350000, currency: "PKR", ends_at: "", area: "Peshawar", patient_label: "Ayesha K.", respond_by: "" };
+  it("keeps single visits apart and gathers course visits by course", () => {
+    const requests = [
+      { ...base, id: "s1", starts_at: "2026-12-01T05:00:00Z", course_id: null },
+      { ...base, id: "c1", starts_at: "2026-12-02T05:00:00Z", course_id: "k1" },
+      { ...base, id: "c2", starts_at: "2026-12-09T05:00:00Z", course_id: "k1" },
+      { ...base, id: "d1", starts_at: "2026-12-03T05:00:00Z", course_id: "k2" },
+    ];
+    const { singles, courses } = splitRequests(requests);
+    expect(singles.map((r) => r.id)).toEqual(["s1"]);
+    expect(courses.map((c) => [c.courseId, c.requests.map((r) => r.id)])).toEqual([
+      ["k1", ["c1", "c2"]],
+      ["k2", ["d1"]],
+    ]);
+  });
+});

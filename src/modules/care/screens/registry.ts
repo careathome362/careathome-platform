@@ -12,6 +12,7 @@ import { ProvidersSection } from "./providers";
 import { UsersSection } from "./users";
 import { ServicesSection } from "./services";
 import { AuditSection } from "./audit";
+import { CoursesSection } from "./courses";
 import type { ReactNode } from "react";
 import type { SectionProps } from "./types";
 // Navigation visibility is supplementary; database RLS remains authoritative.
@@ -25,6 +26,10 @@ export const dashboardSections: Record<
   bookings: {
     roles: ["patient", "provider", "admin"],
     render: BookingsSection,
+  },
+  courses: {
+    roles: ["patient", "provider", "admin"],
+    render: CoursesSection,
   },
   records: { roles: ["patient", "provider"], render: RecordsSection },
   reports: { roles: ["patient", "provider"], render: ReportsSection },

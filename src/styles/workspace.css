@@ -813,3 +813,29 @@ details[open] > summary {
   padding-left: 18px;
   list-style: disc;
 }
+
+/* Care course progress. */
+.course-progress {
+  display: grid;
+  gap: 8px;
+}
+.progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+.progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+.course-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.course-link:hover h3 {
+  text-decoration: underline;
+}

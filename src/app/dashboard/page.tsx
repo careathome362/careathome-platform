@@ -14,6 +14,8 @@ import {
 import { requireAccount } from "@/modules/accounts/session";
 import { PageHeading, Panel, Empty, BookingCard } from "@/components/care-ui";
 import { ProviderRequestCard } from "@/components/provider-request-card";
+import { CourseRequestCard } from "@/components/course-request-card";
+import { splitRequests } from "@/modules/courses/display";
 import { dateTime } from "@/lib/format";
 import type {
   Booking,
@@ -43,7 +45,10 @@ export default async function Dashboard({
       ? client.rpc("provider_requests", {})
       : Promise.resolve({ data: [] }),
   ]);
-  const requests = (open.data ?? []) as ProviderRequest[];
+  const requests = (
+    Array.isArray(open.data) ? open.data : []
+  ) as ProviderRequest[];
+  const grouped = splitRequests(requests);
   const bookings = (b.data ?? []) as Booking[];
   const services = (s.data ?? []) as Service[];
   const config = settings.data as Settings;
@@ -220,7 +225,16 @@ export default async function Dashboard({
               description="Accept or decline before the respond-by time."
             >
               <div className="request-list">
-                {requests.slice(0, 3).map((request) => (
+                {grouped.courses.slice(0, 2).map((group) => (
+                  <CourseRequestCard
+                    key={group.courseId}
+                    courseId={group.courseId}
+                    requests={group.requests}
+                    timezone={config?.timezone ?? "Asia/Karachi"}
+                    back="/dashboard/bookings"
+                  />
+                ))}
+                {grouped.singles.slice(0, 3).map((request) => (
                   <ProviderRequestCard
                     key={request.id}
                     request={request}
@@ -231,8 +245,7 @@ export default async function Dashboard({
               </div>
               {requests.length > 3 && (
                 <Link className="text-link mt-4" href="/dashboard/bookings">
-                  See all {requests.length} requests{" "}
-                  <ArrowUpRight size={14} />
+                  See all {requests.length} requests <ArrowUpRight size={14} />
                 </Link>
               )}
             </Panel>
