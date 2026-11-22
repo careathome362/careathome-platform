@@ -96,3 +96,54 @@ end; $$;
 revoke all on function private.chat_thread(uuid) from public;
 revoke all on function public.send_message(uuid,text),public.chat_messages_for(uuid,timestamptz) from public;
 grant execute on function public.send_message(uuid,text),public.chat_messages_for(uuid,timestamptz) to authenticated;
+
+create function public.mark_chat_read(p_thread uuid) returns void language plpgsql security definer set search_path='' as $$
+declare t record;
+begin
+ select * into t from private.chat_thread(p_thread);
+ if not found or not private.active_user()
+ or (auth.uid() is distinct from t.patient_id and (t.provider_id is null or auth.uid() is distinct from t.provider_id)) then return; end if;
+ insert into public.chat_reads(user_id,thread_id,last_read_at) values(auth.uid(),p_thread,clock_timestamp())
+ on conflict(user_id,thread_id) do update set last_read_at=excluded.last_read_at;
+end; $$;
+
+-- The caller's chats: open ones, and closed ones that have messages, newest activity first.
+create function public.chat_threads()
+returns table(thread_id uuid,kind text,title text,counterpart text,last_body text,last_at timestamptz,unread integer,read_only boolean)
+language plpgsql stable security definer set search_path='' as $$
+begin
+ if not private.active_user() then return; end if;
+ return query
+ with candidates as (
+  select b.id as tid from public.bookings b
+  where b.course_id is null and b.accepted_at is not null and (b.patient_id=auth.uid() or b.provider_id=auth.uid())
+  union
+  select b.course_id from public.bookings b
+  where b.course_id is not null and b.accepted_at is not null and (b.patient_id=auth.uid() or b.provider_id=auth.uid())
+ ),
+ threads as (
+  select c.tid,t.kind as t_kind,t.patient_id as t_patient,t.provider_id as t_provider,t.read_only as t_read_only
+  from candidates c cross join lateral private.chat_thread(c.tid) t
+  where auth.uid()=t.patient_id or auth.uid()=t.provider_id
+ ),
+ visible as (
+  select th.tid,m.body as m_body,m.created_at as m_at,m.sender as m_sender
+  from threads th join public.chat_messages m on m.thread_id=th.tid
+  where auth.uid()=th.t_patient or m.provider_id=auth.uid()
+ )
+ select th.tid,th.t_kind,
+  (select s.name from public.bookings b join public.services s on s.id=b.service_id where b.id=th.tid or b.course_id=th.tid limit 1),
+  case when auth.uid()=th.t_patient then (select p.public_name from public.provider_profiles p where p.id=th.t_provider)
+   else (select p.name from public.profiles p where p.id=th.t_patient) end,
+  (select v.m_body from visible v where v.tid=th.tid order by v.m_at desc limit 1),
+  (select max(v.m_at) from visible v where v.tid=th.tid),
+  (select count(*)::integer from visible v where v.tid=th.tid and v.m_sender<>auth.uid()
+    and v.m_at>coalesce((select r.last_read_at from public.chat_reads r where r.user_id=auth.uid() and r.thread_id=th.tid),'-infinity'::timestamptz)),
+  th.t_read_only
+ from threads th
+ where not th.t_read_only or exists(select 1 from visible v where v.tid=th.tid)
+ order by 6 desc nulls last;
+end; $$;
+
+revoke all on function public.mark_chat_read(uuid),public.chat_threads() from public;
+grant execute on function public.mark_chat_read(uuid),public.chat_threads() to authenticated;
