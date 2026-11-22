@@ -92,6 +92,13 @@ const functions = new Set([
   "my_emergency_contacts",
   "visit_checks_for",
   "raise_sos",
+  "register_document",
+  "review_document",
+  "verification_checklist",
+  "save_registration",
+  "my_registration",
+  "registration_for",
+  "check_registration",
   "simulate_payment",
   "refund_payment",
   "submit_review",
@@ -255,6 +262,9 @@ const setReturningFunctions = new Set([
   "visit_checks_for",
   "emergency_contacts_for",
   "my_emergency_contacts",
+  "verification_checklist",
+  "my_registration",
+  "registration_for",
 ]);
 
 export function createDataClient(execute: QueryExecutor) {

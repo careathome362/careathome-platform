@@ -34,6 +34,32 @@ export const definitions: Record<
     rpc: "save_provider",
     tab: "profile",
   },
+  registration: {
+    schema: z.object({ p_cnic: text(0, 25), p_number: text(0, 40) }),
+    rpc: "save_registration",
+    tab: "profile",
+  },
+  review_document: {
+    schema: z.object({
+      p_credential: uuid,
+      p_accept: flag,
+      p_note: z.preprocess(
+        (v) => (v === "" || v === undefined ? null : v),
+        text(0, 500).nullable(),
+      ),
+    }),
+    rpc: "review_document",
+    tab: "providers",
+  },
+  check_registration: {
+    schema: z.object({
+      p_provider: uuid,
+      p_item: z.enum(["number", "cnic"]),
+      p_checked: flag,
+    }),
+    rpc: "check_registration",
+    tab: "providers",
+  },
   emergency_contact: {
     schema: z.object({
       p_position: number(1, 2),

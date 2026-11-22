@@ -77,6 +77,28 @@ export type VisitCheck = {
   distance_m: number | null;
   flag: "far" | "no_location" | null;
 };
+/** One required item on a professional's verification checklist. */
+export type VerificationItem = {
+  kind: string;
+  status: "Missing" | "Waiting for review" | "Accepted" | "Needs a new copy" | "Expiring soon" | "Expired";
+  credential_id: string | null;
+  expires_on: string | null;
+  note: string | null;
+  uploaded_at: string | null;
+  renewal_waiting: boolean;
+};
+/** A stored document as the professional or an administrator reads it. */
+export type CredentialDocument = {
+  id: string;
+  provider_id: string;
+  kind: string;
+  label: string;
+  expires_on: string | null;
+  issued_on: string | null;
+  review_status: "Waiting" | "Accepted" | "Needs new copy";
+  review_note: string | null;
+  created_at: string;
+};
 export type EmergencyContact = {
   slot: number;
   name: string;

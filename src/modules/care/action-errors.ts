@@ -36,6 +36,14 @@ export function safeError(raw: string): string {
     "SOS is available from 1 hour before to 2 hours after the visit",
     "Add up to 2 emergency contacts",
     "Check the emergency contact details",
+    "Choose the document type",
+    "Enter the expiry date printed on the document",
+    "A police certificate must be issued within the last 12 months",
+    "Enter a 13-digit CNIC number",
+    "Enter your council registration number",
+    "A note is required when asking for a new copy",
+    "Complete profile, service, accepted documents and registration checks required",
+    "This CNIC is already registered to another professional",
   ];
   return allowed.includes(raw)
     ? raw

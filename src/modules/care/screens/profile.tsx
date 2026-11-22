@@ -291,7 +291,7 @@ export async function ProfileSection({ account }: SectionProps) {
               Private documents are visible only to you and authorised
               administrators.
             </p>
-            <CredentialUpload />
+            <CredentialUpload profession={provider?.profession ?? "nurse"} />
             {c.data?.map((d) => (
               <div className="activity-item" key={d.id}>
                 <div>
