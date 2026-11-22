@@ -31,6 +31,7 @@ export type Booking = {
   respond_by: string | null;
   accepted_at: string | null;
   course_id: string | null;
+  gender_preference: "Female" | "Male" | null;
 };
 /** An open request as the chosen professional sees it before accepting (no street address). */
 export type ProviderRequest = {
@@ -109,6 +110,7 @@ export type Provider = {
   verification: string;
   bio: string;
   demo: boolean;
+  gender: "Female" | "Male" | null;
   rating?: number | null;
   review_count?: number;
   min_price?: number;

@@ -8,6 +8,7 @@ import {
   type BookingFormState,
 } from "@/modules/bookings/validation";
 import { courseSchema } from "./validation";
+import { genderMismatch } from "@/modules/bookings/gender";
 
 const scheduleMessages = [
   "Choose 1 to 3 weekdays",
@@ -55,7 +56,13 @@ export async function requestCourse(
     p_area: v.area,
     p_request_key: v.requestKey,
     p_provider: v.provider || null,
+    p_gender: v.gender || null,
   });
+  if (error?.message === genderMismatch)
+    return {
+      error:
+        "This professional doesn't match the gender you asked for. Choose another professional or let the care team choose.",
+    };
   if (error?.message === "Professional unavailable")
     return {
       error:

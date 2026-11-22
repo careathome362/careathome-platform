@@ -147,6 +147,25 @@ export async function ProfileSection({ account }: SectionProps) {
               </label>
             </div>
             <label>
+              Gender
+              <select
+                name="p_gender"
+                defaultValue={provider?.gender ?? ""}
+                aria-describedby="gender-hint"
+                required
+              >
+                <option value="" disabled>
+                  Choose…
+                </option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+              </select>
+            </label>
+            <small id="gender-hint" className="muted">
+              Many families ask for a female or male professional, so we only
+              match you to visits that fit.
+            </small>
+            <label>
               Qualifications
               <textarea
                 name="p_qualifications"

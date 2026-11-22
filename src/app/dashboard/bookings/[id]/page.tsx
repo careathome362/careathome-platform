@@ -24,6 +24,7 @@ import {
 } from "@/modules/bookings/status";
 import { dateTime, localInput } from "@/lib/format";
 import { money } from "@/lib/utils";
+import { preferenceLabel } from "@/modules/bookings/gender";
 import type {
   Booking,
   ChatMessage,
@@ -144,6 +145,7 @@ export default async function Visit({
             p_area: b.area,
             p_service: b.service_id,
             p_start: b.starts_at,
+            p_gender: b.gender_preference,
           })
         : Promise.resolve({ data: [] }),
       profile.role === "provider"
@@ -248,6 +250,12 @@ export default async function Visit({
                   {b.area}
                 </dd>
               </div>
+              {preferenceLabel(b.gender_preference) && (
+                <div>
+                  <dt>Professional</dt>
+                  <dd>{preferenceLabel(b.gender_preference)}</dd>
+                </div>
+              )}
               <div>
                 <dt>Agreed visit price</dt>
                 <dd>

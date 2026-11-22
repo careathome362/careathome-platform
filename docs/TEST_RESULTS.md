@@ -1,5 +1,11 @@
 # Test evidence
 
+## Female or male professional choice — November 22 (local only)
+
+- PGlite `gender.test.ts`: professionals save Female or Male and other values are refused; a request to a matching professional succeeds, a non-matching or unset one is refused, and an invalid preference is refused; the care team's offer must match; a care course carries the preference to every visit and refuses a non-matching hand-over; search and course candidates filter by gender.
+- Unit `gender.test.ts`: options, labels, booking and course form values, the required profile field, allowed messages. Full run 223 passed; typecheck, zero-warning lint, optimized build passed.
+- Not run: Neon migration 024, Playwright `gender.spec.ts`, a browser check of the booking form.
+
 ## Complaints and reports — November 22 (local only)
 
 - PGlite `concerns.test.ts`: patient and accepted professional report a visit; visits, courses and chats the reporter is not part of are refused; the reported professional and other users cannot read reports; safety concerns are urgent and notify every administrator; receipt notification; category and length rules; 5 per day limit; status flow with required outcome and reporter notifications; notes administrator-only; reported chat readable by administrators only through its report, with an audit row.

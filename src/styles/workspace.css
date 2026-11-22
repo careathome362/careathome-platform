@@ -802,7 +802,8 @@ details[open] > summary {
 }
 
 /* Care course schedule in the booking form. */
-.weekday-picker {
+.weekday-picker,
+.gender-picker {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 14px;

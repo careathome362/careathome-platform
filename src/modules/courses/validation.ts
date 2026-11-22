@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { genderPreferenceSchema } from "../bookings/gender";
 
 /** The care course request form: a weekly schedule of 2 – 12 visits on 1 – 3 weekdays. */
 export const courseSchema = z.object({
@@ -14,4 +15,5 @@ export const courseSchema = z.object({
   area: z.string().trim().min(2).max(100),
   requestKey: z.uuid(),
   provider: z.union([z.uuid(), z.literal("")]).default(""),
+  gender: genderPreferenceSchema,
 });

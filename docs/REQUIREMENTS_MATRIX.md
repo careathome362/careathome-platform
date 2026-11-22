@@ -1,5 +1,9 @@
 # Requirements-to-tests matrix
 
+## Beyond SRS v1.0: female or male professional choice — November 22 (branch, not deployed)
+
+On branch `feat/gender-preference`: roadmap item 1.1, an extension of SRS v1.0 FR-016/FR-017 (search and filters) and FR-020 (the booking request). Patients ask for a female or male professional; the database refuses any non-matching assignment. Evidence: `tests/db/gender.test.ts`, `tests/unit/gender.test.ts`, `tests/e2e/gender.spec.ts`. Status: **DB- and unit-tested locally; Neon and browser acceptance pending.**
+
 ## SRS v1.0 complaints — November 22 (branch, not deployed)
 
 On branch `feat/concerns`: FR-041 (report a concern about a visit, care course or chat), FR-042 (administrators review reports and record an outcome, with links to existing actions), FR-049 (complaint management alongside the existing review moderation) and NFR-010 (safety concerns reach administrators immediately). Status: **DB- and unit-tested locally; Neon and browser acceptance pending.**

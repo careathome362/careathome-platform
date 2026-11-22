@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { genderPreferenceSchema } from "./gender";
 export type BookingFormState = { error?: string };
 
 /** Reject JavaScript's rollover dates before applying the configured service timezone. */
@@ -37,6 +38,7 @@ export const bookingSchema = z.object({
   area: z.string().trim().min(2).max(100),
   requestKey: z.uuid(),
   provider: z.union([z.uuid(), z.literal("")]).default(""),
+  gender: genderPreferenceSchema,
 });
 export const states = [
   "Requested",

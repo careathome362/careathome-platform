@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { requireAccount } from "@/modules/accounts/session";
 import { visitInstant } from "./validation";
+import { genderPreferenceSchema, type GenderPreference } from "./gender";
 
 export type AvailableProfessional = {
   id: string;
@@ -15,6 +16,7 @@ const input = z.object({
   service: z.uuid(),
   start: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/),
   area: z.string().trim().min(2).max(100),
+  gender: genderPreferenceSchema,
 });
 
 /** The dates of a weekly care course, worked out by the database so the preview matches the request. */
@@ -40,17 +42,19 @@ export async function coursePreview(values: {
   return { dates: Array.isArray(data) ? data.map(String) : [] };
 }
 
-/** Verified professionals free on every date of a course. */
+/** Verified professionals free on every date of a course, matching the gender asked for. */
 export async function courseProfessionals(values: {
   service: string;
   area: string;
   dates: string[];
+  gender?: GenderPreference;
 }): Promise<AvailableProfessional[]> {
   const parsed = z
     .object({
       service: z.uuid(),
       area: z.string().trim().min(2).max(100),
       dates: z.array(z.string()).min(2).max(12),
+      gender: genderPreferenceSchema,
     })
     .safeParse(values);
   if (!parsed.success) return [];
@@ -60,6 +64,7 @@ export async function courseProfessionals(values: {
     p_service: parsed.data.service,
     p_area: parsed.data.area,
     p_starts: parsed.data.dates,
+    p_gender: parsed.data.gender || null,
   });
   if (error || !Array.isArray(data)) return [];
   return (data as Array<Record<string, unknown>>).map((row) => ({
@@ -71,11 +76,12 @@ export async function courseProfessionals(values: {
   }));
 }
 
-/** Verified professionals free for this service, time and area; an empty list on any problem. */
+/** Verified professionals free for this service, time and area, matching the gender asked for; an empty list on any problem. */
 export async function availableProfessionals(values: {
   service: string;
   start: string;
   area: string;
+  gender?: GenderPreference;
 }): Promise<AvailableProfessional[]> {
   const parsed = input.safeParse(values);
   if (!parsed.success) return [];
@@ -91,6 +97,7 @@ export async function availableProfessionals(values: {
     p_service: parsed.data.service,
     p_area: parsed.data.area,
     p_start: start.toISOString(),
+    p_gender: parsed.data.gender || null,
   });
   if (error || !Array.isArray(data)) return [];
   return (data as Array<Record<string, unknown>>).map((row) => ({

@@ -9,6 +9,7 @@ import {
   visitTimeError,
   type BookingFormState,
 } from "./validation";
+import { genderMismatch } from "./gender";
 export async function requestBooking(
   _previous: BookingFormState,
   form: FormData,
@@ -42,7 +43,13 @@ export async function requestBooking(
     p_area: v.area,
     p_request_key: v.requestKey,
     p_provider: v.provider || null,
+    p_gender: v.gender || null,
   });
+  if (error?.message === genderMismatch)
+    return {
+      error:
+        "This professional doesn't match the gender you asked for. Choose another professional or let the care team choose.",
+    };
   if (error?.message === "Professional unavailable")
     return {
       error:

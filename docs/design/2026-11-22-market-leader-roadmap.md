@@ -18,7 +18,7 @@ build → local checks → Neon development branch checks → release with owner
 ## Phase 1 — Launch-ready in one city (Peshawar first)
 | # | Item | External dependency |
 |---|---|---|
-| 1.1 | Gender preference: patients can ask for a female or male professional; professionals record gender | — |
+| 1.1 | Gender preference: patients can ask for a female or male professional; professionals record gender | Built on branch `feat/gender-preference` (migration 024) |
 | 1.2 | Official verification: PNMC / AHPC / provincial council registration numbers, CNIC and police character certificate documents, admin checklist with register links, expiry reminders | Licensed KYC vendor later |
 | 1.3 | Visit safety: GPS check-in and check-out near the visit address, emergency (SOS) button, patient emergency contacts, incident reports | — |
 | 1.4 | Urdu throughout (bilingual, right-to-left), Pashto later | Translator review |

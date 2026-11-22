@@ -109,6 +109,7 @@ try {
         "Thoughtful nursing support in familiar surroundings. This is a fictional professional profile for local testing.",
       p_phone: "+920000000000",
       p_services: [svc],
+      p_gender: "Female",
     }),
   );
   await owner.query(

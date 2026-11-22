@@ -30,6 +30,8 @@ export function safeError(raw: string): string {
     "You can only report visits, courses or chats you are part of",
     "Invalid status change",
     "An outcome note is required",
+    "This professional does not match the requested gender",
+    "Choose a female or male professional, or no preference",
   ];
   return allowed.includes(raw)
     ? raw

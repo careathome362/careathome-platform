@@ -1,5 +1,16 @@
 # Current progress
 
+## Female or male professional choice — November 22 (branch, not deployed)
+
+Branch `feat/gender-preference` (on top of `feat/concerns`) adds roadmap item 1.1, beyond SRS v1.0. Design: [docs/design/2026-11-22-gender-preference.md](design/2026-11-22-gender-preference.md).
+
+- Professionals record Female or Male on their profile (required in the form; profiles saved before this stay unset and are left out of matches that ask for a gender).
+- In the booking form's "Who" step, patients choose No preference, Female professional or Male professional for a single visit or a care course; the list of free professionals follows the choice, and the review step shows it.
+- Search has a gender filter and cards read, for example, "Female nurse". "Let the care team choose" keeps the preference: the administrator's offer lists on the visit and course pages only show matching professionals, and the visit and course pages show the preference.
+- Migration 024: `provider_profiles.gender`, `bookings.gender_preference`, `care_courses.gender_preference`, and one trigger (`bookings_gender_preference`) that refuses a non-matching professional on every path — request, offer, course hand-over — with "This professional does not match the requested gender". `save_provider`, `request_booking`, `request_course`, `discover_providers` and `course_candidates` take an optional `p_gender`; older calls keep working.
+
+Verified locally: 5 new database checks on PGlite, 5 unit tests, 223 tests in total, typecheck, zero-warning lint and optimized build. Not yet run: migrations 019 – 024 on Neon and the Playwright suites (`gender.spec.ts`). Not checked in a browser: the app needs the Neon dev branch to run.
+
 ## Complaints and reports — November 22 (branch, not deployed)
 
 Branch `feat/concerns` (on top of `feat/chat`) adds roadmap item 0.3 and SRS v1.0 FR-041, FR-042, FR-049 and NFR-010. Design: [docs/design/2026-11-22-concerns.md](design/2026-11-22-concerns.md).

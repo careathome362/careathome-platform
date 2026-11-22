@@ -20,6 +20,7 @@ import {
   startsInFuture,
 } from "@/modules/bookings/status";
 import { weekdayLabel } from "@/modules/courses/display";
+import { preferenceLabel } from "@/modules/bookings/gender";
 import type {
   Booking,
   ChatMessage,
@@ -129,6 +130,7 @@ export default async function CoursePage({
           p_service: queue[0].service_id,
           p_area: queue[0].area,
           p_starts: queue.map((v) => v.starts_at),
+          p_gender: queue[0].gender_preference,
         }),
         client.from("booking_declines").select("provider_id,reason,booking_id"),
       ])
@@ -169,7 +171,14 @@ export default async function CoursePage({
       <PageHeading
         eyebrow="CARE COURSE"
         title={course.service_name}
-        description={`${weekdayLabel(course.weekdays)} · from ${dateTime(course.first_start, tz)} · ${tz}`}
+        description={[
+          weekdayLabel(course.weekdays),
+          `from ${dateTime(course.first_start, tz)}`,
+          tz,
+          preferenceLabel(visits[0]?.gender_preference),
+        ]
+          .filter(Boolean)
+          .join(" · ")}
       />
       <div className="detail-grid">
         <div className="stack">

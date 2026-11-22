@@ -28,6 +28,7 @@ export const definitions: Record<
       p_bio: text(0, 2000),
       p_phone: z.string().regex(/^\+?[0-9 ()-]{7,25}$/),
       p_services: z.array(uuid).min(1),
+      p_gender: z.enum(["Female", "Male"]),
     }),
     rpc: "save_provider",
     tab: "profile",

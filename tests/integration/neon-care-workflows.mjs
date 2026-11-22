@@ -50,6 +50,7 @@ try {
     p_bio: "Synthetic professional only",
     p_phone: "+920000000000",
     p_services: [svc],
+    p_gender: "Female",
   };
   ok(await provider.client.rpc("save_provider", fields));
   pass("provider profile and service eligibility saved");

@@ -11,6 +11,11 @@ import {
   type AvailableProfessional,
 } from "@/modules/bookings/available";
 import { visitInstant, visitTimeError } from "@/modules/bookings/validation";
+import {
+  genderPreferenceOptions,
+  preferenceLabel,
+  type GenderPreference,
+} from "@/modules/bookings/gender";
 import { SubmitButton } from "./submit-button";
 import { money } from "@/lib/utils";
 import type { Service } from "@/modules/care/types";
@@ -68,11 +73,13 @@ export function BookingWizard({
     AvailableProfessional[] | null
   >(null);
   const [chosen, setChosen] = useState("");
+  const [gender, setGender] = useState<GenderPreference>("");
   const item = services.find((s) => s.id === service);
   const chosenName = professionals?.find((p) => p.id === chosen)?.public_name;
-  function loadProfessionals() {
+  /** Shows a fresh list, keeping the current or preferred professional only if they are on it. */
+  function showProfessionals(request: Promise<AvailableProfessional[]>) {
     setProfessionals(null);
-    availableProfessionals({ service, start, area: location.area })
+    request
       .then((list) => {
         setProfessionals(list);
         setChosen((current) =>
@@ -87,6 +94,21 @@ export function BookingWizard({
         setProfessionals([]);
         setChosen("");
       });
+  }
+  function loadProfessionals(wanted: GenderPreference = gender) {
+    showProfessionals(
+      availableProfessionals({ service, start, area: location.area, gender: wanted }),
+    );
+  }
+  function loadCourseProfessionals(dates: string[], wanted: GenderPreference = gender) {
+    showProfessionals(
+      courseProfessionals({ service, area: location.area, dates, gender: wanted }),
+    );
+  }
+  function changeGender(wanted: GenderPreference) {
+    setGender(wanted);
+    if (mode === "course") loadCourseProfessionals(courseDates, wanted);
+    else loadProfessionals(wanted);
   }
   /** ISO weekday (1 = Monday) of a datetime-local value, read as a calendar date. */
   function startWeekday(value: string): number {
@@ -110,21 +132,7 @@ export function BookingWizard({
     if (preview.error || preview.dates.length === 0)
       return preview.error ?? "Check the course schedule.";
     setCourseDates(preview.dates);
-    courseProfessionals({ service, area: location.area, dates: preview.dates })
-      .then((list) => {
-        setProfessionals(list);
-        setChosen((current) =>
-          list.some((p) => p.id === current)
-            ? current
-            : preferred && list.some((p) => p.id === preferred)
-              ? preferred
-              : "",
-        );
-      })
-      .catch(() => {
-        setProfessionals([]);
-        setChosen("");
-      });
+    loadCourseProfessionals(preview.dates);
     return null;
   }
   const visitDate = (iso: string) =>
@@ -370,6 +378,29 @@ export function BookingWizard({
             </div>
           </div>
           <div hidden={step !== 3}>
+            <fieldset className="form-stack mb-5">
+              <legend className="text-xs font-semibold mb-2">
+                Professional’s gender
+              </legend>
+              <div className="gender-picker">
+                {genderPreferenceOptions.map((o) => (
+                  <label className="check-label" key={o.label}>
+                    <input
+                      type="radio"
+                      name="gender"
+                      value={o.value}
+                      checked={gender === o.value}
+                      onChange={() => changeGender(o.value)}
+                    />
+                    {o.label}
+                  </label>
+                ))}
+              </div>
+              <small>
+                Only matching professionals are shown, and your care team keeps
+                to your choice if they choose for you.
+              </small>
+            </fieldset>
             <fieldset className="stack">
               <legend className="sr-only">Choose a professional</legend>
               {professionals === null && step === 3 && (
@@ -421,9 +452,11 @@ export function BookingWizard({
               ))}
               {professionals?.length === 0 && (
                 <p className="muted" role="status">
-                  {mode === "course"
-                    ? "No one is free on every date. You can still send the request and the care team will help."
-                    : "No one is free at that time. You can still send the request and the care team will help."}
+                  {(mode === "course"
+                    ? "No one is free on every date"
+                    : "No one is free at that time") +
+                    (gender ? " who matches your choice" : "") +
+                    ". You can still send the request and the care team will help."}
                 </p>
               )}
             </fieldset>
@@ -476,7 +509,12 @@ export function BookingWizard({
                 </div>
                 <div>
                   <dt>Professional</dt>
-                  <dd>{chosenName ?? "Your care team will choose"}</dd>
+                  <dd>
+                    {chosenName ?? "Your care team will choose"}
+                    {preferenceLabel(gender) && (
+                      <small className="block">{preferenceLabel(gender)}</small>
+                    )}
+                  </dd>
                 </div>
                 <div>
                   <dt>{mode === "course" ? "Course price" : "Visit price"}</dt>
