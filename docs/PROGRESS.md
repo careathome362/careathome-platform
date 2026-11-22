@@ -1,5 +1,18 @@
 # Current progress
 
+## Visit safety — November 22 (branch, not deployed)
+
+Branch `feat/visit-safety` (on top of `feat/gender-preference`) adds roadmap item 1.3, beyond SRS v1.0 and building on NFR-010. Design: [docs/design/2026-11-22-visit-safety.md](design/2026-11-22-visit-safety.md); plan: [docs/design/2026-11-22-visit-safety-plan.md](design/2026-11-22-visit-safety-plan.md).
+
+- **Check-in and check-out:** Start and Finish read the professional's phone position once (up to 10 seconds) and always go ahead. The database records time, position, accuracy and distance to the visit's pin, and alerts every administrator when a check is more than 500 m away (after allowing for accuracy) or the position was not shared. Administrators and the professional see distances (administrators also get a map link and a "not started" line); patients see times only.
+- **Visit pin:** patients save a home location from their profile ("Use my current location", removable; a new usual address clears it), which pins upcoming visits at that address; the booking form can pin the address for one request.
+- **SOS:** a button on the visit page for the patient and the accepted professional from 1 hour before to 2 hours after the visit. After one confirmation it raises an urgent SOS report that alerts every administrator (in the app and by email), shows call buttons for Rescue 1122, Police 15 and the patient's emergency contacts, and leads the Concerns queue with the sender's position. Repeated presses within 10 minutes return the same alert; SOS does not use up the daily report limit.
+- **Emergency contacts:** up to two per patient in the profile; the professional sees them only after their own SOS on that visit, and every read by someone other than the patient is audited. The booking review reminds patients without contacts.
+- **Privacy:** the privacy notice has a Location section; the security header now allows location for CareAtHome's own pages only (`geolocation=(self)`).
+- Migration 025 (`visit_checks`, `emergency_contacts`, positions on profiles, bookings and reports; `start_visit`, `complete_visit`, `request_booking`, `request_course` take optional positions; `visit_checks_for`, `save_home_location`, `clear_home_location`, `save_emergency_contact`, `my_emergency_contacts`, `emergency_contacts_for`, `raise_sos`). The demo seed records quiet check-ins and adds a confirmed visit starting 20 minutes after seeding, for showing check-in and SOS live.
+
+Verified locally: 16 new database checks on PGlite, 13 unit tests, 251 tests in total, typecheck, zero-warning lint and optimized build. Not yet run: migrations 019 – 025 on Neon and the Playwright suites (`safety.spec.ts`). Not checked in a browser or on a phone: the app needs the Neon dev branch to run.
+
 ## Female or male professional choice — November 22 (branch, not deployed)
 
 Branch `feat/gender-preference` (on top of `feat/concerns`) adds roadmap item 1.1, beyond SRS v1.0. Design: [docs/design/2026-11-22-gender-preference.md](design/2026-11-22-gender-preference.md).

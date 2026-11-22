@@ -1,5 +1,11 @@
 # Test evidence
 
+## Visit safety — November 22 (local only)
+
+- PGlite `safety.test.ts`: distance in metres; the home spot is copied to requests at the profile address and not to others; a sent position is used and invalid ones refused; saving a home spot pins upcoming visits at that address and a new address clears it; checks record accuracy-allowed distances, flag a far finish and alert administrators with the agreed wording; a start without location still starts and is flagged; an unpinned visit records the position without a flag or alert; the patient sees times only and outsiders are refused; SOS creates an urgent report, alerts administrators, notifies and audits; a second press within 10 minutes returns the same alert; the professional can send one even after 5 reports, others cannot, and a bad position is dropped rather than refused; SOS is outside the daily limit; the 1-hour-before / 2-hours-after window; at most two valid contacts; the professional reads contacts only after their own SOS on that visit; outside reads audited; the tables are not readable directly.
+- Unit `safety.test.ts`: reading the position (success, refusal, unsupported, timeout); distance wording matches the database; flag labels, map link, emergency numbers; SOS window and late starts; start/finish schemas never fail over a bad position; emergency contact action; optional request positions; allowed messages; row reads. Full run 251 passed; typecheck, zero-warning lint, optimized build passed.
+- Not run: Neon migration 025, Playwright `safety.spec.ts`, a phone or browser check of location prompts, Start/Finish and SOS.
+
 ## Female or male professional choice — November 22 (local only)
 
 - PGlite `gender.test.ts`: professionals save Female or Male and other values are refused; a request to a matching professional succeeds, a non-matching or unset one is refused, and an invalid preference is refused; the care team's offer must match; a care course carries the preference to every visit and refuses a non-matching hand-over; search and course candidates filter by gender.
