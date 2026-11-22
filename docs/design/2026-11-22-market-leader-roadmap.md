@@ -19,7 +19,7 @@ build → local checks → Neon development branch checks → release with owner
 | # | Item | External dependency |
 |---|---|---|
 | 1.1 | Gender preference: patients can ask for a female or male professional; professionals record gender | Built on branch `feat/gender-preference` (migration 024) |
-| 1.2 | Official verification: PNMC / AHPC / provincial council registration numbers, CNIC and police character certificate documents, admin checklist with register links, expiry reminders | Licensed KYC vendor later |
+| 1.2 | Official verification: PNMC / AHPC / provincial council registration numbers, CNIC and police character certificate documents, admin checklist with register links, expiry reminders | Built on branch `feat/official-verification` (migration 026); licensed KYC vendor later |
 | 1.3 | Visit safety: GPS check-in and check-out near the visit address, emergency (SOS) button, patient emergency contacts, incident reports | Built on branch `feat/visit-safety` (migration 025); incident reports come from 0.3 |
 | 1.4 | Urdu throughout (bilingual, right-to-left), Pashto later | Translator review |
 | 1.5 | Real payments: cash on visit with receipts, Raast / JazzCash / Easypaisa / cards through the gateway adapter, refunds, professional payouts and commission ledger, tax invoices | Merchant account |

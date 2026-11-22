@@ -79,6 +79,60 @@ async function login(role) {
   });
   return { client: clientFor(data.user.id), id: data.user.id };
 }
+const syntheticPdf = Buffer.from(
+  "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Count 0/Kids[]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF",
+);
+/**
+ * Gives the demo professional a complete synthetic verification checklist (documents accepted,
+ * registration checked) so approval and bookings work after migration 026; skipped once complete.
+ */
+async function seedVerification(provider, admin) {
+  const items = await ok(
+    await provider.client.rpc("verification_checklist", { p_provider: provider.id }),
+  );
+  const open = items.filter((i) => !["Accepted", "Expiring soon"].includes(i.status));
+  const registration = await ok(await provider.client.rpc("my_registration", {}));
+  const checked =
+    registration.length && registration[0].number_checked && registration[0].cnic_checked;
+  if (!open.length && checked) return;
+  if (!registration.length)
+    await ok(
+      await provider.client.rpc("save_registration", {
+        p_cnic: "00000-0000001-1",
+        p_number: "PNMC-SYNTHETIC-001",
+      }),
+    );
+  const day = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+  for (const item of open) {
+    const path = provider.id + "/" + randomUUID() + ".pdf";
+    await ok(
+      await provider.client.storage
+        .from("credentials")
+        .upload(path, syntheticPdf, { contentType: "application/pdf" }),
+    );
+    const id = await ok(
+      await provider.client.rpc("register_document", {
+        p_path: path,
+        p_kind: item.kind,
+        p_expiry: ["pnmc_licence", "cnic_front", "cnic_back"].includes(item.kind) ? day(730) : null,
+        p_issued: item.kind === "police_certificate" ? day(-30) : null,
+        p_label: "Synthetic document · Demo only",
+      }),
+    );
+    await ok(
+      await admin.client.rpc("review_document", { p_credential: id, p_accept: true, p_note: null }),
+    );
+  }
+  for (const item of ["number", "cnic"])
+    await ok(
+      await admin.client.rpc("check_registration", {
+        p_provider: provider.id,
+        p_item: item,
+        p_checked: true,
+      }),
+    );
+  console.log("Gave the demo professional a complete synthetic verification checklist.");
+}
 /** A confirmed visit starting in about 20 minutes, so check-in and SOS can be shown live; skipped while one exists. */
 async function seedVisitSoon(patient, provider) {
   const { rows } = await owner.query(
@@ -120,6 +174,7 @@ try {
     console.log(
       "Demo care data already present; leaving existing visits unchanged.",
     );
+    await seedVerification(provider, admin);
     await seedCourse(patient, provider);
     await seedVisitSoon(patient, provider);
     process.exit(0);
@@ -168,6 +223,7 @@ try {
       p_label: "Synthetic registration · Demo only",
     }),
   );
+  await seedVerification(provider, admin);
   await ok(
     await admin.client.rpc("verify_provider", {
       p_provider: provider.id,

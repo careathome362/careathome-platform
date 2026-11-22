@@ -1,5 +1,20 @@
 # Current progress
 
+## Official verification — November 22 (branch, not deployed)
+
+Branch `feat/official-verification` (on top of `feat/visit-safety`) adds roadmap item 1.2, beyond SRS v1.0 and deepening FR-009 – FR-014. Design: [docs/design/2026-11-22-official-verification.md](design/2026-11-22-official-verification.md); plan: [docs/design/2026-11-22-official-verification-plan.md](design/2026-11-22-official-verification-plan.md).
+
+- **Checklist per profession (owner-approved):** nurses — CNIC front and back, a police character certificate issued within the last 12 months, PNMC licence; physiotherapists — CNIC front and back, police certificate, degree, AHPC registration certificate. Each upload asks only for the date it needs (expiry, issue date, lifetime CNIC, or none).
+- **Professionals** see each item as Missing, Waiting for review, Accepted, Needs a new copy (with the reason), Expiring soon or Expired, and upload per item; they enter their CNIC (shown masked) and council number.
+- **Administrators** review each professional on their own page: registration details (every view audited), a *Check on PNMC* link to the public register, two checks (number on the register, CNIC matches the photos), and accept or ask for a new copy per item. Approval is refused until every item is accepted and current and both checks are done. The list shows checklist progress and a *Needs review* filter, and the dashboard count includes waiting documents. Changing a checked number clears its check and alerts administrators.
+- **Expiry:** a daily job (`/api/cron/daily`, 08:00 Karachi time, protected by `CRON_SECRET`) reminds at 30 and 7 days and on expiry, once per document and stage, and tells administrators on expiry. From the expiry date the professional is not offered for new visits; a renewal waiting for review never interrupts a valid copy.
+- **Patients** see "ID, police certificate and PNMC licence checked" (or the physiotherapy wording) on search cards.
+- **Existing professionals** keep their status but are not offered for new visits until their checklist is complete, and are told what to upload; the demo seed completes the demo nurse's checklist with synthetic documents.
+- Migration 026 (`credentials.kind/issued_on/review_status/review_note`, `provider_registration`, `register_document`, `review_document`, `verification_checklist`, `save_registration`, `my_registration`, `registration_for`, `check_registration`, `private.documents_complete`, `private.verification_reminders`; changed `private.eligible`, `verify_provider`, `discover_providers`). CNICs are unique across professionals.
+- Fixed on the way: document expiry dates from the database are `Date` objects, which the old profile and administrator screens rendered directly; they are now formatted safely.
+
+Verified locally: 12 new database checks on PGlite, 11 unit tests, 274 tests in total, typecheck, zero-warning lint and optimized build. Not yet run: migrations 019 – 026 on Neon, the daily job on Vercel (needs `CRON_SECRET`), and the Playwright suites (`verification.spec.ts`). Not checked in a browser: the app needs the Neon dev branch to run. The AHPC register link is left out until the owner confirms the official page.
+
 ## Visit safety — November 22 (branch, not deployed)
 
 Branch `feat/visit-safety` (on top of `feat/gender-preference`) adds roadmap item 1.3, beyond SRS v1.0 and building on NFR-010. Design: [docs/design/2026-11-22-visit-safety.md](design/2026-11-22-visit-safety.md); plan: [docs/design/2026-11-22-visit-safety-plan.md](design/2026-11-22-visit-safety-plan.md).

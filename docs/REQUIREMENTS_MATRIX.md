@@ -1,5 +1,9 @@
 # Requirements-to-tests matrix
 
+## Beyond SRS v1.0: official verification — November 22 (branch, not deployed)
+
+On branch `feat/official-verification`: roadmap item 1.2, deepening FR-009 – FR-014 (credential submission, review decisions, verified-only presentation, status shown to the professional, private documents) with a per-profession checklist, item-by-item review, council registration checks, expiry reminders and a patient-facing badge; FR-048 (decision records) now also covers per-document reviews and registration checks in the audit log. Evidence: `tests/db/official-verification.test.ts`, `tests/unit/verification-checklist.test.ts`, `tests/e2e/verification.spec.ts`. Status: **DB- and unit-tested locally; Neon, scheduled job and browser acceptance pending.**
+
 ## Beyond SRS v1.0: visit safety — November 22 (branch, not deployed)
 
 On branch `feat/visit-safety`: roadmap item 1.3, extending NFR-010 (safety concerns reach administrators) with an SOS on every visit, check-in and check-out positions that administrators inspect for support and disputes (FR-047), and patient emergency contacts. Evidence: `tests/db/safety.test.ts`, `tests/unit/safety.test.ts`, `tests/e2e/safety.spec.ts`. Status: **DB- and unit-tested locally; Neon, phone and browser acceptance pending.**

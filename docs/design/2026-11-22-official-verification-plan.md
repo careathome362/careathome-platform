@@ -35,7 +35,7 @@
 - [ ] Failing tests → implement → `npx.cmd vitest run tests/db` PASS → commit `feat(db): official verification checklist and expiry reminders`.
 
 ### Task 2: Actions, data access, helpers and the daily job
-**Files:** Create `src/modules/verification/checklist.ts` (kind labels, required kinds, status tones, `formatCnic`, `maskCnic`, `registerLink`), `src/app/api/cron/daily/route.ts`, `tests/unit/verification.test.ts`; Modify `action-definitions.ts` (ops `registration`, `review_document`, `check_registration`), `action-errors.ts`, `data-client.ts`, `credential-actions.ts` (kind and dates), `types.ts`, `vercel.json`.
+**Files:** Create `src/modules/verification/checklist.ts` (kind labels, required kinds, status tones, `formatCnic`, `maskCnic`, `registerLink`), `src/app/api/cron/daily/route.ts`, `tests/unit/verification-checklist.test.ts`; Modify `action-definitions.ts` (ops `registration`, `review_document`, `check_registration`), `action-errors.ts`, `data-client.ts`, `credential-actions.ts` (kind and dates), `types.ts`, `vercel.json`.
 - [ ] Failing tests → implement → `npx.cmd vitest run tests/unit` PASS → commit `feat: verification actions and the daily reminder job`.
 
 ### Task 3: Screens

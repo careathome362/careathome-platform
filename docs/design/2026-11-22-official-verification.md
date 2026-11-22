@@ -139,3 +139,14 @@ registration number (PNMC for nurses, AHPC for physiotherapists).
 - An administrator can also ask for a new copy of an already accepted document (e.g. a forgery found
   later); it then stops counting at once.
 - Reminders and expiry alerts are only for Verified professionals; dates are Karachi dates.
+
+## As built (differences found while building)
+- CNIC numbers are unique across professionals ("This CNIC is already registered to another
+  professional").
+- Administrators review one professional at a time on `/dashboard/providers/<id>`; the list shows
+  checklist progress, and a *Needs review* filter covers pending applications and documents waiting.
+- The registration form asks for both the CNIC and the council number on every save (the stored CNIC
+  is only shown masked, so it cannot be pre-filled).
+- Database `date` values arrive as JavaScript `Date` objects; the screens read them with one helper
+  (the older "Expires …" lines that printed them directly were replaced).
+- Older callers of `register_credential` now upload "other" supporting documents.
