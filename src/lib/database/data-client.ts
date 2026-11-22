@@ -89,6 +89,7 @@ const functions = new Set([
   "clear_home_location",
   "save_emergency_contact",
   "emergency_contacts_for",
+  "my_emergency_contacts",
   "visit_checks_for",
   "raise_sos",
   "simulate_payment",
@@ -253,6 +254,7 @@ const setReturningFunctions = new Set([
   "reported_chat",
   "visit_checks_for",
   "emergency_contacts_for",
+  "my_emergency_contacts",
 ]);
 
 export function createDataClient(execute: QueryExecutor) {

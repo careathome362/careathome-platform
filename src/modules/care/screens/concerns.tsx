@@ -8,7 +8,10 @@ import {
 import type { ConcernReport } from "../types";
 import type { SectionProps } from "./types";
 
-/** Administrators' queue: urgent safety concerns first, then the newest. */
+/** Administrators' queue: open SOS alerts first, then other urgent safety concerns, then the newest. */
+const open = (r: ConcernReport) => r.status !== "Resolved" && r.status !== "Dismissed";
+const rank = (r: ConcernReport) => (!open(r) ? 0 : r.sos ? 2 : r.urgent ? 1 : 0);
+
 export async function ConcernsSection({ account, query }: SectionProps) {
   const { client } = account;
   const [{ data: config }, { data, error }] = await Promise.all([
@@ -19,15 +22,7 @@ export async function ConcernsSection({ account, query }: SectionProps) {
   const reports = ((data ?? []) as ConcernReport[])
     .filter((r) => !query.status || r.status === query.status)
     .filter((r) => !query.category || r.category === query.category)
-    .sort(
-      (a, b) =>
-        Number(
-          b.urgent && b.status !== "Resolved" && b.status !== "Dismissed",
-        ) -
-          Number(
-            a.urgent && a.status !== "Resolved" && a.status !== "Dismissed",
-          ) || b.created_at.localeCompare(a.created_at),
-    );
+    .sort((a, b) => rank(b) - rank(a) || b.created_at.localeCompare(a.created_at));
   const link = (key: string, value: string) => {
     const params = new URLSearchParams();
     if (query.status) params.set("status", query.status);
@@ -80,7 +75,7 @@ export async function ConcernsSection({ account, query }: SectionProps) {
               >
                 <div className="security-row">
                   <h3>
-                    {r.urgent ? "Urgent · " : ""}
+                    {r.sos ? "SOS · " : r.urgent ? "Urgent · " : ""}
                     {r.category}
                   </h3>
                   <Badge status={r.status} />

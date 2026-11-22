@@ -1,6 +1,8 @@
 "use client";
 import { useActionState, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ShieldCheck, Star } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, MapPin, ShieldCheck, Star } from "lucide-react";
+import { distanceLabel, readPosition, type Position } from "@/modules/safety/location";
 import { requestBooking } from "@/modules/bookings/actions";
 import { requestCourse } from "@/modules/courses/actions";
 import { weekdayLabel } from "@/modules/courses/display";
@@ -29,6 +31,8 @@ export function BookingWizard({
   timezone,
   cancellationHours,
   minimumNoticeHours,
+  homePinned = false,
+  hasEmergencyContact = true,
 }: {
   services: Service[];
   requestKey: string;
@@ -39,6 +43,8 @@ export function BookingWizard({
   timezone: string;
   cancellationHours: number;
   minimumNoticeHours: number;
+  homePinned?: boolean;
+  hasEmergencyContact?: boolean;
 }) {
   const [single, singleAction, singlePending] = useActionState(
     requestBooking,
@@ -74,6 +80,17 @@ export function BookingWizard({
   >(null);
   const [chosen, setChosen] = useState("");
   const [gender, setGender] = useState<GenderPreference>("");
+  const [pin, setPin] = useState<Position | null>(null);
+  const [pinning, setPinning] = useState(false);
+  const [pinError, setPinError] = useState<string | null>(null);
+  async function pinHere() {
+    setPinning(true);
+    setPinError(null);
+    const position = await readPosition();
+    setPinning(false);
+    if (position) setPin(position);
+    else setPinError("We couldn't read your location. You can still send the request.");
+  }
   const item = services.find((s) => s.id === service);
   const chosenName = professionals?.find((p) => p.id === chosen)?.public_name;
   /** Shows a fresh list, keeping the current or preferred professional only if they are on it. */
@@ -371,6 +388,29 @@ export function BookingWizard({
                   rows={3}
                 />
               </div>
+              <div className="form-field">
+                <input type="hidden" name="lat" value={pin?.lat ?? ""} />
+                <input type="hidden" name="lng" value={pin?.lng ?? ""} />
+                <button
+                  type="button"
+                  className="secondary-link"
+                  onClick={pinHere}
+                  disabled={pinning}
+                >
+                  <MapPin size={16} aria-hidden="true" />
+                  {pinning
+                    ? "Reading your location…"
+                    : "I'm at the visit address now — use my location"}
+                </button>
+                <small role={pin || pinError ? "status" : undefined}>
+                  {pin
+                    ? `Location pinned for this request${pin.accuracy !== null ? ` (accurate to about ${distanceLabel(pin.accuracy)})` : ""}.`
+                    : (pinError ??
+                      (homePinned
+                        ? "Optional. Your saved home location is used when this is your usual address."
+                        : "Optional. It helps your care team confirm your professional arrived."))}
+                </small>
+              </div>
               <small id="visit-time-hint">
                 Choose a time at least {minimumNoticeHours} hours from now and
                 within the next 180 days, so a professional has time to respond.
@@ -526,6 +566,15 @@ export function BookingWizard({
                   </dd>
                 </div>
               </dl>
+              {!hasEmergencyContact && (
+                <p className="notice">
+                  Add an emergency contact in your{" "}
+                  <Link className="text-link" href="/dashboard/profile">
+                    profile
+                  </Link>{" "}
+                  so the care team can reach your family in an emergency.
+                </p>
+              )}
               <p className="muted mt-4">
                 You can cancel or reschedule up to {cancellationHours} hours
                 before the visit. After that, contact your care team for help.

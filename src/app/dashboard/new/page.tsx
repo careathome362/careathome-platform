@@ -17,13 +17,14 @@ export default async function NewBooking({
   const { client, profile } = await requireAccount();
   if (profile.role !== "patient") redirect("/dashboard");
   const p = await searchParams;
-  const [s, patient, config] = await Promise.all([
+  const [s, patient, config, contacts] = await Promise.all([
     client.from("services").select("*").eq("active", true),
     client.from("patient_profiles").select("*").eq("id", profile.id).single(),
     client
       .from("settings")
       .select("timezone,cancellation_cutoff_hours,decision_lead_hours")
       .single(),
+    client.rpc("my_emergency_contacts", {}),
   ]);
   if (s.error || patient.error || config.error || !config.data)
     throw new Error("Unable to load booking details. Please try again.");
@@ -49,6 +50,8 @@ export default async function NewBooking({
           timezone={config.data.timezone}
           cancellationHours={config.data.cancellation_cutoff_hours}
           minimumNoticeHours={Number(config.data.decision_lead_hours) + 1}
+          homePinned={patient.data?.home_lat != null}
+          hasEmergencyContact={Array.isArray(contacts.data) && contacts.data.length > 0}
         />
         <aside className="surface">
           <p className="eyebrow">WHAT HAPPENS NEXT</p>

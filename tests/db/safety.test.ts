@@ -211,6 +211,8 @@ describe("emergency contacts", () => {
     ]);
     await save(ayesha, 2, "", "", true);
     expect((await call(ayesha, "select slot from public.emergency_contacts_for($1)", [id])).rows).toEqual([{ slot: 1 }]);
+    expect((await call(ayesha, "select slot,name from public.my_emergency_contacts()")).rows).toEqual([{ slot: 1, name: "Omar Khan" }]);
+    expect((await call(sara, "select * from public.my_emergency_contacts()")).rows).toEqual([]);
   });
   it("the professional sees them only after their own SOS on that visit; every outside read is audited", async () => {
     const sosVisit = await visit({ provider: hina, startHours: -0.5 });

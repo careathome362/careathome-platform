@@ -114,6 +114,7 @@ describe("safety actions", () => {
     const client = createDataClient(execute);
     expect((await client.rpc("visit_checks_for", { p_booking: id })).data).toEqual([{ kind: "start" }]);
     expect((await client.rpc("emergency_contacts_for", { p_booking: id })).data).toEqual([{ kind: "start" }]);
+    expect((await client.rpc("my_emergency_contacts", {})).data).toEqual([{ kind: "start" }]);
     for (const name of ["save_home_location", "clear_home_location", "save_emergency_contact", "raise_sos"])
       expect((await client.rpc(name, {})).error).toBeNull();
   });

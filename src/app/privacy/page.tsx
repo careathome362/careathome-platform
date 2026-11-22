@@ -34,6 +34,10 @@ const sections: { h: string; body: React.ReactNode }[] = [
     body: "You see your own information. A professional sees a patient's address, full name and visit history only after accepting that visit. Credential documents are visible only to the professional who uploaded them and to administrators. Administrators see what they need for verification, support and disputes, and their actions are recorded.",
   },
   {
+    h: "Location",
+    body: "CareAtHome reads a phone's location only at these moments: when a professional starts or finishes a visit, when someone sends an SOS, and when a patient taps \u201cUse my current location\u201d. There is no tracking in between. Administrators and the professional see the start and finish positions; patients see only the times. A patient's saved home location can be removed at any time from their profile, and changing the usual address removes it automatically.",
+  },
+  {
     h: "How it is protected",
     body: "Connections use HTTPS. Passwords are stored as one-way hashes, new sign-ins are confirmed with an email code, and access rules are enforced inside the database. Credential files are stored privately and opened through short-lived links.",
   },

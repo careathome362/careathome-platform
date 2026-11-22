@@ -4,7 +4,8 @@ import { z } from "zod";
 import { requireAccount } from "@/modules/accounts/session";
 import { ActionForm, Badge, PageHeading, Panel } from "@/components/care-ui";
 import { dateTime } from "@/lib/format";
-import type { ConcernReport } from "@/modules/care/types";
+import { mapLink } from "@/modules/safety/location";
+import type { ConcernReport, EmergencyContact } from "@/modules/care/types";
 
 /** One concern for administrators: details, outcome, internal notes and, for chats, the reported transcript. */
 export default async function ConcernPage({
@@ -32,7 +33,7 @@ export default async function ConcernPage({
   const report = row as ConcernReport | null;
   if (!report) notFound();
   const tz = config?.timezone ?? "Asia/Karachi";
-  const [{ data: reporter }, transcript, threadCourse] = await Promise.all([
+  const [{ data: reporter }, transcript, threadCourse, contactRows] = await Promise.all([
     client
       .from("profiles")
       .select("name,role")
@@ -48,7 +49,12 @@ export default async function ConcernPage({
           .eq("id", report.thread_id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
+    // Contacts are shown for SOS alerts only; reading them is audited.
+    report.sos && report.booking_id
+      ? client.rpc("emergency_contacts_for", { p_booking: report.booking_id })
+      : Promise.resolve({ data: [] }),
   ]);
+  const contacts = (Array.isArray(contactRows.data) ? contactRows.data : []) as EmergencyContact[];
   const notes = (noteRows ?? []) as {
     id: string;
     body: string;
@@ -103,7 +109,7 @@ export default async function ConcernPage({
         </p>
       )}
       <PageHeading
-        eyebrow={report.urgent ? "URGENT SAFETY CONCERN" : "CONCERN"}
+        eyebrow={report.sos ? "SOS ALERT" : report.urgent ? "URGENT SAFETY CONCERN" : "CONCERN"}
         title={report.category}
         description={`Reported ${dateTime(report.created_at, tz)} by ${reporter?.name ?? "a user"} (${reporter?.role ?? "unknown role"})`}
         action={<Badge status={report.status} />}
@@ -114,12 +120,41 @@ export default async function ConcernPage({
             <p dir="auto" className="concern-text">
               {report.description}
             </p>
+            {report.sos && (
+              <p className="muted text-xs mt-2">
+                {report.lat !== null && report.lng !== null ? (
+                  <a className="text-link" href={mapLink(report.lat, report.lng)} target="_blank" rel="noopener noreferrer">
+                    Open the sender&apos;s position in a map
+                  </a>
+                ) : (
+                  "The sender's position was not shared."
+                )}
+              </p>
+            )}
             {target && (
               <Link className="text-link mt-4" href={target.href}>
                 {target.label}
               </Link>
             )}
           </Panel>
+          {report.sos && (
+            <Panel title="Patient's emergency contacts" description="Viewing these is recorded in the audit log.">
+              {contacts.length ? (
+                <ul className="call-list">
+                  {contacts.map((c) => (
+                    <li key={c.slot}>
+                      <a className="call-button" href={"tel:" + c.phone.replace(/[^+0-9]/g, "")}>
+                        {c.name}
+                        {c.relationship ? ` (${c.relationship})` : ""} · {c.phone}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted">The patient has not added emergency contacts.</p>
+              )}
+            </Panel>
+          )}
           {report.thread_id && (
             <Panel
               title="Reported chat"

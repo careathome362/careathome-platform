@@ -16,6 +16,10 @@ import { RecordView } from "@/components/record-view";
 import { ProviderRequestCard } from "@/components/provider-request-card";
 import { ChatPanel } from "@/components/chat-panel";
 import { ReportConcern } from "@/components/report-concern";
+import { LocatedActionForm } from "@/components/located-action-form";
+import { SosButton } from "@/components/sos-button";
+import { VisitChecks } from "@/components/visit-checks";
+import { lateStartMinutes, sosWindowOpen } from "@/modules/safety/sos";
 import {
   bookingDisplayLabel,
   bookingStatusLabel,
@@ -29,7 +33,9 @@ import type {
   Booking,
   ChatMessage,
   ChatThread,
+  EmergencyContact,
   RecordEntry,
+  VisitCheck,
   Provider,
   ProviderRequest,
 } from "@/modules/care/types";
@@ -193,6 +199,28 @@ export default async function Visit({
     provider = profile.role === "provider";
   const terminal = ["Completed", "Cancelled"].includes(b.status),
     back = "/dashboard/bookings/" + id;
+  // Visit safety: checks by role, the SOS button in its window, and contacts for administrators after an SOS.
+  const accepted = provider && b.provider_id === profile.id && !!b.accepted_at;
+  const [checkRows, sosRows] = await Promise.all([
+    admin || patient || accepted
+      ? client.rpc("visit_checks_for", { p_booking: id })
+      : Promise.resolve({ data: [] }),
+    admin
+      ? client
+          .from("concern_reports")
+          .select("id")
+          .eq("booking_id", id)
+          .eq("sos", true)
+      : Promise.resolve({ data: [] }),
+  ]);
+  const checks = (Array.isArray(checkRows.data) ? checkRows.data : []) as VisitCheck[];
+  const sosReports = (Array.isArray(sosRows.data) ? sosRows.data : []) as { id: string }[];
+  const contactRows =
+    admin && sosReports.length
+      ? (await client.rpc("emergency_contacts_for", { p_booking: id })).data
+      : [];
+  const contacts = (Array.isArray(contactRows) ? contactRows : []) as EmergencyContact[];
+  const showSos = (patient || accepted) && sosWindowOpen(b);
   return (
     <>
       <Link href="/dashboard/bookings" className="text-link mb-5">
@@ -230,6 +258,7 @@ export default async function Visit({
           {q.error}
         </p>
       )}
+      {showSos && <SosButton booking={id} timezone={tz} />}
       <div className="detail-grid">
         <div className="stack">
           <Panel title="The details, all together">
@@ -250,6 +279,24 @@ export default async function Visit({
                   {b.area}
                 </dd>
               </div>
+              {patient && (
+                <div>
+                  <dt>Arrival check</dt>
+                  <dd>
+                    {b.visit_lat !== null ? (
+                      "Your address is pinned, so your care team can confirm your professional arrived."
+                    ) : (
+                      <>
+                        Not pinned.{" "}
+                        <Link className="text-link" href="/dashboard/profile">
+                          Save your home location
+                        </Link>{" "}
+                        to help confirm arrival.
+                      </>
+                    )}
+                  </dd>
+                </div>
+              )}
               {preferenceLabel(b.gender_preference) && (
                 <div>
                   <dt>Professional</dt>
@@ -273,6 +320,28 @@ export default async function Visit({
               </div>
             </dl>
           </Panel>
+          <VisitChecks
+            checks={checks}
+            role={admin ? "admin" : patient ? "patient" : "provider"}
+            timezone={tz}
+            professional={p.data?.public_name ?? "Your professional"}
+            lateMinutes={lateStartMinutes(b)}
+          />
+          {admin && contacts.length > 0 && (
+            <Panel title="Emergency contacts (SOS on this visit)">
+              <ul className="call-list">
+                {contacts.map((c) => (
+                  <li key={c.slot}>
+                    <a className="call-button" href={"tel:" + c.phone.replace(/[^+0-9]/g, "")}>
+                      {c.name}
+                      {c.relationship ? ` (${c.relationship})` : ""} · {c.phone}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <small className="muted">Viewing these is recorded in the audit log.</small>
+            </Panel>
+          )}
           {p.data && (
             <Panel
               title={
@@ -496,21 +565,23 @@ export default async function Visit({
               <p className="muted text-xs mb-4">
                 You can start within 30 minutes of the scheduled visit.
               </p>
-              <ActionForm
+              <LocatedActionForm
                 op="start"
                 fields={{ p_booking: id }}
                 back={back}
                 label="Start this visit"
+                note="We check your location once when you start, to confirm you have arrived. The visit starts even if location is off."
               />
             </Panel>
           )}
           {provider && b.status === "In Progress" && (
             <Panel title="Complete your session record">
-              <ActionForm
+              <LocatedActionForm
                 op="complete"
                 fields={{ p_booking: id }}
                 back={back}
                 label="Save record and complete visit"
+                note="We check your location once when you finish."
               >
                 <label>
                   Your observations
@@ -538,7 +609,7 @@ export default async function Visit({
                   Your name and timestamp are recorded. Later changes are made
                   as amendments.
                 </small>
-              </ActionForm>
+              </LocatedActionForm>
             </Panel>
           )}
           {patient && (

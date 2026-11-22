@@ -222,6 +222,14 @@ begin
   where c.patient_id=b.patient_id order by c.slot;
 end; $$;
 
+-- The patient's own contacts, for the profile page.
+create function public.my_emergency_contacts()
+returns table(slot integer,name text,relationship text,phone text)
+language sql stable security definer set search_path='' as $$
+ select c.slot,c.name,c.relationship,c.phone from public.emergency_contacts c
+ where c.patient_id=auth.uid() and private.has_role('patient') order by c.slot;
+$$;
+
 -- SOS: an urgent safety report that reaches every administrator at once. Never blocked by the
 -- position or the daily report limit; repeated presses within 10 minutes return the same alert.
 create function public.raise_sos(p_booking uuid,p_lat double precision default null,p_lng double precision default null)
@@ -399,11 +407,11 @@ end; $$;
 
 revoke all on function public.visit_checks_for(uuid),public.save_home_location(double precision,double precision,double precision),
  public.clear_home_location(),public.save_emergency_contact(integer,text,text,text,boolean),public.emergency_contacts_for(uuid),
- public.raise_sos(uuid,double precision,double precision),
+ public.my_emergency_contacts(),public.raise_sos(uuid,double precision,double precision),
  public.request_booking(uuid,timestamptz,text,text,uuid,uuid,text,double precision,double precision),
  public.request_course(uuid,timestamptz,integer[],integer,text,text,uuid,uuid,text,double precision,double precision) from public;
 grant execute on function public.visit_checks_for(uuid),public.save_home_location(double precision,double precision,double precision),
  public.clear_home_location(),public.save_emergency_contact(integer,text,text,text,boolean),public.emergency_contacts_for(uuid),
- public.raise_sos(uuid,double precision,double precision),
+ public.my_emergency_contacts(),public.raise_sos(uuid,double precision,double precision),
  public.request_booking(uuid,timestamptz,text,text,uuid,uuid,text,double precision,double precision),
  public.request_course(uuid,timestamptz,integer[],integer,text,text,uuid,uuid,text,double precision,double precision) to authenticated;

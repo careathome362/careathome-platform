@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { PageHeading, Panel, Badge, ActionForm } from "@/components/care-ui";
+import { PageHeading, Panel, Badge, ActionForm, ConfirmAction } from "@/components/care-ui";
+import { HomeLocation } from "@/components/home-location";
+import { distanceLabel } from "@/modules/safety/location";
+import type { EmergencyContact } from "@/modules/care/types";
 import { SubmitButton } from "@/components/submit-button";
 import { CredentialUpload } from "@/components/credential-upload";
 import { updateProfile } from "@/modules/bookings/actions";
@@ -13,11 +16,18 @@ export async function ProfileSection({ account }: SectionProps) {
   const tz = config?.timezone ?? "Asia/Karachi";
 
   if (profile.role === "patient") {
-    const { data } = await client
-      .from("patient_profiles")
-      .select("*")
-      .eq("id", profile.id)
-      .single();
+    const [{ data }, contactRows] = await Promise.all([
+      client.from("patient_profiles").select("*").eq("id", profile.id).single(),
+      client.rpc("my_emergency_contacts", {}),
+    ]);
+    const contacts = (Array.isArray(contactRows.data) ? contactRows.data : []) as EmergencyContact[];
+    const homeSaved =
+      data?.home_lat != null && data?.home_located_at
+        ? `Saved ${dateTime(data.home_located_at, tz)}` +
+          (data.home_accuracy_m != null
+            ? ` · accurate to about ${distanceLabel(Number(data.home_accuracy_m))}`
+            : "")
+        : null;
     return (
       <>
         <PageHeading
@@ -51,6 +61,56 @@ export async function ProfileSection({ account }: SectionProps) {
               </label>
               <SubmitButton>Save profile</SubmitButton>
             </form>
+          </Panel>
+          <Panel title="Home location">
+            <HomeLocation saved={homeSaved} />
+          </Panel>
+          <Panel title="Emergency contacts">
+            <p className="muted text-xs mb-4">
+              Up to two people we can reach in an emergency. Your professional
+              sees them only if they send an SOS during your visit.
+            </p>
+            <div className="stack">
+              {[1, 2].map((slot) => {
+                const c = contacts.find((x) => x.slot === slot);
+                return (
+                  <div key={slot} className="security-item">
+                    <h3 className="text-sm font-semibold mb-2">Contact {slot}</h3>
+                    <ActionForm
+                      op="emergency_contact"
+                      fields={{ p_position: slot }}
+                      back="/dashboard/profile"
+                      label={c ? "Save contact" : "Add contact"}
+                    >
+                      <div className="form-row">
+                        <label>
+                          Name
+                          <input name="p_name" defaultValue={c?.name} minLength={2} maxLength={100} required />
+                        </label>
+                        <label>
+                          Relationship
+                          <input name="p_relationship" defaultValue={c?.relationship} maxLength={50} placeholder="e.g. Son" />
+                        </label>
+                      </div>
+                      <label>
+                        Phone
+                        <input name="p_phone" type="tel" defaultValue={c?.phone} minLength={7} maxLength={25} required />
+                      </label>
+                    </ActionForm>
+                    {c && (
+                      <ConfirmAction
+                        summary="Remove this contact"
+                        warning="They will no longer be shown to the care team in an emergency."
+                        op="emergency_contact"
+                        fields={{ p_position: slot, p_name: "", p_relationship: "", p_phone: "", p_delete: "true" }}
+                        back="/dashboard/profile"
+                        label="Remove contact"
+                      />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </Panel>
           <Panel title="Your space stays yours">
             <p className="muted text-sm">

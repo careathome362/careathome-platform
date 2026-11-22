@@ -802,6 +802,59 @@ details[open] > summary {
 }
 
 /* Care course schedule in the booking form. */
+.sos-panel {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+  padding: 18px;
+  border: 1px solid #efd2cd;
+  border-radius: 18px;
+  background: #fff7f5;
+}
+.sos-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #b3261e;
+  color: #fff;
+  font-weight: 700;
+  font-size: 17px;
+  cursor: pointer;
+}
+.sos-button:focus-visible {
+  outline: 3px solid #1f1f1f;
+  outline-offset: 3px;
+}
+.call-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.call-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.call-button.urgent {
+  color: #914b3d;
+}
+html[data-theme="dark"] .sos-panel {
+  background: #2f2120;
+  border-color: #96675c;
+}
+html[data-theme="dark"] .call-button.urgent {
+  color: #ffc7b8;
+}
 .weekday-picker,
 .gender-picker {
   display: flex;

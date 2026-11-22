@@ -9,6 +9,8 @@ import { readDemoManifest } from "./demo-manifest.mjs";
 const manifest = readDemoManifest();
 if (!manifest) throw new Error("Run npm.cmd run local:seed-accounts first");
 const svc = "10000000-0000-4000-8000-000000000001";
+// A synthetic spot in Peshawar for seeded check-ins; the seeded visits have no pin, so nothing is flagged.
+const demoSpot = { p_lat: 34.0151, p_lng: 71.5249, p_accuracy: 20 };
 async function ok(result) {
   if (result.error) throw result.error;
   return result.data;
@@ -54,9 +56,10 @@ async function seedCourse(patient, provider) {
       visits[0].id,
     ],
   );
-  await ok(await provider.client.rpc("start_visit", { p_booking: visits[0].id }));
+  await ok(await provider.client.rpc("start_visit", { p_booking: visits[0].id, ...demoSpot }));
   await ok(
     await provider.client.rpc("complete_visit", {
+      ...demoSpot,
       p_booking: visits[0].id,
       p_observations:
         "First visit of the synthetic care course. Demonstration record.",
@@ -76,6 +79,36 @@ async function login(role) {
   });
   return { client: clientFor(data.user.id), id: data.user.id };
 }
+/** A confirmed visit starting in about 20 minutes, so check-in and SOS can be shown live; skipped while one exists. */
+async function seedVisitSoon(patient, provider) {
+  const { rows } = await owner.query(
+    "select id from public.bookings where patient_id=$1 and status in ('Confirmed','In Progress') and starts_at between now()-interval '1 hour' and now()+interval '2 hours'",
+    [patient.id],
+  );
+  if (rows.length) return;
+  const id = await ok(
+    await patient.client.rpc("request_booking", {
+      p_service: svc,
+      p_start: new Date(Date.now() + 9 * 86400000).toISOString(),
+      p_address: "12 Garden Lane, synthetic demonstration address",
+      p_area: "Peshawar",
+      p_request_key: randomUUID(),
+      p_provider: provider.id,
+    }),
+  );
+  await ok(await provider.client.rpc("accept_booking", { p_booking: id }));
+  const now = Date.now();
+  await owner.query(
+    "update public.bookings set starts_at=$1,ends_at=$2,busy_until=$3 where id=$4",
+    [
+      new Date(now + 20 * 60000).toISOString(),
+      new Date(now + 80 * 60000).toISOString(),
+      new Date(now + 110 * 60000).toISOString(),
+      id,
+    ],
+  );
+  console.log("Seeded a confirmed visit starting in 20 minutes for the check-in and SOS demo.");
+}
 try {
   const patient = await login("patient"),
     provider = await login("provider"),
@@ -88,6 +121,7 @@ try {
       "Demo care data already present; leaving existing visits unchanged.",
     );
     await seedCourse(patient, provider);
+    await seedVisitSoon(patient, provider);
     process.exit(0);
   }
   await ok(
@@ -183,9 +217,10 @@ try {
           id,
         ],
       );
-      await ok(await provider.client.rpc("start_visit", { p_booking: id }));
+      await ok(await provider.client.rpc("start_visit", { p_booking: id, ...demoSpot }));
       await ok(
         await provider.client.rpc("complete_visit", {
+          ...demoSpot,
           p_booking: id,
           p_observations: [
             "Discussed everyday comfort and observed participation in the planned session. Synthetic demonstration record.",
@@ -231,6 +266,7 @@ try {
     "Seeded 5 synthetic visits, 3 completed records, 3 simulated payments, a verified demo professional and a support request.",
   );
   await seedCourse(patient, provider);
+  await seedVisitSoon(patient, provider);
 } finally {
   await close();
 }
