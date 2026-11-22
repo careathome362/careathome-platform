@@ -22,6 +22,8 @@ const tables = new Set([
   "booking_history",
   "booking_declines",
   "care_courses",
+  "concern_reports",
+  "concern_notes",
   "audit_log",
   "provider_contacts",
   "provider_services",
@@ -79,6 +81,10 @@ const functions = new Set([
   "chat_messages_for",
   "mark_chat_read",
   "chat_threads",
+  "report_concern",
+  "update_concern",
+  "add_concern_note",
+  "reported_chat",
   "simulate_payment",
   "refund_payment",
   "submit_review",
@@ -238,6 +244,7 @@ const setReturningFunctions = new Set([
   "course_candidates",
   "chat_messages_for",
   "chat_threads",
+  "reported_chat",
 ]);
 
 export function createDataClient(execute: QueryExecutor) {

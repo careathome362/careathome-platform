@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { concernCategories } from "../concerns/categories";
 const uuid = z.uuid(),
   nullableUuid = z.preprocess(
     (v) => (v === "" || v === undefined ? null : v),
@@ -260,5 +261,30 @@ export const definitions: Record<
     schema: z.object({ p_course: uuid, p_reason: text(3) }),
     rpc: "cancel_course",
     tab: "courses",
+  },
+  report_concern: {
+    schema: z.object({
+      p_category: z.enum(concernCategories),
+      p_description: text(10, 2000),
+      p_booking: nullableUuid,
+      p_course: nullableUuid,
+      p_thread: nullableUuid,
+    }),
+    rpc: "report_concern",
+    tab: "support",
+  },
+  update_concern: {
+    schema: z.object({
+      p_report: uuid,
+      p_status: z.enum(["In review", "Resolved", "Dismissed"]),
+      p_outcome: text(0, 1000),
+    }),
+    rpc: "update_concern",
+    tab: "concerns",
+  },
+  concern_note: {
+    schema: z.object({ p_report: uuid, p_body: text(3, 2000) }),
+    rpc: "add_concern_note",
+    tab: "concerns",
   },
 };

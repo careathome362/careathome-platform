@@ -46,6 +46,21 @@ export type ProviderRequest = {
   respond_by: string;
   course_id: string | null;
 };
+/** A concern report as the reporter or an administrator sees it. */
+export type ConcernReport = {
+  id: string;
+  reporter: string;
+  category: string;
+  description: string;
+  booking_id: string | null;
+  course_id: string | null;
+  thread_id: string | null;
+  status: "Open" | "In review" | "Resolved" | "Dismissed";
+  outcome: string | null;
+  urgent: boolean;
+  created_at: string;
+  updated_at: string;
+};
 /** A chat message as the signed-in person sees it. */
 export type ChatMessage = {
   id: string;

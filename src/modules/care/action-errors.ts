@@ -25,6 +25,11 @@ export function safeError(raw: string): string {
     "Choose a course within 180 days",
     "Use the course actions for this visit",
     "Reschedule course visits after the professional accepts",
+    "Choose a category and describe the concern in 10 to 2,000 characters",
+    "You can report at most 5 concerns a day",
+    "You can only report visits, courses or chats you are part of",
+    "Invalid status change",
+    "An outcome note is required",
   ];
   return allowed.includes(raw)
     ? raw
