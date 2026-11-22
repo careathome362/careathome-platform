@@ -22,6 +22,7 @@ import {
   ChevronRight,
   Repeat,
   MessageCircle,
+  ShieldAlert,
   HeartHandshake,
 } from "lucide-react";
 import { Brand } from "./site-chrome";
@@ -53,6 +54,12 @@ const links = [
     label: "Messages",
     icon: MessageCircle,
     roles: ["patient", "provider"],
+  },
+  {
+    path: "concerns",
+    label: "Concerns",
+    icon: ShieldAlert,
+    roles: ["admin"],
   },
   {
     path: "schedule",

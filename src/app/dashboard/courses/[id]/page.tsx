@@ -12,6 +12,7 @@ import {
 import { CourseProgress } from "@/components/course-progress";
 import { CourseRequestCard } from "@/components/course-request-card";
 import { ChatPanel } from "@/components/chat-panel";
+import { ReportConcern } from "@/components/report-concern";
 import { dateTime } from "@/lib/format";
 import {
   bookingDisplayLabel,
@@ -294,6 +295,20 @@ export default async function CoursePage({
                   visits or cancel the course.
                 </p>
               )}
+            </Panel>
+          )}
+          {(patient || profile.role === "provider") && (
+            <Panel title="Something not right?">
+              <div className="stack">
+                <ReportConcern course={id} back={back} />
+                {chatThread && (
+                  <ReportConcern
+                    thread={id}
+                    back={back}
+                    label="Report this chat"
+                  />
+                )}
+              </div>
             </Panel>
           )}
           {open && (admin || patient) && (

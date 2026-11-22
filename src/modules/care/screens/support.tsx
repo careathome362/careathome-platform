@@ -16,6 +16,21 @@ export async function SupportSection({ account, query }: SectionProps) {
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";
 
+  const { data: concernRows } =
+    profile.role === "admin"
+      ? { data: [] }
+      : await client
+          .from("concern_reports")
+          .select("id,category,status,outcome,created_at")
+          .eq("reporter", profile.id)
+          .order("created_at", { ascending: false });
+  const myReports = (concernRows ?? []) as {
+    id: string;
+    category: string;
+    status: string;
+    outcome: string | null;
+    created_at: string;
+  }[];
   const [s, r, b] = await Promise.all([
     client
       .from("support_requests")
@@ -103,6 +118,27 @@ export async function SupportSection({ account, query }: SectionProps) {
             </Panel>
           )}
         </div>
+        {myReports.length > 0 && (
+          <Panel
+            title="Your reports"
+            description="Only the care team sees these."
+          >
+            {myReports.map((x) => (
+              <div key={x.id} className="activity-item">
+                <i />
+                <div>
+                  <strong>{x.category}</strong> <Badge status={x.status} />
+                  {x.outcome && (
+                    <p dir="auto" className="concern-text">
+                      {x.outcome}
+                    </p>
+                  )}
+                  <small>{dateTime(x.created_at, tz)}</small>
+                </div>
+              </div>
+            ))}
+          </Panel>
+        )}
         <Panel title="Start a conversation">
           <p className="muted text-xs mb-4">
             Quick answers to common questions are on the{" "}

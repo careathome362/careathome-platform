@@ -15,6 +15,7 @@ import {
 import { RecordView } from "@/components/record-view";
 import { ProviderRequestCard } from "@/components/provider-request-card";
 import { ChatPanel } from "@/components/chat-panel";
+import { ReportConcern } from "@/components/report-concern";
 import {
   bookingDisplayLabel,
   bookingStatusLabel,
@@ -682,6 +683,20 @@ export default async function Visit({
                   </small>
                 </ActionForm>
               </details>
+            </Panel>
+          )}
+          {(patient || (provider && b.accepted_at)) && (
+            <Panel title="Something not right?">
+              <div className="stack">
+                <ReportConcern booking={id} back={back} />
+                {chatThread && (
+                  <ReportConcern
+                    thread={id}
+                    back={back}
+                    label="Report this chat"
+                  />
+                )}
+              </div>
             </Panel>
           )}
           <Panel title="We’re here to help">
