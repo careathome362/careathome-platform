@@ -79,12 +79,21 @@ export default async function Dashboard({
           .neq("status", "Resolved"),
         client
           .from("provider_profiles")
-          .select("id", { count: "exact", head: true })
+          .select("id")
           .eq("verification", "Pending"),
+        client
+          .from("credentials")
+          .select("provider_id")
+          .eq("review_status", "Waiting"),
       ])
     : null;
-  // Applications waiting for review are the admin's most common next task.
-  const awaitingReview = adminCounts?.[4].count ?? 0;
+  // Applications and documents waiting for review are the admin's most common next task.
+  const awaitingReview = adminCounts
+    ? new Set([
+        ...((adminCounts[4].data ?? []) as { id: string }[]).map((x) => x.id),
+        ...((adminCounts[5].data ?? []) as { provider_id: string }[]).map((x) => x.provider_id),
+      ]).size
+    : 0;
   const metrics = [
     {
       label: admin ? "Total bookings" : "Upcoming visits",
@@ -150,7 +159,7 @@ export default async function Dashboard({
               href={
                 admin
                   ? "/dashboard/providers" +
-                    (awaitingReview ? "?status=Pending" : "")
+                    (awaitingReview ? "?status=Needs%20review" : "")
                   : "/dashboard/schedule"
               }
             >

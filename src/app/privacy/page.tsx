@@ -20,7 +20,9 @@ const sections: { h: string; body: React.ReactNode }[] = [
         </li>
         <li>
           Professionals: profession, qualifications, experience, service areas,
-          contact number, availability and credential documents.
+          contact number, availability, CNIC number and photos, police
+          character certificate, council registration number and licence or
+          degree documents.
         </li>
       </ul>
     ),
@@ -31,7 +33,7 @@ const sections: { h: string; body: React.ReactNode }[] = [
   },
   {
     h: "Who can see it",
-    body: "You see your own information. A professional sees a patient's address, full name and visit history only after accepting that visit. Credential documents are visible only to the professional who uploaded them and to administrators. Administrators see what they need for verification, support and disputes, and their actions are recorded.",
+    body: "You see your own information. A professional sees a patient's address, full name and visit history only after accepting that visit. Credential documents, CNIC and registration numbers are visible only to the professional who provided them and to administrators, and every administrator view of registration details is recorded. Patients see only that a professional's ID, police certificate and licence were checked. Administrators see what they need for verification, support and disputes, and their actions are recorded.",
   },
   {
     h: "Location",

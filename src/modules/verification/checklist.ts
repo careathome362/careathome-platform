@@ -80,6 +80,44 @@ export function formatCnic(input: string): string | null {
     : null;
 }
 
+/**
+ * A database date as YYYY-MM-DD. `pg` returns `date` columns as Dates at local midnight, so the local
+ * calendar fields are the stored date; strings (tests, JSON) are passed through.
+ */
+export function isoDate(value: unknown): string | null {
+  if (value instanceof Date && !Number.isNaN(value.getTime()))
+    return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : null;
+}
+
+/** "22 Nov 2026" for a database date; null when there is none. */
+export function dateLabel(value: unknown): string | null {
+  const iso = isoDate(value);
+  if (!iso) return null;
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${d} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${y}`;
+}
+
+/** Card summary for the administrators' list: required items accepted and current, and copies waiting. */
+export function checklistSummary(
+  profession: string,
+  documents: { kind: string; review_status: string; expires_on: unknown }[],
+  today: string,
+): { accepted: number; required: number; waiting: number } {
+  const required = requiredKinds(profession);
+  const accepted = required.filter((kind) =>
+    documents.some((d) => {
+      const expiry = isoDate(d.expires_on);
+      return d.kind === kind && d.review_status === "Accepted" && (!expiry || expiry >= today);
+    }),
+  ).length;
+  return {
+    accepted,
+    required: required.length,
+    waiting: documents.filter((d) => d.review_status === "Waiting").length,
+  };
+}
+
 /** The badge patients see on a fully checked professional. */
 export function checkedBadge(profession: string): string {
   return profession === "physiotherapist"

@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { PageHeading, Panel, Badge, ActionForm, ConfirmAction } from "@/components/care-ui";
 import { HomeLocation } from "@/components/home-location";
+import { VerificationChecklist } from "@/components/verification-checklist";
+import { councilFor, dateLabel } from "@/modules/verification/checklist";
+import type { VerificationItem } from "@/modules/care/types";
 import { distanceLabel } from "@/modules/safety/location";
 import type { EmergencyContact } from "@/modules/care/types";
 import { SubmitButton } from "@/components/submit-button";
@@ -125,7 +128,7 @@ export async function ProfileSection({ account }: SectionProps) {
       </>
     );
   }
-  const [p, c, s, ps, contact, h] = await Promise.all([
+  const [p, c, s, ps, contact, h, checklist, registration] = await Promise.all([
     client.from("provider_profiles").select("*").eq("id", profile.id).single(),
     client.from("credentials").select("*").eq("provider_id", profile.id),
     client.from("services").select("*").eq("active", true),
@@ -143,8 +146,15 @@ export async function ProfileSection({ account }: SectionProps) {
       .select("*")
       .eq("provider_id", profile.id)
       .order("created_at", { ascending: false }),
+    client.rpc("verification_checklist", { p_provider: profile.id }),
+    client.rpc("my_registration", {}),
   ]);
   const provider = p.data;
+  const items = (Array.isArray(checklist.data) ? checklist.data : []) as VerificationItem[];
+  const reg = (Array.isArray(registration.data) ? registration.data[0] : null) as
+    | { cnic_masked: string; council: string; registration_number: string; number_checked: boolean; cnic_checked: boolean }
+    | null;
+  const council = councilFor(provider?.profession ?? "nurse");
   return (
     <>
       <PageHeading
@@ -286,19 +296,66 @@ export async function ProfileSection({ account }: SectionProps) {
           </ActionForm>
         </Panel>
         <div className="stack">
-          <Panel title="Credential documents">
-            <p className="muted text-xs mb-5">
-              Private documents are visible only to you and authorised
-              administrators.
+          <Panel title="Registration details">
+            <p className="muted text-xs mb-4">
+              Visible only to you and the care team. We check your {council}{" "}
+              number on the council&apos;s register.
             </p>
-            <CredentialUpload profession={provider?.profession ?? "nurse"} />
-            {c.data?.map((d) => (
+            {reg && (
+              <dl className="detail-list mb-4">
+                <div>
+                  <dt>CNIC</dt>
+                  <dd>
+                    {reg.cnic_masked}
+                    <small className="block">{reg.cnic_checked ? "Checked by the care team" : "Waiting for the care team to check"}</small>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{reg.council} number</dt>
+                  <dd>
+                    {reg.registration_number}
+                    <small className="block">{reg.number_checked ? "Checked on the register" : "Waiting for the care team to check"}</small>
+                  </dd>
+                </div>
+              </dl>
+            )}
+            <ActionForm op="registration" back="/dashboard/profile" label={reg ? "Update registration details" : "Save registration details"}>
+              <label>
+                CNIC number
+                <input name="p_cnic" inputMode="numeric" placeholder="12345-1234567-1" maxLength={15} required />
+              </label>
+              <label>
+                {council} registration number
+                <input name="p_number" defaultValue={reg?.registration_number} minLength={3} maxLength={40} required />
+              </label>
+              {reg && <small className="muted">Changing a checked number asks the care team to check it again.</small>}
+            </ActionForm>
+          </Panel>
+          <Panel title="Verification checklist">
+            <p className="muted text-xs mb-4">
+              Each item is reviewed on its own. Upload a new copy before an item
+              expires; your current copy keeps counting until then.
+            </p>
+            <VerificationChecklist
+              items={items}
+              profession={provider?.profession ?? "nurse"}
+              mode="provider"
+              back="/dashboard/profile"
+            />
+          </Panel>
+          <Panel title="Other documents">
+            <p className="muted text-xs mb-5">
+              Optional supporting documents. Private documents are visible only
+              to you and authorised administrators.
+            </p>
+            <CredentialUpload profession={provider?.profession ?? "nurse"} initialKind="other" />
+            {c.data?.filter((d) => d.kind === "other").map((d) => (
               <div className="activity-item" key={d.id}>
                 <div>
                   <strong>{d.label}</strong>
                   <p>
-                    Expires {d.expires_on} ·{" "}
-                    {d.reviewed_at ? "Reviewed" : "Awaiting review"}
+                    {dateLabel(d.expires_on) ? "Expires " + dateLabel(d.expires_on) : "No expiry"} ·{" "}
+                    {d.review_status === "Accepted" ? "Reviewed" : "Awaiting review"}
                   </p>
                   <a className="text-link" href={"/api/credentials/" + d.id}>
                     Open private document →

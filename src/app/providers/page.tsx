@@ -8,6 +8,7 @@ import { z } from "zod";
 import { visitInstant } from "@/modules/bookings/validation";
 import { SafetyNotice } from "@/components/safety-notice";
 import { professionalLabel } from "@/modules/bookings/gender";
+import { checkedBadge } from "@/modules/verification/checklist";
 export default async function Providers({
   searchParams,
 }: {
@@ -196,6 +197,12 @@ export default async function Providers({
                   <h2>{p.public_name}</h2>
                 </div>
               </div>
+              {p.documents_checked && (
+                <p className="muted text-xs">
+                  <ShieldCheck size={12} className="inline mr-1" />
+                  {checkedBadge(p.profession)}
+                </p>
+              )}
               <p>
                 {professionalLabel(p.gender, p.profession)} ·{" "}
                 {p.experience_years} years’ experience

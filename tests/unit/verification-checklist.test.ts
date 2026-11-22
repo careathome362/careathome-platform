@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   checkedBadge,
+  checklistSummary,
   councilFor,
+  dateLabel,
+  isoDate,
   dateRule,
   formatCnic,
   kindLabels,
@@ -42,6 +45,31 @@ describe("the verification checklist", () => {
     expect(registerLinks).toEqual({ PNMC: "https://online.pnmc.gov.pk/", AHPC: null });
     expect(checkedBadge("nurse")).toBe("ID, police certificate and PNMC licence checked");
     expect(checkedBadge("physiotherapist")).toBe("ID, police certificate, degree and AHPC registration checked");
+  });
+});
+
+describe("database dates", () => {
+  it("read pg's local-midnight Dates and plain strings alike", () => {
+    expect(isoDate(new Date(2026, 10, 22))).toBe("2026-11-22");
+    expect(isoDate("2026-11-22")).toBe("2026-11-22");
+    expect(isoDate(null)).toBeNull();
+    expect(isoDate("soon")).toBeNull();
+    expect(dateLabel(new Date(2027, 2, 12))).toBe("12 Mar 2027");
+    expect(dateLabel(null)).toBeNull();
+  });
+});
+
+describe("the administrators' card summary", () => {
+  it("counts required items accepted and current, and copies waiting", () => {
+    const docs = [
+      { kind: "cnic_front", review_status: "Accepted", expires_on: null },
+      { kind: "cnic_back", review_status: "Accepted", expires_on: new Date(2026, 0, 1) },
+      { kind: "police_certificate", review_status: "Waiting", expires_on: "2027-06-01" },
+      { kind: "pnmc_licence", review_status: "Accepted", expires_on: "2027-06-01" },
+      { kind: "other", review_status: "Waiting", expires_on: null },
+    ];
+    expect(checklistSummary("nurse", docs, "2026-11-22")).toEqual({ accepted: 2, required: 4, waiting: 2 });
+    expect(checklistSummary("physiotherapist", [], "2026-11-22")).toEqual({ accepted: 0, required: 5, waiting: 0 });
   });
 });
 

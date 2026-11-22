@@ -21,9 +21,10 @@ export function Badge({ status, label }: { status: string; label?: string }) {
     "Paid",
     "Completed",
     "Resolved",
+    "Accepted",
   ].includes(status)
     ? "success"
-    : ["Cancelled", "Rejected", "Suspended", "Failed"].includes(status)
+    : ["Cancelled", "Rejected", "Suspended", "Failed", "Expired", "Needs a new copy"].includes(status)
       ? "danger"
       : [
             "Pending",
@@ -32,6 +33,9 @@ export function Badge({ status, label }: { status: string; label?: string }) {
             "Pending Assignment",
             "Reassignment Required",
             "Open",
+            "Missing",
+            "Waiting for review",
+            "Expiring soon",
           ].includes(status)
         ? "amber"
         : "neutral";

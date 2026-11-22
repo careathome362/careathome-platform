@@ -13,7 +13,7 @@ import { consumeOtp, securityNotice } from "@/modules/accounts/otp";
 import { paymentMode } from "@/modules/payments/safepay";
 function back(form: FormData, fallback: string) {
   const path = String(form.get("return_to") ?? "");
-  return /^\/dashboard\/((bookings|courses|concerns)\/[a-f0-9-]{36}|[a-z]+)$/.test(path)
+  return /^\/dashboard\/((bookings|courses|concerns|providers)\/[a-f0-9-]{36}|[a-z]+)$/.test(path)
     ? path
     : "/dashboard/" + fallback;
 }

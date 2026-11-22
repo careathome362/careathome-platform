@@ -82,7 +82,8 @@ export type VerificationItem = {
   kind: string;
   status: "Missing" | "Waiting for review" | "Accepted" | "Needs a new copy" | "Expiring soon" | "Expired";
   credential_id: string | null;
-  expires_on: string | null;
+  /** A `date` column: pg returns a Date; use isoDate / dateLabel to read it. */
+  expires_on: Date | string | null;
   note: string | null;
   uploaded_at: string | null;
   renewal_waiting: boolean;
@@ -93,8 +94,8 @@ export type CredentialDocument = {
   provider_id: string;
   kind: string;
   label: string;
-  expires_on: string | null;
-  issued_on: string | null;
+  expires_on: Date | string | null;
+  issued_on: Date | string | null;
   review_status: "Waiting" | "Accepted" | "Needs new copy";
   review_note: string | null;
   created_at: string;
@@ -154,6 +155,7 @@ export type Provider = {
   bio: string;
   demo: boolean;
   gender: "Female" | "Male" | null;
+  documents_checked?: boolean;
   rating?: number | null;
   review_count?: number;
   min_price?: number;
