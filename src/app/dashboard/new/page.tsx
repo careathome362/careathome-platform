@@ -5,6 +5,7 @@ import { PageHeading } from "@/components/care-ui";
 import { BookingWizard } from "@/components/booking-wizard";
 import { SafetyNotice } from "@/components/safety-notice";
 import type { Service } from "@/modules/care/types";
+import { getI18n } from "@/i18n/server";
 export default async function NewBooking({
   searchParams,
 }: {
@@ -17,6 +18,7 @@ export default async function NewBooking({
   const { client, profile } = await requireAccount();
   if (profile.role !== "patient") redirect("/dashboard");
   const p = await searchParams;
+  const { t, text } = await getI18n(profile.role);
   const [s, patient, config, contacts] = await Promise.all([
     client.from("services").select("*").eq("active", true),
     client.from("patient_profiles").select("*").eq("id", profile.id).single(),
@@ -31,12 +33,12 @@ export default async function NewBooking({
   return (
     <>
       <PageHeading
-        title="Book a home visit"
-        description="Choose your care, tell us when and where, then review your request."
+        title={t("help.bookLabel")}
+        description={t("new.intro")}
       />
       {p.error && (
         <p className="notice error" role="alert">
-          {p.error}
+                    {text(p.error)}
         </p>
       )}
       <div className="detail-grid">
@@ -54,15 +56,13 @@ export default async function NewBooking({
           hasEmergencyContact={Array.isArray(contacts.data) && contacts.data.length > 0}
         />
         <aside className="surface">
-          <p className="eyebrow">WHAT HAPPENS NEXT</p>
-          <h2>You choose. They confirm.</h2>
+          <p className="eyebrow">{t("new.next")}</p>
+          <h2>{t("new.nextTitle")}</h2>
           <p className="muted text-sm mt-4">
-            Your chosen professional accepts or declines. If they can&apos;t,
-            your care team helps you find someone else.
+            {t("new.nextText")}
           </p>
           <p className="notice">
-            Book at least {Number(config.data.decision_lead_hours) + 1} hours
-            ahead. A visit is confirmed only once a professional accepts it.
+                        {t("new.notice", { hours: Number(config.data.decision_lead_hours) + 1 })}
           </p>
           <SafetyNotice />
         </aside>

@@ -5,7 +5,8 @@ import { ArrowLeft, ArrowRight, MapPin, ShieldCheck, Star } from "lucide-react";
 import { distanceLabel, readPosition, type Position } from "@/modules/safety/location";
 import { requestBooking } from "@/modules/bookings/actions";
 import { requestCourse } from "@/modules/courses/actions";
-import { weekdayLabel } from "@/modules/courses/display";
+import { useI18n } from "@/i18n/client";
+import { genderOptions, preferenceText, weekdayText } from "@/i18n/labels";
 import {
   availableProfessionals,
   courseProfessionals,
@@ -14,9 +15,7 @@ import {
 } from "@/modules/bookings/available";
 import { visitInstant, visitTimeError } from "@/modules/bookings/validation";
 import {
-  genderPreferenceOptions,
-  preferenceLabel,
-  type GenderPreference,
+    type GenderPreference,
 } from "@/modules/bookings/gender";
 import { SubmitButton } from "./submit-button";
 import { money } from "@/lib/utils";
@@ -46,6 +45,7 @@ export function BookingWizard({
   homePinned?: boolean;
   hasEmergencyContact?: boolean;
 }) {
+    const { t, text, rich, locale } = useI18n();
   const [single, singleAction, singlePending] = useActionState(
     requestBooking,
     {},
@@ -89,7 +89,7 @@ export function BookingWizard({
     const position = await readPosition();
     setPinning(false);
     if (position) setPin(position);
-    else setPinError("We couldn't read your location. You can still send the request.");
+    else setPinError(t("wiz.locationFailed"));
   }
   const item = services.find((s) => s.id === service);
   const chosenName = professionals?.find((p) => p.id === chosen)?.public_name;
@@ -147,13 +147,13 @@ export function BookingWizard({
     setProfessionals(null);
     const preview = await coursePreview({ start, weekdays, visits });
     if (preview.error || preview.dates.length === 0)
-      return preview.error ?? "Check the course schedule.";
+      return preview.error ?? t("db.msg.checkSchedule");
     setCourseDates(preview.dates);
     loadCourseProfessionals(preview.dates);
     return null;
   }
   const visitDate = (iso: string) =>
-    new Intl.DateTimeFormat("en-GB", {
+        new Intl.DateTimeFormat(locale, {
       timeZone: timezone,
       weekday: "short",
       day: "2-digit",
@@ -165,7 +165,7 @@ export function BookingWizard({
     const instant = visitInstant(value, timezone);
     return instant &&
       instant.getTime() < Date.now() + minimumNoticeHours * 3600000
-      ? `Choose a time at least ${minimumNoticeHours} hours from now so a professional has time to respond.`
+      ? t("db.msg.notice", { hours: minimumNoticeHours })
       : null;
   }
   function goTo(next: number) {
@@ -176,10 +176,10 @@ export function BookingWizard({
     <div className="surface">
       <div className="step-indicator">
         {[
-          "Choose care",
-          "Plan your visit",
-          "Choose a professional",
-          "Review request",
+          t("wiz.step1"),
+          t("wiz.step2"),
+          t("wiz.step3"),
+          t("wiz.step4"),
         ].map((s, i) => (
           <span
             aria-current={step === i + 1 ? "step" : undefined}
@@ -194,10 +194,10 @@ export function BookingWizard({
       <h2 ref={heading} tabIndex={-1} className="mb-5">
         {
           [
-            "Choose your care service",
-            "Plan your visit",
-            "Who would you like to visit?",
-            "Review your request",
+            t("wiz.h1"),
+            t("wiz.h2"),
+            t("wiz.h3"),
+            t("wiz.h4"),
           ][step - 1]
         }
       </h2>
@@ -208,17 +208,16 @@ export function BookingWizard({
           role="alert"
           className="notice error"
         >
-          <strong>Your request has not been confirmed.</strong>
-          <p>{result.error}</p>
+          <strong>{t("wiz.notConfirmed")}</strong>
+                    <p>{text(result.error)}</p>
           <button className="text-button" type="button" onClick={() => goTo(2)}>
-            Check visit details
+            {t("wiz.checkDetails")}
           </button>
         </div>
       )}
       {!services.length && (
         <p className="notice" role="status">
-          There are no services available to book right now. Please contact your
-          care team through Support.
+          {t("wiz.noServices")}
         </p>
       )}
       <form action={action} aria-busy={pending}>
@@ -238,15 +237,15 @@ export function BookingWizard({
                   <strong>{s.name}</strong>
                   <p>{s.description}</p>
                   <small>
-                    {s.duration_minutes} minutes ·{" "}
-                    {money(s.price_minor, s.currency)}
+                                        {t("common.minutes", { minutes: s.duration_minutes })} ·{" "}
+                    <bdi>{money(s.price_minor, s.currency)}</bdi>
                   </small>
                 </div>
               </label>
             ))}
             <fieldset className="stack mt-4">
               <legend className="text-xs font-semibold mb-2">
-                How many visits?
+                {t("wiz.howMany")}
               </legend>
               <label className="choice-card">
                 <input
@@ -256,8 +255,8 @@ export function BookingWizard({
                   onChange={() => setMode("single")}
                 />
                 <div>
-                  <strong>Single visit</strong>
-                  <p>One home visit at a time that suits you.</p>
+                  <strong>{t("wiz.single")}</strong>
+                  <p>{t("wiz.singleText")}</p>
                 </div>
               </label>
               <label className="choice-card">
@@ -268,10 +267,9 @@ export function BookingWizard({
                   onChange={() => setMode("course")}
                 />
                 <div>
-                  <strong>Care course</strong>
+                                    <strong>{t("wiz.course")}</strong>
                   <p>
-                    2 to 12 visits on a weekly schedule with the same
-                    professional, accepted together.
+                    {t("wiz.courseText")}
                   </p>
                 </div>
               </label>
@@ -280,7 +278,7 @@ export function BookingWizard({
           <div hidden={step !== 2}>
             <div className="form-stack">
               <label htmlFor="visit-start">
-                Date and time · {timezone}
+                                {t("wiz.dateTime", { timezone })}
                 <input
                   id="visit-start"
                   aria-invalid={!!timeError}
@@ -306,16 +304,16 @@ export function BookingWizard({
                   role="alert"
                   className="feedback error"
                 >
-                  {timeError}
+                                    {text(timeError)}
                 </p>
               )}
               {mode === "course" && (
                 <fieldset className="form-stack">
                   <legend className="text-xs font-semibold">
-                    Course schedule
+                                        {t("wiz.schedule")}
                   </legend>
                   <label>
-                    Number of visits
+                    {t("wiz.visitCount")}
                     <select
                       name="visits"
                       value={visits}
@@ -323,7 +321,7 @@ export function BookingWizard({
                     >
                       {Array.from({ length: 11 }, (_, i) => i + 2).map((n) => (
                         <option key={n} value={n}>
-                          {n} visits
+                                                    {t("wiz.visits", { count: n })}
                         </option>
                       ))}
                     </select>
@@ -331,10 +329,10 @@ export function BookingWizard({
                   <div
                     className="weekday-picker"
                     role="group"
-                    aria-label="Repeat on, up to 3 days"
+                    aria-label={t("wiz.repeatLabel")}
                   >
-                    <span className="text-xs">Repeat on (up to 3 days)</span>
-                    {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
+                    <span className="text-xs">{t("wiz.repeat")}</span>
+                                        {[1, 2, 3, 4, 5, 6, 7].map((d) => t(`day.${d}` as "day.1")).map(
                       (label, i) => (
                         <label key={label} className="check-label">
                           <input
@@ -353,13 +351,12 @@ export function BookingWizard({
                     )}
                   </div>
                   <small>
-                    Visits repeat each chosen day at the same time, starting
-                    from the date above.
+                    {t("wiz.repeatHint")}
                   </small>
                 </fieldset>
               )}
               <label htmlFor="visit-area">
-                Service area
+                                {t("find.area")}
                 <input
                   id="visit-area"
                   name="area"
@@ -370,11 +367,11 @@ export function BookingWizard({
                   minLength={2}
                   maxLength={100}
                   required={step === 2}
-                  placeholder="e.g. University Town, Peshawar"
+                  placeholder={t("wiz.areaExample")}
                 />
               </label>
               <div className="form-field">
-                <label htmlFor="visit-address">Visit address</label>
+                <label htmlFor="visit-address">{t("wiz.address")}</label>
                 <textarea
                   id="visit-address"
                   name="address"
@@ -399,31 +396,30 @@ export function BookingWizard({
                 >
                   <MapPin size={16} aria-hidden="true" />
                   {pinning
-                    ? "Reading your location…"
-                    : "I'm at the visit address now — use my location"}
+                    ? t("wiz.reading")
+                    : t("wiz.pinHere")}
                 </button>
                 <small role={pin || pinError ? "status" : undefined}>
                   {pin
-                    ? `Location pinned for this request${pin.accuracy !== null ? ` (accurate to about ${distanceLabel(pin.accuracy)})` : ""}.`
+                    ? pin.accuracy !== null ? t("wiz.pinnedAccuracy", { distance: distanceLabel(pin.accuracy) }) : t("wiz.pinned")
                     : (pinError ??
                       (homePinned
-                        ? "Optional. Your saved home location is used when this is your usual address."
-                        : "Optional. It helps your care team confirm your professional arrived."))}
+                        ? t("wiz.pinHome")
+                        : t("wiz.pinWhy")))}
                 </small>
               </div>
               <small id="visit-time-hint">
-                Choose a time at least {minimumNoticeHours} hours from now and
-                within the next 180 days, so a professional has time to respond.
+                                {t("wiz.timeHint", { hours: minimumNoticeHours })}
               </small>
             </div>
           </div>
           <div hidden={step !== 3}>
             <fieldset className="form-stack mb-5">
               <legend className="text-xs font-semibold mb-2">
-                Professional’s gender
+                                {t("gender.label")}
               </legend>
               <div className="gender-picker">
-                {genderPreferenceOptions.map((o) => (
+                {genderOptions(t).map((o) => (
                   <label className="check-label" key={o.label}>
                     <input
                       type="radio"
@@ -437,15 +433,14 @@ export function BookingWizard({
                 ))}
               </div>
               <small>
-                Only matching professionals are shown, and your care team keeps
-                to your choice if they choose for you.
+                {t("wiz.genderHint")}
               </small>
             </fieldset>
             <fieldset className="stack">
-              <legend className="sr-only">Choose a professional</legend>
+              <legend className="sr-only">{t("wiz.step3")}</legend>
               {professionals === null && step === 3 && (
                 <p role="status" className="muted">
-                  Finding professionals who are free at that time…
+                  {t("wiz.finding")}
                 </p>
               )}
               <label className="choice-card">
@@ -457,10 +452,9 @@ export function BookingWizard({
                   onChange={() => setChosen("")}
                 />
                 <div>
-                  <strong>Let the care team choose</strong>
+                  <strong>{t("wiz.teamChoose")}</strong>
                   <p>
-                    Your care team offers the visit to someone free at that
-                    time. They still have to accept it.
+                    {t("wiz.teamChooseText")}
                   </p>
                 </div>
               </label>
@@ -475,16 +469,18 @@ export function BookingWizard({
                   />
                   <div>
                     <strong>{p.public_name}</strong>
-                    <p>{p.experience_years} years’ experience</p>
+                    <p>{t("pro.experience", { years: p.experience_years })}</p>
                     <small>
                       {p.review_count ? (
                         <>
                           <Star size={13} className="inline me-1" />
-                          {p.rating?.toFixed(1)} ({p.review_count}{" "}
-                          {p.review_count === 1 ? "review" : "reviews"})
+                                                    {t(p.review_count === 1 ? "pro.ratingOne" : "pro.ratingMany", {
+                            rating: p.rating?.toFixed(1),
+                            count: p.review_count,
+                          })}
                         </>
                       ) : (
-                        "New on CareAtHome"
+                        t("pro.newHere")
                       )}
                     </small>
                   </div>
@@ -492,11 +488,15 @@ export function BookingWizard({
               ))}
               {professionals?.length === 0 && (
                 <p className="muted" role="status">
-                  {(mode === "course"
-                    ? "No one is free on every date"
-                    : "No one is free at that time") +
-                    (gender ? " who matches your choice" : "") +
-                    ". You can still send the request and the care team will help."}
+                                    {t(
+                    mode === "course"
+                      ? gender
+                        ? "wiz.noneCourseGender"
+                        : "wiz.noneCourse"
+                      : gender
+                        ? "wiz.noneVisitGender"
+                        : "wiz.noneVisit",
+                  )}
                 </p>
               )}
             </fieldset>
@@ -504,24 +504,23 @@ export function BookingWizard({
           {step === 4 && (
             <div>
               <p className="muted mb-5">
-                Check these details before sending. You can go back to make
-                changes.
+                {t("wiz.checkFirst")}
               </p>
               <dl className="detail-list">
                 <div>
-                  <dt>Care service</dt>
+                                    <dt>{t("wiz.service")}</dt>
                   <dd>
                     {item?.name}
                     <small className="block">
-                      {item?.duration_minutes} minutes
+                                            {t("common.minutes", { minutes: item?.duration_minutes })}
                     </small>
                   </dd>
                 </div>
                 {mode === "course" ? (
                   <div>
-                    <dt>Course schedule</dt>
+                                        <dt>{t("wiz.schedule")}</dt>
                     <dd>
-                      {courseDates.length} visits · {weekdayLabel(weekdays)}
+                                            {t("wiz.scheduleSummary", { count: courseDates.length, days: weekdayText(t, weekdays) })}
                       <ul className="course-dates">
                         {courseDates.map((iso) => (
                           <li key={iso}>{visitDate(iso)}</li>
@@ -532,7 +531,7 @@ export function BookingWizard({
                   </div>
                 ) : (
                   <div>
-                    <dt>Requested time</dt>
+                                        <dt>{t("wiz.requestedTime")}</dt>
                     <dd>
                       {start.replace("T", " · ")}
                       <small className="block">{timezone}</small>
@@ -540,7 +539,7 @@ export function BookingWizard({
                   </div>
                 )}
                 <div>
-                  <dt>Visit location</dt>
+                                    <dt>{t("wiz.location")}</dt>
                   <dd>
                     {location.address}
                     <br />
@@ -548,47 +547,48 @@ export function BookingWizard({
                   </dd>
                 </div>
                 <div>
-                  <dt>Professional</dt>
+                                    <dt>{t("wiz.professional")}</dt>
                   <dd>
-                    {chosenName ?? "Your care team will choose"}
-                    {preferenceLabel(gender) && (
-                      <small className="block">{preferenceLabel(gender)}</small>
+                                        {chosenName ?? t("wiz.teamWillChoose")}
+                    {preferenceText(t, gender) && (
+                      <small className="block">{preferenceText(t, gender)}</small>
                     )}
                   </dd>
                 </div>
                 <div>
-                  <dt>{mode === "course" ? "Course price" : "Visit price"}</dt>
+                  <dt>{mode === "course" ? t("wiz.coursePrice") : t("wiz.visitPrice")}</dt>
                   <dd>
                     {item &&
                       (mode === "course"
-                        ? `${money(item.price_minor * courseDates.length, item.currency)} · ${money(item.price_minor, item.currency)} per visit`
+                        ? t("wiz.perVisit", { total: money(item.price_minor * courseDates.length, item.currency), each: money(item.price_minor, item.currency) })
                         : money(item.price_minor, item.currency))}
                   </dd>
                 </div>
               </dl>
               {!hasEmergencyContact && (
                 <p className="notice">
-                  Add an emergency contact in your{" "}
-                  <Link className="text-link" href="/dashboard/profile">
-                    profile
-                  </Link>{" "}
-                  so the care team can reach your family in an emergency.
+                                    {rich("wiz.contactNudge", {
+                    profile: (
+                      <Link className="text-link" href="/dashboard/profile">
+                        {t("wiz.profileLink")}
+                      </Link>
+                    ),
+                  })}
                 </p>
               )}
               <p className="muted mt-4">
-                You can cancel or reschedule up to {cancellationHours} hours
-                before the visit. After that, contact your care team for help.
+                                {t("wiz.cancelRule", { hours: cancellationHours })}
               </p>
               <p className="notice">
                 <ShieldCheck size={16} className="inline me-2" />
                 {mode === "course"
                   ? chosenName
-                    ? `${chosenName} will accept or decline the whole course, and you'll be notified either way.`
-                    : "Your care team will offer the whole course to a professional, who must accept it before any visit is confirmed."
+                    ? t("wiz.courseByPro", { name: chosenName })
+                    : t("wiz.courseByTeam")
                   : chosenName
-                    ? `${chosenName} will accept or decline your request, and you'll be notified either way.`
-                    : "Your care team will offer this visit to a professional, who must accept it before it is confirmed."}{" "}
-                No real payment is collected.
+                    ? t("wiz.visitByPro", { name: chosenName })
+                    : t("wiz.visitByTeam")}{" "}
+                {t("wiz.noPayment")}
               </p>
             </div>
           )}
@@ -599,8 +599,8 @@ export function BookingWizard({
                 className="secondary-link"
                 onClick={() => goTo(step - 1)}
               >
-                <ArrowLeft size={16} />
-                Back
+                                <ArrowLeft size={16} className="flip-rtl" />
+                {t("common.back")}
               </button>
             )}
             {step < 4 ? (
@@ -639,13 +639,13 @@ export function BookingWizard({
                   goTo(step + 1);
                 }}
               >
-                Continue <ArrowRight size={16} />
+                                {t("common.continue")} <ArrowRight size={16} className="flip-rtl" />
               </button>
             ) : (
               <SubmitButton>
                 {mode === "course"
-                  ? "Send course request"
-                  : "Send visit request"}
+                  ? t("wiz.sendCourse")
+                  : t("wiz.sendVisit")}
               </SubmitButton>
             )}
           </div>
