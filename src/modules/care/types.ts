@@ -46,6 +46,25 @@ export type ProviderRequest = {
   respond_by: string;
   course_id: string | null;
 };
+/** A chat message as the signed-in person sees it. */
+export type ChatMessage = {
+  id: string;
+  sender_name: string;
+  mine: boolean;
+  body: string;
+  created_at: string;
+};
+/** One of the signed-in person's chats (a single visit or a care course). */
+export type ChatThread = {
+  thread_id: string;
+  kind: "visit" | "course";
+  title: string | null;
+  counterpart: string | null;
+  last_body: string | null;
+  last_at: string | null;
+  unread: number;
+  read_only: boolean;
+};
 /** One row of course_overview: a care course's derived progress (SRS FR-030, FR-032). */
 export type CourseOverview = {
   id: string;

@@ -75,6 +75,10 @@ const functions = new Set([
   "choose_course_provider",
   "cancel_course",
   "course_overview",
+  "send_message",
+  "chat_messages_for",
+  "mark_chat_read",
+  "chat_threads",
   "simulate_payment",
   "refund_payment",
   "submit_review",
@@ -232,6 +236,8 @@ const setReturningFunctions = new Set([
   "provider_requests",
   "course_overview",
   "course_candidates",
+  "chat_messages_for",
+  "chat_threads",
 ]);
 
 export function createDataClient(execute: QueryExecutor) {
