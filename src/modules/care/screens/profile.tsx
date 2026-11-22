@@ -9,14 +9,16 @@ import type { EmergencyContact } from "@/modules/care/types";
 import { SubmitButton } from "@/components/submit-button";
 import { CredentialUpload } from "@/components/credential-upload";
 import { updateProfile } from "@/modules/bookings/actions";
-import { dateTime } from "@/lib/format";
+import { getI18n } from "@/i18n/server";
+import { professionalText } from "@/i18n/labels";
 import { verificationNextStep } from "@/modules/care/verification";
 import type { SectionProps } from "./types";
 
 export async function ProfileSection({ account }: SectionProps) {
   const { client, profile } = account;
   const { data: config } = await client.from("settings").select("*").single();
-  const tz = config?.timezone ?? "Asia/Karachi";
+    const tz = config?.timezone ?? "Asia/Karachi";
+  const { t, text, dateTime } = await getI18n(profile.role);
 
   if (profile.role === "patient") {
     const [{ data }, contactRows] = await Promise.all([
@@ -26,22 +28,22 @@ export async function ProfileSection({ account }: SectionProps) {
     const contacts = (Array.isArray(contactRows.data) ? contactRows.data : []) as EmergencyContact[];
     const homeSaved =
       data?.home_lat != null && data?.home_located_at
-        ? `Saved ${dateTime(data.home_located_at, tz)}` +
+                ? t("profile.homeSaved", { time: dateTime(data.home_located_at, tz) }) +
           (data.home_accuracy_m != null
-            ? ` · accurate to about ${distanceLabel(Number(data.home_accuracy_m))}`
+            ? t("profile.homeAccuracy", { distance: distanceLabel(Number(data.home_accuracy_m)) })
             : "")
         : null;
     return (
       <>
         <PageHeading
-          title="Care starts with knowing you."
-          description="Keep your name and usual visit location up to date."
+          title={t("profile.patientTitle")}
+          description={t("profile.patientIntro")}
         />
         <div className="detail-grid">
-          <Panel title="Your personal details">
+          <Panel title={t("profile.personal")}>
             <form action={updateProfile}>
               <label>
-                Full name
+                {t("auth.fullName")}
                 <input
                   name="name"
                   defaultValue={profile.name}
@@ -51,63 +53,62 @@ export async function ProfileSection({ account }: SectionProps) {
                 />
               </label>
               <label>
-                Usual service area
+                {t("profile.usualArea")}
                 <input name="area" defaultValue={data?.area} maxLength={100} />
               </label>
               <label>
-                Usual address
+                {t("profile.usualAddress")}
                 <textarea
                   name="address"
                   defaultValue={data?.address}
                   maxLength={500}
                 />
               </label>
-              <SubmitButton>Save profile</SubmitButton>
+              <SubmitButton>{t("profile.save")}</SubmitButton>
             </form>
           </Panel>
-          <Panel title="Home location">
+          <Panel title={t("profile.homeTitle")}>
             <HomeLocation saved={homeSaved} />
           </Panel>
-          <Panel title="Emergency contacts">
+          <Panel title={t("profile.contactsTitle")}>
             <p className="muted text-xs mb-4">
-              Up to two people we can reach in an emergency. Your professional
-              sees them only if they send an SOS during your visit.
+              {t("profile.contactsText")}
             </p>
             <div className="stack">
               {[1, 2].map((slot) => {
                 const c = contacts.find((x) => x.slot === slot);
                 return (
                   <div key={slot} className="security-item">
-                    <h3 className="text-sm font-semibold mb-2">Contact {slot}</h3>
+                    <h3 className="text-sm font-semibold mb-2">{t("profile.contactN", { n: slot })}</h3>
                     <ActionForm
                       op="emergency_contact"
                       fields={{ p_position: slot }}
                       back="/dashboard/profile"
-                      label={c ? "Save contact" : "Add contact"}
+                      label={c ? t("profile.saveContact") : t("profile.addContact")}
                     >
                       <div className="form-row">
                         <label>
-                          Name
+                          {t("profile.name")}
                           <input name="p_name" defaultValue={c?.name} minLength={2} maxLength={100} required />
                         </label>
                         <label>
-                          Relationship
-                          <input name="p_relationship" defaultValue={c?.relationship} maxLength={50} placeholder="e.g. Son" />
+                          {t("profile.relationship")}
+                          <input name="p_relationship" defaultValue={c?.relationship} maxLength={50} placeholder={t("profile.relationshipExample")} />
                         </label>
                       </div>
                       <label>
-                        Phone
+                        {t("profile.phone")}
                         <input name="p_phone" type="tel" defaultValue={c?.phone} minLength={7} maxLength={25} required />
                       </label>
                     </ActionForm>
                     {c && (
                       <ConfirmAction
-                        summary="Remove this contact"
-                        warning="They will no longer be shown to the care team in an emergency."
+                        summary={t("profile.removeContact")}
+                        warning={t("profile.removeWarning")}
                         op="emergency_contact"
                         fields={{ p_position: slot, p_name: "", p_relationship: "", p_phone: "", p_delete: "true" }}
                         back="/dashboard/profile"
-                        label="Remove contact"
+                        label={t("profile.removeButton")}
                       />
                     )}
                   </div>
@@ -115,13 +116,12 @@ export async function ProfileSection({ account }: SectionProps) {
               })}
             </div>
           </Panel>
-          <Panel title="Your space stays yours">
+          <Panel title={t("profile.private")}>
             <p className="muted text-sm">
-              Your address and care information are private. Your assigned
-              professional sees the information needed for your visit.
+              {t("profile.privateText")}
             </p>
             <Link className="text-link mt-5" href="/dashboard/settings">
-              Manage account security →
+              {t("profile.security")}
             </Link>
           </Panel>
         </div>
@@ -158,32 +158,31 @@ export async function ProfileSection({ account }: SectionProps) {
   return (
     <>
       <PageHeading
-        title="Let your expertise speak."
-        description="Your profile, credentials, and service areas help us coordinate suitable visits."
+        title={t("profile.proTitle")}
+        description={t("profile.proIntro")}
       />
       <div className="detail-grid">
-        <Panel title="Professional profile">
+        <Panel title={t("profile.proProfile")}>
           <div className="mb-5">
             <Badge status={provider?.verification ?? "Pending"} />
             <p className="notice">
-              {verificationNextStep(provider?.verification ?? "Pending")}
+              {text(verificationNextStep(provider?.verification ?? "Pending"))}
             </p>
             {["Resubmission Required", "Rejected"].includes(
               provider?.verification ?? "",
             ) &&
               h.data?.[0]?.reason && (
                 <p className="notice">
-                  <strong>Note from the care team:</strong> {h.data[0].reason}
+                  <strong>{t("profile.careNote")}</strong> {h.data[0].reason}
                 </p>
               )}
             <p className="security-note">
-              Changes to a verified profile require a new review and move future
-              confirmed visits to reassignment.
+              {t("profile.verifiedChange")}
             </p>
           </div>
-          <ActionForm op="provider" label="Save and submit for review">
+          <ActionForm op="provider" label={t("profile.submit")}>
             <label>
-              Public name
+              {t("profile.publicName")}
               <input
                 name="p_name"
                 defaultValue={provider?.public_name || profile.name}
@@ -194,7 +193,7 @@ export async function ProfileSection({ account }: SectionProps) {
             </label>
             <div className="form-row">
               <label>
-                Years of experience
+                {t("profile.experience")}
                 <input
                   name="p_experience"
                   type="number"
@@ -205,7 +204,7 @@ export async function ProfileSection({ account }: SectionProps) {
                 />
               </label>
               <label>
-                Private contact number
+                {t("profile.contactNumber")}
                 <input
                   name="p_phone"
                   defaultValue={contact.data?.phone ?? ""}
@@ -217,7 +216,7 @@ export async function ProfileSection({ account }: SectionProps) {
               </label>
             </div>
             <label>
-              Gender
+              {t("profile.gender")}
               <select
                 name="p_gender"
                 defaultValue={provider?.gender ?? ""}
@@ -225,18 +224,17 @@ export async function ProfileSection({ account }: SectionProps) {
                 required
               >
                 <option value="" disabled>
-                  Choose…
+                  {t("profile.choose")}
                 </option>
-                <option value="Female">Female</option>
-                <option value="Male">Male</option>
+                <option value="Female">{t("profile.female")}</option>
+                <option value="Male">{t("profile.male")}</option>
               </select>
             </label>
             <small id="gender-hint" className="muted">
-              Many families ask for a female or male professional, so we only
-              match you to visits that fit.
+              {t("profile.genderHint")}
             </small>
             <label>
-              Qualifications
+              {t("profile.qualifications")}
               <textarea
                 name="p_qualifications"
                 defaultValue={provider?.qualifications}
@@ -246,7 +244,7 @@ export async function ProfileSection({ account }: SectionProps) {
               />
             </label>
             <label>
-              Specialisation
+              {t("profile.specialisation")}
               <input
                 name="p_specialisation"
                 defaultValue={provider?.specialisation}
@@ -254,7 +252,7 @@ export async function ProfileSection({ account }: SectionProps) {
               />
             </label>
             <label>
-              About your approach
+              {t("profile.approach")}
               <textarea
                 name="p_bio"
                 defaultValue={provider?.bio}
@@ -263,7 +261,7 @@ export async function ProfileSection({ account }: SectionProps) {
               />
             </label>
             <label>
-              Service areas, separated by commas
+              {t("profile.areas")}
               <input
                 name="p_areas"
                 defaultValue={provider?.areas?.join(", ")}
@@ -273,7 +271,7 @@ export async function ProfileSection({ account }: SectionProps) {
             </label>
             <fieldset>
               <legend className="text-xs mb-3 font-semibold">
-                Services you offer · {provider?.profession}
+                                {t("profile.services", { profession: professionalText(t, null, provider?.profession ?? "nurse") })}
               </legend>
               <div className="stack">
                 {s.data
@@ -296,45 +294,43 @@ export async function ProfileSection({ account }: SectionProps) {
           </ActionForm>
         </Panel>
         <div className="stack">
-          <Panel title="Registration details">
+          <Panel title={t("profile.registration")}>
             <p className="muted text-xs mb-4">
-              Visible only to you and the care team. We check your {council}{" "}
-              number on the council&apos;s register.
+                            {t("profile.registrationText", { council })}
             </p>
             {reg && (
               <dl className="detail-list mb-4">
                 <div>
-                  <dt>CNIC</dt>
+                  <dt>{t("profile.cnic")}</dt>
                   <dd>
                     {reg.cnic_masked}
-                    <small className="block">{reg.cnic_checked ? "Checked by the care team" : "Waiting for the care team to check"}</small>
+                    <small className="block">{reg.cnic_checked ? t("profile.cnicChecked") : t("profile.waitingCheck")}</small>
                   </dd>
                 </div>
                 <div>
-                  <dt>{reg.council} number</dt>
+                  <dt>{t("profile.councilNumber", { council: reg.council })}</dt>
                   <dd>
                     {reg.registration_number}
-                    <small className="block">{reg.number_checked ? "Checked on the register" : "Waiting for the care team to check"}</small>
+                    <small className="block">{reg.number_checked ? t("profile.numberChecked") : t("profile.waitingCheck")}</small>
                   </dd>
                 </div>
               </dl>
             )}
-            <ActionForm op="registration" back="/dashboard/profile" label={reg ? "Update registration details" : "Save registration details"}>
+            <ActionForm op="registration" back="/dashboard/profile" label={reg ? t("profile.updateRegistration") : t("profile.saveRegistration")}>
               <label>
-                CNIC number
+                {t("profile.cnicNumber")}
                 <input name="p_cnic" inputMode="numeric" placeholder="12345-1234567-1" maxLength={15} required />
               </label>
               <label>
-                {council} registration number
+                                {t("profile.registrationNumber", { council })}
                 <input name="p_number" defaultValue={reg?.registration_number} minLength={3} maxLength={40} required />
               </label>
-              {reg && <small className="muted">Changing a checked number asks the care team to check it again.</small>}
+              {reg && <small className="muted">{t("profile.recheck")}</small>}
             </ActionForm>
           </Panel>
-          <Panel title="Verification checklist">
+          <Panel title={t("profile.checklist")}>
             <p className="muted text-xs mb-4">
-              Each item is reviewed on its own. Upload a new copy before an item
-              expires; your current copy keeps counting until then.
+              {t("profile.checklistText")}
             </p>
             <VerificationChecklist
               items={items}
@@ -343,10 +339,9 @@ export async function ProfileSection({ account }: SectionProps) {
               back="/dashboard/profile"
             />
           </Panel>
-          <Panel title="Other documents">
+          <Panel title={t("profile.otherDocs")}>
             <p className="muted text-xs mb-5">
-              Optional supporting documents. Private documents are visible only
-              to you and authorised administrators.
+              {t("profile.otherDocsText")}
             </p>
             <CredentialUpload profession={provider?.profession ?? "nurse"} initialKind="other" />
             {c.data?.filter((d) => d.kind === "other").map((d) => (
@@ -354,17 +349,17 @@ export async function ProfileSection({ account }: SectionProps) {
                 <div>
                   <strong>{d.label}</strong>
                   <p>
-                    {dateLabel(d.expires_on) ? "Expires " + dateLabel(d.expires_on) : "No expiry"} ·{" "}
-                    {d.review_status === "Accepted" ? "Reviewed" : "Awaiting review"}
+                    {dateLabel(d.expires_on) ? t("profile.expires", { date: dateLabel(d.expires_on) }) : t("profile.noExpiry")} ·{" "}
+                    {d.review_status === "Accepted" ? t("profile.reviewed") : t("profile.awaitingReview")}
                   </p>
                   <a className="text-link" href={"/api/credentials/" + d.id}>
-                    Open private document →
+                    {t("profile.openDocument")}
                   </a>
                 </div>
               </div>
             ))}
           </Panel>
-          <Panel title="Verification history">
+          <Panel title={t("profile.history")}>
             {h.data?.map((x) => (
               <div className="activity-item" key={x.id}>
                 <i />
