@@ -1,5 +1,9 @@
 # Requirements-to-tests matrix
 
+## Beyond SRS v1.0: Urdu — November 22 (branch, not deployed)
+
+On branch `feat/urdu`: roadmap item 1.4, supporting NFR-020 (first-time users find booking and search without training) for Urdu readers, with a right-to-left layout across every patient and professional screen. Evidence: `tests/db/language.test.ts`, `tests/unit/i18n.test.ts`, `tests/e2e/urdu.spec.ts`, and the review sheet `docs/translation/urdu-review.csv`. Status: **unit- and DB-tested; public pages checked in a real browser; workspace browser check and native-speaker review pending.**
+
 ## Beyond SRS v1.0: official verification — November 22 (branch, not deployed)
 
 On branch `feat/official-verification`: roadmap item 1.2, deepening FR-009 – FR-014 (credential submission, review decisions, verified-only presentation, status shown to the professional, private documents) with a per-profession checklist, item-by-item review, council registration checks, expiry reminders and a patient-facing badge; FR-048 (decision records) now also covers per-document reviews and registration checks in the audit log. Evidence: `tests/db/official-verification.test.ts`, `tests/unit/verification-checklist.test.ts`, `tests/e2e/verification.spec.ts`. Status: **DB- and unit-tested locally; Neon, scheduled job and browser acceptance pending.**

@@ -1,5 +1,12 @@
 # Test evidence
 
+## Urdu — November 22 (local only)
+
+- PGlite `language.test.ts`: English by default, only the signed-in person's language changes, only English or Urdu accepted, only signed-in people, and the sign-in service can read a person's language and role for security-code emails.
+- Unit `i18n.test.ts`: administrators always English; device choice first, then a browser that lists Urdu first; right-to-left and `ur-PK`; placeholder filling; every English line has a non-empty Urdu line with the same placeholders and no extra lines; notification titles with names, statuses, document names and dates translated; every patient/professional notification translated; unknown text and English pages unchanged; status, date and day words in Urdu. Full run 286 passed; typecheck, zero-warning lint, optimized build passed.
+- Real app (production build, no database): `/help`, `/privacy`, `/` and `/auth?mode=register` switched to Urdu — `lang=ur`, `dir=rtl`, Nastaliq font, translated text and tab titles, email field left to right, choice kept across pages, switching back works.
+- Not run: Neon migration 027, Playwright `urdu.spec.ts`, the signed-in workspace in Urdu in a browser.
+
 ## Official verification — November 22 (local only)
 
 - PGlite `official-verification.test.ts`: checklist per profession, all missing at first, readable only by the professional and administrators; date rules (PNMC expiry required, lifetime CNIC, police issued within 12 months and expiring 12 months after issue, wrong item types and expired dates refused, unregistered files refused); per-item review with a required reason, professional notified, audited, re-upload and acceptance, expiring soon, withdrawal of an accepted copy; registration stored formatted, masked for the professional, full and audited for administrators, refused to patients and other professionals, table not readable, CNIC unique; approval refused until all items are accepted and both checks done; eligibility drops on expiry, a waiting renewal does not interrupt, the expiry setting switches the check off; changing a checked number clears the check, alerts administrators and keeps confirmed visits; reminders at 30 / 7 days and on expiry once each, administrators told on expiry, a missed day sends only the most urgent stage, only verified professionals, not callable by users; the search flag; professionals verified before the migration keep their status, old documents become accepted "other" documents, and they are notified.

@@ -1,5 +1,18 @@
 # Current progress
 
+## Urdu for patients and professionals — November 22 (branch, not deployed)
+
+Branch `feat/urdu` (on top of `feat/official-verification`) adds roadmap item 1.4, beyond SRS v1.0 and supporting NFR-020 usability. Design: [docs/design/2026-11-22-urdu.md](design/2026-11-22-urdu.md); plan: [docs/design/2026-11-22-urdu-plan.md](design/2026-11-22-urdu-plan.md).
+
+- **Language switch:** an اردو / English switch in the header of public pages and the patient and professional workspace, saved in a server-only cookie and on the account (migration 027, `profiles.language`, `set_language`); on a first visit Urdu is used when the browser lists Urdu first. Administrators always see English and have no switch.
+- **Right to left:** `<html lang="ur" dir="rtl">`, a self-hosted Noto Nastaliq Urdu font (downloaded only when Urdu text appears) with taller lines, stylesheets mirrored with start/end, arrows flipped, and phone numbers, CNICs, emails, codes and prices kept left to right. Dates use the built-in `ur-PK` format.
+- **Translated:** public pages (home, services, find a professional, help, privacy), sign-in, registration, security codes, password and recovery screens, the install banner and display settings, and the whole patient and professional workspace: dashboard, booking form, visits, care courses, chat, SOS, concerns, notifications, profile and verification checklist, schedule, records, reports and sharing, payments, reviews, support and settings. Statuses, notification titles, database error messages and action messages are translated when shown (with names, dates, statuses and document names inside them); unknown text stays English. Security-code emails follow the recipient's account language.
+- **Not translated (by design):** administrator screens, what people type, service names entered by administrators, and the generated care-summary report document.
+- **Translation quality:** the Urdu is a first draft written for review by a native speaker. `npm.cmd run i18n:export` writes `docs/translation/urdu-review.csv` (1,191 lines with English, Urdu and space for corrections).
+- Fixed on the way: `date` columns arrive as `Date` objects, so the saved-reports dates are formatted safely.
+
+Verified locally: 3 new database checks, 9 unit checks (including every Urdu line having the same placeholders as its English line), 286 tests in total, typecheck, zero-warning lint and optimized build. Checked in the real app (production build, public pages without a database): switching to Urdu on the help, privacy, home and registration pages gives a right-to-left Nastaliq layout with translated titles, and the choice is remembered across pages. Not yet run: migration 027 on Neon, `urdu.spec.ts`, and a browser check of the signed-in workspace in Urdu (needs the Neon dev branch).
+
 ## Official verification — November 22 (branch, not deployed)
 
 Branch `feat/official-verification` (on top of `feat/visit-safety`) adds roadmap item 1.2, beyond SRS v1.0 and deepening FR-009 – FR-014. Design: [docs/design/2026-11-22-official-verification.md](design/2026-11-22-official-verification.md); plan: [docs/design/2026-11-22-official-verification-plan.md](design/2026-11-22-official-verification-plan.md).

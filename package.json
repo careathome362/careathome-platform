@@ -11,6 +11,7 @@
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
+    "i18n:export": "node --experimental-strip-types scripts/i18n-export.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:integration": "node --experimental-strip-types --env-file=.env.neon tests/integration/neon-foundation.mjs",

@@ -1260,4 +1260,16 @@ export const ur: Record<MessageKey, string> = {
   "db.upload.incomplete": "دستاویز کی اپلوڈ مکمل نہیں ہوئی۔ دوبارہ کوشش کریں۔",
   "db.upload.mismatch": "فائل کا مواد کسی معاون دستاویز کی قسم سے مطابقت نہیں رکھتا۔",
   "db.upload.register": "دستاویز درج نہیں ہو سکی۔ دوبارہ کوشش سے پہلے صفحہ ریفریش کر کے اپنی دستاویزات چیک کریں۔",
+
+  // Generic action messages
+  "db.msg.saved": "تبدیلیاں کامیابی سے محفوظ ہو گئیں۔",
+  "db.msg.simulated": "فرضی ادائیگی ریکارڈ ہو گئی۔ کوئی اصل رقم نہیں کٹی۔",
+  "db.msg.reportCreated": "رپورٹ بن گئی۔ ایکسپورٹ کرنے سے پہلے اصل ریکارڈ دیکھ لیں۔",
+  "db.msg.checkForm": "فارم چیک کریں۔",
+  "db.msg.reasonRequired": "منسوخی کی وجہ لکھنا ضروری ہے۔",
+  "db.msg.declineReason": "انکار کی وجہ منتخب کریں، اور \"دیگر\" منتخب کرنے پر نوٹ بھی لکھیں۔",
+
+  // Cancellation messages
+  "db.msg.cancelUnavailable": "منسوخی ممکن نہیں۔ ممکن ہے وزٹ مکمل یا منسوخ ہو چکا ہو، یا 24 گھنٹے کی حد کے اندر ہو۔",
+  "db.msg.cancelled": "بکنگ منسوخ کر دی گئی۔",
 };

@@ -76,7 +76,7 @@ export default async function Visit({
         </Link>
         {q.error && (
           <p className="notice error" role="alert">
-            {q.error}
+            {text(q.error)}
           </p>
         )}
         {request ? (
@@ -253,12 +253,12 @@ export default async function Visit({
       )}
       {q.message && (
         <p className="notice" role="status">
-          {q.message}
+          {text(q.message)}
         </p>
       )}
       {q.error && (
         <p className="notice error" role="alert">
-          {q.error}
+          {text(q.error)}
         </p>
       )}
       {showSos && <SosButton booking={id} timezone={tz} />}

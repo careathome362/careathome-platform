@@ -1265,6 +1265,18 @@ export const en = {
   "db.upload.incomplete": "Document upload was incomplete. Please retry.",
   "db.upload.mismatch": "File content does not match a supported document type.",
   "db.upload.register": "Document could not be registered. Please refresh and check your documents before retrying.",
+
+  // Generic action messages
+  "db.msg.saved": "Changes saved successfully.",
+  "db.msg.simulated": "Simulation recorded. No real money was charged.",
+  "db.msg.reportCreated": "Report created. Review the source records before exporting.",
+  "db.msg.checkForm": "Check the form.",
+  "db.msg.reasonRequired": "A cancellation reason is required.",
+  "db.msg.declineReason": "Choose a reason for declining, and add a note when you pick Other.",
+
+  // Cancellation messages
+  "db.msg.cancelUnavailable": "Cancellation unavailable. The visit may be terminal or within the 24-hour cutoff.",
+  "db.msg.cancelled": "Booking cancelled.",
 } as const;
 
 export type MessageKey = keyof typeof en;
