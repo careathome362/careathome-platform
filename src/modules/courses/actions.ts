@@ -57,6 +57,7 @@ export async function requestCourse(
     p_request_key: v.requestKey,
     p_provider: v.provider || null,
     p_gender: v.gender || null,
+    ...(v.lat !== null && v.lng !== null ? { p_lat: v.lat, p_lng: v.lng } : {}),
   });
   if (error?.message === genderMismatch)
     return {

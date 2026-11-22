@@ -85,6 +85,12 @@ const functions = new Set([
   "update_concern",
   "add_concern_note",
   "reported_chat",
+  "save_home_location",
+  "clear_home_location",
+  "save_emergency_contact",
+  "emergency_contacts_for",
+  "visit_checks_for",
+  "raise_sos",
   "simulate_payment",
   "refund_payment",
   "submit_review",
@@ -245,6 +251,8 @@ const setReturningFunctions = new Set([
   "chat_messages_for",
   "chat_threads",
   "reported_chat",
+  "visit_checks_for",
+  "emergency_contacts_for",
 ]);
 
 export function createDataClient(execute: QueryExecutor) {

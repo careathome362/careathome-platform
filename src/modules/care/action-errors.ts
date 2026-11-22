@@ -32,6 +32,10 @@ export function safeError(raw: string): string {
     "An outcome note is required",
     "This professional does not match the requested gender",
     "Choose a female or male professional, or no preference",
+    "Location must be a valid position",
+    "SOS is available from 1 hour before to 2 hours after the visit",
+    "Add up to 2 emergency contacts",
+    "Check the emergency contact details",
   ];
   return allowed.includes(raw)
     ? raw

@@ -53,8 +53,8 @@ returns double precision language sql immutable set search_path='' as $$
   +cos(radians(lat1))*cos(radians(lat2))*power(sin(radians(lng2-lng1)/2),2))));
 $$;
 create function private.distance_text(m double precision) returns text language sql immutable set search_path='' as $$
- select case when m>=1000 then to_char(round((m/1000)::numeric,1),'FM999990.0')||' km'
-  else ((round(m/10)*10)::integer)::text||' m' end;
+ select case when m>=995 then to_char(round((m/1000)::numeric,1),'FM999990.0')||' km'
+  else ((round((m/10)::numeric)*10)::integer)::text||' m' end;
 $$;
 -- Refuses half or out-of-range positions where a position is asked for on purpose.
 create function private.check_position(p_lat double precision,p_lng double precision) returns void

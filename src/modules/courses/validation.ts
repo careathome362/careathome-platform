@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { genderPreferenceSchema } from "../bookings/gender";
+import { latitudeField, longitudeField } from "../safety/location";
 
 /** The care course request form: a weekly schedule of 2 – 12 visits on 1 – 3 weekdays. */
 export const courseSchema = z.object({
@@ -16,4 +17,6 @@ export const courseSchema = z.object({
   requestKey: z.uuid(),
   provider: z.union([z.uuid(), z.literal("")]).default(""),
   gender: genderPreferenceSchema,
+  lat: latitudeField,
+  lng: longitudeField,
 });

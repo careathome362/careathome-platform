@@ -32,6 +32,8 @@ export type Booking = {
   accepted_at: string | null;
   course_id: string | null;
   gender_preference: "Female" | "Male" | null;
+  visit_lat: number | null;
+  visit_lng: number | null;
 };
 /** An open request as the chosen professional sees it before accepting (no street address). */
 export type ProviderRequest = {
@@ -59,8 +61,27 @@ export type ConcernReport = {
   status: "Open" | "In review" | "Resolved" | "Dismissed";
   outcome: string | null;
   urgent: boolean;
+  sos: boolean;
+  lat: number | null;
+  lng: number | null;
   created_at: string;
   updated_at: string;
+};
+/** A start or finish check; positions and flags are null for the patient. */
+export type VisitCheck = {
+  kind: "start" | "finish";
+  checked_at: string;
+  lat: number | null;
+  lng: number | null;
+  accuracy_m: number | null;
+  distance_m: number | null;
+  flag: "far" | "no_location" | null;
+};
+export type EmergencyContact = {
+  slot: number;
+  name: string;
+  relationship: string;
+  phone: string;
 };
 /** A chat message as the signed-in person sees it. */
 export type ChatMessage = {

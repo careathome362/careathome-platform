@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { concernCategories } from "../concerns/categories";
+import { accuracyField, latitudeField, longitudeField } from "../safety/location";
 const uuid = z.uuid(),
   nullableUuid = z.preprocess(
     (v) => (v === "" || v === undefined ? null : v),
@@ -31,6 +32,17 @@ export const definitions: Record<
       p_gender: z.enum(["Female", "Male"]),
     }),
     rpc: "save_provider",
+    tab: "profile",
+  },
+  emergency_contact: {
+    schema: z.object({
+      p_position: number(1, 2),
+      p_name: text(0, 100),
+      p_relationship: text(0, 50),
+      p_phone: text(0, 25),
+      p_delete: flag,
+    }),
+    rpc: "save_emergency_contact",
     tab: "profile",
   },
   verify: {
@@ -88,7 +100,12 @@ export const definitions: Record<
     tab: "bookings",
   },
   start: {
-    schema: z.object({ p_booking: uuid }),
+    schema: z.object({
+      p_booking: uuid,
+      p_lat: latitudeField,
+      p_lng: longitudeField,
+      p_accuracy: accuracyField,
+    }),
     rpc: "start_visit",
     tab: "bookings",
   },
@@ -102,6 +119,9 @@ export const definitions: Record<
         (v) => (v === "" ? null : v),
         number(0, 1440).nullable(),
       ),
+      p_lat: latitudeField,
+      p_lng: longitudeField,
+      p_accuracy: accuracyField,
     }),
     rpc: "complete_visit",
     tab: "records",
