@@ -120,9 +120,14 @@ describe("deciding on a care course", () => {
   });
 
   it("cancel_course cancels future visits and skips those inside the cutoff for patients", async () => {
+    // Its own professional, so the visit 20 hours ahead never clashes with other tests' visits.
+    const noor = await verifiedProvider(db, {
+      name: "Noor Fatima", area: "Peshawar", serviceId: service,
+      availableFrom: hoursFromNow(-1), availableTo: hoursFromNow(24 * 40),
+    });
     const first = hoursFromNow(20);
-    const id = await course(ayesha, first, [isoDay(first)], 2);
-    await accept(sara, id);
+    const id = await course(ayesha, first, [isoDay(first)], 2, noor);
+    await accept(noor, id);
     const cancelled = await call(ayesha, "select public.cancel_course($1,$2) as n", [id, "Moving away"]);
     expect(cancelled.rows[0].n).toBe(1);
     expect(await statuses(id)).toEqual(["Confirmed", "Cancelled"]);
