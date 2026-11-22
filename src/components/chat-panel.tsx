@@ -7,6 +7,7 @@ import {
   sendChatMessage,
 } from "@/modules/chat/actions";
 import { looksLikePhoneNumber } from "@/modules/chat/phone";
+import { useI18n } from "@/i18n/client";
 import type { ChatMessage } from "@/modules/care/types";
 
 type Outgoing = { key: string; body: string; failed?: string };
@@ -33,6 +34,7 @@ export function ChatPanel({
   initial: ChatMessage[];
   timezone: string;
 }) {
+  const { t, text, locale } = useI18n();
   const [messages, setMessages] = useState<ChatMessage[]>(initial);
   const [outgoing, setOutgoing] = useState<Outgoing[]>([]);
   const [draft, setDraft] = useState("");
@@ -101,7 +103,7 @@ export function ChatPanel({
     void send(body, crypto.randomUUID());
   }
   const time = (iso: string) =>
-    new Intl.DateTimeFormat("en-GB", {
+        new Intl.DateTimeFormat(locale, {
       timeZone: timezone,
       day: "2-digit",
       month: "short",
@@ -110,12 +112,11 @@ export function ChatPanel({
     }).format(new Date(iso));
 
   return (
-    <section className="chat-panel" id="chat" aria-label="Chat">
+    <section className="chat-panel" id="chat" aria-label={t("chatp.label")}>
       <div className="chat-list" ref={list} aria-live="polite">
         {messages.length === 0 && outgoing.length === 0 && (
           <p className="muted text-xs">
-            No messages yet. Say hello and share anything that helps the visit
-            go smoothly.
+            {t("chatp.empty")}
           </p>
         )}
         {messages.map((m) => (
@@ -134,28 +135,28 @@ export function ChatPanel({
             <p dir="auto">{x.body}</p>
             {x.failed ? (
               <small role="alert">
-                {x.failed}{" "}
+                                {text(x.failed)}{" "}
                 <button
                   type="button"
                   className="text-button"
                   onClick={() => void send(x.body, x.key)}
                 >
-                  Try again
+                  {t("chatp.retry")}
                 </button>
               </small>
             ) : (
-              <small>Sending…</small>
+              <small>{t("otp.sending")}</small>
             )}
           </div>
         ))}
       </div>
       {reconnecting && (
         <p className="notice" role="status">
-          Reconnecting… new messages will appear when the connection returns.
+          {t("chatp.reconnecting")}
         </p>
       )}
       {readOnly ? (
-        <p className="notice">This chat is closed.</p>
+        <p className="notice">{t("chatp.closed")}</p>
       ) : (
         <form onSubmit={submit} className="chat-form">
           <label className="sr-only" htmlFor={"chat-" + thread}>
@@ -168,17 +169,16 @@ export function ChatPanel({
             maxLength={2000}
             rows={2}
             dir="auto"
-            placeholder="Write a message"
+            placeholder={t("chatp.placeholder")}
           />
           {looksLikePhoneNumber(draft) && (
             <p className="hint">
-              Keep chats in CareAtHome so the care team can help if something
-              goes wrong.
+              {t("chatp.phoneHint")}
             </p>
           )}
           <button className="primary-link" disabled={!draft.trim()}>
-            <Send size={16} />
-            Send
+                        <Send size={16} className="flip-rtl" />
+            {t("chatp.send")}
           </button>
         </form>
       )}

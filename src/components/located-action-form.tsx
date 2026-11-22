@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { careAction } from "@/modules/care/actions";
 import { readPosition } from "@/modules/safety/location";
 import { SubmitButton } from "./submit-button";
+import { useI18n } from "@/i18n/client";
 
 /**
  * Like ActionForm, but reads the phone's position first (up to 10 seconds) and adds it to the form.
@@ -23,6 +24,7 @@ export function LocatedActionForm({
   back?: string;
   note?: string;
 }) {
+    const { t } = useI18n();
   const located = useRef(false);
   const busy = useRef(false);
   const lat = useRef<HTMLInputElement>(null);
@@ -65,7 +67,7 @@ export function LocatedActionForm({
       {children}
       {checking ? (
         <p role="status" className="muted text-xs">
-          Checking your location (up to 10 seconds)…
+          {t("loc.checking")}
         </p>
       ) : (
         note && <small className="muted">{note}</small>

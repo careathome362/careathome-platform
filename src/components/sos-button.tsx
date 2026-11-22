@@ -5,6 +5,7 @@ import { Phone, Siren } from "lucide-react";
 import { raiseSos, type SosResult } from "@/modules/safety/actions";
 import { readPosition } from "@/modules/safety/location";
 import { emergencyNumbers } from "@/modules/safety/sos";
+import { useI18n } from "@/i18n/client";
 
 /** Seconds we wait for a position before sending the SOS anyway: speed matters more here. */
 const sosWaitMs = 5000;
@@ -15,6 +16,7 @@ const failed: SosResult = {
 
 /** One tap plus a confirmation alerts every administrator; call buttons stay on screen throughout. */
 export function SosButton({ booking, timezone }: { booking: string; timezone: string }) {
+    const { t, rich, text, locale } = useI18n();
   const [stage, setStage] = useState<"idle" | "confirm" | "sending" | "done">("idle");
   const [result, setResult] = useState<SosResult | null>(null);
   async function send() {
@@ -25,66 +27,68 @@ export function SosButton({ booking, timezone }: { booking: string; timezone: st
     setStage("done");
   }
   const time = (iso: string) =>
-    new Intl.DateTimeFormat("en-GB", { timeZone: timezone, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+    new Intl.DateTimeFormat(locale, { timeZone: timezone, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
   const contacts = result?.ok ? result.contacts : [];
   return (
     <section className="sos-panel" aria-labelledby="sos-title">
       <h2 id="sos-title" className="sr-only">
-        Emergency help
+        {t("sos.heading")}
       </h2>
       {stage === "idle" && (
         <>
           <button type="button" className="sos-button" onClick={() => setStage("confirm")}>
-            <Siren size={20} aria-hidden="true" /> SOS — I need help
+            <Siren size={20} aria-hidden="true" /> {t("sos.button")}
           </button>
-          <small>Alerts the CareAtHome care team at once. For a medical emergency, also call Rescue 1122.</small>
+          <small>{t("sos.hint")}</small>
         </>
       )}
       {stage === "confirm" && (
         <div role="alertdialog" aria-labelledby="sos-confirm" className="stack">
           <p id="sos-confirm">
-            <strong>Send an emergency alert to the CareAtHome care team?</strong>
+            <strong>{t("sos.confirm")}</strong>
           </p>
           <div className="toolbar">
             <button type="button" className="sos-button" onClick={send} autoFocus>
-              Send alert
+              {t("sos.send")}
             </button>
             <button type="button" className="secondary-link" onClick={() => setStage("idle")}>
-              Cancel
+              {t("common.cancel")}
             </button>
           </div>
         </div>
       )}
-      {stage === "sending" && <p role="status">Sending your alert…</p>}
+      {stage === "sending" && <p role="status">{t("sos.sending")}</p>}
       {stage === "done" && result?.ok && (
         <p role="status" className="notice">
-          <strong>Alert sent to the care team at {time(result.at)}.</strong> They will contact you as soon
-          as possible. You can follow it in{" "}
-          <Link className="text-link" href="/dashboard/support">
-            Help &amp; support
-          </Link>
-          .
+                    <strong>{t("sos.sent", { time: time(result.at) })}</strong>{" "}
+          {rich("sos.follow", {
+            link: (
+              <Link className="text-link" href="/dashboard/support">
+                {t("common.helpSupport")}
+              </Link>
+            ),
+          })}
         </p>
       )}
       {stage === "done" && result && !result.ok && (
         <p role="alert" className="notice error">
-          {result.error}
+                    {text(result.error)}
         </p>
       )}
       {stage !== "idle" && (
-        <ul className="call-list" aria-label="Call for help">
+        <ul className="call-list" aria-label={t("sos.callFor")}>
           {emergencyNumbers.map((n) => (
             <li key={n.tel}>
               <a className="call-button urgent" href={"tel:" + n.tel}>
-                <Phone size={16} aria-hidden="true" /> Call {n.label}
+                <Phone size={16} aria-hidden="true" /> {t("sos.call", { name: n.tel === "1122" ? t("sos.rescue") : t("sos.police") })}
               </a>
             </li>
           ))}
           {contacts.map((c) => (
             <li key={c.slot}>
               <a className="call-button" href={"tel:" + c.phone.replace(/[^+0-9]/g, "")}>
-                <Phone size={16} aria-hidden="true" /> Call {c.name}
-                {c.relationship ? ` (${c.relationship})` : ""}
+                                <Phone size={16} aria-hidden="true" />{" "}
+                {t("sos.call", { name: c.name + (c.relationship ? ` (${c.relationship})` : "") })}
               </a>
             </li>
           ))}

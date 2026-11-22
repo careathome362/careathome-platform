@@ -4,10 +4,12 @@ import { useRouter } from "next/navigation";
 import { MapPin } from "lucide-react";
 import { clearHomeLocation, saveHomeLocation } from "@/modules/safety/actions";
 import { readPosition } from "@/modules/safety/location";
+import { useI18n } from "@/i18n/client";
 
 /** The patient's home spot: read once from the phone while at home, removable at any time. */
 export function HomeLocation({ saved }: { saved: string | null }) {
-  const router = useRouter();
+    const router = useRouter();
+  const { t, text } = useI18n();
   const [busy, setBusy] = useState<"save" | "remove" | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -18,9 +20,9 @@ export function HomeLocation({ saved }: { saved: string | null }) {
     const result =
       kind === "save" ? await saveHomeLocation(await readPosition()) : await clearHomeLocation();
     setBusy(null);
-    if (result.error) setError(result.error);
+        if (result.error) setError(text(result.error));
     else {
-      setMessage(kind === "save" ? "Home location saved." : "Home location removed.");
+            setMessage(kind === "save" ? t("home.saved") : t("home.removed"));
       router.refresh();
     }
   }
@@ -28,23 +30,22 @@ export function HomeLocation({ saved }: { saved: string | null }) {
     <div className="form-stack">
       <p>
         <MapPin size={15} className="inline me-1" aria-hidden="true" />
-        {saved ?? "Not saved yet."}
+        {saved ?? t("home.notSaved")}
       </p>
       <small className="muted">
-        Tap this while you are at home. Your professional&apos;s check-in is compared with it for
-        visits at your usual address. We read your location only when you tap.
+        {t("home.hint")}
       </small>
       <div className="toolbar">
         <button type="button" className="primary-link" disabled={!!busy} onClick={() => run("save")}>
           {busy === "save"
-            ? "Reading your location…"
+            ? t("wiz.reading")
             : saved
-              ? "Update with my current location"
-              : "Use my current location"}
+              ? t("home.update")
+              : t("home.use")}
         </button>
         {saved && (
           <button type="button" className="text-button" disabled={!!busy} onClick={() => run("remove")}>
-            {busy === "remove" ? "Removing…" : "Remove"}
+            {busy === "remove" ? t("common.removing") : t("common.remove")}
           </button>
         )}
       </div>
