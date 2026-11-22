@@ -140,3 +140,15 @@ requirement for real users.
 - "Same address" means the same text after trimming spaces and ignoring capitals.
 - The "Open in map" link sends a position to OpenStreetMap only when an administrator clicks it.
 - Queue order: SOS first, then other urgent reports, then newest.
+
+## As built (differences found while building)
+- SOS waits at most 5 seconds for a position, not 10: speed matters more, and the call buttons show
+  from the confirmation step on.
+- A bad or half position never refuses Start, Finish or SOS; it counts as not shared.
+- Changing the usual address in the profile removes the saved home location.
+- Administrators see a patient's emergency contacts on the visit page only when that visit has an SOS,
+  and on the SOS report page; both reads are audited. Patients read their own through
+  `my_emergency_contacts()`.
+- The emergency contact column is `slot` (1 or 2).
+- The demo seed adds a confirmed visit starting 20 minutes after seeding, so check-in and SOS can be
+  shown live.
