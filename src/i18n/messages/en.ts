@@ -934,6 +934,26 @@ export const en = {
   "progress.arranging": "The care team is arranging this.",
   "progress.next": "Next visit {time}",
   "progress.total": "{amount} in total",
+
+  // Care course page
+  "course.allCourses": "← All care courses",
+  "course.requestEyebrow": "CARE COURSE REQUEST",
+  "course.requestTitle": "A care course request for you",
+  "course.requestText": "Accept or decline the whole course before the respond-by time.",
+  "course.eyebrow": "CARE COURSE",
+  "course.back": "Back to care courses",
+  "course.progress": "Progress",
+  "course.visits": "Visits",
+  "course.visitOf": "Visit {n} of {count}",
+  "course.freeEveryDate": "Professional free on every remaining date",
+  "course.mustAccept": "They must accept before the remaining visits are confirmed.",
+  "course.noneFree": "No one else is free on every remaining date. Your care team is looking, or you can cancel and book a new course.",
+  "course.sendRequest": "Send course request",
+  "course.cancelTitle": "Cancel the course",
+  "course.cancelSummary": "Cancel the course…",
+  "course.cancelAll": "Every future visit in this course will be cancelled.",
+  "course.cancelWindow": "Every future visit more than {hours} hours away will be cancelled. Visits inside that window stay booked; contact the care team about them.",
+  "course.cancelYes": "Yes, cancel the course",
 } as const;
 
 export type MessageKey = keyof typeof en;

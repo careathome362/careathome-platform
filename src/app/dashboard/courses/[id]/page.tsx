@@ -13,14 +13,15 @@ import { CourseProgress } from "@/components/course-progress";
 import { CourseRequestCard } from "@/components/course-request-card";
 import { ChatPanel } from "@/components/chat-panel";
 import { ReportConcern } from "@/components/report-concern";
-import { dateTime } from "@/lib/format";
+import { getI18n } from "@/i18n/server";
+import { preferenceText, weekdayText } from "@/i18n/labels";
 import {
   bookingDisplayLabel,
   isOverdueRequest,
   startsInFuture,
 } from "@/modules/bookings/status";
-import { weekdayLabel } from "@/modules/courses/display";
-import { preferenceLabel } from "@/modules/bookings/gender";
+
+
 import type {
   Booking,
   ChatMessage,
@@ -39,7 +40,8 @@ export default async function CoursePage({
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const q = await searchParams;
-  const { client, profile } = await requireAccount();
+    const { client, profile } = await requireAccount();
+  const { t, text, dateTime } = await getI18n(profile.role);
   const [{ data: config }, overview] = await Promise.all([
     client
       .from("settings")
@@ -54,16 +56,16 @@ export default async function CoursePage({
   const notices = (
     <>
       <Link href="/dashboard/courses" className="text-link mb-5">
-        ← All care courses
+        {t("course.allCourses")}
       </Link>
       {q.message && (
         <p className="notice" role="status">
-          {q.message}
+                    {text(q.message)}
         </p>
       )}
       {q.error && (
         <p className="notice error" role="alert">
-          {q.error}
+                    {text(q.error)}
         </p>
       )}
     </>
@@ -82,9 +84,9 @@ export default async function CoursePage({
         {mine.length ? (
           <>
             <PageHeading
-              eyebrow="CARE COURSE REQUEST"
-              title="A care course request for you"
-              description="Accept or decline the whole course before the respond-by time."
+              eyebrow={t("course.requestEyebrow")}
+              title={t("course.requestTitle")}
+              description={t("course.requestText")}
             />
             <CourseRequestCard
               courseId={id}
@@ -96,12 +98,12 @@ export default async function CoursePage({
         ) : (
           <>
             <PageHeading
-              eyebrow="CARE COURSE"
-              title="This request is no longer open."
-              description="It may have been cancelled, answered already or passed its respond-by time."
+              eyebrow={t("course.eyebrow")}
+              title={t("visit.closedTitle")}
+              description={t("visit.closedText")}
             />
             <Link className="primary-link" href="/dashboard/courses">
-              Back to care courses
+              {t("course.back")}
             </Link>
           </>
         )}
@@ -169,23 +171,23 @@ export default async function CoursePage({
     <>
       {notices}
       <PageHeading
-        eyebrow="CARE COURSE"
+        eyebrow={t("course.eyebrow")}
         title={course.service_name}
         description={[
-          weekdayLabel(course.weekdays),
-          `from ${dateTime(course.first_start, tz)}`,
+                    weekdayText(t, course.weekdays),
+          t("progress.from", { time: dateTime(course.first_start, tz) }),
           tz,
-          preferenceLabel(visits[0]?.gender_preference),
+                    preferenceText(t, visits[0]?.gender_preference),
         ]
           .filter(Boolean)
           .join(" · ")}
       />
       <div className="detail-grid">
         <div className="stack">
-          <Panel title="Progress">
+          <Panel title={t("course.progress")}>
             <CourseProgress course={course} timezone={tz} />
           </Panel>
-          <Panel title="Visits">
+          <Panel title={t("course.visits")}>
             {visits.map((v, i) => (
               <Link
                 key={v.id}
@@ -195,7 +197,7 @@ export default async function CoursePage({
                 <i />
                 <div>
                   <strong>
-                    Visit {i + 1} of {visits.length}
+                                        {t("course.visitOf", { n: i + 1, count: visits.length })}
                   </strong>
                   <p>{dateTime(v.starts_at, tz)}</p>
                   <Badge status={v.status} label={bookingDisplayLabel(v)} />
@@ -204,7 +206,7 @@ export default async function CoursePage({
             ))}
           </Panel>
           {chatThread && (
-            <Panel title="Chat">
+            <Panel title={t("chatp.label")}>
               <ChatPanel
                 thread={id}
                 readOnly={chatThread.read_only}
@@ -220,16 +222,16 @@ export default async function CoursePage({
         </div>
         <div className="stack">
           {canHandOver && patient && (
-            <Panel title="Choose another professional">
+            <Panel title={t("visit.chooseOther")}>
               {options.length ? (
                 <ActionForm
                   op="choose_course"
                   fields={{ p_course: id }}
                   back={back}
-                  label="Send course request"
+                  label={t("course.sendRequest")}
                 >
                   <label>
-                    Professional free on every remaining date
+                    {t("course.freeEveryDate")}
                     <select name="p_provider" required>
                       {options.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -239,13 +241,12 @@ export default async function CoursePage({
                     </select>
                   </label>
                   <small>
-                    They must accept before the remaining visits are confirmed.
+                    {t("course.mustAccept")}
                   </small>
                 </ActionForm>
               ) : (
                 <p className="notice">
-                  No one else is free on every remaining date. Your care team is
-                  looking, or you can cancel and book a new course.
+                  {t("course.noneFree")}
                 </p>
               )}
             </Panel>
@@ -274,7 +275,7 @@ export default async function CoursePage({
                   label="Send offer"
                 >
                   <label>
-                    Professional free on every remaining date
+                    {t("course.freeEveryDate")}
                     <select name="p_provider" required>
                       {options.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -307,32 +308,32 @@ export default async function CoursePage({
             </Panel>
           )}
           {(patient || profile.role === "provider") && (
-            <Panel title="Something not right?">
+            <Panel title={t("visit.notRight")}>
               <div className="stack">
                 <ReportConcern course={id} back={back} />
                 {chatThread && (
                   <ReportConcern
                     thread={id}
                     back={back}
-                    label="Report this chat"
+                    label={t("visit.reportChat")}
                   />
                 )}
               </div>
             </Panel>
           )}
           {open && (admin || patient) && (
-            <Panel title="Cancel the course">
+            <Panel title={t("course.cancelTitle")}>
               <ConfirmAction
-                summary="Cancel the course…"
+                summary={t("course.cancelSummary")}
                 warning={
                   admin
-                    ? "Every future visit in this course will be cancelled."
-                    : `Every future visit more than ${config?.cancellation_cutoff_hours ?? 24} hours away will be cancelled. Visits inside that window stay booked; contact the care team about them.`
+                    ? t("course.cancelAll")
+                    : t("course.cancelWindow", { hours: config?.cancellation_cutoff_hours ?? 24 })
                 }
                 op="cancel_course"
                 fields={{ p_course: id }}
                 back={back}
-                label="Yes, cancel the course"
+                label={t("course.cancelYes")}
                 variant="outline"
               >
                 <label>
