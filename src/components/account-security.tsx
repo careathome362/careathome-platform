@@ -11,23 +11,24 @@ import {
   revokeAccountSessions,
   closeOwnAccount,
 } from "@/modules/accounts/security-actions";
-import { dateTime } from "@/lib/format";
+
 
 export async function AccountEmailPanel({ email }: { email: string }) {
-  const links = await accountLinks("email");
+    const links = await accountLinks("email");
+  const { t, rich, dateTime } = await getI18n();
   return (
-    <Panel title="Your login email">
+    <Panel title={t("acct.emailTitle")}>
       <p className="security-current">
-        Current email: <strong>{email}</strong>
+                {rich("acct.currentEmail", { email: <strong><bdi>{email}</bdi></strong> })}
       </p>
       <DeliveryNotice />
       <SecurityForm
         action={requestEmailChange}
-        label="Send verification email"
+        label={t("acct.sendVerification")}
         otp="email"
       >
         <label>
-          New email address
+          {t("acct.newEmail")}
           <input
             name="email"
             type="email"
@@ -38,8 +39,7 @@ export async function AccountEmailPanel({ email }: { email: string }) {
         </label>
         <PasswordField />
         <p className="hint">
-          Your current email remains active until you confirm the new address.
-          The link expires in 30 minutes; a newer request replaces it.
+          {t("acct.emailHint")}
         </p>
       </SecurityForm>
       <div className="security-list">
@@ -48,16 +48,14 @@ export async function AccountEmailPanel({ email }: { email: string }) {
           .map((link) => (
             <div className="security-item" key={link.id}>
               <p>
-                Awaiting confirmation: <strong>{link.email}</strong>
+                                {rich("acct.awaiting", { email: <strong><bdi>{link.email}</bdi></strong> })}
               </p>
-              <p className="hint">
-                Expires {dateTime(link.expires_at.toISOString())}
-              </p>
+                            <p className="hint">{t("acct.expires", { time: dateTime(link.expires_at.toISOString()) })}</p>
               <details>
-                <summary>Cancel this email change</summary>
+                <summary>{t("acct.cancelChange")}</summary>
                 <SecurityForm
                   action={revokeAccountLink}
-                  label="Cancel email change"
+                  label={t("acct.cancelChangeButton")}
                   otp="revoke-link"
                 >
                   <input type="hidden" name="id" value={link.id} />
@@ -74,25 +72,24 @@ export async function DeliveryNotice() {
   const { t } = await getI18n();
   return accountEmailMode() === "development" ? <p className="notice">{t("sec.deliveryNotice")}</p> : null;
 }
-export function CloseAccountPanel() {
+export async function CloseAccountPanel() {
+  const { t } = await getI18n();
   return (
-    <Panel title="Close your account">
+    <Panel title={t("acct.closeTitle")}>
       <p className="hint">
-        Resolve any active bookings first. Closing your account disables access
-        and signs out your devices; retained care and audit records are not
-        erased.
+        {t("acct.closeHint")}
       </p>
       <details className="security-item">
-        <summary>Review account closure</summary>
+        <summary>{t("acct.reviewClose")}</summary>
         <SecurityForm
           action={closeOwnAccount}
-          label="Close my account"
+          label={t("acct.closeButton")}
           otp="close-account"
         >
           <PasswordField />
           <label className="check-label">
-            <input name="confirm_close" type="checkbox" required />I understand
-            that my access will be disabled.
+            <input name="confirm_close" type="checkbox" required />
+            {t("acct.understand")}
           </label>
         </SecurityForm>
       </details>
@@ -100,6 +97,7 @@ export function CloseAccountPanel() {
   );
 }
 export async function AdministratorInvitations() {
+  const { dateTime } = await getI18n("admin");
   const links = await accountLinks("admin");
   return (
     <Panel title="Invite an administrator">
@@ -188,12 +186,12 @@ function browserLabel(agent: string) {
   return `${browser} · ${device}`;
 }
 export async function AccountSessionsPanel() {
-  const sessions = await accountSessions();
+    const sessions = await accountSessions();
+  const { t, dateTime } = await getI18n();
   return (
-    <Panel title="Where you’re signed in">
+    <Panel title={t("acct.sessionsTitle")}>
       <p className="hint">
-        Recognise your active sessions. Browser descriptions are approximate;
-        sign out any session you do not recognise.
+        {t("acct.sessionsHint")}
       </p>
       <div className="security-list">
         {sessions.map((session) => (
@@ -203,14 +201,14 @@ export async function AccountSessionsPanel() {
               {session.is_current && <Badge status="This session" />}
             </div>
             <p className="hint">
-              Last renewed {dateTime(session.updated_at.toISOString())}
+                            {t("acct.renewed", { time: dateTime(session.updated_at.toISOString()) })}
             </p>
             {!session.is_current && (
               <details>
-                <summary>Sign out this session</summary>
+                <summary>{t("acct.signOutThis")}</summary>
                 <SecurityForm
                   action={revokeAccountSessions}
-                  label="Sign out selected session"
+                  label={t("acct.signOutSelected")}
                   otp="sessions"
                 >
                   <input type="hidden" name="id" value={session.id} />
@@ -223,10 +221,10 @@ export async function AccountSessionsPanel() {
       </div>
       {sessions.some((session) => !session.is_current) && (
         <details>
-          <summary>Sign out all other sessions</summary>
+          <summary>{t("acct.signOutAll")}</summary>
           <SecurityForm
             action={revokeAccountSessions}
-            label="Sign out other sessions"
+            label={t("acct.signOutOthers")}
             otp="sessions"
           >
             <PasswordField />
