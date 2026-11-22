@@ -6,12 +6,9 @@ import {
   prepareCredential,
   finishCredential,
 } from "@/modules/care/credential-actions";
-import {
-  dateRule,
-  kindLabels,
-  requiredKinds,
-  type DocumentKind,
-} from "@/modules/verification/checklist";
+import { dateRule, requiredKinds, type DocumentKind } from "@/modules/verification/checklist";
+import { useI18n } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/messages/en";
 
 /** Uploads one checklist item privately, asking only for the date that item needs. */
 export function CredentialUpload({
@@ -28,7 +25,9 @@ export function CredentialUpload({
   const [lifetime, setLifetime] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const router = useRouter();
+    const router = useRouter();
+  const { t, text } = useI18n();
+  const kindName = (k: DocumentKind) => t(("doc:" + k) as MessageKey);
   const rule = dateRule(kind);
   const today = new Date().toISOString().slice(0, 10);
   return (
@@ -41,14 +40,14 @@ export function CredentialUpload({
         const file = data.get("document");
         if (!(file instanceof File)) return;
         setBusy(true);
-        setMessage("Preparing your private upload…");
+        setMessage(t("upload.preparing"));
         try {
           const prepared = await prepareCredential({
             type: file.type,
             size: file.size,
           });
-          if ("error" in prepared) throw new Error(prepared.error);
-          setMessage("Uploading your document securely…");
+          if ("error" in prepared) throw new Error(text(prepared.error));
+          setMessage(t("upload.uploading"));
           const response = await fetch(prepared.url, {
             method: "PUT",
             body: file,
@@ -57,9 +56,9 @@ export function CredentialUpload({
           });
           if (!response.ok)
             throw new Error(
-              "Upload failed. Check your connection and try again.",
+              t("upload.failed"),
             );
-          setMessage("Checking your document…");
+          setMessage(t("upload.checking"));
           const result = await finishCredential({
             path: prepared.path,
             kind,
@@ -67,18 +66,18 @@ export function CredentialUpload({
             expiry: lifetime ? "" : String(data.get("expires_on") ?? ""),
             issued: String(data.get("issued_on") ?? ""),
           });
-          if (result.error) throw new Error(result.error);
-          setMessage(`${kindLabels[kind]} submitted for review.`);
+                    if (result.error) throw new Error(text(result.error));
+          setMessage(t("upload.submitted", { kind: kindName(kind) }));
           form.reset();
           setLifetime(false);
           router.refresh();
         } catch (error) {
           setMessage(
             error instanceof Error && error.name === "TimeoutError"
-              ? "Upload timed out. Check your connection and try again."
+              ? t("upload.timeout")
               : error instanceof Error
                 ? error.message
-                : "Upload failed. Please try again.",
+                : t("upload.failedRetry"),
           );
         } finally {
           setBusy(false);
@@ -86,7 +85,7 @@ export function CredentialUpload({
       }}
     >
       <label>
-        Document
+                {t("upload.document")}
         <select
           name="kind"
           value={kind}
@@ -98,17 +97,17 @@ export function CredentialUpload({
         >
           {kinds.map((k) => (
             <option key={k} value={k}>
-              {kindLabels[k]}
+                            {kindName(k)}
             </option>
           ))}
         </select>
       </label>
       {kind === "other" && (
         <label>
-          Document label
+          {t("upload.label")}
           <input
             name="label"
-            placeholder="e.g. Training certificate"
+            placeholder={t("upload.labelExample")}
             minLength={3}
             maxLength={100}
             required
@@ -118,14 +117,14 @@ export function CredentialUpload({
       )}
       {rule === "issued" && (
         <label>
-          Issue date
+          {t("upload.issueDate")}
           <input name="issued_on" type="date" max={today} required disabled={busy} />
-          <small className="muted">Must be issued within the last 12 months.</small>
+          <small className="muted">{t("upload.issueHint")}</small>
         </label>
       )}
       {(rule === "expiry" || rule === "expiry-or-lifetime" || rule === "optional-expiry") && (
         <label>
-          Expiry date{rule === "optional-expiry" ? " (if printed)" : ""}
+                    {rule === "optional-expiry" ? t("upload.expiryIfPrinted") : t("upload.expiry")}
           <input
             name="expires_on"
             type="date"
@@ -143,11 +142,11 @@ export function CredentialUpload({
             onChange={(e) => setLifetime(e.target.checked)}
             disabled={busy}
           />
-          Lifetime CNIC (no expiry date)
+          {t("upload.lifetime")}
         </label>
       )}
       <label>
-        PDF, JPEG or PNG · up to 5 MB
+        {t("upload.file")}
         <input
           name="document"
           type="file"
@@ -157,7 +156,7 @@ export function CredentialUpload({
         />
       </label>
       <Button type="submit" disabled={busy}>
-        {busy ? "Uploading…" : "Upload document"}
+        {busy ? t("upload.uploadingButton") : t("upload.submit")}
       </Button>
       {message && (
         <p role="status" className="muted text-sm mt-3">

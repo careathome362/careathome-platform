@@ -1,27 +1,33 @@
+"use client";
 import { Clock3, MapPin, UserRound } from "lucide-react";
+import { useI18n } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/messages/en";
 import { ActionForm, Badge } from "@/components/care-ui";
-import { dateTime } from "@/lib/format";
+
 import { money } from "@/lib/utils";
 import { declineReasons } from "@/modules/bookings/decline";
 import type { ProviderRequest } from "@/modules/care/types";
 
 /** The agreed decline reasons plus an optional note (required for Other). */
 export function DeclineReasonFields() {
+  const { t } = useI18n();
   return (
     <>
       <label>
-        Reason
+        {t("common.reason")}
         <select name="reason_choice" required defaultValue="">
           <option value="" disabled>
-            Choose a reason
+            {t("req.chooseReason")}
           </option>
           {declineReasons.map((reason) => (
-            <option key={reason}>{reason}</option>
+            <option key={reason} value={reason}>
+              {t(("decline:" + reason) as MessageKey)}
+            </option>
           ))}
         </select>
       </label>
       <label>
-        Note for the care team (required for Other)
+        {t("req.note")}
         <input name="reason_note" maxLength={400} />
       </label>
     </>
@@ -36,8 +42,9 @@ export function ProviderRequestCard({
 }: {
   request: ProviderRequest;
   timezone: string;
-  back: string;
+    back: string;
 }) {
+  const { t, dateTime } = useI18n();
   return (
     <article className="security-item request-card">
       <div className="security-row">
@@ -45,8 +52,8 @@ export function ProviderRequestCard({
         <Badge status="Requested" label="Pending" />
       </div>
       <p className="muted text-xs">
-        {request.duration_minutes} minutes ·{" "}
-        {money(request.price_minor, request.currency)}
+                {t("common.minutes", { minutes: request.duration_minutes })} ·{" "}
+        <bdi>{money(request.price_minor, request.currency)}</bdi>
       </p>
       <div className="visit-meta">
         <span>
@@ -59,27 +66,26 @@ export function ProviderRequestCard({
         </span>
         <span>
           <UserRound size={14} />
-          Patient: {request.patient_label}
+                    {t("req.patient", { label: request.patient_label })}
         </span>
       </div>
       <p className="notice">
-        Respond by {dateTime(request.respond_by, timezone)}. The visit address
-        appears once you accept.
+                {t("req.respondBy", { time: dateTime(request.respond_by, timezone) })}
       </p>
       <div className="request-actions">
         <ActionForm
           op="accept"
           fields={{ p_booking: request.id }}
           back={back}
-          label="Accept visit"
+          label={t("req.accept")}
         />
         <details>
-          <summary>Decline…</summary>
+          <summary>{t("req.decline")}</summary>
           <ActionForm
             op="decline"
             fields={{ p_booking: request.id }}
             back={back}
-            label="Decline request"
+            label={t("req.declineButton")}
             variant="outline"
           >
             <DeclineReasonFields />

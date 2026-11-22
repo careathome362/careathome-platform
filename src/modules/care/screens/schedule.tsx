@@ -5,15 +5,17 @@ import {
   ActionForm,
   Empty,
 } from "@/components/care-ui";
-import { dateTime, localInput } from "@/lib/format";
+import { localInput } from "@/lib/format";
+import { getI18n } from "@/i18n/server";
 import type { SectionProps } from "./types";
 
 export async function ScheduleSection({ account }: SectionProps) {
   const { client, profile } = account;
+  const { t, dateTime } = await getI18n(profile.role);
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";
 
-  const [a, t, p] = await Promise.all([
+  const [a, off, p] = await Promise.all([
     client
       .from("availability")
       .select("*")
@@ -33,57 +35,56 @@ export async function ScheduleSection({ account }: SectionProps) {
   return (
     <>
       <PageHeading
-        title="Make space for your best work."
+        title={t("sched.title")}
         description={
-          "Set the hours you can visit, and protect your time off. All times: " +
+                    t("sched.intro", { timezone: "" }) +
           tz
         }
       />
       {p.data?.verification !== "Verified" && (
         <p className="notice">
-          Your profile must be verified before availability can be added.
+          {t("sched.notVerified")}
         </p>
       )}
       <div className="grid-2">
         <div className="stack">
-          <Panel title="Add available hours">
+          <Panel title={t("sched.add")}>
             <ActionForm
               op="availability"
               fields={{ p_id: "", p_delete: "false" }}
-              label="Add availability"
+              label={t("sched.addButton")}
             >
               <div className="form-row">
                 <label>
-                  From
+                  {t("sched.from")}
                   <input name="p_start" type="datetime-local" required />
                 </label>
                 <label>
-                  Until
+                  {t("sched.until")}
                   <input name="p_end" type="datetime-local" required />
                 </label>
               </div>
               <small>
-                Overlapping windows are rejected. Assigned visits also reserve
-                the configured travel buffer.
+                {t("sched.overlap")}
               </small>
             </ActionForm>
           </Panel>
-          <Panel title="Your available windows">
+          <Panel title={t("sched.windows")}>
             {a.data?.length ? (
               a.data.map((x) => (
                 <div className="activity-item" key={x.id}>
                   <div className="flex-1">
                     <strong>{dateTime(x.starts_at, tz)}</strong>
-                    <p>Until {dateTime(x.ends_at, tz)}</p>
+                    <p>{t("sched.untilTime", { time: dateTime(x.ends_at, tz) })}</p>
                     <details className="mt-3">
-                      <summary>Edit this window</summary>
+                      <summary>{t("sched.edit")}</summary>
                       <ActionForm
                         op="availability"
                         fields={{ p_id: x.id, p_delete: "false" }}
-                        label="Update availability"
+                        label={t("sched.update")}
                       >
                         <label>
-                          From
+                          {t("sched.from")}
                           <input
                             name="p_start"
                             type="datetime-local"
@@ -92,7 +93,7 @@ export async function ScheduleSection({ account }: SectionProps) {
                           />
                         </label>
                         <label>
-                          Until
+                          {t("sched.until")}
                           <input
                             name="p_end"
                             type="datetime-local"
@@ -104,8 +105,8 @@ export async function ScheduleSection({ account }: SectionProps) {
                     </details>
                   </div>
                   <ConfirmAction
-                    summary="Remove…"
-                    warning="Patients will no longer be able to book this time."
+                    summary={t("sched.remove")}
+                    warning={t("sched.removeWarning")}
                     op="availability"
                     fields={{
                       p_id: x.id,
@@ -113,58 +114,58 @@ export async function ScheduleSection({ account }: SectionProps) {
                       p_end: x.ends_at,
                       p_delete: "true",
                     }}
-                    label="Yes, remove this window"
+                    label={t("sched.removeYes")}
                     variant="outline"
                   />
                 </div>
               ))
             ) : (
               <Empty
-                title="A fresh calendar"
-                description="Add your first available window above."
+                title={t("sched.emptyTitle")}
+                description={t("sched.emptyText")}
               />
             )}
           </Panel>
         </div>
         <div className="stack">
-          <Panel title="Block time off">
+          <Panel title={t("sched.timeOff")}>
             <ActionForm
               op="timeoff"
               fields={{ p_id: "", p_delete: "false" }}
-              label="Save time off"
+              label={t("sched.saveTimeOff")}
             >
               <div className="form-row">
                 <label>
-                  From
+                  {t("sched.from")}
                   <input name="p_start" type="datetime-local" required />
                 </label>
                 <label>
-                  Until
+                  {t("sched.until")}
                   <input name="p_end" type="datetime-local" required />
                 </label>
               </div>
-              <label>
-                Reason
+                              <label>
+                {t("common.reason")}
                 <input name="p_reason" maxLength={500} />
               </label>
               <small>
-                Reassign confirmed visits before blocking their time.
+                {t("sched.reassignFirst")}
               </small>
             </ActionForm>
           </Panel>
-          <Panel title="Protected time">
-            {t.data?.length ? (
-              t.data.map((x) => (
+          <Panel title={t("sched.protected")}>
+            {off.data?.length ? (
+              off.data.map((x) => (
                 <div className="activity-item" key={x.id}>
                   <div className="flex-1">
                     <strong>{dateTime(x.starts_at, tz)}</strong>
                     <p>
-                      Until {dateTime(x.ends_at, tz)} · {x.reason}
+                                            {t("sched.timeOffEntry", { time: dateTime(x.ends_at, tz), reason: x.reason })}
                     </p>
                   </div>
                   <ConfirmAction
-                    summary="Remove…"
-                    warning="This time becomes bookable again where it falls inside your availability."
+                    summary={t("sched.remove")}
+                    warning={t("sched.timeOffWarning")}
                     op="timeoff"
                     fields={{
                       p_id: x.id,
@@ -173,13 +174,13 @@ export async function ScheduleSection({ account }: SectionProps) {
                       p_reason: x.reason ?? "",
                       p_delete: "true",
                     }}
-                    label="Yes, remove time off"
+                    label={t("sched.timeOffYes")}
                     variant="outline"
                   />
                 </div>
               ))
             ) : (
-              <p className="muted text-xs">No time off added.</p>
+              <p className="muted text-xs">{t("sched.noTimeOff")}</p>
             )}
           </Panel>
         </div>
