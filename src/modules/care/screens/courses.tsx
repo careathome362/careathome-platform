@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { PageHeading, Panel, Empty } from "@/components/care-ui";
@@ -9,6 +10,7 @@ import type { SectionProps } from "./types";
 
 export async function CoursesSection({ account }: SectionProps) {
   const { client, profile } = account;
+  const { t } = await getI18n(profile.role);
   const patient = profile.role === "patient";
   const [{ data: config }, list, open] = await Promise.all([
     client.from("settings").select("timezone").single(),
@@ -27,21 +29,21 @@ export async function CoursesSection({ account }: SectionProps) {
   return (
     <>
       <PageHeading
-        title="Care courses, step by step."
-        description="Planned home visits on a weekly schedule, with progress everyone can follow."
+        title={t("courses.title")}
+        description={t("courses.intro")}
         action={
           patient && (
             <Link className="primary-link" href="/dashboard/new">
               <Plus size={16} />
-              Book a care course
+              {t("courses.book")}
             </Link>
           )
         }
       />
       {requested.length > 0 && (
         <Panel
-          title="Course requests for you"
-          description="One decision covers every visit in the course."
+          title={t("courses.requests")}
+          description={t("courses.requestsText")}
         >
           <div className="request-list">
             {requested.map((group) => (
@@ -59,7 +61,7 @@ export async function CoursesSection({ account }: SectionProps) {
       <Panel>
         {list.error ? (
           <p className="notice error">
-            Care courses could not be loaded. Please refresh.
+            {t("courses.loadError")}
           </p>
         ) : courses.length ? (
           <div className="request-list">
@@ -75,14 +77,14 @@ export async function CoursesSection({ account }: SectionProps) {
           </div>
         ) : (
           <Empty
-            title="No care courses yet"
+            title={t("courses.emptyTitle")}
             description={
               patient
-                ? "Book a care course to plan several visits with one professional."
-                : "Care courses you are part of will appear here."
+                ? t("courses.emptyPatient")
+                : t("courses.emptyPro")
             }
             href={patient ? "/dashboard/new" : undefined}
-            label="Book a care course"
+            label={t("courses.book")}
           />
         )}
       </Panel>

@@ -26,6 +26,8 @@ import {
   HeartHandshake,
 } from "lucide-react";
 import { Brand } from "./site-chrome";
+import { useI18n } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/messages/en";
 import { AppearanceControl } from "./appearance";
 import { LanguageSwitch } from "./language-switch";
 import { logout } from "@/modules/accounts/actions";
@@ -34,104 +36,104 @@ import type { Profile } from "@/modules/care/types";
 const links = [
   {
     path: "",
-    label: "Overview",
+    label: "nav.overview",
     icon: LayoutDashboard,
     roles: ["patient", "provider", "admin"],
   },
   {
     path: "bookings",
-    label: "Visits & bookings",
+    label: "nav.bookings",
     icon: CalendarDays,
     roles: ["patient", "provider", "admin"],
   },
   {
     path: "courses",
-    label: "Care courses",
+    label: "nav.courses",
     icon: Repeat,
     roles: ["patient", "provider", "admin"],
   },
   {
     path: "messages",
-    label: "Messages",
+    label: "nav.messages",
     icon: MessageCircle,
     roles: ["patient", "provider"],
   },
   {
     path: "concerns",
-    label: "Concerns",
+    label: "nav.concerns",
     icon: ShieldAlert,
     roles: ["admin"],
   },
   {
     path: "schedule",
-    label: "My availability",
+    label: "nav.schedule",
     icon: CalendarDays,
     roles: ["provider"],
   },
   {
     path: "records",
-    label: "Care timeline",
+    label: "nav.records",
     icon: FileHeart,
     roles: ["patient", "provider"],
   },
   {
     path: "reports",
-    label: "Reports & sharing",
+    label: "nav.reports",
     icon: Files,
     roles: ["patient", "provider"],
   },
   {
     path: "providers",
-    label: "Care professionals",
+    label: "nav.providers",
     icon: Stethoscope,
     roles: ["admin"],
   },
-  { path: "users", label: "People & access", icon: Users, roles: ["admin"] },
+  { path: "users", label: "nav.users", icon: Users, roles: ["admin"] },
   {
     path: "services",
-    label: "Service catalogue",
+    label: "nav.services",
     icon: HeartHandshake,
     roles: ["admin"],
   },
   {
     path: "payments",
-    label: "Payments",
+    label: "nav.payments",
     icon: Wallet,
     roles: ["patient", "admin"],
   },
   {
     path: "reviews",
-    label: "Reviews",
+    label: "nav.reviews",
     icon: Star,
     roles: ["patient", "provider", "admin"],
   },
   {
     path: "support",
-    label: "Help & support",
+    label: "nav.support",
     icon: MessagesSquare,
     roles: ["patient", "provider", "admin"],
   },
   {
     path: "notifications",
-    label: "Notifications",
+    label: "nav.notifications",
     icon: Bell,
     roles: ["patient", "provider", "admin"],
   },
   {
     path: "profile",
-    label: "My profile",
+    label: "nav.profile",
     icon: UserRound,
     roles: ["patient", "provider"],
   },
   {
     path: "settings",
-    label: "Settings & security",
+    label: "nav.settings",
     icon: Settings,
     roles: ["patient", "provider", "admin"],
   },
   {
     path: "audit",
-    label: "Audit activity",
+    label: "nav.audit",
     icon: ShieldCheck,
     roles: ["admin"],
   },
@@ -146,6 +148,7 @@ export function WorkspaceShell({
   children: React.ReactNode;
 }) {
   const path = usePathname();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const navigation = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -198,7 +201,7 @@ export function WorkspaceShell({
     <div className="workspace">
       <button
         className={"sidebar-scrim " + (open ? "visible" : "")}
-        aria-label="Close navigation"
+        aria-label={t("shell.closeNav")}
         tabIndex={-1}
         aria-hidden="true"
         onClick={() => setOpen(false)}
@@ -212,7 +215,7 @@ export function WorkspaceShell({
           <Brand />
           <button
             className="icon-button mobile-only"
-            aria-label="Close menu"
+            aria-label={t("shell.closeMenu")}
             onClick={() => setOpen(false)}
           >
             <X size={20} />
@@ -220,12 +223,12 @@ export function WorkspaceShell({
         </div>
         <p className="sidebar-label">
           {profile.role === "admin"
-            ? "OPERATIONS"
+            ? t("shell.operations")
             : profile.role === "provider"
-              ? "PROFESSIONAL SPACE"
-              : "YOUR CARE SPACE"}
+              ? t("shell.proSpace")
+              : t("shell.careSpace")}
         </p>
-        <nav aria-label="Workspace navigation">
+        <nav aria-label={t("shell.nav")}>
           {links
             .filter((l) => l.roles.includes(profile.role))
             .map((l) => (
@@ -244,16 +247,16 @@ export function WorkspaceShell({
                 href={"/dashboard" + (l.path ? "/" + l.path : "")}
               >
                 <l.icon size={18} />
-                <span>{l.label}</span>
+                <span>{t(l.label as MessageKey)}</span>
                 {l.path === "notifications" && unread > 0 && <b>{unread}</b>}
               </Link>
             ))}
         </nav>
         <div className="sidebar-help">
           <HeartHandshake size={23} />
-          <strong>A little support goes a long way.</strong>
+          <strong>{t("shell.support")}</strong>
           <Link href="/dashboard/support" onClick={() => setOpen(false)}>
-            Talk to your care team <ChevronRight size={14} />
+            {t("shell.talk")} <ChevronRight size={14} />
           </Link>
         </div>
         <div className="sidebar-account">
@@ -263,7 +266,7 @@ export function WorkspaceShell({
             <small>{profile.role} account</small>
           </div>
           <form action={logout}>
-            <button className="icon-button" aria-label="Sign out">
+            <button className="icon-button" aria-label={t("shell.signOut")}>
               <LogOut size={17} />
             </button>
           </form>
@@ -276,15 +279,15 @@ export function WorkspaceShell({
               className="icon-button mobile-only"
               ref={menuButton}
               aria-controls="workspace-navigation"
-              aria-label="Open navigation"
+              aria-label={t("shell.openNav")}
               aria-expanded={open}
               onClick={() => setOpen(true)}
             >
               <Menu size={22} />
             </button>
             <span className="breadcrumb">
-              My workspace <ChevronRight size={13} />
-              <strong>{active?.label ?? "Overview"}</strong>
+              {t("shell.workspace")} <ChevronRight size={13} />
+              <strong>{t((active?.label ?? "nav.overview") as MessageKey)}</strong>
             </span>
           </div>
           <div>
@@ -297,7 +300,7 @@ export function WorkspaceShell({
             <Link
               className="icon-button notification-button"
               href="/dashboard/notifications"
-              aria-label={`Notifications, ${unread} unread`}
+              aria-label={t("shell.unread", { count: unread })}
             >
               <Bell size={20} />
               {unread > 0 && <i />}
@@ -309,8 +312,8 @@ export function WorkspaceShell({
           {children}
         </main>
         <div className="workspace-footer">
-          <span>CareAtHome · Care, thoughtfully connected.</span>
-          <span>Private workspace · Synthetic data</span>
+          <span>{t("shell.footer")}</span>
+          <span>{t("shell.private")}</span>
         </div>
       </div>
     </div>

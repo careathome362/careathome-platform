@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { PageHeading, Panel, Empty, BookingCard } from "@/components/care-ui";
@@ -13,6 +14,7 @@ import type { SectionProps } from "./types";
 
 export async function BookingsSection({ account, query }: SectionProps) {
   const { client, profile } = account;
+  const { t, status } = await getI18n(profile.role);
   const patient = profile.role === "patient";
   const provider = profile.role === "provider";
   const { data: config } = await client.from("settings").select("*").single();
@@ -47,15 +49,15 @@ export async function BookingsSection({ account, query }: SectionProps) {
       <PageHeading
         title={
           patient
-            ? "Your visits, thoughtfully arranged."
-            : "Every visit. Every next step."
+            ? t("visits.titlePatient")
+            : t("visits.titlePro")
         }
-        description="Follow requests, confirmed appointments, and completed care in one place."
+        description={t("visits.intro")}
         action={
           patient && (
             <Link className="primary-link" href="/dashboard/new">
               <Plus size={16} />
-              Book a visit
+              {t("visits.book")}
             </Link>
           )
         }
@@ -79,7 +81,7 @@ export async function BookingsSection({ account, query }: SectionProps) {
               (s ? "?status=" + encodeURIComponent(s) : "")
             }
           >
-            {s ? bookingStatusLabel(s) : "All visits"}{" "}
+            {s ? status(bookingStatusLabel(s)) : t("visits.all")}{" "}
             <small>
               ({s ? all.filter((x) => matches(x, s)).length : all.length})
             </small>
@@ -88,8 +90,8 @@ export async function BookingsSection({ account, query }: SectionProps) {
       </div>
       {requests.length > 0 && (
         <Panel
-          title="Requests for you"
-          description="Accept or decline before the respond-by time."
+          title={t("dash.requests")}
+          description={t("dash.requestsText")}
         >
           <div className="request-list">
             {courses.map((group) => (
@@ -115,7 +117,7 @@ export async function BookingsSection({ account, query }: SectionProps) {
       <Panel>
         {b.error ? (
           <p className="notice error">
-            Visits could not be loaded. Please refresh.
+            {t("visits.loadError")}
           </p>
         ) : bookings.length ? (
           bookings.map((b) => (
@@ -133,10 +135,10 @@ export async function BookingsSection({ account, query }: SectionProps) {
           ))
         ) : (
           <Empty
-            title="A little space in your schedule"
-            description="Visits matching this view will appear here."
+            title={t("visits.emptyTitle")}
+            description={t("visits.emptyText")}
             href={patient ? "/dashboard/new" : undefined}
-            label="Request a visit"
+            label={t("visits.request")}
           />
         )}
       </Panel>

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PageHeading, Panel, Empty, ActionForm } from "@/components/care-ui";
-import { dateTime } from "@/lib/format";
+import { getI18n } from "@/i18n/server";
 import type { SectionProps } from "./types";
 
 export async function NotificationsSection({ account }: SectionProps) {
   const { client, profile } = account;
+  const { t, text, dateTime } = await getI18n(profile.role);
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";
 
@@ -17,8 +18,8 @@ export async function NotificationsSection({ account }: SectionProps) {
   return (
     <>
       <PageHeading
-        title="The little things, kept in the loop."
-        description="Visit updates and reminders, without clinical details in notifications."
+        title={t("notes.title")}
+        description={t("notes.intro")}
       />
       <Panel>
         {data?.length ? (
@@ -26,17 +27,17 @@ export async function NotificationsSection({ account }: SectionProps) {
             <article className="activity-item" key={n.id}>
               <i />
               <div className="flex-1">
-                <strong>{n.title}</strong>
-                <p>{n.body}</p>
+                                <strong>{text(n.title)}</strong>
+                <p>{text(n.body)}</p>
                 <small>
-                  {dateTime(n.created_at, tz)} · {n.read_at ? "Read" : "Unread"}
+                  {dateTime(n.created_at, tz)} · {n.read_at ? t("notes.read") : t("notes.unread")}
                 </small>
                 {n.booking_id && (
                   <Link
                     href={"/dashboard/bookings/" + n.booking_id}
                     className="text-link mt-3"
                   >
-                    View visit <ArrowUpRight size={14} />
+                    {t("card.view")} <ArrowUpRight size={14} className="flip-rtl" />
                   </Link>
                 )}
                 {n.course_id && (
@@ -44,7 +45,7 @@ export async function NotificationsSection({ account }: SectionProps) {
                     href={"/dashboard/courses/" + n.course_id}
                     className="text-link mt-3"
                   >
-                    View care course <ArrowUpRight size={14} />
+                    {t("notes.viewCourse")} <ArrowUpRight size={14} className="flip-rtl" />
                   </Link>
                 )}
               </div>
@@ -52,7 +53,7 @@ export async function NotificationsSection({ account }: SectionProps) {
                 <ActionForm
                   op="read"
                   fields={{ p_id: n.id }}
-                  label="Mark read"
+                  label={t("notes.markRead")}
                   variant="ghost"
                 />
               )}
@@ -60,8 +61,8 @@ export async function NotificationsSection({ account }: SectionProps) {
           ))
         ) : (
           <Empty
-            title="You’re all caught up"
-            description="Updates and visit reminders will appear here."
+            title={t("notes.emptyTitle")}
+            description={t("notes.emptyText")}
           />
         )}
       </Panel>

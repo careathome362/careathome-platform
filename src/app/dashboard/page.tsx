@@ -16,7 +16,7 @@ import { PageHeading, Panel, Empty, BookingCard } from "@/components/care-ui";
 import { ProviderRequestCard } from "@/components/provider-request-card";
 import { CourseRequestCard } from "@/components/course-request-card";
 import { splitRequests } from "@/modules/courses/display";
-import { dateTime } from "@/lib/format";
+import { getI18n } from "@/i18n/server";
 import type {
   Booking,
   ProviderRequest,
@@ -30,6 +30,7 @@ export default async function Dashboard({
 }) {
   const query = await searchParams;
   const { client, profile } = await requireAccount();
+  const { t, text, dateTime } = await getI18n(profile.role);
   const [b, s, n, r, settings, open] = await Promise.all([
     client.from("bookings").select("*").order("starts_at"),
     client.from("services").select("*"),
@@ -96,62 +97,58 @@ export default async function Dashboard({
     : 0;
   const metrics = [
     {
-      label: admin ? "Total bookings" : "Upcoming visits",
+      label: admin ? t("dash.totalBookings") : t("dash.upcoming"),
       value: admin ? bookings.length : upcoming.length,
       icon: CalendarDays,
-      note: admin
-        ? "Across the care workspace"
-        : "Confirmed with your care team",
+            note: admin ? t("dash.across") : t("dash.confirmedTeam"),
     },
     {
-      label: "Completed visits",
+      label: t("dash.completed"),
       value: bookings.filter((v) => v.status === "Completed").length,
       icon: CheckCircle2,
-      note: "Every visit, a step forward",
+      note: t("dash.stepForward"),
     },
     {
-      label: admin ? "Needs coordination" : "Awaiting confirmation",
+      label: admin ? t("dash.needsCoordination") : t("dash.awaiting"),
       value: pending.length,
       icon: Clock3,
-      note: "Your team is coordinating care",
+      note: t("dash.coordinating"),
     },
     {
-      label: admin ? "Active services" : "Care records",
+      label: admin ? t("dash.activeServices") : t("dash.careRecords"),
       value: admin ? services.filter((s) => s.active).length : (r.count ?? 0),
       icon: admin ? ShieldCheck : FileHeart,
-      note: admin
-        ? "Available in the catalogue"
-        : "Documented and kept together",
+            note: admin ? t("dash.inCatalogue") : t("dash.documented"),
     },
   ];
   return (
     <>
       {query.message && (
         <p className="notice" role="status">
-          {query.message}
+                    {text(query.message)}
         </p>
       )}
       <PageHeading
         eyebrow={
           admin
-            ? "CARE OPERATIONS"
+            ? t("dash.eyebrowAdmin")
             : patient
-              ? "A LITTLE SUPPORT, EVERY STEP"
-              : "YOUR PROFESSIONAL WORKSPACE"
+              ? t("dash.eyebrowPatient")
+              : t("dash.eyebrowPro")
         }
-        title={"Hello, " + profile.name.split(" ")[0] + "."}
+        title={t("dash.hello", { name: profile.name.split(" ")[0] })}
         description={
           admin
-            ? "A clear view of your care service, and what needs attention."
+            ? t("dash.introAdmin")
             : patient
-              ? "Here’s where your care journey stands today."
-              : "Make space for thoughtful care. Your visits and records start here."
+              ? t("dash.introPatient")
+              : t("dash.introPro")
         }
         action={
           patient ? (
             <Link className="primary-link" href="/dashboard/new">
               <Plus size={16} />
-              Book a home visit
+              {t("help.bookLabel")}
             </Link>
           ) : (
             <Link
@@ -165,9 +162,9 @@ export default async function Dashboard({
             >
               {admin
                 ? awaitingReview
-                  ? `Review professionals (${awaitingReview} waiting)`
-                  : "Review professionals"
-                : "Manage availability"}
+                  ? t("dash.reviewWaiting", { count: awaitingReview })
+                  : t("dash.review")
+                : t("dash.availability")}
               <ArrowUpRight size={16} />
             </Link>
           )
@@ -175,7 +172,7 @@ export default async function Dashboard({
       />
       {b.error && (
         <p className="notice error" role="alert">
-          We couldn’t load your visits. Refresh to try again.
+          {t("dash.loadError")}
         </p>
       )}
       <div className="metric-grid">
@@ -192,18 +189,18 @@ export default async function Dashboard({
       </div>
       {adminCounts && (
         <div className="metric-grid">
-          {[
-            "Registered people",
-            "Verified professionals",
-            "Cancelled visits",
-            "Open support conversations",
+                    {[
+            t("dash.registered"),
+            t("dash.verified"),
+            t("dash.cancelled"),
+            t("dash.openSupport"),
           ].map((label, i) => (
             <div className="metric-card" key={label}>
               <div className="metric-top">{label}</div>
               <strong>
                 {adminCounts[i].error ? "—" : (adminCounts[i].count ?? 0)}
               </strong>
-              <small>Live database count</small>
+              <small>{t("dash.liveCount")}</small>
             </div>
           ))}
         </div>
@@ -212,26 +209,26 @@ export default async function Dashboard({
         <div>
           <div className="welcome-banner">
             <div>
-              <p className="eyebrow">CARE, AT YOUR PACE</p>
+              <p className="eyebrow">{t("dash.pace")}</p>
               <h2>
                 {admin
-                  ? "Good care starts with good coordination."
+                  ? t("dash.bannerAdmin")
                   : patient
-                    ? "Your wellbeing deserves a little room."
-                    : "Your expertise. Their familiar surroundings."}
+                    ? t("dash.bannerPatient")
+                    : t("dash.bannerPro")}
               </h2>
               <p>
                 {admin
-                  ? "Review new requests, verify credentials, and keep every visit moving."
-                  : "Visits, notes, and the people supporting you — all thoughtfully connected in one place."}
+                  ? t("dash.bannerAdminText")
+                  : t("dash.bannerText")}
               </p>
             </div>
             <HeartHandshake />
           </div>
           {requests.length > 0 && (
             <Panel
-              title="Requests for you"
-              description="Accept or decline before the respond-by time."
+              title={t("dash.requests")}
+              description={t("dash.requestsText")}
             >
               <div className="request-list">
                 {grouped.courses.slice(0, 2).map((group) => (
@@ -254,13 +251,13 @@ export default async function Dashboard({
               </div>
               {requests.length > 3 && (
                 <Link className="text-link mt-4" href="/dashboard/bookings">
-                  See all {requests.length} requests <ArrowUpRight size={14} />
+                  {t("dash.seeAll", { count: requests.length })} <ArrowUpRight size={14} className="flip-rtl" />
                 </Link>
               )}
             </Panel>
           )}
           <Panel
-            title={admin ? "Requests needing attention" : "Your next visits"}
+            title={admin ? t("dash.needingAttention") : t("dash.nextVisits")}
             description={config?.timezone ?? "Asia/Karachi"}
           >
             {(admin ? pending : upcoming).length ? (
@@ -278,41 +275,41 @@ export default async function Dashboard({
               <Empty
                 title={
                   patient
-                    ? "Your next chapter starts here"
-                    : "Your schedule has room"
+                    ? t("dash.emptyPatient")
+                    : t("dash.emptyPro")
                 }
                 description={
                   patient
-                    ? "Choose a service and request a visit. We’ll help coordinate the details."
-                    : "Confirmed visits will appear here as they are assigned."
+                    ? t("dash.emptyPatientText")
+                    : t("dash.emptyProText")
                 }
                 href={patient ? "/services" : "/dashboard/bookings"}
-                label={patient ? "Explore care services" : "View all bookings"}
+                label={patient ? t("dash.exploreServices") : t("dash.allBookings")}
               />
             )}
             <Link className="text-link mt-4" href="/dashboard/bookings">
-              View all visits <ArrowUpRight size={14} />
+              {t("dash.allVisits")} <ArrowUpRight size={14} className="flip-rtl" />
             </Link>
           </Panel>
         </div>
         <div className="stack">
-          <Panel title="A little closer to what you need">
+          <Panel title={t("dash.closer")}>
             <div className="quick-links">
               {(admin
                 ? [
                     [
                       "/dashboard/providers",
-                      "Review provider applications",
+                      t("dash.qReviewApps"),
                       ShieldCheck,
                     ],
                     [
                       "/dashboard/bookings",
-                      "Coordinate bookings",
+                      t("dash.qCoordinate"),
                       CalendarDays,
                     ],
                     [
                       "/dashboard/support",
-                      "Resolve support requests",
+                      t("dash.qResolve"),
                       MessageCircle,
                     ],
                   ]
@@ -320,30 +317,30 @@ export default async function Dashboard({
                   ? [
                       [
                         "/dashboard/records",
-                        "Explore your care timeline",
+                        t("dash.qTimeline"),
                         FileHeart,
                       ],
-                      ["/dashboard/reports", "Create a care report", Files],
+                      ["/dashboard/reports", t("dash.qReport"), Files],
                       [
                         "/dashboard/support",
-                        "Ask your care team",
+                        t("dash.qAsk"),
                         MessageCircle,
                       ],
                     ]
                   : [
                       [
                         "/dashboard/profile",
-                        "Update your professional profile",
+                        t("dash.qProfile"),
                         ShieldCheck,
                       ],
                       [
                         "/dashboard/records",
-                        "Review session records",
+                        t("dash.qRecords"),
                         FileHeart,
                       ],
                       [
                         "/dashboard/schedule",
-                        "Set your availability",
+                        t("dash.qAvailability"),
                         CalendarDays,
                       ],
                     ]
@@ -353,31 +350,31 @@ export default async function Dashboard({
                   <Link key={String(href)} href={String(href)}>
                     <I />
                     {String(label)}
-                    <ArrowUpRight />
+                                        <ArrowUpRight className="flip-rtl" />
                   </Link>
                 );
               })}
             </div>
           </Panel>
-          <Panel title="Latest updates">
+          <Panel title={t("dash.latest")}>
             {n.data?.length ? (
               n.data.map((x) => (
                 <div className="activity-item" key={x.id}>
                   <i />
                   <div>
-                    <strong>{x.title}</strong>
-                    <p>{x.body}</p>
+                                        <strong>{text(x.title)}</strong>
+                    <p>{text(x.body)}</p>
                     <small>{dateTime(x.created_at, config?.timezone)}</small>
                   </div>
                 </div>
               ))
             ) : (
               <p className="muted text-xs">
-                You’re all caught up. Updates about your care will appear here.
+                {t("dash.caughtUp")}
               </p>
             )}
             <Link href="/dashboard/notifications" className="text-link mt-5">
-              All notifications <ArrowUpRight size={14} />
+              {t("dash.allNotifications")} <ArrowUpRight size={14} className="flip-rtl" />
             </Link>
           </Panel>
         </div>

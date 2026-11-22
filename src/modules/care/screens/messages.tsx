@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { PageHeading, Panel, Empty } from "@/components/care-ui";
-import { dateTime } from "@/lib/format";
+import { getI18n } from "@/i18n/server";
 import type { ChatThread } from "../types";
 import type { SectionProps } from "./types";
 
 export async function MessagesSection({ account }: SectionProps) {
-  const { client } = account;
+  const { client, profile } = account;
+  const { t, dateTime } = await getI18n(profile.role);
   const [{ data: config }, { data, error }] = await Promise.all([
     client.from("settings").select("timezone").single(),
     client.rpc("chat_threads", {}),
@@ -15,53 +16,53 @@ export async function MessagesSection({ account }: SectionProps) {
   return (
     <>
       <PageHeading
-        title="Messages, kept with your care."
-        description="Chats with your professional or patient for each visit and care course."
+        title={t("chat.title")}
+        description={t("chat.intro")}
       />
       <Panel>
         {error ? (
           <p className="notice error">
-            Messages could not be loaded. Please refresh.
+            {t("chat.loadError")}
           </p>
         ) : threads.length ? (
           <div className="request-list">
-            {threads.map((t) => (
+            {threads.map((th) => (
               <Link
-                key={t.thread_id}
+                key={th.thread_id}
                 href={
-                  (t.kind === "course"
+                  (th.kind === "course"
                     ? "/dashboard/courses/"
                     : "/dashboard/bookings/") +
-                  t.thread_id +
+                  th.thread_id +
                   "#chat"
                 }
                 className="security-item course-link"
               >
                 <div className="security-row">
                   <h3>
-                    {t.counterpart ?? "Your care team"} ·{" "}
-                    {t.kind === "course" ? "Care course" : "Visit"}
+                    {th.counterpart ?? t("chat.careTeam")} ·{" "}
+                    {th.kind === "course" ? t("chat.course") : t("chat.visit")}
                   </h3>
-                  {t.unread > 0 && (
+                  {th.unread > 0 && (
                     <span className="status-badge amber">
                       <i />
-                      {t.unread} new
+                      {t("chat.new", { count: th.unread })}
                     </span>
                   )}
                 </div>
-                <p className="muted text-xs">{t.title}</p>
-                <p dir="auto">{t.last_body ?? "No messages yet"}</p>
+                <p className="muted text-xs">{th.title}</p>
+                <p dir="auto">{th.last_body ?? t("chat.noMessages")}</p>
                 <small>
-                  {t.last_at ? dateTime(t.last_at, tz) : ""}
-                  {t.read_only ? " · Closed" : ""}
+                  {th.last_at ? dateTime(th.last_at, tz) : ""}
+                  {th.read_only ? " · " + t("chat.closed") : ""}
                 </small>
               </Link>
             ))}
           </div>
         ) : (
           <Empty
-            title="No chats yet"
-            description="A chat opens for each visit or care course once the professional accepts it."
+            title={t("chat.emptyTitle")}
+            description={t("chat.emptyText")}
           />
         )}
       </Panel>

@@ -7,12 +7,12 @@ import {
   Clock3,
 } from "lucide-react";
 import { careAction } from "@/modules/care/actions";
-import { StatusText } from "@/i18n/client";
+import { StatusText, T, When } from "@/i18n/client";
 import { SubmitButton } from "./submit-button";
 import { EmailOtp } from "./email-otp";
 import { PasswordField } from "./security-form";
 import { money } from "@/lib/utils";
-import { dateTime, initials } from "@/lib/format";
+import { initials } from "@/lib/format";
 import type { Booking, Service } from "@/modules/care/types";
 import { bookingDisplayLabel, isOverdueRequest } from "@/modules/bookings/status";
 export function Badge({ status, label }: { status: string; label?: string }) {
@@ -76,7 +76,7 @@ export function Empty({
       <p>{description}</p>
       {href && (
         <Link className="primary-link" href={href}>
-          {label ?? "Get started"}
+                    {label ?? <T k="common.getStarted" />}
           <ArrowUpRight size={16} />
         </Link>
       )}
@@ -196,28 +196,32 @@ export function BookingCard({
       </div>
       <div className="visit-main">
         <div className="visit-title">
-          <h3>{service?.name ?? "Home care visit"}</h3>
+          <h3>{service?.name ?? <T k="card.visit" />}</h3>
           <Badge
             status={booking.status}
             label={bookingDisplayLabel(booking)}
           />
         </div>
         <p>
-          {isOverdueRequest(booking)
-            ? "No reply yet. Your care team is finding a professional."
-            : booking.status === "Requested" && booking.provider_id
-              ? `Waiting for ${providerName ?? "the professional"} to respond`
-              : (providerName ??
-                (booking.provider_id
-                  ? "Care professional assigned. View the visit for details."
-                  : booking.status === "Cancelled"
-                    ? "This visit has been cancelled"
-                    : "Your care team is finding a professional"))}
+                    {isOverdueRequest(booking) ? (
+            <T k="card.noReply" />
+          ) : booking.status === "Requested" && booking.provider_id ? (
+            providerName ? <T k="card.waiting" params={{ name: providerName }} /> : <T k="card.waitingDefault" />
+          ) : (
+            (providerName ??
+            (booking.provider_id ? (
+              <T k="card.assigned" />
+            ) : booking.status === "Cancelled" ? (
+              <T k="card.cancelled" />
+            ) : (
+              <T k="card.finding" />
+            )))
+          )}
         </p>
         <div className="visit-meta">
           <span>
             <Clock3 size={14} />
-            {dateTime(booking.starts_at, timezone)}
+                        <When value={booking.starts_at} timeZone={timezone} />
           </span>
           <span>
             <MapPin size={14} />
@@ -226,9 +230,11 @@ export function BookingCard({
         </div>
       </div>
       <div className="visit-end">
-        <strong>{money(booking.price_minor, booking.currency)}</strong>
+                <strong>
+          <bdi>{money(booking.price_minor, booking.currency)}</bdi>
+        </strong>
         <span>
-          View visit <ArrowUpRight size={15} />
+          <T k="card.view" /> <ArrowUpRight size={15} className="flip-rtl" />
         </span>
       </div>
     </Link>
