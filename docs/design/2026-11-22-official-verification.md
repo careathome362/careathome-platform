@@ -1,6 +1,6 @@
 # Official verification: CNIC, police certificate and council registration
 
-Status: draft for the owner's approval · 22 November 2026 · roadmap item 1.2 (beyond SRS v1.0;
+Status: approved by the owner · 22 November 2026 · roadmap item 1.2 (beyond SRS v1.0;
 deepens FR-009 – FR-014 credential verification)
 
 ## Why
