@@ -26,9 +26,11 @@ import {
   isOverdueRequest,
   startsInFuture,
 } from "@/modules/bookings/status";
-import { dateTime, localInput } from "@/lib/format";
+import { localInput } from "@/lib/format";
+import { getI18n } from "@/i18n/server";
+import { preferenceText, professionalText } from "@/i18n/labels";
 import { money } from "@/lib/utils";
-import { preferenceLabel } from "@/modules/bookings/gender";
+
 import type {
   Booking,
   ChatMessage,
@@ -49,7 +51,8 @@ export default async function Visit({
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const q = await searchParams;
-  const { client, profile } = await requireAccount();
+    const { client, profile } = await requireAccount();
+  const { t, rich, text, dateTime } = await getI18n(profile.role);
   const { data, error } = await client
     .from("bookings")
     .select("*")
@@ -69,7 +72,7 @@ export default async function Visit({
     return (
       <>
         <Link href="/dashboard/bookings" className="text-link mb-5">
-          ← All visits
+          {t("visit.allVisits")}
         </Link>
         {q.error && (
           <p className="notice error" role="alert">
@@ -79,9 +82,9 @@ export default async function Visit({
         {request ? (
           <>
             <PageHeading
-              eyebrow={"REQUEST " + id.slice(0, 8).toUpperCase()}
-              title="A visit request for you"
-              description="Accept or decline before the respond-by time."
+              eyebrow={t("visit.requestCode", { code: id.slice(0, 8).toUpperCase() })}
+              title={t("visit.requestForYou")}
+              description={t("dash.requestsText")}
             />
             <ProviderRequestCard
               request={request}
@@ -92,12 +95,12 @@ export default async function Visit({
         ) : (
           <>
             <PageHeading
-              eyebrow={"VISIT " + id.slice(0, 8).toUpperCase()}
-              title="This request is no longer open."
-              description="It may have been cancelled, answered already or passed its respond-by time."
+              eyebrow={t("visit.visitCode", { code: id.slice(0, 8).toUpperCase() })}
+              title={t("visit.closedTitle")}
+              description={t("visit.closedText")}
             />
             <Link className="primary-link" href="/dashboard/bookings">
-              Back to your visits
+              {t("visit.backToVisits")}
             </Link>
           </>
         )}
@@ -192,7 +195,7 @@ export default async function Visit({
   const nameOf = (providerId: string) =>
     (names.data as { id: string; public_name: string }[] | null)?.find(
       (x) => x.id === providerId,
-    )?.public_name ?? "A professional";
+        )?.public_name ?? t("who:A professional");
   const tz = c.data?.timezone ?? "Asia/Karachi";
   const admin = profile.role === "admin",
     patient = profile.role === "patient",
@@ -224,27 +227,27 @@ export default async function Visit({
   return (
     <>
       <Link href="/dashboard/bookings" className="text-link mb-5">
-        ← All visits
+        {t("visit.allVisits")}
       </Link>
       <PageHeading
-        eyebrow={"VISIT " + id.slice(0, 8).toUpperCase()}
-        title={s.data?.name ?? "Your home visit"}
+        eyebrow={t("visit.visitCode", { code: id.slice(0, 8).toUpperCase() })}
+        title={s.data?.name ?? t("visit.homeVisit")}
         description={dateTime(b.starts_at, tz) + " · " + tz}
         action={<Badge status={b.status} label={bookingDisplayLabel(b)} />}
       />
       <p className="notice">
         {overdue
-          ? "No reply yet. Your care team is finding a professional, and you can choose someone else below."
-          : bookingStatusGuidance(b.status)}
+          ? t("visit.overdue")
+          : text(bookingStatusGuidance(b.status))}
       </p>
       {b.course_id && (
         <p className="notice">
-          Visit {position} of {siblings.length} · Part of a care course.{" "}
+          {t("visit.ofCourse", { position, count: siblings.length })}{" "}
           <Link
             className="text-link"
             href={"/dashboard/courses/" + b.course_id}
           >
-            Open the course
+            {t("visit.openCourse")}
           </Link>
         </p>
       )}
@@ -261,18 +264,18 @@ export default async function Visit({
       {showSos && <SosButton booking={id} timezone={tz} />}
       <div className="detail-grid">
         <div className="stack">
-          <Panel title="The details, all together">
+          <Panel title={t("visit.details")}>
             <dl className="detail-list">
               <div>
-                <dt>Scheduled time</dt>
+                <dt>{t("visit.scheduled")}</dt>
                 <dd>{dateTime(b.starts_at, tz)}</dd>
               </div>
               <div>
-                <dt>Visit ends</dt>
+                <dt>{t("visit.ends")}</dt>
                 <dd>{dateTime(b.ends_at, tz)}</dd>
               </div>
               <div>
-                <dt>Visit address</dt>
+                <dt>{t("wiz.address")}</dt>
                 <dd>
                   {b.address}
                   <br />
@@ -281,39 +284,41 @@ export default async function Visit({
               </div>
               {patient && (
                 <div>
-                  <dt>Arrival check</dt>
+                  <dt>{t("visit.arrival")}</dt>
                   <dd>
                     {b.visit_lat !== null ? (
-                      "Your address is pinned, so your care team can confirm your professional arrived."
+                      t("visit.pinned")
                     ) : (
-                      <>
-                        Not pinned.{" "}
-                        <Link className="text-link" href="/dashboard/profile">
-                          Save your home location
-                        </Link>{" "}
-                        to help confirm arrival.
+                                            <>
+                        {rich("visit.notPinned", {
+                          link: (
+                            <Link className="text-link" href="/dashboard/profile">
+                              {t("visit.saveHome")}
+                            </Link>
+                          ),
+                        })}
                       </>
                     )}
                   </dd>
                 </div>
               )}
-              {preferenceLabel(b.gender_preference) && (
+                            {preferenceText(t, b.gender_preference) && (
                 <div>
                   <dt>Professional</dt>
-                  <dd>{preferenceLabel(b.gender_preference)}</dd>
+                  <dd>{preferenceText(t, b.gender_preference)}</dd>
                 </div>
               )}
               <div>
-                <dt>Agreed visit price</dt>
+                <dt>{t("visit.price")}</dt>
                 <dd>
                   {money(b.price_minor, b.currency)}
                   <small className="block">
-                    Preserved from your original request
+                    {t("visit.priceKept")}
                   </small>
                 </dd>
               </div>
               <div>
-                <dt>Payment status</dt>
+                <dt>{t("visit.payment")}</dt>
                 <dd>
                   <Badge status={pay.data?.status ?? "Not simulated"} />
                 </dd>
@@ -324,7 +329,7 @@ export default async function Visit({
             checks={checks}
             role={admin ? "admin" : patient ? "patient" : "provider"}
             timezone={tz}
-            professional={p.data?.public_name ?? "Your professional"}
+            professional={p.data?.public_name ?? t("who:Your professional")}
             lateMinutes={lateStartMinutes(b)}
           />
           {admin && contacts.length > 0 && (
@@ -346,8 +351,8 @@ export default async function Visit({
             <Panel
               title={
                 b.accepted_at
-                  ? "Your care professional"
-                  : "Your chosen professional"
+                  ? t("visit.yourPro")
+                  : t("visit.chosenPro")
               }
             >
               <div className="provider-head">
@@ -355,7 +360,7 @@ export default async function Visit({
                 <div>
                   <h3>{p.data.public_name}</h3>
                   <p className="muted text-xs">
-                    {p.data.profession} · {p.data.specialisation}
+                    {professionalText(t, null, p.data.profession)} · {p.data.specialisation}
                   </p>
                   <Badge status={p.data.verification} />
                 </div>
@@ -366,8 +371,8 @@ export default async function Visit({
             <Panel
               title={
                 profile.role === "patient"
-                  ? "Chat with " + (p.data?.public_name ?? "your professional")
-                  : "Chat with your patient"
+                  ? t("visit.chatWith", { name: p.data?.public_name ?? t("who:your professional") })
+                  : t("visit.chatPatient")
               }
             >
               <ChatPanel
@@ -383,7 +388,7 @@ export default async function Visit({
             </Panel>
           )}
           {r.data && (
-            <Panel title="Visit record">
+            <Panel title={t("visit.record")}>
               <RecordView
                 record={
                   {
@@ -396,11 +401,11 @@ export default async function Visit({
                 timezone={tz}
               />
               <Link className="text-link" href="/dashboard/records">
-                Open care timeline →
+                {t("visit.openTimeline")}
               </Link>
             </Panel>
           )}
-          <Panel title="Your visit journey">
+          <Panel title={t("visit.journey")}>
             {h.data?.map((x) => (
               <div className="activity-item" key={x.id}>
                 <i />
@@ -409,16 +414,15 @@ export default async function Visit({
                     status={x.new_status}
                     label={bookingStatusLabel(x.new_status, !!x.new_provider)}
                   />
-                  <p>{x.reason}</p>
+                                    <p>{text(x.reason)}</p>
                   {x.old_start && (
                     <p>
-                      Rescheduled from {dateTime(x.old_start, tz)} to{" "}
-                      {dateTime(x.new_start, tz)}
+                                            {t("visit.rescheduled", { from: dateTime(x.old_start, tz), to: dateTime(x.new_start, tz) })}
                     </p>
                   )}
                   <small>
                     {dateTime(x.created_at, tz)} ·{" "}
-                    {x.actor === profile.id ? "You" : "Care team"}
+                    {x.actor === profile.id ? t("visit.you") : t("visit.careTeam")}
                   </small>
                 </div>
               </div>
@@ -433,28 +437,25 @@ export default async function Visit({
             !overdue && (
               <Panel
                 title={
-                  "Waiting for " + (p.data?.public_name ?? "your professional")
+                                    t("visit.waitingFor", { name: p.data?.public_name ?? t("who:your professional") })
                 }
               >
                 <p className="muted text-xs">
-                  They can accept or decline until{" "}
-                  {b.respond_by ? dateTime(b.respond_by, tz) : "shortly"}. If
-                  they can&apos;t take it, your care team will help you find
-                  someone else.
+                                    {t("visit.decideUntil", { time: b.respond_by ? dateTime(b.respond_by, tz) : t("visit.shortly") })}
                 </p>
               </Panel>
             )}
           {patient && choosing && !b.course_id && (
-            <Panel title="Choose another professional">
+            <Panel title={t("visit.chooseOther")}>
               {candidates.length ? (
                 <ActionForm
                   op="choose"
                   fields={{ p_booking: id }}
                   back={back}
-                  label="Send request"
+                  label={t("visit.sendRequest")}
                 >
                   <label>
-                    Available professional
+                    {t("visit.available")}
                     <select name="p_provider" required>
                       {candidates.map((x) => (
                         <option key={x.id} value={x.id}>
@@ -464,13 +465,12 @@ export default async function Visit({
                     </select>
                   </label>
                   <small>
-                    They must accept before your visit is confirmed.
+                    {t("visit.mustAccept")}
                   </small>
                 </ActionForm>
               ) : (
                 <p className="notice">
-                  No one else is free at this time. Your care team is looking,
-                  or you can reschedule below.
+                  {t("visit.noneFree")}
                 </p>
               )}
             </Panel>
@@ -523,7 +523,7 @@ export default async function Visit({
                     label="Send offer"
                   >
                     <label>
-                      Available professional
+                      {t("visit.available")}
                       <select name="p_provider" required>
                         {candidates.map((p) => (
                           <option key={p.id} value={p.id}>
@@ -561,30 +561,30 @@ export default async function Visit({
               </Panel>
             )}
           {provider && b.status === "Confirmed" && (
-            <Panel title="Ready to begin?">
+            <Panel title={t("visit.ready")}>
               <p className="muted text-xs mb-4">
-                You can start within 30 minutes of the scheduled visit.
+                {t("visit.startWindow")}
               </p>
               <LocatedActionForm
                 op="start"
                 fields={{ p_booking: id }}
                 back={back}
-                label="Start this visit"
-                note="We check your location once when you start, to confirm you have arrived. The visit starts even if location is off."
+                label={t("visit.start")}
+                note={t("visit.startNote")}
               />
             </Panel>
           )}
           {provider && b.status === "In Progress" && (
-            <Panel title="Complete your session record">
+            <Panel title={t("visit.completeTitle")}>
               <LocatedActionForm
                 op="complete"
                 fields={{ p_booking: id }}
                 back={back}
-                label="Save record and complete visit"
-                note="We check your location once when you finish."
+                label={t("visit.complete")}
+                note={t("visit.finishNote")}
               >
                 <label>
-                  Your observations
+                  {t("visit.observations")}
                   <textarea
                     name="p_observations"
                     rows={4}
@@ -594,20 +594,19 @@ export default async function Visit({
                   />
                 </label>
                 <label>
-                  Patient-reported experience
+                  {t("visit.patientReport")}
                   <textarea name="p_patient_report" maxLength={10000} />
                 </label>
                 <label>
-                  Session notes
+                  {t("visit.notes")}
                   <textarea name="p_notes" maxLength={10000} />
                 </label>
                 <label>
-                  Mobility activity, minutes (optional)
+                  {t("visit.mobility")}
                   <input name="p_mobility" type="number" min={0} max={1440} />
                 </label>
                 <small>
-                  Your name and timestamp are recorded. Later changes are made
-                  as amendments.
+                  {t("visit.recordNote")}
                 </small>
               </LocatedActionForm>
             </Panel>
@@ -625,37 +624,36 @@ export default async function Visit({
             paymentMode() === "simulation" &&
             ["Confirmed", "In Progress", "Completed"].includes(b.status) &&
             !pay.data?.status?.match(/Paid|Refunded/) && (
-              <Panel title="Try a payment simulation">
+              <Panel title={t("visit.simTitle")}>
                 <ActionForm
                   op="pay"
                   fields={{ p_booking: id }}
                   back={back}
-                  label="Run simulation"
+                  label={t("visit.simRun")}
                 >
                   <label>
-                    Simulation outcome
+                    {t("visit.simOutcome")}
                     <select name="p_outcome">
-                      <option value="Paid">Successful payment</option>
-                      <option value="Failed">Failed payment</option>
+                      <option value="Paid">{t("visit.simPaid")}</option>
+                      <option value="Failed">{t("visit.simFailed")}</option>
                     </select>
                   </label>
                   <small>
-                    {money(b.price_minor, b.currency)} · No real charge. No card
-                    details.
+                                        {t("visit.simNote", { amount: money(b.price_minor, b.currency) })}
                   </small>
                 </ActionForm>
               </Panel>
             )}
           {patient && b.status === "Completed" && !review.data && (
-            <Panel title="How did your visit feel?">
+            <Panel title={t("visit.reviewTitle")}>
               <ActionForm
                 op="review"
                 fields={{ p_booking: id }}
                 back={back}
-                label="Share your review"
+                label={t("visit.reviewSend")}
               >
                 <label>
-                  Rating
+                  {t("visit.rating")}
                   <select name="p_rating">
                     {[5, 4, 3, 2, 1].map((n) => (
                       <option key={n} value={n}>
@@ -665,28 +663,27 @@ export default async function Visit({
                   </select>
                 </label>
                 <label>
-                  Your experience
+                  {t("visit.experience")}
                   <textarea name="p_comment" maxLength={2000} />
                 </label>
                 <small>
-                  One review per completed visit. Please leave private health
-                  information out of public feedback.
+                  {t("visit.reviewNote")}
                 </small>
               </ActionForm>
             </Panel>
           )}
           {!terminal && b.status !== "In Progress" && (patient || admin) && (
-            <Panel title="Plans can change">
+            <Panel title={t("visit.plans")}>
               <details>
-                <summary>Reschedule this visit</summary>
+                <summary>{t("visit.reschedule")}</summary>
                 <ActionForm
                   op="reschedule"
                   fields={{ p_booking: id }}
                   back={back}
-                  label="Save new time"
+                  label={t("visit.saveTime")}
                 >
                   <label>
-                    New time · {tz}
+                                        {t("visit.newTime", { timezone: tz })}
                     <input
                       name="p_start"
                       type="datetime-local"
@@ -695,7 +692,7 @@ export default async function Visit({
                     />
                   </label>
                   <label>
-                    Reason
+                    {t("common.reason")}
                     <input
                       name="p_reason"
                       minLength={3}
@@ -704,23 +701,21 @@ export default async function Visit({
                     />
                   </label>
                   <small>
-                    Confirmed visits can only move to another eligible slot.
-                    Patient changes require {c.data?.cancellation_cutoff_hours}{" "}
-                    hours’ notice.
+                                        {t("visit.rescheduleNote", { hours: c.data?.cancellation_cutoff_hours })}
                   </small>
                 </ActionForm>
               </details>
               <details className="mt-5">
-                <summary>Cancel this visit</summary>
+                <summary>{t("visit.cancel")}</summary>
                 <ActionForm
                   op="cancel"
                   fields={{ p_booking: id }}
                   back={back}
-                  label="Confirm cancellation"
+                  label={t("visit.confirmCancel")}
                   variant="outline"
                 >
                   <label>
-                    Cancellation reason
+                    {t("visit.cancelReason")}
                     <textarea
                       name="p_reason"
                       minLength={3}
@@ -729,26 +724,24 @@ export default async function Visit({
                     />
                   </label>
                   <small>
-                    This closes the booking. Cancellation requires{" "}
-                    {c.data?.cancellation_cutoff_hours} hours’ notice for
-                    patients. Contact support if needed.
+                                        {t("visit.cancelNote", { hours: c.data?.cancellation_cutoff_hours })}
                   </small>
                 </ActionForm>
               </details>
             </Panel>
           )}
           {(provider || admin) && b.status === "Confirmed" && (
-            <Panel title="A change in professional availability">
+            <Panel title={t("visit.availabilityChange")}>
               <details>
-                <summary>Request reassignment</summary>
+                <summary>{t("visit.requestReassign")}</summary>
                 <ActionForm
                   op="reassign"
                   fields={{ p_booking: id }}
                   back={back}
-                  label="Move to reassignment"
+                  label={t("visit.moveReassign")}
                 >
                   <label>
-                    Reason
+                    {t("common.reason")}
                     <textarea
                       name="p_reason"
                       minLength={3}
@@ -757,44 +750,42 @@ export default async function Visit({
                     />
                   </label>
                   <small>
-                    The visit will need a new administrator assignment before it
-                    is confirmed again.
+                    {t("visit.reassignNote")}
                   </small>
                 </ActionForm>
               </details>
             </Panel>
           )}
           {(patient || (provider && b.accepted_at)) && (
-            <Panel title="Something not right?">
+            <Panel title={t("visit.notRight")}>
               <div className="stack">
                 <ReportConcern booking={id} back={back} />
                 {chatThread && (
                   <ReportConcern
                     thread={id}
                     back={back}
-                    label="Report this chat"
+                    label={t("visit.reportChat")}
                   />
                 )}
               </div>
             </Panel>
           )}
-          <Panel title="We’re here to help">
+          <Panel title={t("visit.help")}>
             <p className="muted text-xs mb-4">
-              A question about your visit? Keep the conversation connected to
-              this booking.
+              {t("visit.helpText")}
             </p>
             <Link
               className="text-link"
               href={"/dashboard/support?booking=" + id}
             >
-              Contact your care team →
+              {t("visit.contact")}
             </Link>
             {patient && terminal && (
               <Link
                 className="text-link mt-5"
                 href={"/dashboard/new?service=" + b.service_id}
               >
-                Request another visit →
+                {t("visit.another")}
               </Link>
             )}
           </Panel>
