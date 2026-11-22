@@ -1,6 +1,6 @@
 # Visit safety: check-in, SOS and emergency contacts
 
-Status: draft for the owner's approval · 22 November 2026 · roadmap item 1.3 (beyond SRS v1.0;
+Status: approved by the owner · 22 November 2026 · roadmap item 1.3 (beyond SRS v1.0;
 builds on NFR-010 and the concerns work in migration 023)
 
 ## Why
