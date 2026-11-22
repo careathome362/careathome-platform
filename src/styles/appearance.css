@@ -415,7 +415,7 @@ html[data-large-text="true"] .sidebar-account strong {
 @media (max-width: 760px) {
   .public-appearance {
     order: 0;
-    margin-left: auto;
+    margin-inline-start: auto;
   }
   .workspace-topbar {
     height: auto;

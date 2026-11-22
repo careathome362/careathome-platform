@@ -27,7 +27,7 @@ export function HomeLocation({ saved }: { saved: string | null }) {
   return (
     <div className="form-stack">
       <p>
-        <MapPin size={15} className="inline mr-1" aria-hidden="true" />
+        <MapPin size={15} className="inline me-1" aria-hidden="true" />
         {saved ?? "Not saved yet."}
       </p>
       <small className="muted">

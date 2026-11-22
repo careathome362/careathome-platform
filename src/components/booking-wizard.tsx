@@ -479,7 +479,7 @@ export function BookingWizard({
                     <small>
                       {p.review_count ? (
                         <>
-                          <Star size={13} className="inline mr-1" />
+                          <Star size={13} className="inline me-1" />
                           {p.rating?.toFixed(1)} ({p.review_count}{" "}
                           {p.review_count === 1 ? "review" : "reviews"})
                         </>
@@ -580,7 +580,7 @@ export function BookingWizard({
                 before the visit. After that, contact your care team for help.
               </p>
               <p className="notice">
-                <ShieldCheck size={16} className="inline mr-2" />
+                <ShieldCheck size={16} className="inline me-2" />
                 {mode === "course"
                   ? chosenName
                     ? `${chosenName} will accept or decline the whole course, and you'll be notified either way.`

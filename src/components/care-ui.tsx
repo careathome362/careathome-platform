@@ -7,6 +7,7 @@ import {
   Clock3,
 } from "lucide-react";
 import { careAction } from "@/modules/care/actions";
+import { StatusText } from "@/i18n/client";
 import { SubmitButton } from "./submit-button";
 import { EmailOtp } from "./email-otp";
 import { PasswordField } from "./security-form";
@@ -42,7 +43,7 @@ export function Badge({ status, label }: { status: string; label?: string }) {
   return (
     <span className={"status-badge " + tone}>
       <i />
-      {label ?? status}
+      <StatusText status={label ?? status} />
     </span>
   );
 }

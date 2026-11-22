@@ -1,12 +1,13 @@
-export function dateTime(value: string, timezone = "Asia/Karachi") {
-  return new Intl.DateTimeFormat("en-GB", {
+import { intlLocale, type Language } from "@/i18n/languages";
+export function dateTime(value: string, timezone = "Asia/Karachi", lang: Language = "en") {
+  return new Intl.DateTimeFormat(intlLocale(lang), {
     timeZone: timezone,
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(value));
 }
-export function shortDate(value: string, timezone = "Asia/Karachi") {
-  return new Intl.DateTimeFormat("en-GB", {
+export function shortDate(value: string, timezone = "Asia/Karachi", lang: Language = "en") {
+  return new Intl.DateTimeFormat(intlLocale(lang), {
     timeZone: timezone,
     day: "numeric",
     month: "short",

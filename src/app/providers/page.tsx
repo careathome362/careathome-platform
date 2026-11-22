@@ -199,7 +199,7 @@ export default async function Providers({
               </div>
               {p.documents_checked && (
                 <p className="muted text-xs">
-                  <ShieldCheck size={12} className="inline mr-1" />
+                  <ShieldCheck size={12} className="inline me-1" />
                   {checkedBadge(p.profession)}
                 </p>
               )}

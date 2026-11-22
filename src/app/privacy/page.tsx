@@ -11,7 +11,7 @@ const sections: { h: string; body: React.ReactNode }[] = [
   {
     h: "What we collect",
     body: (
-      <ul className="list-disc pl-5">
+      <ul className="list-disc ps-5">
         <li>
           Everyone: name, email address, role and sign-in security records.
         </li>

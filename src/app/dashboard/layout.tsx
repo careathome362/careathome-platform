@@ -2,6 +2,7 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { MfaPanel } from "@/components/mfa-panel";
 import Link from "next/link";
+import { LanguageSync } from "@/i18n/client";
 export const dynamic = "force-dynamic";
 export default async function DashboardLayout({
   children,
@@ -44,6 +45,7 @@ export default async function DashboardLayout({
     .is("read_at", null);
   return (
     <WorkspaceShell profile={profile} unread={count ?? 0}>
+      <LanguageSync target={profile.role === "admin" ? "en" : profile.language} />
       {children}
     </WorkspaceShell>
   );

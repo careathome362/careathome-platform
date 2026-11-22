@@ -25,7 +25,7 @@ export const requireAccount = cache(async function requireAccount() {
   }
   const { data: profile } = await client
     .from("profiles")
-    .select("id,name,role,active")
+    .select("id,name,role,active,language")
     .eq("id", user.id)
     .single();
   if (!profile?.active)
@@ -38,6 +38,7 @@ export const requireAccount = cache(async function requireAccount() {
       name: string;
       role: "patient" | "provider" | "admin";
       active: boolean;
+      language: "en" | "ur";
     },
   };
 });

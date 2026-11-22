@@ -1,11 +1,16 @@
 ﻿import type { Metadata } from "next";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/manrope";
+import "@fontsource/noto-nastaliq-urdu/arabic-400.css";
+import "@fontsource/noto-nastaliq-urdu/arabic-700.css";
 import "./globals.css";
 import { SiteChrome } from "@/components/site-chrome";
 import type { Viewport } from "next";
 import { AppInstall } from "@/components/app-install";
 import { appearanceScript } from "@/lib/appearance";
+import { getI18n } from "@/i18n/server";
+import { I18nProvider } from "@/i18n/client";
+import { dictionaries } from "@/i18n/dictionary";
 export const viewport: Viewport = { themeColor: "#101c19" };
 export const metadata: Metadata = {
   applicationName: "CareAtHome",
@@ -23,15 +28,22 @@ export const metadata: Metadata = {
     "Thoughtful home nursing and physiotherapy, with your care journey in one place. Demonstration.",
   robots: { index: false, follow: false },
 };
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  const { lang, dir } = await getI18n();
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang={lang} dir={dir} data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: appearanceScript }} />
       </head>
       <body>
-        <AppInstall />
-        <SiteChrome>{children}</SiteChrome>
+        <I18nProvider
+          lang={lang}
+          messages={dictionaries[lang]}
+          english={lang === "en" ? undefined : dictionaries.en}
+        >
+          <AppInstall />
+          <SiteChrome>{children}</SiteChrome>
+        </I18nProvider>
       </body>
     </html>
   );
