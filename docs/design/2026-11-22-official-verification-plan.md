@@ -31,7 +31,7 @@
 ---
 
 ### Task 1: Typed documents, registration, review, eligibility and reminders
-**Files:** Create `database/migrations/026_official_verification.sql`, `tests/db/verification.test.ts`; Modify `tests/db/harness.ts` (`completeChecklist(db, provider, profession)`; `verifiedProvider` completes it when the typed columns exist).
+**Files:** Create `database/migrations/026_official_verification.sql`, `tests/db/official-verification.test.ts`; Modify `tests/db/harness.ts` (`completeChecklist(db, provider, profession)`; `verifiedProvider` completes it when the typed columns exist).
 - [ ] Failing tests → implement → `npx.cmd vitest run tests/db` PASS → commit `feat(db): official verification checklist and expiry reminders`.
 
 ### Task 2: Actions, data access, helpers and the daily job

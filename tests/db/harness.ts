@@ -103,7 +103,38 @@ export async function verifiedProvider(
     "insert into public.availability(provider_id,starts_at,ends_at) values($1,$2,$3)",
     [id, opts.availableFrom.toISOString(), opts.availableTo.toISOString()],
   );
+  // From migration 026 on, a professional needs the full accepted checklist to be offered for visits.
+  const typed = await db.query(
+    "select 1 from information_schema.tables where table_schema='public' and table_name='provider_registration'",
+  );
+  if (typed.rows.length) await completeChecklist(db, id);
   return id;
+}
+
+/** Accepted, current copies of every required document plus checked registration details. */
+export async function completeChecklist(
+  db: PGlite,
+  provider: string,
+  profession: "nurse" | "physiotherapist" = "nurse",
+): Promise<void> {
+  const kinds =
+    profession === "nurse"
+      ? ["cnic_front", "cnic_back", "police_certificate", "pnmc_licence"]
+      : ["cnic_front", "cnic_back", "police_certificate", "degree", "ahpc_certificate"];
+  for (const kind of kinds)
+    await db.query(
+      `insert into public.credentials(provider_id,object_path,kind,label,review_status,reviewed_at,issued_on,expires_on)
+       values($1,$2,$3,$3,'Accepted',now(),
+        case when $3='police_certificate' then current_date-30 end,
+        case when $3='degree' then null when $3='police_certificate' then current_date+335 else current_date+365 end)`,
+      [provider, `${provider}/${randomUUID()}.pdf`, kind],
+    );
+  const digits = String(Math.floor(Math.random() * 1e13)).padStart(13, "0");
+  await db.query(
+    `insert into public.provider_registration(provider_id,cnic,council,registration_number,number_checked_at,cnic_checked_at)
+     values($1,$2,$3,$4,now(),now())`,
+    [provider, `${digits.slice(0, 5)}-${digits.slice(5, 12)}-${digits.slice(12)}`, profession === "nurse" ? "PNMC" : "AHPC", "SYN-" + provider.slice(0, 8)],
+  );
 }
 
 export function hoursFromNow(h: number): Date {
