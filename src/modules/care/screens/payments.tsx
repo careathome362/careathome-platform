@@ -7,13 +7,14 @@ import {
   Badge,
   ActionForm,
 } from "@/components/care-ui";
-import { dateTime } from "@/lib/format";
+import { getI18n } from "@/i18n/server";
 import { money } from "@/lib/utils";
 import type { SectionProps } from "./types";
 import { gatewayColumns } from "@/modules/payments/panel";
 
 export async function PaymentsSection({ account }: SectionProps) {
   const { client, profile } = account;
+  const { t, status, dateTime } = await getI18n(profile.role);
   const admin = profile.role === "admin";
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";
@@ -29,23 +30,23 @@ export async function PaymentsSection({ account }: SectionProps) {
   return (
     <>
       <PageHeading
-        title="Clear costs. No surprises."
-        description="Your online payment confirmations and separate demonstration receipts."
+        title={t("pay.title")}
+        description={t("pay.intro")}
       />
-      <Panel title="Online payments">
+      <Panel title={t("pay.online")}>
         {onlineError ? (
           <p role="alert">
-            Online payment history could not be loaded. Please try again.
+            {t("pay.loadError")}
           </p>
         ) : online?.length ? (
           <div className="table-scroll">
             <table>
               <thead>
                 <tr>
-                  <th>Reference</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                  <th>Visit</th>
+                  <th>{t("pay.reference")}</th>
+                  <th>{t("pay.amount")}</th>
+                  <th>{t("pay.status")}</th>
+                  <th>{t("pay.visit")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -55,7 +56,7 @@ export async function PaymentsSection({ account }: SectionProps) {
                       {p.id.slice(0, 8)}
                       <small>
                         {p.environment === "sandbox"
-                          ? "Sandbox test"
+                          ? t("pay.sandbox")
                           : "Safepay"}
                       </small>
                     </td>
@@ -63,11 +64,11 @@ export async function PaymentsSection({ account }: SectionProps) {
                       {money(p.amount_minor, p.currency)}
                       {p.refunded_minor > 0 && (
                         <small>
-                          Refunded {money(p.refunded_minor, p.currency)}
+                                                    {t("pay.refunded", { amount: money(p.refunded_minor, p.currency) })}
                         </small>
                       )}
                     </td>
-                    <td>{p.status}</td>
+                                        <td>{status(p.status)}</td>
                     <td>
                       <Link
                         className="text-link"
@@ -83,30 +84,26 @@ export async function PaymentsSection({ account }: SectionProps) {
           </div>
         ) : (
           <p>
-            No online payments yet. When online checkout is activated, verified
-            confirmations will appear here.
+            {t("pay.noOnline")}
           </p>
         )}
         <p className="muted mt-3">
-          Refunds require support review and provider confirmation. A payment
-          notification never changes visit status.
+          {t("pay.refundRule")}
         </p>
       </Panel>
       <p className="notice">
-        The demonstration activity below is simulated. No real money is charged
-        and no card details are collected. Payment status does not change visit
-        status.
+        {t("pay.demoText")}
       </p>
-      <Panel title="Demonstration payment activity">
+      <Panel title={t("pay.demoTitle")}>
         {data?.length ? (
           <div className="table-scroll">
             <table>
               <thead>
                 <tr>
-                  <th>Reference</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                  <th>Visit</th>
+                  <th>{t("pay.reference")}</th>
+                  <th>{t("pay.amount")}</th>
+                  <th>{t("pay.status")}</th>
+                  <th>{t("pay.visit")}</th>
                   {admin && <th>Action</th>}
                 </tr>
               </thead>
@@ -129,13 +126,13 @@ export async function PaymentsSection({ account }: SectionProps) {
                         className="text-link"
                         href={"/dashboard/bookings/" + p.booking_id}
                       >
-                        View visit <ArrowUpRight size={14} />
+                        {t("card.view")} <ArrowUpRight size={14} />
                       </Link>
                       <a
                         href={"/api/payments/" + p.id + "/receipt"}
                         className="text-link mt-2"
                       >
-                        Download receipt
+                        {t("pay.receipt")}
                       </a>
                     </td>
                     {admin && (
@@ -144,7 +141,7 @@ export async function PaymentsSection({ account }: SectionProps) {
                           <ActionForm
                             op="refund"
                             fields={{ p_payment: p.id }}
-                            label="Simulate refund"
+                            label={t("pay.simRefund")}
                             variant="outline"
                           />
                         )}
@@ -157,10 +154,10 @@ export async function PaymentsSection({ account }: SectionProps) {
           </div>
         ) : (
           <Empty
-            title="Your payment record is clear"
-            description="Open a confirmed visit to try the payment simulation. Receipts will be kept here."
+            title={t("pay.emptyTitle")}
+            description={t("pay.emptyText")}
             href="/dashboard/bookings"
-            label="View visits"
+            label={t("common.viewVisits")}
           />
         )}
       </Panel>

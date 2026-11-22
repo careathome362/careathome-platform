@@ -2,12 +2,13 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PageHeading, Panel, Empty, ActionForm } from "@/components/care-ui";
 import { RecordView } from "@/components/record-view";
-import { shortDate } from "@/lib/format";
+import { getI18n } from "@/i18n/server";
 import type { RecordEntry } from "../types";
 import type { SectionProps } from "./types";
 
 export async function RecordsSection({ account }: SectionProps) {
   const { client, profile } = account;
+  const { t, shortDate } = await getI18n(profile.role);
   const patient = profile.role === "patient";
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";
@@ -28,18 +29,18 @@ export async function RecordsSection({ account }: SectionProps) {
   return (
     <>
       <PageHeading
-        title="Every step has a story."
-        description="Original visit observations, patient-reported experience, and traceable updates."
+        title={t("records.title")}
+        description={t("records.intro")}
         action={
           <Link className="primary-link" href="/dashboard/reports">
-            Create a report <ArrowUpRight size={16} />
+            {t("records.createReport")} <ArrowUpRight size={16} />
           </Link>
         }
       />
       {patient && points.length > 0 && (
         <Panel
-          title="Recorded mobility activity"
-          description="Minutes recorded per session · Not a clinical outcome score"
+          title={t("records.mobility")}
+          description={t("records.mobilityText")}
           className="mb-6"
         >
           <div
@@ -48,16 +49,13 @@ export async function RecordsSection({ account }: SectionProps) {
             aria-label={points
               .map(
                 (r) =>
-                  shortDate(r.visit_at, tz) +
-                  ": " +
-                  r.mobility_minutes +
-                  " minutes",
+                                    t("records.chartItem", { date: shortDate(r.visit_at, tz), minutes: r.mobility_minutes ?? 0 }),
               )
               .join("; ")}
           >
             {points.map((r) => (
               <div key={r.id}>
-                <span>{r.mobility_minutes} min</span>
+                <span>{t("find.min", { minutes: r.mobility_minutes ?? 0 })}</span>
                 <i
                   style={{
                     height:
@@ -71,7 +69,7 @@ export async function RecordsSection({ account }: SectionProps) {
           </div>
         </Panel>
       )}
-      <Panel title="Your care timeline">
+      <Panel title={t("records.timeline")}>
         {records.length ? (
           records.map((r) => (
             <div key={r.id}>
@@ -85,14 +83,14 @@ export async function RecordsSection({ account }: SectionProps) {
               />
               {profile.role === "provider" && (
                 <details className="mb-8">
-                  <summary>Add a traceable amendment</summary>
+                  <summary>{t("records.amend")}</summary>
                   <ActionForm
                     op="amend"
                     fields={{ p_record: r.id }}
-                    label="Save amendment"
+                    label={t("records.saveAmend")}
                   >
                     <label>
-                      Additional or corrected information
+                      {t("records.amendText")}
                       <textarea
                         name="p_content"
                         minLength={3}
@@ -101,7 +99,7 @@ export async function RecordsSection({ account }: SectionProps) {
                       />
                     </label>
                     <label>
-                      Reason for this amendment
+                      {t("records.amendReason")}
                       <input
                         name="p_reason"
                         minLength={3}
@@ -110,8 +108,7 @@ export async function RecordsSection({ account }: SectionProps) {
                       />
                     </label>
                     <small>
-                      The original entry stays visible. Your name and amendment
-                      date are recorded.
+                      {t("records.amendNote")}
                     </small>
                   </ActionForm>
                 </details>
@@ -120,10 +117,10 @@ export async function RecordsSection({ account }: SectionProps) {
           ))
         ) : (
           <Empty
-            title="Your care story starts with a visit"
-            description="Completed visits create dated records here, with the professional’s observations and any later amendments."
+            title={t("records.emptyTitle")}
+            description={t("records.emptyText")}
             href="/dashboard/bookings"
-            label="View visits"
+            label={t("common.viewVisits")}
           />
         )}
       </Panel>
