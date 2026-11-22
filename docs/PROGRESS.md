@@ -1,5 +1,16 @@
 # Current progress
 
+## Patient–professional chat — November 22 (branch, not deployed)
+
+Branch `feat/chat` (on top of `feat/care-courses`) adds roadmap item 0.2 and SRS v1.0 FR-034, FR-035 and FR-038. Roadmap: [docs/design/2026-11-22-market-leader-roadmap.md](design/2026-11-22-market-leader-roadmap.md); design: [docs/design/2026-11-22-chat.md](design/2026-11-22-chat.md).
+
+- One chat per single visit and one per care course, opening once the professional accepts; only the patient and the current accepted professional take part. A replaced professional loses access; a new professional sees only their own assignment's messages; the patient keeps everything.
+- Read-only 7 days after every visit in the chat is completed or cancelled. Text up to 2,000 characters in Urdu or English. At most one in-app notification per chat per person every 10 minutes.
+- Chat panel on the visit page and the course page refreshes every 5 seconds while the page is visible, keeps failed messages with "Try again", and reminds people to keep phone numbers in the app. A Messages section lists chats with unread counts.
+- Migration 022 (`chat_messages`, `chat_reads`, `send_message`, `chat_messages_for`, `mark_chat_read`, `chat_threads`); clients have no direct table access.
+
+Verified locally: 13 new database checks on PGlite, 3 unit tests, 199 tests in total, typecheck, zero-warning lint and optimized build. A care-course test that could clash with other tests depending on the clock now uses its own professional. Not yet run: migrations 019 – 022 on Neon and the Playwright suites (`chat.spec.ts`).
+
 ## Care courses — November 21 (branch, not deployed)
 
 Branch `feat/care-courses` (on top of `feat/srs-gap-closure`) implements SRS v1.0 FR-029 – FR-033 and BR-006. Design: [docs/design/2026-11-21-care-courses.md](design/2026-11-21-care-courses.md); plan: [docs/design/2026-11-21-care-courses-plan.md](design/2026-11-21-care-courses-plan.md).

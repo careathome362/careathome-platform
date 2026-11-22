@@ -1,5 +1,11 @@
 # Test evidence
 
+## Chat — November 22 (local only)
+
+- PGlite `chat.test.ts`: chat opens only after acceptance; strangers, other professionals and administrators cannot read or send, and clients cannot read the table directly; one chat per course (a course visit's id is refused); message order; a replaced professional loses earlier messages while the patient keeps them; closing 7 days after the last visit; length limits; one notification per chat every 10 minutes; Urdu text round-trips. `chat-threads.test.ts`: unread counts, marking read, counterpart names, strangers see nothing.
+- Unit `chat.test.ts`: phone-number reminder and data-client access. Full run 199 passed; typecheck, zero-warning lint, optimized build passed.
+- Not run: Neon migration 022, Playwright `chat.spec.ts`.
+
 ## Care courses — November 21 (local only)
 
 - PGlite suites `course-schedule`, `course-requests`, `course-decisions`, `course-notifications`, `course-progress`: weekly dates in Asia/Karachi time including weeks that wrap; weekday, visit-count and 180-day refusals; every date checked before a course is created, with clashing dates listed; idempotent requests; minimum notice; whole-course accept and decline; overlapping courses (the second accept confirms nothing); cancelling one pending visit then accepting the rest; offers needing acceptance and skipping decliners; patient re-choice; whole-course cancellation skipping visits inside the cutoff; single-visit actions refusing course visits; rescheduling only after acceptance; one notification per person for request, accept, decline, offer, cancel, expiry and release; status Pending → Not Started → In Progress → Completed; cancelled visits leaving the plan; completed never above planned; visits needing a new professional; who can see a course.

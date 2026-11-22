@@ -1,5 +1,9 @@
 # Requirements-to-tests matrix
 
+## SRS v1.0 chat — November 22 (branch, not deployed)
+
+On branch `feat/chat`: FR-034 (messaging between the patient and the professional of a booking or course), FR-035 (participants only, enforced in the database) and FR-038 (a failed message stays with a retry action; the panel shows when it is reconnecting). Status: **DB- and unit-tested locally; Neon and browser acceptance pending.**
+
 ## SRS v1.0 care courses — November 21 (branch, not deployed)
 
 On branch `feat/care-courses`: FR-029 (a course with a defined number of planned visits), FR-030 (planned, completed and remaining shown), FR-031 (progress changes only through the professional completing a visit), FR-032 (derived Not Started / In Progress / Completed, plus Pending and Cancelled), FR-033 (completed cannot exceed planned) and BR-006 (Completed only when every remaining visit is completed). Status: **DB- and unit-tested locally; Neon and browser acceptance pending.**
