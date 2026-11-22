@@ -3,12 +3,21 @@ import { ArrowUpRight, Clock3 } from "lucide-react";
 import { db, configured } from "@/lib/database/server";
 import { Button } from "@/components/ui/button";
 import { money } from "@/lib/utils";
+import { getI18n } from "@/i18n/server";
+import type { Metadata } from "next";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("services.title") };
+}
+
 export default async function Services({
   searchParams,
 }: {
   searchParams: Promise<{ category?: string }>;
 }) {
   const { category } = await searchParams;
+  const { t } = await getI18n();
   let services: {
     id: string;
     name: string;
@@ -35,74 +44,57 @@ export default async function Services({
   return (
     <main className="page-shell">
       <div className="page-title">
-        <p className="eyebrow">CARE THAT FITS YOUR EVERYDAY</p>
-        <h1>A little support, at home.</h1>
-        <p>
-          Review the visit details before making a request. All prices are
-          synthetic demonstration values.
-        </p>
+        <p className="eyebrow">{t("services.eyebrow")}</p>
+        <h1>{t("services.heading")}</h1>
+        <p>{t("services.intro")}</p>
       </div>
-      <div className="filter-row" aria-label="Service categories">
+      <div className="filter-row" aria-label={t("services.categories")}>
         <Link aria-current={!category} href="/services">
-          All care
+          {t("services.all")}
         </Link>
-        <Link
-          aria-current={category === "nurse"}
-          href="/services?category=nurse"
-        >
-          Home nursing
+        <Link aria-current={category === "nurse"} href="/services?category=nurse">
+          {t("common.nursing")}
         </Link>
-        <Link
-          aria-current={category === "physiotherapist"}
-          href="/services?category=physiotherapist"
-        >
-          Physiotherapy
+        <Link aria-current={category === "physiotherapist"} href="/services?category=physiotherapist">
+          {t("common.physio")}
         </Link>
       </div>
       {unavailable ? (
         <div className="panel">
-          <h2>Local catalogue is unavailable</h2>
-          <p className="muted">
-            Start the local Supabase services and apply the migrations and
-            synthetic seed data to explore care.
-          </p>
+          <h2>{t("services.unavailableTitle")}</h2>
+          <p className="muted">{t("services.unavailableText")}</p>
         </div>
       ) : services.length === 0 ? (
         <div className="panel empty">
-          <h2>No services in this category yet</h2>
-          <p>
-            Try another category or return once an administrator adds a service.
-          </p>
+          <h2>{t("services.emptyTitle")}</h2>
+          <p>{t("services.emptyText")}</p>
         </div>
       ) : (
         <div className="service-list">
           {services.map((s) => (
             <article className="panel" key={s.id}>
               <p className="eyebrow">
-                {s.category === "nurse" ? "HOME NURSING" : "PHYSIOTHERAPY"}
+                {s.category === "nurse" ? t("common.nursing") : t("common.physio")}
               </p>
               <h2>{s.name}</h2>
               <p>{s.description}</p>
               <div className="service-meta">
                 <span className="flex items-center gap-2">
                   <Clock3 size={17} />
-                  {s.duration_minutes} minutes
+                  {t("common.minutes", { minutes: s.duration_minutes })}
                 </span>
                 <strong>{money(s.price_minor, s.currency)}</strong>
               </div>
               <Button asChild>
                 <Link href={"/dashboard/new?service=" + s.id}>
-                  Request this visit <ArrowUpRight size={17} />
+                  {t("services.request")} <ArrowUpRight size={17} className="flip-rtl" />
                 </Link>
               </Button>
             </article>
           ))}
         </div>
       )}
-      <p className="notice">
-        A request is not a confirmed appointment. Provider assignment and
-        eligibility must be checked before confirmation.
-      </p>
+      <p className="notice">{t("services.notice")}</p>
     </main>
   );
 }

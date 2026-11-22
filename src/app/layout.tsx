@@ -12,7 +12,11 @@ import { getI18n } from "@/i18n/server";
 import { I18nProvider } from "@/i18n/client";
 import { dictionaries } from "@/i18n/dictionary";
 export const viewport: Viewport = { themeColor: "#101c19" };
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { ...metadata, title: { default: t("meta.title"), template: "%s · CareAtHome" }, description: t("meta.description") };
+}
+const metadata: Metadata = {
   applicationName: "CareAtHome",
   appleWebApp: {
     capable: true,

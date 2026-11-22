@@ -1,3 +1,4 @@
+import { createElement, Fragment, type ReactNode } from "react";
 import { direction, intlLocale, type Language } from "./languages";
 import type { MessageKey } from "./messages/en";
 
@@ -61,6 +62,12 @@ export type I18n = ReturnType<typeof makeI18n>;
 /** Everything a screen needs to speak one language. */
 export function makeI18n(lang: Language, messages: Messages, english: Messages) {
   const t = (key: MessageKey, params?: Params) => fill(messages[key] ?? english[key] ?? key, params);
+  /** A line with page elements (links, bold words) in its {placeholders}, so word order can differ. */
+  const rich = (key: MessageKey, parts: Record<string, ReactNode>): ReactNode[] =>
+    (messages[key] ?? english[key] ?? key).split(/(\{\w+\})/).map((segment, i) => {
+      const m = /^\{(\w+)\}$/.exec(segment);
+      return m && m[1] in parts ? createElement(Fragment, { key: i }, parts[m[1]]) : segment;
+    });
   const has = (key: string): key is MessageKey => Object.hasOwn(messages, key);
   /** A status or label stored in English (e.g. "Confirmed") in this language; unknown ones unchanged. */
   const status = (value: string) => (has("status:" + value) ? t(("status:" + value) as MessageKey) : value);
@@ -96,6 +103,7 @@ export function makeI18n(lang: Language, messages: Messages, english: Messages) 
     dir: direction(lang),
     locale,
     t,
+    rich,
     status,
     text,
     /** "22 Nov 2026, 10:00" / "22 نومبر، 2026، 10:00 AM" in the service's time zone. */

@@ -8,4 +8,6 @@ begin
  update public.profiles set language=p_language where id=auth.uid();
 end; $$;
 revoke all on function public.set_language(text) from public;
+-- Security-code emails are written in the recipient's language (administrators: English).
+grant select(language,role) on public.profiles to careathome_auth;
 grant execute on function public.set_language(text) to authenticated;

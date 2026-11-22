@@ -3,6 +3,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { MailCheck } from "lucide-react";
 import { sendSecurityOtp } from "@/modules/accounts/otp-actions";
 import type { OtpPurpose } from "@/modules/accounts/otp";
+import { useI18n } from "@/i18n/client";
 
 export function EmailOtp({
   purpose,
@@ -11,6 +12,7 @@ export function EmailOtp({
   purpose: OtpPurpose;
   autoSend?: boolean;
 }) {
+  const { t, text } = useI18n();
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const started = useRef(false);
@@ -21,6 +23,7 @@ export function EmailOtp({
     id?: string;
     message?: string;
     error?: string;
+    changed?: boolean;
   }>({});
   const [busy, setBusy] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -52,6 +55,7 @@ export function EmailOtp({
           current.id
             ? {
                 message: "Details changed. Request a new code for this action.",
+                changed: true,
               }
             : current,
         );
@@ -93,14 +97,12 @@ export function EmailOtp({
         input.current?.focus();
       }
     } catch {
-      setState({
-        error: "Unable to send a code. Check your connection and retry.",
-      });
+      setState({ error: t("otp.sendFailed") });
     } finally {
       sending.current = false;
       setBusy(false);
     }
-  }, [purpose, autoSend]);
+  }, [purpose, autoSend, t]);
   useEffect(() => {
     if (autoSend && !started.current) {
       started.current = true;
@@ -116,13 +118,9 @@ export function EmailOtp({
     >
       <div className="email-otp-heading">
         <MailCheck size={20} aria-hidden="true" />
-        <strong>Email verification</strong>
+        <strong>{t("otp.heading")}</strong>
       </div>
-      <p className="hint">
-        {autoSend
-          ? "We send your sign-in code automatically. Enter it within five minutes. You can request another when it expires."
-          : "Request a code after entering the details above. It expires in five minutes and approves this action once."}
-      </p>
+      <p className="hint">{autoSend ? t("otp.autoHint") : t("otp.manualHint")}</p>
       <button
         type="button"
         className="secondary-link"
@@ -130,22 +128,22 @@ export function EmailOtp({
         disabled={busy || seconds > 0}
       >
         {busy
-          ? "Sending…"
+          ? t("otp.sending")
           : seconds > 0
             ? autoSend
-              ? `Code expires in ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
-              : `Resend in ${seconds}s`
+              ? t("otp.expiresIn", { time: `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}` })
+              : t("otp.resendIn", { seconds })
             : state.id
-              ? "Send a new code"
-              : "Send verification code"}
+              ? t("otp.sendNew")
+              : t("otp.send")}
       </button>
       {autoSend && state.id && seconds === 0 && !busy && (
         <p role="status" className="notice">
-          Your code has expired. Request a new code to continue.
+          {t("otp.expired")}
         </p>
       )}
       <input type="hidden" name="otp_id" value={state.id ?? ""} />
-      <label htmlFor={labelId}>Six-digit email code</label>
+      <label htmlFor={labelId}>{t("otp.codeLabel")}</label>
       <input
         ref={input}
         id={labelId}
@@ -160,16 +158,16 @@ export function EmailOtp({
         aria-describedby={`${labelId}-help`}
       />
       <small id={`${labelId}-help`}>
-        Check your inbox and spam folder. Never share this code.
+        {t("otp.codeHelp")}
       </small>
       {state.error && (
         <p role="alert" className="notice error">
-          {state.error}
+          {text(state.error)}
         </p>
       )}
       {state.message && (
         <p role="status" className="notice">
-          {state.message}
+          {state.changed ? t("otp.detailsChanged") : text(state.message)}
         </p>
       )}
     </div>

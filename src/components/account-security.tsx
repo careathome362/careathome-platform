@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Panel, Badge } from "./care-ui";
 import { PasswordField, SecurityForm } from "./security-form";
+import { getI18n } from "@/i18n/server";
 import { accountLinks, accountSessions } from "@/modules/accounts/security";
 import { accountEmailMode } from "@/modules/accounts/email";
 import {
@@ -69,14 +70,9 @@ export async function AccountEmailPanel({ email }: { email: string }) {
     </Panel>
   );
 }
-export function DeliveryNotice() {
-  return accountEmailMode() === "development" ? (
-    <p className="notice">
-      Account email delivery is in demonstration mode. Real email changes and
-      invitations need a configured sender; synthetic .test messages go only to
-      the private test inbox.
-    </p>
-  ) : null;
+export async function DeliveryNotice() {
+  const { t } = await getI18n();
+  return accountEmailMode() === "development" ? <p className="notice">{t("sec.deliveryNotice")}</p> : null;
 }
 export function CloseAccountPanel() {
   return (

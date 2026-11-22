@@ -4,6 +4,24 @@ import { after } from "next/server";
 import { authenticationPool } from "@/lib/database/auth-server";
 import { newOtp, otpDigest, operationDigest } from "./otp-crypto";
 import { canDeliverAccountEmail, sendAccountMail } from "./email";
+import { getLanguage } from "@/i18n/server";
+import { i18nFor } from "@/i18n/dictionary";
+import { isLanguage, type Language } from "@/i18n/languages";
+import type { MessageKey } from "@/i18n/messages/en";
+
+/** The account's language (administrators: English), or the device's choice for an unknown address. */
+async function emailLanguage(pool: ReturnType<typeof authenticationPool>, email: string): Promise<Language> {
+  try {
+    const { rows } = await pool.query(
+      "select p.language,p.role from public.profiles p join public.identity_users u on u.id=p.id where lower(u.email)=lower($1)",
+      [email],
+    );
+    if (rows[0]) return rows[0].role === "admin" || !isLanguage(rows[0].language) ? "en" : rows[0].language;
+  } catch {
+    // Fall back to the device's choice.
+  }
+  return getLanguage();
+}
 
 export const otpPurposes = {
   login: [],
@@ -84,10 +102,18 @@ export async function issueOtp(
   const deliverCode = async () => {
     if (!deliver) return;
     try {
+      const lang = await emailLanguage(pool, email);
+      const { t } = i18nFor(lang);
+      const action = t(
+        (["login", "recover", "password", "email"].includes(purpose)
+          ? `email.action.${purpose}`
+          : "email.action.other") as MessageKey,
+      );
       await sendAccountMail(pool, {
         to: email,
-        subject: "Your CareAtHome security code",
-        text: `Your verification code is: ${otp.code}\n\nAction: ${purpose.replaceAll("-", " ")}\nThis code expires in five minutes and works once. A newer code replaces the previous code for this action.`,
+        subject: t("email.codeSubject"),
+        text: t("email.codeText", { code: otp.code, action }),
+        lang,
       });
       await pool.query(
         "update private.email_challenges set delivered_at=now() where id=$1",

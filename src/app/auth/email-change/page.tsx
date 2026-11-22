@@ -1,14 +1,13 @@
 import { AccountLink } from "@/components/account-link";
-export default function EmailChangePage() {
+import { getI18n } from "@/i18n/server";
+export default async function EmailChangePage() {
+  const { t } = await getI18n();
   return (
     <main className="page-shell">
       <section className="panel account-link-panel">
-        <p className="eyebrow">ACCOUNT SECURITY</p>
-        <h1>Verify your new email.</h1>
-        <p className="muted">
-          Your current login stays active until you confirm. Confirmation signs
-          out every session.
-        </p>
+        <p className="eyebrow">{t("auth.securityEyebrow")}</p>
+        <h1>{t("auth.newEmailTitle")}</h1>
+        <p className="muted">{t("auth.newEmailText")}</p>
         <AccountLink kind="email" />
       </section>
     </main>

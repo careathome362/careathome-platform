@@ -1,27 +1,27 @@
 import { verifyLogin, verifyRecoveryCode } from "@/modules/accounts/actions";
 import { SubmitButton } from "@/components/submit-button";
+import { getI18n } from "@/i18n/server";
 export default async function Verify({
   searchParams,
 }: {
   searchParams: Promise<{ message?: string }>;
 }) {
   const { message } = await searchParams;
+  const { t, text } = await getI18n();
   return (
     <main className="auth-wrap">
       <section className="panel auth-card">
-        <p className="eyebrow">ACCOUNT SECURITY</p>
-        <h1>Verify it’s you</h1>
-        <p className="muted">
-          Enter the current code from your authenticator app.
-        </p>
+        <p className="eyebrow">{t("auth.securityEyebrow")}</p>
+        <h1>{t("auth.verifyTitle")}</h1>
+        <p className="muted">{t("auth.verifyText")}</p>
         {message && (
           <p role="alert" className="notice error">
-            {message}
+            {text(message)}
           </p>
         )}
         <form action={verifyLogin}>
           <label>
-            Authenticator code
+            {t("auth.authenticatorCode")}
             <input
               name="code"
               inputMode="numeric"
@@ -31,14 +31,14 @@ export default async function Verify({
               required
             />
           </label>
-          <SubmitButton>Verify and continue</SubmitButton>
+          <SubmitButton>{t("auth.verifyContinue")}</SubmitButton>
         </form>
         <details>
-          <summary>Use a recovery code</summary>
-          <p>Each saved recovery code can be used once.</p>
+          <summary>{t("auth.useRecovery")}</summary>
+          <p>{t("auth.recoveryOnce")}</p>
           <form action={verifyRecoveryCode}>
             <label>
-              Recovery code
+              {t("auth.recoveryCode")}
               <input
                 name="recovery_code"
                 autoComplete="off"
@@ -47,7 +47,7 @@ export default async function Verify({
                 required
               />
             </label>
-            <SubmitButton>Continue with recovery code</SubmitButton>
+            <SubmitButton>{t("auth.continueRecovery")}</SubmitButton>
           </form>
         </details>
       </section>

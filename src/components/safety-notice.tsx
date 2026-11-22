@@ -1,17 +1,15 @@
+"use client";
 import { ShieldAlert } from "lucide-react";
+import { useI18n } from "@/i18n/client";
 
 /** SRS NFR-006 – NFR-008: what CareAtHome is and is not, and what to do in an emergency. */
 export function SafetyNotice({ compact = false }: { compact?: boolean }) {
+  const { t } = useI18n();
   return (
-    <aside className="notice safety-notice" aria-label="Safety notice">
+    <aside className="notice safety-notice" aria-label={t("safety.label")}>
       <ShieldAlert size={16} className="inline me-2" aria-hidden="true" />
-      <strong>
-        CareAtHome is a booking and connection platform, not a medical or
-        emergency service.
-      </strong>{" "}
-      {!compact &&
-        "It does not diagnose, prescribe or guarantee results, and ratings describe patients' experiences rather than medical quality. "}
-      In an emergency, call Rescue 1122 or go to the nearest hospital.
+      <strong>{t("safety.platform")}</strong> {!compact && t("safety.limits") + " "}
+      {t("safety.emergency")}
     </aside>
   );
 }

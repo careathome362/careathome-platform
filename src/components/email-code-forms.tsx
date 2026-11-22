@@ -7,7 +7,9 @@ import {
   verifySessionEmail,
   recoverWithOtp,
 } from "@/modules/accounts/otp-actions";
+import { useI18n } from "@/i18n/client";
 export function SessionEmailForm() {
+  const { t, text } = useI18n();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   async function verify(event: FormEvent<HTMLFormElement>) {
@@ -23,9 +25,9 @@ export function SessionEmailForm() {
         window.location.replace("/dashboard");
         return;
       }
-      setError(result.error ?? "Unable to verify. Please try again.");
+      setError(result.error ? text(result.error) : t("otp.verifyFailed"));
     } catch {
-      setError("Unable to verify. Check your connection and try again.");
+      setError(t("otp.verifyOffline"));
     }
     setPending(false);
   }
@@ -34,33 +36,29 @@ export function SessionEmailForm() {
       <EmailOtp purpose="login" autoSend />
       <label className="check-label">
         <input name="remember" type="checkbox" />
-        Remember this private device for 30 days
+        {t("otp.remember")}
       </label>
-      <p className="hint">
-        Leave this unchecked on a shared device. Security changes still require
-        a fresh code.
-      </p>
+      <p className="hint">{t("otp.rememberHint")}</p>
       {error && (
         <p role="alert" className="notice error">
           {error}
         </p>
       )}
       {pending && (
-        <p role="status">
-          Verifying your code and opening your care workspace…
-        </p>
+        <p role="status">{t("otp.verifying")}</p>
       )}
       <Button type="submit" disabled={pending}>
-        {pending ? "Opening your care workspace…" : "Verify and continue"}
+        {pending ? t("otp.opening") : t("auth.verifyContinue")}
       </Button>
     </form>
   );
 }
 export function OtpRecoveryForm() {
+  const { t } = useI18n();
   return (
-    <SecurityForm action={recoverWithOtp} label="Reset password securely">
+    <SecurityForm action={recoverWithOtp} label={t("otp.resetSecurely")}>
       <label>
-        Email address
+        {t("auth.email")}
         <input
           type="email"
           name="email"
@@ -69,17 +67,10 @@ export function OtpRecoveryForm() {
           required
         />
       </label>
-      <PasswordField name="new_password" label="New password" newPassword />
-      <PasswordField
-        name="confirm_password"
-        label="Confirm new password"
-        newPassword
-      />
+      <PasswordField name="new_password" label={t("sec.newPassword")} newPassword />
+      <PasswordField name="confirm_password" label={t("sec.confirmPassword")} newPassword />
       <EmailOtp purpose="recover" />
-      <p className="hint">
-        Resetting your password signs out existing sessions and remembered
-        devices. Your authenticator remains required if enabled.
-      </p>
+      <p className="hint">{t("otp.resetHint")}</p>
     </SecurityForm>
   );
 }

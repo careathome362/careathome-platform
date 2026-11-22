@@ -30,4 +30,11 @@ describe("each person's language", () => {
     await expect(call(ayesha, "select public.set_language(null)")).rejects.toThrow("Choose English or Urdu");
     await expect(call(null, "select public.set_language('ur')")).rejects.toThrow();
   });
+  it("the sign-in service can read a person's language and role for their security-code email", async () => {
+    const rows = await db.transaction(async (tx) => {
+      await tx.exec("set local role careathome_auth");
+      return tx.query<{ language: string; role: string }>("select language,role from public.profiles where id=$1", [ayesha]);
+    });
+    expect(rows.rows[0]).toEqual({ language: "ur", role: "patient" });
+  });
 });
