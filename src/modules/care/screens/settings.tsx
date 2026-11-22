@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import Link from "next/link";
 import { PageHeading, Panel, ActionForm } from "@/components/care-ui";
 import { MfaPanel, MfaMaintenance } from "@/components/mfa-panel";
@@ -11,30 +12,30 @@ import type { SectionProps } from "./types";
 
 export async function SettingsSection({ account }: SectionProps) {
   const { client, profile } = account;
+  const { t } = await getI18n(profile.role);
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";
   return (
     <>
       <PageHeading
-        title="Your preferences. Your peace of mind."
-        description="Manage account security and the rules that guide your care workspace."
+        title={t("settings.title")}
+        description={t("settings.intro")}
       />
       <div className="grid-2">
         <AccountEmailPanel email={account.user.email} />
         <AccountSessionsPanel />
         {profile.role !== "admin" && <CloseAccountPanel />}
-        <Panel title="Appearance & reading comfort">
+        <Panel title={t("settings.appearance")}>
           <AppearancePreferences />
         </Panel>
-        <Panel title="Two-step account security">
+        <Panel title={t("settings.twoStep")}>
           <MfaPanel enabled={account.user.twoFactorEnabled === true} />
           {account.user.twoFactorEnabled && <MfaMaintenance />}
           <p className="security-note">
-            Use an authenticator app to protect your account with a one-time
-            verification code.
+            {t("settings.twoStepText")}
           </p>
           <Link className="text-link" href="/auth/password">
-            Change your password →
+            {t("settings.changePassword")}
           </Link>
         </Panel>
         {profile.role === "admin" ? (
@@ -134,24 +135,23 @@ export async function SettingsSection({ account }: SectionProps) {
             </ActionForm>
           </Panel>
         ) : (
-          <Panel title="Your current care settings">
+          <Panel title={t("settings.current")}>
             <dl className="detail-list">
               <div>
                 <dt>Timezone</dt>
                 <dd>{tz}</dd>
               </div>
               <div>
-                <dt>Cancellation notice</dt>
-                <dd>{config?.cancellation_cutoff_hours} hours</dd>
+                <dt>{t("settings.cancelNotice")}</dt>
+                <dd>{t("settings.hours", { hours: config?.cancellation_cutoff_hours })}</dd>
               </div>
               <div>
-                <dt>Travel buffer</dt>
-                <dd>{config?.travel_buffer_minutes} minutes</dd>
+                <dt>{t("settings.buffer")}</dt>
+                <dd>{t("common.minutes", { minutes: config?.travel_buffer_minutes })}</dd>
               </div>
             </dl>
             <p className="security-note">
-              For changes within the cancellation cutoff, contact your care team
-              through support.
+              {t("settings.contactWithin")}
             </p>
           </Panel>
         )}
