@@ -1,5 +1,9 @@
 # Requirements-to-tests matrix
 
+## SRS v1.0 complaints — November 22 (branch, not deployed)
+
+On branch `feat/concerns`: FR-041 (report a concern about a visit, care course or chat), FR-042 (administrators review reports and record an outcome, with links to existing actions), FR-049 (complaint management alongside the existing review moderation) and NFR-010 (safety concerns reach administrators immediately). Status: **DB- and unit-tested locally; Neon and browser acceptance pending.**
+
 ## SRS v1.0 chat — November 22 (branch, not deployed)
 
 On branch `feat/chat`: FR-034 (messaging between the patient and the professional of a booking or course), FR-035 (participants only, enforced in the database) and FR-038 (a failed message stays with a retry action; the panel shows when it is reconnecting). Status: **DB- and unit-tested locally; Neon and browser acceptance pending.**

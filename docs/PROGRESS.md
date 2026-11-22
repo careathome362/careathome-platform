@@ -1,5 +1,16 @@
 # Current progress
 
+## Complaints and reports — November 22 (branch, not deployed)
+
+Branch `feat/concerns` (on top of `feat/chat`) adds roadmap item 0.3 and SRS v1.0 FR-041, FR-042, FR-049 and NFR-010. Design: [docs/design/2026-11-22-concerns.md](design/2026-11-22-concerns.md).
+
+- "Report a concern" on visits, care courses and chats for the patient and the accepted professional, with seven categories and a Rescue 1122 reminder. Safety concerns are urgent and notify every active administrator; at most 5 reports per person per day.
+- Reports move Open → In review → Resolved or Dismissed; closing needs an outcome note that the reporter sees, and the reporter is notified of each change. The reported person cannot read the report.
+- Administrators get a Concerns queue (urgent first, status and category filters) and a detail page with internal notes, links to existing actions, and the reported chat transcript, which is audited every time it is opened. Patients and professionals see "Your reports" in Help & support.
+- Migration 023 (`concern_reports`, `concern_notes`, `report_concern`, `update_concern`, `add_concern_note`, `reported_chat`).
+
+Verified locally: 9 new database checks on PGlite, 5 unit tests, 213 tests in total, typecheck, zero-warning lint and optimized build. Not yet run: migrations 019 – 023 on Neon and the Playwright suites (`concerns.spec.ts`). With this, every SRS v1.0 functional requirement except the optional earnings screen (FR-055) is implemented on the branch stack.
+
 ## Patient–professional chat — November 22 (branch, not deployed)
 
 Branch `feat/chat` (on top of `feat/care-courses`) adds roadmap item 0.2 and SRS v1.0 FR-034, FR-035 and FR-038. Roadmap: [docs/design/2026-11-22-market-leader-roadmap.md](design/2026-11-22-market-leader-roadmap.md); design: [docs/design/2026-11-22-chat.md](design/2026-11-22-chat.md).

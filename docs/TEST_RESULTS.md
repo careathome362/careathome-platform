@@ -1,5 +1,11 @@
 # Test evidence
 
+## Complaints and reports — November 22 (local only)
+
+- PGlite `concerns.test.ts`: patient and accepted professional report a visit; visits, courses and chats the reporter is not part of are refused; the reported professional and other users cannot read reports; safety concerns are urgent and notify every administrator; receipt notification; category and length rules; 5 per day limit; status flow with required outcome and reporter notifications; notes administrator-only; reported chat readable by administrators only through its report, with an audit row.
+- Unit `concerns.test.ts`: categories, action schemas, allowed messages, data access. Full run 213 passed; typecheck, zero-warning lint, optimized build passed.
+- Not run: Neon migration 023, Playwright `concerns.spec.ts`.
+
 ## Chat — November 22 (local only)
 
 - PGlite `chat.test.ts`: chat opens only after acceptance; strangers, other professionals and administrators cannot read or send, and clients cannot read the table directly; one chat per course (a course visit's id is refused); message order; a replaced professional loses earlier messages while the patient keeps them; closing 7 days after the last visit; length limits; one notification per chat every 10 minutes; Urdu text round-trips. `chat-threads.test.ts`: unread counts, marking read, counterpart names, strangers see nothing.
