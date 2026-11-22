@@ -11,6 +11,7 @@ import {
 } from "@/components/care-ui";
 import { CourseProgress } from "@/components/course-progress";
 import { CourseRequestCard } from "@/components/course-request-card";
+import { ChatPanel } from "@/components/chat-panel";
 import { dateTime } from "@/lib/format";
 import {
   bookingDisplayLabel,
@@ -20,6 +21,8 @@ import {
 import { weekdayLabel } from "@/modules/courses/display";
 import type {
   Booking,
+  ChatMessage,
+  ChatThread,
   CourseOverview,
   ProviderRequest,
 } from "@/modules/care/types";
@@ -148,6 +151,16 @@ export default async function CoursePage({
     }[]
   ).filter((p) => !declinedIds.has(p.id) && !lapsed.has(p.id));
   const open = !["Completed", "Cancelled"].includes(course.status);
+  const [chatRows, chatList] =
+    patient || profile.role === "provider"
+      ? await Promise.all([
+          client.rpc("chat_messages_for", { p_thread: id }),
+          client.rpc("chat_threads", {}),
+        ])
+      : [{ data: [] }, { data: [] }];
+  const chatThread = (
+    (Array.isArray(chatList.data) ? chatList.data : []) as ChatThread[]
+  ).find((t) => t.thread_id === id);
 
   return (
     <>
@@ -180,6 +193,20 @@ export default async function CoursePage({
               </Link>
             ))}
           </Panel>
+          {chatThread && (
+            <Panel title="Chat">
+              <ChatPanel
+                thread={id}
+                readOnly={chatThread.read_only}
+                initial={
+                  (Array.isArray(chatRows.data)
+                    ? chatRows.data
+                    : []) as ChatMessage[]
+                }
+                timezone={tz}
+              />
+            </Panel>
+          )}
         </div>
         <div className="stack">
           {canHandOver && patient && (

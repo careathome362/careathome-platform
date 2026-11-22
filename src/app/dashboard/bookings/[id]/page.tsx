@@ -14,6 +14,7 @@ import {
 } from "@/components/care-ui";
 import { RecordView } from "@/components/record-view";
 import { ProviderRequestCard } from "@/components/provider-request-card";
+import { ChatPanel } from "@/components/chat-panel";
 import {
   bookingDisplayLabel,
   bookingStatusLabel,
@@ -24,6 +25,8 @@ import { dateTime, localInput } from "@/lib/format";
 import { money } from "@/lib/utils";
 import type {
   Booking,
+  ChatMessage,
+  ChatThread,
   RecordEntry,
   Provider,
   ProviderRequest,
@@ -163,6 +166,20 @@ export default async function Visit({
   const candidates = ((eligible.data ?? []) as Provider[]).filter(
     (x) => !declinedIds.has(x.id) && !(overdue && x.id === b.provider_id),
   );
+  // Chat for single visits once the professional has accepted (course chats live on the course page).
+  const chatOpen =
+    !b.course_id &&
+    !!b.accepted_at &&
+    (profile.role === "patient" || profile.role === "provider");
+  const [chatRows, chatList] = chatOpen
+    ? await Promise.all([
+        client.rpc("chat_messages_for", { p_thread: id }),
+        client.rpc("chat_threads", {}),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const chatThread = (
+    (Array.isArray(chatList.data) ? chatList.data : []) as ChatThread[]
+  ).find((t) => t.thread_id === id);
   const nameOf = (providerId: string) =>
     (names.data as { id: string; public_name: string }[] | null)?.find(
       (x) => x.id === providerId,
@@ -265,6 +282,26 @@ export default async function Visit({
                   <Badge status={p.data.verification} />
                 </div>
               </div>
+            </Panel>
+          )}
+          {chatThread && (
+            <Panel
+              title={
+                profile.role === "patient"
+                  ? "Chat with " + (p.data?.public_name ?? "your professional")
+                  : "Chat with your patient"
+              }
+            >
+              <ChatPanel
+                thread={id}
+                readOnly={chatThread.read_only}
+                initial={
+                  (Array.isArray(chatRows.data)
+                    ? chatRows.data
+                    : []) as ChatMessage[]
+                }
+                timezone={tz}
+              />
             </Panel>
           )}
           {r.data && (

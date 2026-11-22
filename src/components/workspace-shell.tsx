@@ -21,6 +21,7 @@ import {
   LogOut,
   ChevronRight,
   Repeat,
+  MessageCircle,
   HeartHandshake,
 } from "lucide-react";
 import { Brand } from "./site-chrome";
@@ -46,6 +47,12 @@ const links = [
     label: "Care courses",
     icon: Repeat,
     roles: ["patient", "provider", "admin"],
+  },
+  {
+    path: "messages",
+    label: "Messages",
+    icon: MessageCircle,
+    roles: ["patient", "provider"],
   },
   {
     path: "schedule",

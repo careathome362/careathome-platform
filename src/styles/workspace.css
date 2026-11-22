@@ -839,3 +839,46 @@ details[open] > summary {
 .course-link:hover h3 {
   text-decoration: underline;
 }
+
+/* Chat between a patient and their professional. */
+.chat-panel {
+  display: grid;
+  gap: 12px;
+}
+.chat-list {
+  display: grid;
+  gap: 10px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.chat-bubble {
+  max-width: 82%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  overflow-wrap: anywhere;
+}
+.chat-bubble p {
+  white-space: pre-wrap;
+}
+.chat-bubble small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+}
+.chat-bubble.mine {
+  justify-self: end;
+  background: var(--sage);
+}
+.chat-bubble.sending {
+  opacity: 0.75;
+}
+.chat-form {
+  display: grid;
+  gap: 8px;
+}
+.chat-form button {
+  justify-self: end;
+}
