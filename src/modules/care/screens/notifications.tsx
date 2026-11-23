@@ -4,6 +4,12 @@ import { PageHeading, Panel, Empty, ActionForm } from "@/components/care-ui";
 import { getI18n } from "@/i18n/server";
 import type { SectionProps } from "./types";
 
+// Bodies every notification of a kind shares; the title already says what happened.
+const genericBodies = new Set([
+  "Open your workspace for the latest visit information.",
+  "Open your workspace for the latest care course information.",
+  "Open the chat to reply.",
+]);
 export async function NotificationsSection({ account }: SectionProps) {
   const { client, profile } = account;
   const { t, text, dateTime } = await getI18n(profile.role);
@@ -28,7 +34,7 @@ export async function NotificationsSection({ account }: SectionProps) {
               <i />
               <div className="flex-1">
                                 <strong>{text(n.title)}</strong>
-                <p>{text(n.body)}</p>
+                {!genericBodies.has(n.body) && <p>{text(n.body)}</p>}
                 <small>
                   {dateTime(n.created_at, tz)} · {n.read_at ? t("notes.read") : t("notes.unread")}
                 </small>

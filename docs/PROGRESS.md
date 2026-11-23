@@ -1,5 +1,18 @@
 # Current progress
 
+## Premium redesign and local review mode — November 23 (branch, not deployed)
+
+Branch `feat/premium-redesign` (on `chore/local-review`, on `feat/payments`). Design: [docs/design/2026-11-23-premium-redesign.md](design/2026-11-23-premium-redesign.md); standard for new screens: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).
+
+- **Local review mode** (`chore/local-review`): the whole app runs on this computer with a local PostgreSQL, the demo accounts and sample visits, without a Neon branch. Development only; refused on Vercel and in production builds. See [LOCAL_RUNBOOK.md](LOCAL_RUNBOOK.md).
+- **Frame:** page name in the top bar; sidebar fits short screens with sign-out always visible; phone tab bar per role with More; install sheet never on the first screen.
+- **Homes:** patient — next visit first (time in plain words, verified professional, address, Pay / Open visit / Message), visits waiting for a professional, care course progress, coming up; professional ("Today") — requests waiting for a reply, next patient with name, address and Directions, coming up, earnings; administrator — "Needs attention" (SOS, concerns, visits needing a professional, reviews, payouts, support) and the service at a glance.
+- **Visit page:** one message at a time, status card with a progress line and the SOS inside it, professional-specific status lines, professionals see their patient (name, address, Directions) instead of themselves, `#pay` and `#chat` anchors, reference code small.
+- **Everywhere:** plain page titles, patient names in professionals' visit lists, messages with unread first, notifications without repeated filler text, readable sizes (16 px body, nothing under 13 px, 44 px targets), light and dark tokens, Urdu right to left with English names isolated.
+- **Public site:** hero states what, where, from what price and how professionals are checked; services show "From Rs … a visit"; search shows service, area and gender first, the rest under More filters, with prices on each professional.
+
+Verified locally: typecheck, zero-warning lint, 310 unit and database tests, optimized build, and Playwright suites against the local review database (see TEST_RESULTS.md). Not yet run: Neon, the hosted site, a native Urdu review of the new lines.
+
 ## Payments, earnings and payouts — November 23 (branch, not deployed)
 
 Branch `feat/payments` (on top of `feat/urdu`) adds roadmap item 1.5 and the optional SRS v1.0 earnings screen (FR-055). Design: [docs/design/2026-11-22-payments.md](design/2026-11-22-payments.md); plan: [docs/design/2026-11-22-payments-plan.md](design/2026-11-22-payments-plan.md). Owner's decision: **no commission during the launch period** — professionals receive the full price.

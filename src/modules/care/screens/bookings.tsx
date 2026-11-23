@@ -9,7 +9,7 @@ import {
   bookingStatusLabel,
   isOverdueRequest,
 } from "@/modules/bookings/status";
-import type { Booking, ProviderRequest, Service } from "../types";
+import type { Booking, ChatThread, ProviderRequest, Service } from "../types";
 import type { SectionProps } from "./types";
 
 export async function BookingsSection({ account, query }: SectionProps) {
@@ -20,7 +20,7 @@ export async function BookingsSection({ account, query }: SectionProps) {
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";
 
-  const [b, s, p, open] = await Promise.all([
+  const [b, s, p, open, th] = await Promise.all([
     client
       .from("bookings")
       .select("*")
@@ -30,7 +30,14 @@ export async function BookingsSection({ account, query }: SectionProps) {
     provider
       ? client.rpc("provider_requests", {})
       : Promise.resolve({ data: [] }),
+    // Professionals see their patient's name, which the visit's or course's chat carries.
+    provider ? client.rpc("chat_threads", {}) : Promise.resolve({ data: [] }),
   ]);
+  const threads = (Array.isArray(th.data) ? th.data : []) as ChatThread[];
+  const personFor = (x: Booking) =>
+    provider
+      ? threads.find((c) => c.thread_id === x.id || c.thread_id === x.course_id)?.counterpart ?? undefined
+      : p.data?.find((y) => y.id === x.provider_id)?.public_name;
   const requests = (
     Array.isArray(open.data) ? open.data : []
   ) as ProviderRequest[];
@@ -127,9 +134,7 @@ export async function BookingsSection({ account, query }: SectionProps) {
               service={(s.data as Service[])?.find(
                 (x) => x.id === b.service_id,
               )}
-              providerName={
-                p.data?.find((x) => x.id === b.provider_id)?.public_name
-              }
+              providerName={personFor(b)}
               timezone={tz}
             />
           ))

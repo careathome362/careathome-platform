@@ -27,19 +27,18 @@ export default async function DemoCheckout({ params }: { params: Promise<{ id: s
     </form>
   );
   return (
-    <main className="auth-wrap">
-      <section className="panel auth-card">
+    <div className="narrow-page">
         <PageHeading eyebrow={t("demoPay.eyebrow")} title={t("demoPay.title", { method })} description={t("demoPay.intro")} />
         <p className="notice">{t("demoPay.notice")}</p>
         <Panel>
-          <p className="text-sm">{t("demoPay.amount")}</p>
+          <p className="muted">{t("demoPay.amount")}</p>
           <p className="text-3xl font-semibold">
             <bdi>{money(payment.amount_minor, payment.currency)}</bdi>
           </p>
           {payment.status === "Pending" ? (
             <div className="toolbar mt-5">
               {answer(true, t("demoPay.approve"), "primary-link")}
-              {answer(false, t("demoPay.decline"), "secondary-link")}
+              {answer(false, t("demoPay.decline"), "light-link")}
             </div>
           ) : (
             <p className="muted mt-4">{t("demoPay.done")}</p>
@@ -48,7 +47,6 @@ export default async function DemoCheckout({ params }: { params: Promise<{ id: s
         <Link className="text-link mt-5" href={"/dashboard/bookings/" + payment.booking_id}>
           {t("demoPay.back")}
         </Link>
-      </section>
-    </main>
+    </div>
   );
 }

@@ -1,5 +1,12 @@
 # Test evidence
 
+## Premium redesign — November 23 (local review mode)
+
+- Unit `home-when.test.ts` (6): "now", "in N min", today, tomorrow and dated labels in the service's time zone; maps search link for an address; initials skip separators. `booking-actions.test.ts` unchanged scope. Full run 310 passed (310); typecheck, zero-warning lint and optimized build passed on the final code.
+- Playwright against the local review database (`PLAYWRIGHT_BASE_URL=http://localhost:3000`, Chrome): `payments.spec.ts` 3 passed (pay a visit through the demo checkout and get a numbered receipt; earnings and payout account; payouts screen and commission setting); `pwa.spec.ts` 5 passed (install sheet not on the first screen, offered from the second page view, dismissal remembered); `workspace.spec.ts`, `urdu.spec.ts`, `public.spec.ts` and `gender.spec.ts` 13 passed — 9 on the first run and the 4 that failed then (the More button's name included its badge; the tablet header overflowed at 768 px) after the fixes.
+- Browser review of every role's main screens at 375 – 411, 768 and 1280 px, English and Urdu, light and dark.
+- Not run: `safety.spec.ts` (needs a visit seeded about 20 minutes ahead), the document-upload and Neon-only suites (no local bucket), anything on Neon or the hosted site.
+
 ## Payments — November 23 (local only)
 
 - PGlite `payments.test.ts` (9): commission starts at 0%, is copied at booking and changes only new bookings; demo online payment gives one receipt and one earning; retry after decline and no second payment; a demo checkout cannot confirm a sandbox or live payment; cash only by the visit's professional after it starts; payouts settle open entries and refunds after payout become money owed back; professionals see only their own earnings and payouts, patients none, payout accounts private and audited; the old simulation call goes through the ledger; a Safepay confirmation writes the earning.

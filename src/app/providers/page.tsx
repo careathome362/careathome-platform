@@ -96,14 +96,6 @@ export default async function Providers({
             </select>
           </label>
           <label>
-            {t("find.profession")}
-            <select name="profession" defaultValue={p.profession ?? ""}>
-              <option value="">{t("find.allPros")}</option>
-              <option value="nurse">{t("find.nursing")}</option>
-              <option value="physiotherapist">{t("common.physio")}</option>
-            </select>
-          </label>
-          <label>
             {t("find.area")}
             <input
               name="area"
@@ -111,6 +103,27 @@ export default async function Providers({
               placeholder={t("find.areaExample")}
               maxLength={100}
             />
+          </label>
+          <label>
+            {t("gender.label")}
+            <select name="gender" defaultValue={p.gender ?? ""}>
+              {genderOptions(t).map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <details className="more-filters" open={Boolean(p.profession || p.specialisation || p.start || p.price || p.rating || p.experience)}>
+            <summary>{t("find.more")}</summary>
+            <div className="more-filters-grid">
+          <label>
+            {t("find.profession")}
+            <select name="profession" defaultValue={p.profession ?? ""}>
+              <option value="">{t("find.allPros")}</option>
+              <option value="nurse">{t("find.nursing")}</option>
+              <option value="physiotherapist">{t("common.physio")}</option>
+            </select>
           </label>
           <label>
             {t("find.specialisation")}
@@ -156,16 +169,8 @@ export default async function Providers({
               ))}
             </select>
           </label>
-          <label>
-            {t("gender.label")}
-            <select name="gender" defaultValue={p.gender ?? ""}>
-              {genderOptions(t).map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
+            </div>
+          </details>
           <button className="primary-link">
             {t("find.submit")} <ArrowUpRight size={16} className="flip-rtl" />
           </button>
@@ -212,6 +217,16 @@ export default async function Providers({
                 {professionalText(t, p.gender, p.profession)} ·{" "}
                 {t("pro.experience", { years: p.experience_years })}
               </p>
+              {p.services?.length ? (
+                <p className="service-price">
+                  {t("home.fromPrice", {
+                    price: money(
+                      Math.min(...p.services.map((x) => x.price_minor)),
+                      p.services[0].currency,
+                    ),
+                  })}
+                </p>
+              ) : null}
               <div className="provider-details">
                 <span className="flex items-center gap-1">
                   <MapPin size={13} />

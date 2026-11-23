@@ -350,7 +350,7 @@ export function WorkspaceShell({
           >
             <MoreHorizontal size={22} />
             {t("shell.more")}
-            {unread > 0 && <b>{unread > 9 ? "9+" : unread}</b>}
+            {unread > 0 && <b aria-hidden="true">{unread > 9 ? "9+" : unread}</b>}
           </button>
         </nav>
       </div>

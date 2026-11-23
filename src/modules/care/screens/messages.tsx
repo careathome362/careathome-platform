@@ -26,7 +26,9 @@ export async function MessagesSection({ account }: SectionProps) {
           </p>
         ) : threads.length ? (
           <div className="request-list">
-            {threads.map((th) => (
+            {[...threads]
+              .sort((a, b) => b.unread - a.unread || String(b.last_at ?? "").localeCompare(String(a.last_at ?? "")))
+              .map((th) => (
               <Link
                 key={th.thread_id}
                 href={

@@ -35,3 +35,12 @@ describe("when a visit is", () => {
     );
   });
 });
+
+describe("initials", () => {
+  it("skip separators and use the first two words", async () => {
+    const { initials } = await import("../../src/lib/format");
+    expect(initials("Ayesha · Demo Patient")).toBe("AD");
+    expect(initials("Sara Ahmed")).toBe("SA");
+    expect(initials("  ")).toBe("");
+  });
+});

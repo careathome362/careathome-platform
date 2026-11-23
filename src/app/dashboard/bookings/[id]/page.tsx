@@ -2,6 +2,7 @@ import { bookingStatusGuidance } from "@/modules/bookings/validation";
 import { CheckoutPanel } from "@/modules/payments/panel";
 import { VisitPayment } from "@/modules/payments/visit-payment";
 import { VisitProgress } from "@/components/visit-progress";
+import type { MessageKey } from "@/i18n/messages/en";
 import { whenText } from "@/modules/home/parts";
 import { directionsUrl } from "@/modules/home/when";
 import { Navigation } from "lucide-react";
@@ -259,7 +260,11 @@ export default async function Visit({
       />
       <Panel className="status-card mb-5">
         <p className="status-line">
-          {overdue ? t("visit.overdue") : text(bookingStatusGuidance(b.status))}
+          {overdue
+            ? t("visit.overdue")
+            : provider && ["Requested", "Confirmed", "In Progress", "Completed", "Cancelled"].includes(b.status)
+              ? t(("guidePro:" + b.status) as MessageKey)
+              : text(bookingStatusGuidance(b.status))}
         </p>
         <VisitProgress status={b.status} role={profile.role} />
         {b.course_id && (
@@ -373,7 +378,7 @@ export default async function Visit({
                 <div>
                   <strong>{patientName}</strong>
                   <span>
-                    {b.address}, {b.area}
+                    <bdi>{b.address}, {b.area}</bdi>
                   </span>
                 </div>
               </div>

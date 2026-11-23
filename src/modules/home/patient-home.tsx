@@ -88,8 +88,7 @@ export async function PatientHome({ account }: { account: SectionProps["account"
                   <Clock3 size={16} /> {dateTime(next.starts_at, tz)}
                 </span>
                 <span>
-                  <MapPin size={16} /> {next.address ? next.address + ", " : ""}
-                  {next.area}
+                  <MapPin size={16} /> <bdi>{next.address ? next.address + ", " : ""}{next.area}</bdi>
                 </span>
               </div>
               <div className="hero-actions">

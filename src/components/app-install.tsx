@@ -11,6 +11,8 @@ type InstallEvent = Event & {
 };
 const DISMISS_KEY = "careathome-install-dismissed";
 const VIEWS_KEY = "careathome-page-views";
+// Counts each page view once, even when React runs effects twice in development.
+let countedPath = "";
 export function AppInstall() {
   const [visible, setVisible] = useState(false);
   const [installed, setInstalled] = useState(true);
@@ -30,15 +32,21 @@ export function AppInstall() {
     let views = 0;
     let dismissed = 0;
     try {
-      views = Number(localStorage.getItem(VIEWS_KEY) ?? 0) + 1;
-      localStorage.setItem(VIEWS_KEY, String(views));
+      views = Number(localStorage.getItem(VIEWS_KEY) ?? 0);
+      if (countedPath !== path) {
+        countedPath = path;
+        views += 1;
+        localStorage.setItem(VIEWS_KEY, String(views));
+      }
       dismissed = Number(localStorage.getItem(DISMISS_KEY));
     } catch {
       /* Storage may be unavailable in private browsing. */
     }
     if (views < 2 || (dismissed && Date.now() - dismissed < 7 * 86400000)) return;
-    offered.current = true;
-    const timer = setTimeout(() => setVisible(true), 0);
+    const timer = setTimeout(() => {
+      offered.current = true;
+      setVisible(true);
+    }, 0);
     return () => clearTimeout(timer);
   }, [path]);
   // The workspace menu's "Install app" opens the same guidance.

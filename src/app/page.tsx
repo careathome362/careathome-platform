@@ -9,11 +9,37 @@ import {
   Activity,
   HeartPulse,
   Check,
-  FileHeart,
+  Banknote,
+  Languages,
+  UserRoundCheck,
 } from "lucide-react";
 import { getI18n } from "@/i18n/server";
+import { db, configured } from "@/lib/database/server";
+import { money } from "@/lib/utils";
+
+/** The lowest live visit price per category, when the database is available. */
+async function fromPrices() {
+  if (!configured()) return {};
+  try {
+    const client = await db();
+    const { data } = await client.from("services").select("category,price_minor,currency").eq("active", true);
+    const lowest: Record<string, string> = {};
+    for (const s of (data ?? []) as { category: string; price_minor: number; currency: string }[]) {
+      const current = lowest[s.category + ":minor"];
+      if (!current || s.price_minor < Number(current)) {
+        lowest[s.category + ":minor"] = String(s.price_minor);
+        lowest[s.category] = money(s.price_minor, s.currency);
+      }
+    }
+    return lowest;
+  } catch {
+    return {};
+  }
+}
+
 export default async function Home() {
   const { t } = await getI18n();
+  const prices = await fromPrices();
   return (
     <main className="home">
       <section className="editorial-hero">
@@ -36,19 +62,24 @@ export default async function Home() {
               {t("home.meetTeam")} <ArrowRight size={17} className="flip-rtl" />
             </Link>
           </div>
-          <div className="hero-trust">
-            <span className="trust-mark">
-              <ShieldCheck size={21} />
-            </span>
-            <div>
-              <strong>{t("home.trustTitle")}</strong>
-              <p>{t("home.trustText")}</p>
-            </div>
-          </div>
-          <div className="hero-footnote">
-            <span>{t("home.footNursing")}</span>
-            <span>{t("home.footPhysio")}</span>
-          </div>
+          <ul className="hero-facts">
+            <li>
+              <ShieldCheck size={20} aria-hidden="true" />
+              {t("home.factVerified")}
+            </li>
+            <li>
+              <Banknote size={20} aria-hidden="true" />
+              {prices.nurse ? t("home.factPriceFrom", { price: prices.nurse }) : t("home.factPrices")}
+            </li>
+            <li>
+              <UserRoundCheck size={20} aria-hidden="true" />
+              {t("home.factGender")}
+            </li>
+            <li>
+              <Languages size={20} aria-hidden="true" />
+              {t("home.factLanguage")}
+            </li>
+          </ul>
         </div>
         <div className="hero-photo">
           <Image
@@ -81,8 +112,8 @@ export default async function Home() {
           {t("home.stripRoutine")}
         </span>
         <span>
-          <FileHeart />
-          {t("home.stripOnePlace")}
+          <Banknote />
+          {t("home.stripPay")}
         </span>
       </section>
       <section className="home-services">
@@ -114,6 +145,7 @@ export default async function Home() {
               {t("home.nursingLine2")}
             </h3>
             <p>{t("home.nursingText")}</p>
+            {prices.nurse && <p className="service-price">{t("home.fromPrice", { price: prices.nurse })}</p>}
             <div className="editorial-card-bottom">
               <span>{t("home.exploreNursing")}</span>
               <ArrowUpRight size={23} className="flip-rtl" />
@@ -132,6 +164,9 @@ export default async function Home() {
               {t("home.physioLine2")}
             </h3>
             <p>{t("home.physioText")}</p>
+            {prices.physiotherapist && (
+              <p className="service-price">{t("home.fromPrice", { price: prices.physiotherapist })}</p>
+            )}
             <div className="editorial-card-bottom">
               <span>{t("home.explorePhysio")}</span>
               <ArrowUpRight size={23} className="flip-rtl" />

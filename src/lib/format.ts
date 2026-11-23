@@ -1,4 +1,4 @@
-import { intlLocale, type Language } from "@/i18n/languages";
+import { intlLocale, type Language } from "../i18n/languages";
 export function dateTime(value: string, timezone = "Asia/Karachi", lang: Language = "en") {
   return new Intl.DateTimeFormat(intlLocale(lang), {
     timeZone: timezone,
@@ -15,8 +15,9 @@ export function shortDate(value: string, timezone = "Asia/Karachi", lang: Langua
 }
 export function initials(name: string) {
   return name
-    .split(" ")
-    .filter(Boolean)
+    .split(/\s+/)
+    // Only words that start with a letter (skips separators such as "·").
+    .filter((word) => /^\p{L}/u.test(word))
     .slice(0, 2)
     .map((n) => n[0])
     .join("")

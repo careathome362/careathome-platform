@@ -140,7 +140,7 @@ export const ur: Record<MessageKey, string> = {
   "home.heroLine1": "بہتر محسوس کرنے سے",
   "home.heroLine2": "بس",
   "home.heroEm": "ایک قدم دور۔",
-  "home.heroText": "ماہر نرسنگ اور فزیوتھراپی، اس جگہ جہاں آپ سب سے زیادہ پُرسکون ہیں۔ سوچ سمجھ کر ترتیب دی گئی، ہمیشہ ذاتی۔",
+  "home.heroText": "مستند نرسیں اور فزیوتھراپسٹ پشاور میں آپ کے گھر آتے ہیں۔ تقریباً دو منٹ میں آن لائن بُک کریں، پھر ہر وزٹ، نوٹ اور ادائیگی ایک جگہ دیکھیں۔",
   "home.findCare": "اپنی دیکھ بھال تلاش کریں",
   "home.meetTeam": "اپنی کیئر ٹیم سے ملیں",
   "home.trustTitle": "دیکھ بھال اعتماد سے شروع ہوتی ہے",
@@ -528,7 +528,7 @@ export const ur: Record<MessageKey, string> = {
   "card.noReply": "ابھی جواب نہیں آیا۔ آپ کی کیئر ٹیم پیشہ ور تلاش کر رہی ہے۔",
   "card.waiting": "{name} کے جواب کا انتظار ہے",
   "card.waitingDefault": "پیشہ ور کے جواب کا انتظار ہے",
-  "card.assigned": "کیئر پروفیشنل مقرر ہو گئے۔ تفصیل کے لیے وزٹ دیکھیں۔",
+  "card.assigned": "پیشہ ور مقرر ہو گیا",
   "card.cancelled": "یہ وزٹ منسوخ کر دیا گیا ہے",
   "card.finding": "آپ کی کیئر ٹیم پیشہ ور تلاش کر رہی ہے",
   "card.view": "وزٹ دیکھیں",
@@ -597,8 +597,8 @@ export const ur: Record<MessageKey, string> = {
   "dash.allNotifications": "تمام اطلاعات",
 
   // Visits, courses, messages and notifications
-  "visits.titlePatient": "آپ کے وزٹ، سلیقے سے ترتیب دیے ہوئے۔",
-  "visits.titlePro": "ہر وزٹ، ہر اگلا قدم۔",
+  "visits.titlePatient": "وزٹس",
+  "visits.titlePro": "وزٹس",
   "visits.intro": "درخواستیں، کنفرم وزٹ اور مکمل دیکھ بھال، سب ایک جگہ دیکھیں۔",
   "visits.book": "وزٹ بُک کریں",
   "visits.all": "تمام وزٹ",
@@ -606,7 +606,7 @@ export const ur: Record<MessageKey, string> = {
   "visits.emptyTitle": "آپ کے شیڈول میں ابھی گنجائش ہے",
   "visits.emptyText": "اس فلٹر سے ملنے والے وزٹ یہاں نظر آئیں گے۔",
   "visits.request": "وزٹ کی درخواست دیں",
-  "courses.title": "کیئر کورسز، قدم بہ قدم۔",
+  "courses.title": "کیئر کورسز",
   "courses.intro": "ہفتہ وار شیڈول پر طے شدہ گھریلو وزٹ، اور پیش رفت جو سب دیکھ سکیں۔",
   "courses.book": "کیئر کورس بُک کریں",
   "courses.requests": "آپ کے لیے کورس کی درخواستیں",
@@ -615,7 +615,7 @@ export const ur: Record<MessageKey, string> = {
   "courses.emptyTitle": "ابھی کوئی کیئر کورس نہیں",
   "courses.emptyPatient": "ایک ہی پیشہ ور کے ساتھ کئی وزٹ طے کرنے کے لیے کیئر کورس بُک کریں۔",
   "courses.emptyPro": "جن کیئر کورسز میں آپ شامل ہیں وہ یہاں نظر آئیں گے۔",
-  "chat.title": "پیغامات، آپ کی دیکھ بھال کے ساتھ محفوظ۔",
+  "chat.title": "پیغامات",
   "chat.intro": "ہر وزٹ اور کیئر کورس کے لیے اپنے پیشہ ور یا مریض سے چیٹ۔",
   "chat.loadError": "پیغامات لوڈ نہیں ہو سکے۔ صفحہ ریفریش کریں۔",
   "chat.careTeam": "آپ کی کیئر ٹیم",
@@ -626,7 +626,7 @@ export const ur: Record<MessageKey, string> = {
   "chat.closed": "بند",
   "chat.emptyTitle": "ابھی کوئی چیٹ نہیں",
   "chat.emptyText": "پیشہ ور کے قبول کرتے ہی ہر وزٹ یا کیئر کورس کے لیے چیٹ کھل جاتی ہے۔",
-  "notes.title": "ہر چھوٹی بات سے باخبر رہیں۔",
+  "notes.title": "اطلاعات",
   "notes.intro": "وزٹ کی اپڈیٹس اور یاد دہانیاں، اطلاعات میں طبی تفصیلات کے بغیر۔",
   "notes.read": "پڑھی گئی",
   "notes.unread": "نہیں پڑھی گئی",
@@ -945,7 +945,7 @@ export const ur: Record<MessageKey, string> = {
   "course.cancelYes": "جی ہاں، کورس منسوخ کریں",
 
   // Records, payments and reviews
-  "records.title": "ہر قدم کی اپنی کہانی ہے۔",
+  "records.title": "کیئر ریکارڈ",
   "records.intro": "وزٹ کے اصل مشاہدات، مریض کا بیان کردہ تجربہ، اور قابلِ سراغ تبدیلیاں۔",
   "records.createReport": "رپورٹ بنائیں",
   "records.mobility": "ریکارڈ شدہ چلنے پھرنے کی سرگرمی",
@@ -960,7 +960,7 @@ export const ur: Record<MessageKey, string> = {
   "records.emptyTitle": "آپ کی دیکھ بھال کی کہانی ایک وزٹ سے شروع ہوتی ہے",
   "records.emptyText": "مکمل وزٹ یہاں تاریخ وار ریکارڈ بناتے ہیں، جن میں پیشہ ور کے مشاہدات اور بعد کی ترامیم شامل ہوتی ہیں۔",
   "common.viewVisits": "وزٹ دیکھیں",
-  "pay.title": "واضح اخراجات، کوئی حیرانی نہیں۔",
+  "pay.title": "ادائیگیاں",
   "pay.intro": "ہر وزٹ کی ادائیگی اور اس کی نمبر والی رسید، چاہے آپ نے آن لائن ادا کیا ہو یا نقد۔",
   "pay.online": "Safepay کے ذریعے کارڈ ادائیگیاں",
   "pay.loadError": "آن لائن ادائیگیوں کی تاریخ لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
@@ -983,7 +983,7 @@ export const ur: Record<MessageKey, string> = {
   "pay.pay": "محفوظ طریقے سے ادائیگی کریں",
   "pay.confirmNote": "تصدیق ادائیگی فراہم کنندہ کی طرف سے آتی ہے۔ تازہ صورتحال کے لیے صفحہ ریفریش کریں۔ ادائیگیوں سے آپ کے وزٹ کی صورتحال نہیں بدلتی۔",
   "pay.help": "ادائیگی یا رقم کی واپسی میں مدد لیں",
-  "reviews.title": "تھوڑی سی رائے بہت کام آتی ہے۔",
+  "reviews.title": "ریویوز",
   "reviews.introPatient": "ریویوز مکمل وزٹس سے جڑے ہوتے ہیں، اس لیے رائے حقیقی تجربے پر مبنی ہوتی ہے۔",
   "reviews.stars": "5 میں سے {rating} ستارے",
   "reviews.noComment": "تحریری تبصرے کے بغیر ریٹنگ۔",
@@ -995,7 +995,7 @@ export const ur: Record<MessageKey, string> = {
   "status:Initializing": "شروع ہو رہی ہے",
 
   // Support and settings
-  "support.title": "مدد مانگنے کی ایک حقیقی جگہ۔",
+  "support.title": "مدد اور سپورٹ",
   "support.intro": "سوالات اور جوابات ایک ساتھ رکھیں، متعلقہ وزٹ کے ساتھ۔",
   "support.reply": "اس گفتگو کا جواب دیں",
   "support.sendReply": "جواب بھیجیں",
@@ -1011,7 +1011,7 @@ export const ur: Record<MessageKey, string> = {
   "support.subject": "موضوع",
   "support.how": "ہم کیسے مدد کر سکتے ہیں؟",
   "support.notEmergency": "یہ ان باکس ایمرجنسی کے لیے نہیں دیکھا جاتا۔",
-  "settings.title": "آپ کی ترجیحات، آپ کا اطمینان۔",
+  "settings.title": "سیٹنگز",
   "settings.intro": "اکاؤنٹ کی حفاظت اور اپنے کیئر اکاؤنٹ کے اصول ترتیب دیں۔",
   "settings.appearance": "ظاہری شکل اور پڑھنے میں آسانی",
   "settings.twoStep": "اکاؤنٹ کی دو مرحلہ حفاظت",
@@ -1024,7 +1024,7 @@ export const ur: Record<MessageKey, string> = {
   "settings.contactWithin": "منسوخی کی آخری حد کے اندر تبدیلی کے لیے سپورٹ کے ذریعے اپنی کیئر ٹیم سے رابطہ کریں۔",
 
   // Reports and sharing
-  "reports.title": "آپ کی دیکھ بھال کی واضح تصویر۔",
+  "reports.title": "رپورٹس",
   "reports.intro": "مدت منتخب کریں، اصل ریکارڈ دیکھیں، اور فیصلہ کریں کہ کیا شیئر کرنا ہے۔",
   "reports.reviewed": "میں نے یہ ریکارڈ دیکھ لیے ہیں",
   "reports.share": "اپنی شرائط پر شیئر کریں",
@@ -1095,7 +1095,7 @@ export const ur: Record<MessageKey, string> = {
   "mfa.confirm": "حفاظتی تبدیلی کی تصدیق کریں",
 
   // Profile
-  "profile.patientTitle": "دیکھ بھال آپ کو جاننے سے شروع ہوتی ہے۔",
+  "profile.patientTitle": "آپ کی پروفائل",
   "profile.patientIntro": "اپنا نام اور وزٹ کا معمول کا مقام تازہ رکھیں۔",
   "profile.personal": "آپ کی ذاتی معلومات",
   "profile.usualArea": "معمول کا علاقہ",
@@ -1119,7 +1119,7 @@ export const ur: Record<MessageKey, string> = {
   "profile.private": "آپ کی معلومات، آپ کی اپنی",
   "profile.privateText": "آپ کا پتہ اور دیکھ بھال کی معلومات نجی ہیں۔ آپ کے مقرر پیشہ ور صرف وزٹ کے لیے ضروری معلومات دیکھتے ہیں۔",
   "profile.security": "اکاؤنٹ کی حفاظت ترتیب دیں ←",
-  "profile.proTitle": "اپنی مہارت کو بولنے دیں۔",
+  "profile.proTitle": "آپ کی پیشہ ورانہ پروفائل",
   "profile.proIntro": "آپ کی پروفائل، اسناد اور خدمت کے علاقے موزوں وزٹ ترتیب دینے میں ہماری مدد کرتے ہیں۔",
   "profile.proProfile": "پیشہ ورانہ پروفائل",
   "profile.careNote": "کیئر ٹیم کا نوٹ:",
@@ -1168,7 +1168,7 @@ export const ur: Record<MessageKey, string> = {
   "db.next.other": "\"مدد اور سپورٹ\" کے ذریعے کیئر ٹیم سے رابطہ کریں۔",
 
   // Professional workspace
-  "sched.title": "اپنے بہترین کام کے لیے وقت نکالیں۔",
+  "sched.title": "دستیابی",
   "sched.intro": "وہ اوقات مقرر کریں جن میں آپ وزٹ کر سکتے ہیں، اور اپنی چھٹی محفوظ رکھیں۔ تمام اوقات: {timezone}",
   "sched.add": "دستیاب اوقات شامل کریں",
   "sched.addButton": "دستیابی شامل کریں",
@@ -1299,7 +1299,7 @@ export const ur: Record<MessageKey, string> = {
   "visitPay.demoNote": "جب تک کیئر ایٹ ہوم کے مرچنٹ اکاؤنٹس منسلک نہیں ہوتے، یہ مظاہراتی چیک آؤٹ ہے — کوئی رقم منتقل نہیں ہوتی۔",
   "visitPay.cashTitle": "نقد ادائیگی؟",
   "visitPay.cashText": "وزٹ پر اپنے پیشہ ور کو ادائیگی کریں۔ وہ اسے درج کریں گے اور آپ کو نمبر والی رسید ملے گی۔",
-  "earn.title": "آپ کی آمدنی۔",
+  "earn.title": "آمدنی",
   "earn.noCommission": "لانچ کے دوران کوئی کمیشن نہیں: آپ کو ہر وزٹ کی پوری قیمت ملتی ہے۔",
   "earn.commission": "کیئر ایٹ ہوم کمیشن: اس کے آغاز کے بعد بک ہونے والے ہر وزٹ کا {percent}%۔",
   "earn.week": "اس ہفتے",
@@ -1405,4 +1405,23 @@ export const ur: Record<MessageKey, string> = {
   // Workspace tabs
   "nav.visits": "وزٹس",
   "nav.pros": "پیشہ ور",
+
+  // Visit status for professionals
+  "guidePro:Requested": "یہ وزٹ آپ کے جواب کا منتظر ہے۔ جواب کے آخری وقت سے پہلے قبول یا انکار کریں۔",
+  "guidePro:Confirmed": "وزٹ کنفرم ہے۔ پتہ اور وقت دیکھ لیں۔ آپ وزٹ مقررہ وقت سے 30 منٹ پہلے شروع کر سکتے ہیں۔",
+  "guidePro:In Progress": "آپ نے یہ وزٹ شروع کر دیا ہے۔ کام مکمل ہونے پر اپنے نوٹس کے ساتھ اسے ختم کریں۔",
+  "guidePro:Completed": "وزٹ مکمل۔ آپ کے نوٹس مریض کے کیئر ریکارڈ میں محفوظ ہیں۔",
+  "guidePro:Cancelled": "یہ وزٹ منسوخ ہو گیا ہے اور اب آپ کی ضرورت نہیں۔",
+
+  // Home page facts
+  "home.factVerified": "کونسل رجسٹریشن، شناختی کارڈ اور پولیس سرٹیفکیٹ ہماری ٹیم چیک کرتی ہے",
+  "home.factPrices": "واضح قیمتیں، بُکنگ سے پہلے دکھائی جاتی ہیں",
+  "home.factPriceFrom": "گھر پر وزٹ {price} سے، بُکنگ سے پہلے دکھائی جاتی ہے",
+  "home.factGender": "خاتون یا مرد پیشہ ور کا انتخاب کریں",
+  "home.factLanguage": "اردو اور انگریزی میں",
+  "home.stripPay": "آن لائن یا نقد ادائیگی، رسید کے ساتھ",
+  "home.fromPrice": "{price} فی وزٹ سے",
+
+  // Search
+  "find.more": "مزید فلٹرز",
 };

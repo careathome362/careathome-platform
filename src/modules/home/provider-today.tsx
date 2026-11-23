@@ -92,7 +92,9 @@ export async function ProviderToday({ account }: { account: SectionProps["accoun
               <div className="person">
                 <span className="avatar">{initials(patientName(next))}</span>
                 <div>
-                  <h2 id="next-patient">{patientName(next)}</h2>
+                  <h2 id="next-patient">
+                    <bdi>{patientName(next)}</bdi>
+                  </h2>
                   <span>{serviceName(next)}</span>
                 </div>
               </div>
@@ -101,8 +103,7 @@ export async function ProviderToday({ account }: { account: SectionProps["accoun
                   <Clock3 size={16} /> {dateTime(next.starts_at, tz)}
                 </span>
                 <span>
-                  <MapPin size={16} /> {next.address ? next.address + ", " : ""}
-                  {next.area}
+                  <MapPin size={16} /> <bdi>{next.address ? next.address + ", " : ""}{next.area}</bdi>
                 </span>
               </div>
               <div className="hero-actions">

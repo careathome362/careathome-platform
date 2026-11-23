@@ -45,7 +45,7 @@ test("a professional sees earnings and saves a payout account", async ({ page })
   test.setTimeout(180000);
   await signIn(page, "provider");
   await page.goto("/dashboard/earnings");
-  await expect(page.getByRole("heading", { level: 1, name: "What you have earned." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Earnings" })).toBeVisible();
   await expect(page.getByText("No commission during the launch period", { exact: false })).toBeVisible();
   await page.getByLabel("Receive by").selectOption("JazzCash");
   await page.getByLabel("Account title").fill("Sara Ahmed");

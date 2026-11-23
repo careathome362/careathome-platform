@@ -145,7 +145,7 @@ export const en = {
   "home.heroLine1": "A little closer to",
   "home.heroLine2": "feeling",
   "home.heroEm": "better.",
-  "home.heroText": "Expert nursing and physiotherapy, in the place you feel most yourself. Thoughtfully coordinated. Always personal.",
+  "home.heroText": "Qualified nurses and physiotherapists come to your home in Peshawar. Book online in about two minutes, then follow every visit, note and payment in one place.",
   "home.findCare": "Find your care",
   "home.meetTeam": "Meet your care team",
   "home.trustTitle": "Care begins with trust",
@@ -533,7 +533,7 @@ export const en = {
   "card.noReply": "No reply yet. Your care team is finding a professional.",
   "card.waiting": "Waiting for {name} to respond",
   "card.waitingDefault": "Waiting for the professional to respond",
-  "card.assigned": "Care professional assigned. View the visit for details.",
+  "card.assigned": "Professional assigned",
   "card.cancelled": "This visit has been cancelled",
   "card.finding": "Your care team is finding a professional",
   "card.view": "View visit",
@@ -602,8 +602,8 @@ export const en = {
   "dash.allNotifications": "All notifications",
 
   // Visits, courses, messages and notifications
-  "visits.titlePatient": "Your visits, thoughtfully arranged.",
-  "visits.titlePro": "Every visit. Every next step.",
+  "visits.titlePatient": "Visits",
+  "visits.titlePro": "Visits",
   "visits.intro": "Follow requests, confirmed appointments, and completed care in one place.",
   "visits.book": "Book a visit",
   "visits.all": "All visits",
@@ -611,7 +611,7 @@ export const en = {
   "visits.emptyTitle": "A little space in your schedule",
   "visits.emptyText": "Visits matching this view will appear here.",
   "visits.request": "Request a visit",
-  "courses.title": "Care courses, step by step.",
+  "courses.title": "Care courses",
   "courses.intro": "Planned home visits on a weekly schedule, with progress everyone can follow.",
   "courses.book": "Book a care course",
   "courses.requests": "Course requests for you",
@@ -620,7 +620,7 @@ export const en = {
   "courses.emptyTitle": "No care courses yet",
   "courses.emptyPatient": "Book a care course to plan several visits with one professional.",
   "courses.emptyPro": "Care courses you are part of will appear here.",
-  "chat.title": "Messages, kept with your care.",
+  "chat.title": "Messages",
   "chat.intro": "Chats with your professional or patient for each visit and care course.",
   "chat.loadError": "Messages could not be loaded. Please refresh.",
   "chat.careTeam": "Your care team",
@@ -631,7 +631,7 @@ export const en = {
   "chat.closed": "Closed",
   "chat.emptyTitle": "No chats yet",
   "chat.emptyText": "A chat opens for each visit or care course once the professional accepts it.",
-  "notes.title": "The little things, kept in the loop.",
+  "notes.title": "Notifications",
   "notes.intro": "Visit updates and reminders, without clinical details in notifications.",
   "notes.read": "Read",
   "notes.unread": "Unread",
@@ -950,7 +950,7 @@ export const en = {
   "course.cancelYes": "Yes, cancel the course",
 
   // Records, payments and reviews
-  "records.title": "Every step has a story.",
+  "records.title": "Care records",
   "records.intro": "Original visit observations, patient-reported experience, and traceable updates.",
   "records.createReport": "Create a report",
   "records.mobility": "Recorded mobility activity",
@@ -965,7 +965,7 @@ export const en = {
   "records.emptyTitle": "Your care story starts with a visit",
   "records.emptyText": "Completed visits create dated records here, with the professional’s observations and any later amendments.",
   "common.viewVisits": "View visits",
-  "pay.title": "Clear costs. No surprises.",
+  "pay.title": "Payments",
   "pay.intro": "Every visit payment with its numbered receipt, whether you paid online or in cash.",
   "pay.online": "Card payments through Safepay",
   "pay.loadError": "Online payment history could not be loaded. Please try again.",
@@ -988,7 +988,7 @@ export const en = {
   "pay.pay": "Pay securely",
   "pay.confirmNote": "Confirmation comes from the payment provider. Refresh this page to check the latest status. Payments do not change your visit status.",
   "pay.help": "Get help with a payment or refund",
-  "reviews.title": "A little feedback goes a long way.",
+  "reviews.title": "Reviews",
   "reviews.introPatient": "Reviews are connected to completed visits, so feedback comes from a real care journey.",
   "reviews.stars": "{rating} out of 5 stars",
   "reviews.noComment": "Rating without a written comment.",
@@ -1000,7 +1000,7 @@ export const en = {
   "status:Initializing": "Starting",
 
   // Support and settings
-  "support.title": "A real place to ask for help.",
+  "support.title": "Help and support",
   "support.intro": "Keep questions and responses together, with the visit they relate to.",
   "support.reply": "Reply to this conversation",
   "support.sendReply": "Send reply",
@@ -1016,7 +1016,7 @@ export const en = {
   "support.subject": "Subject",
   "support.how": "How can we help?",
   "support.notEmergency": "This inbox is not monitored for emergencies.",
-  "settings.title": "Your preferences. Your peace of mind.",
+  "settings.title": "Settings",
   "settings.intro": "Manage account security and the rules that guide your care workspace.",
   "settings.appearance": "Appearance & reading comfort",
   "settings.twoStep": "Two-step account security",
@@ -1029,7 +1029,7 @@ export const en = {
   "settings.contactWithin": "For changes within the cancellation cutoff, contact your care team through support.",
 
   // Reports and sharing
-  "reports.title": "A clearer picture of your care.",
+  "reports.title": "Reports",
   "reports.intro": "Choose a period, review the original records, and decide what to share.",
   "reports.reviewed": "I have reviewed these records",
   "reports.share": "Share on your terms",
@@ -1100,7 +1100,7 @@ export const en = {
   "mfa.confirm": "Confirm security change",
 
   // Profile
-  "profile.patientTitle": "Care starts with knowing you.",
+  "profile.patientTitle": "Your profile",
   "profile.patientIntro": "Keep your name and usual visit location up to date.",
   "profile.personal": "Your personal details",
   "profile.usualArea": "Usual service area",
@@ -1124,7 +1124,7 @@ export const en = {
   "profile.private": "Your space stays yours",
   "profile.privateText": "Your address and care information are private. Your assigned professional sees the information needed for your visit.",
   "profile.security": "Manage account security →",
-  "profile.proTitle": "Let your expertise speak.",
+  "profile.proTitle": "Your professional profile",
   "profile.proIntro": "Your profile, credentials, and service areas help us coordinate suitable visits.",
   "profile.proProfile": "Professional profile",
   "profile.careNote": "Note from the care team:",
@@ -1173,7 +1173,7 @@ export const en = {
   "db.next.other": "Contact the care team through Help & support.",
 
   // Professional workspace
-  "sched.title": "Make space for your best work.",
+  "sched.title": "Availability",
   "sched.intro": "Set the hours you can visit, and protect your time off. All times: {timezone}",
   "sched.add": "Add available hours",
   "sched.addButton": "Add availability",
@@ -1304,7 +1304,7 @@ export const en = {
   "visitPay.demoNote": "Demonstration checkout until CareAtHome's merchant accounts are connected — no money moves.",
   "visitPay.cashTitle": "Paying cash?",
   "visitPay.cashText": "Pay your professional at the visit. They record it and you get a numbered receipt.",
-  "earn.title": "What you have earned.",
+  "earn.title": "Earnings",
   "earn.noCommission": "No commission during the launch period: you receive the full price of every visit.",
   "earn.commission": "CareAtHome commission: {percent}% of each visit booked since it started.",
   "earn.week": "This week",
@@ -1410,6 +1410,25 @@ export const en = {
   // Workspace tabs
   "nav.visits": "Visits",
   "nav.pros": "Professionals",
+
+  // Visit status for professionals
+  "guidePro:Requested": "This visit is waiting for your reply. Accept or decline before the respond-by time.",
+  "guidePro:Confirmed": "Visit confirmed. Check the address and time. You can start the visit from 30 minutes before.",
+  "guidePro:In Progress": "You've started this visit. Finish it with your notes when you're done.",
+  "guidePro:Completed": "Visit complete. Your notes are saved in the patient's care record.",
+  "guidePro:Cancelled": "This visit was cancelled and no longer needs you.",
+
+  // Home page facts
+  "home.factVerified": "Council registration, CNIC and police certificate checked by our team",
+  "home.factPrices": "Clear prices, shown before you book",
+  "home.factPriceFrom": "Home visits from {price}, shown before you book",
+  "home.factGender": "Choose a female or male professional",
+  "home.factLanguage": "In Urdu and English",
+  "home.stripPay": "Pay online or in cash, with a receipt",
+  "home.fromPrice": "From {price} a visit",
+
+  // Search
+  "find.more": "More filters",
 } as const;
 
 export type MessageKey = keyof typeof en;

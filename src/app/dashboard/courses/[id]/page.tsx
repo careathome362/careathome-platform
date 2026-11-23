@@ -206,7 +206,7 @@ export default async function CoursePage({
             ))}
           </Panel>
           {chatThread && (
-            <Panel title={t("chatp.label")}>
+            <Panel id="chat" title={t("chatp.label")}>
               <ChatPanel
                 thread={id}
                 readOnly={chatThread.read_only}
