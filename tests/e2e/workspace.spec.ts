@@ -115,7 +115,7 @@ for (const role of ["patient", "provider", "admin"])
       }
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto("/dashboard");
-      const menu = page.getByRole("button", { name: "Open navigation" });
+      const menu = page.getByRole("button", { name: "More", exact: true });
       await menu.click();
       await expect(page.locator(".workspace-body")).toHaveAttribute(
         "inert",

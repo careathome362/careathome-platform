@@ -39,7 +39,7 @@ export async function VisitPayment({
   if (role === "admin" || !payable.includes(visit.status)) return null;
   if (payment && ["Paid", "Refunded"].includes(payment.status))
     return (
-      <Panel title={t("visitPay.title")}>
+      <Panel id="pay" title={t("visitPay.title")}>
         <p role="status">
           {t(payment.status === "Paid" ? "visitPay.paid" : "visitPay.refunded", {
             amount: money(payment.amount_minor, payment.currency),
@@ -71,7 +71,7 @@ export async function VisitPayment({
   const pendingDemo = payment?.status === "Pending" && payment.environment === "demo";
   const methods = demoMethods(paymentMode());
   return (
-    <Panel title={t("visitPay.payTitle")} description={t("visitPay.amount", { amount: price })}>
+    <Panel id="pay" title={t("visitPay.payTitle")} description={t("visitPay.amount", { amount: price })}>
       {payment?.status === "Failed" && <p className="notice">{t("visitPay.failed")}</p>}
       {pendingDemo && (
         <p className="notice">

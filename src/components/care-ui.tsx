@@ -106,18 +106,20 @@ export function PageHeading({
   );
 }
 export function Panel({
+  id,
   title,
   description,
   children,
   className = "",
 }: {
+  id?: string;
   title?: string;
   description?: string;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
-    <section className={"surface " + className}>
+    <section id={id} className={"surface " + className}>
       {title && (
         <div className="panel-heading">
           <h2>{title}</h2>

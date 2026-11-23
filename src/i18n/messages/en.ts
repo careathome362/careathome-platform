@@ -1357,6 +1357,59 @@ export const en = {
   "db.msg.refunded": "Payment refunded. The patient has been notified.",
   "db.msg.paid": "Payment received. Your receipt is ready.",
   "db.msg.declined": "Payment declined. You can try again.",
+
+  // Workspace frame
+  "nav.home": "Home",
+  "nav.today": "Today",
+  "shell.more": "More",
+  "shell.tabs": "Main sections",
+  "role:patient": "Patient",
+  "role:provider": "Care professional",
+  "role:admin": "Administrator",
+
+  // Home screens
+  "when.now": "Now · from {time}",
+  "when.inMinutes": "In {minutes} min · {time}",
+  "when.today": "Today, {time}",
+  "when.tomorrow": "Tomorrow, {time}",
+  "when.onDate": "{date}, {time}",
+  "home.patientIntro": "Your next visit and everything waiting for you, in one place.",
+  "home.verifiedPro": "Verified professional",
+  "home.payNow": "Pay {amount}",
+  "home.openVisit": "Open visit",
+  "home.message": "Message",
+  "home.noVisitTitle": "No visits booked yet",
+  "home.noVisitText": "Book a nurse or physiotherapist to come to your home. It takes about two minutes.",
+  "home.waitingTitle": "Waiting for a professional",
+  "home.waitingText": "We tell you as soon as a professional accepts.",
+  "home.comingUp": "Coming up",
+  "home.courseTitle": "Your care course",
+  "home.courseProgress": "{done} of {total} visits done",
+  "home.openCourse": "Open care course",
+  "home.helpTitle": "Need help?",
+  "home.helpText": "Our care team answers questions about visits, payments and your account.",
+  "today.intro": "You have {count} upcoming visits.",
+  "today.yourPatient": "Your patient",
+  "today.verify": "Finish your verification checklist to start receiving visit requests.",
+  "today.requests": "Waiting for your reply ({count})",
+  "today.open": "Open visit and check in",
+  "today.finish": "Open visit and finish",
+  "today.directions": "Directions",
+  "today.seeEarnings": "See your earnings",
+
+  // Visit progress
+  "step.label": "Visit progress",
+  "step.requested": "Requested",
+  "step.confirmed": "Confirmed",
+  "step.started": "Started",
+  "step.completed": "Completed",
+  "step.cancelled": "Cancelled",
+  "visit.reference": "Reference {code}",
+  "visit.yourPatient": "Your patient",
+
+  // Workspace tabs
+  "nav.visits": "Visits",
+  "nav.pros": "Professionals",
 } as const;
 
 export type MessageKey = keyof typeof en;

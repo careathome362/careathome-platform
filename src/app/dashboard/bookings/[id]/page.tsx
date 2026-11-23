@@ -1,6 +1,10 @@
 import { bookingStatusGuidance } from "@/modules/bookings/validation";
 import { CheckoutPanel } from "@/modules/payments/panel";
 import { VisitPayment } from "@/modules/payments/visit-payment";
+import { VisitProgress } from "@/components/visit-progress";
+import { whenText } from "@/modules/home/parts";
+import { directionsUrl } from "@/modules/home/when";
+import { Navigation } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
@@ -26,7 +30,7 @@ import {
   isOverdueRequest,
   startsInFuture,
 } from "@/modules/bookings/status";
-import { localInput } from "@/lib/format";
+import { initials, localInput } from "@/lib/format";
 import { getI18n } from "@/i18n/server";
 import { preferenceText, professionalText } from "@/i18n/labels";
 import { money } from "@/lib/utils";
@@ -224,44 +228,51 @@ export default async function Visit({
       : [];
   const contacts = (Array.isArray(contactRows) ? contactRows : []) as EmergencyContact[];
   const showSos = (patient || accepted) && sosWindowOpen(b);
+  // The professional sees their patient's name, which the visit's (or course's) chat carries.
+  const patientThreads = accepted
+    ? chatOpen
+      ? chatList.data
+      : (await client.rpc("chat_threads", {})).data
+    : [];
+  const patientName =
+    ((Array.isArray(patientThreads) ? patientThreads : []) as ChatThread[]).find(
+      (x) => x.thread_id === b.id || x.thread_id === b.course_id,
+    )?.counterpart ?? t("today.yourPatient");
   return (
     <>
-      <Link href="/dashboard/bookings" className="text-link mb-5">
+      <Link href="/dashboard/bookings" className="text-link mb-4">
         {t("visit.allVisits")}
       </Link>
-      <PageHeading
-        eyebrow={t("visit.visitCode", { code: id.slice(0, 8).toUpperCase() })}
-        title={s.data?.name ?? t("visit.homeVisit")}
-        description={dateTime(b.starts_at, tz) + " · " + tz}
-        action={<Badge status={b.status} label={bookingDisplayLabel(b)} />}
-      />
-      <p className="notice">
-        {overdue
-          ? t("visit.overdue")
-          : text(bookingStatusGuidance(b.status))}
-      </p>
-      {b.course_id && (
-        <p className="notice">
-          {t("visit.ofCourse", { position, count: siblings.length })}{" "}
-          <Link
-            className="text-link"
-            href={"/dashboard/courses/" + b.course_id}
-          >
-            {t("visit.openCourse")}
-          </Link>
-        </p>
-      )}
-      {q.message && (
-        <p className="notice" role="status">
-          {text(q.message)}
-        </p>
-      )}
-      {q.error && (
+      {q.error ? (
         <p className="notice error" role="alert">
           {text(q.error)}
         </p>
-      )}
-      {showSos && <SosButton booking={id} timezone={tz} />}
+      ) : q.message ? (
+        <p className="notice" role="status">
+          {text(q.message)}
+        </p>
+      ) : null}
+      <PageHeading
+        title={s.data?.name ?? t("visit.homeVisit")}
+        description={(await whenText(profile.role, b.starts_at, b.ends_at, tz)) + " · " + b.area}
+        action={<Badge status={b.status} label={bookingDisplayLabel(b)} />}
+      />
+      <Panel className="status-card mb-5">
+        <p className="status-line">
+          {overdue ? t("visit.overdue") : text(bookingStatusGuidance(b.status))}
+        </p>
+        <VisitProgress status={b.status} role={profile.role} />
+        {b.course_id && (
+          <p className="muted">
+            {t("visit.ofCourse", { position, count: siblings.length })}{" "}
+            <Link className="text-link" href={"/dashboard/courses/" + b.course_id}>
+              {t("visit.openCourse")}
+            </Link>
+          </p>
+        )}
+        {showSos && <SosButton booking={id} timezone={tz} />}
+        <span className="ref-code">{t("visit.reference", { code: id.slice(0, 8).toUpperCase() })}</span>
+      </Panel>
       <div className="detail-grid">
         <div className="stack">
           <Panel title={t("visit.details")}>
@@ -280,6 +291,14 @@ export default async function Visit({
                   {b.address}
                   <br />
                   {b.area}
+                  {(accepted || admin) && (
+                    <>
+                      <br />
+                      <a className="text-link" href={directionsUrl(b.address, b.area)} target="_blank" rel="noopener noreferrer">
+                        {t("today.directions")}
+                      </a>
+                    </>
+                  )}
                 </dd>
               </div>
               {patient && (
@@ -347,7 +366,28 @@ export default async function Visit({
               <small className="muted">Viewing these is recorded in the audit log.</small>
             </Panel>
           )}
-          {p.data && (
+          {accepted && (
+            <Panel title={t("visit.yourPatient")}>
+              <div className="person">
+                <span className="avatar">{initials(patientName)}</span>
+                <div>
+                  <strong>{patientName}</strong>
+                  <span>
+                    {b.address}, {b.area}
+                  </span>
+                </div>
+              </div>
+              <a
+                className="light-link mt-4"
+                href={directionsUrl(b.address, b.area)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Navigation size={17} /> {t("today.directions")}
+              </a>
+            </Panel>
+          )}
+          {p.data && !provider && (
             <Panel
               title={
                 b.accepted_at
@@ -369,6 +409,7 @@ export default async function Visit({
           )}
           {chatThread && (
             <Panel
+              id="chat"
               title={
                 profile.role === "patient"
                   ? t("visit.chatWith", { name: p.data?.public_name ?? t("who:your professional") })

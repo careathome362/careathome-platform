@@ -45,8 +45,8 @@ export default async function Layout({ children }: { children: React.ReactNode }
           messages={dictionaries[lang]}
           english={lang === "en" ? undefined : dictionaries.en}
         >
-          <AppInstall />
           <SiteChrome>{children}</SiteChrome>
+          <AppInstall />
         </I18nProvider>
       </body>
     </html>

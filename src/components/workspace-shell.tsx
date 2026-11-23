@@ -16,15 +16,15 @@ import {
   Stethoscope,
   Settings,
   ShieldCheck,
-  Menu,
   X,
   LogOut,
-  ChevronRight,
   Repeat,
   MessageCircle,
   ShieldAlert,
-  HeartHandshake,
   Banknote,
+  HeartHandshake,
+  Download,
+  MoreHorizontal,
   BanknoteArrowUp,
 } from "lucide-react";
 import { Brand } from "./site-chrome";
@@ -152,6 +152,16 @@ const links = [
     roles: ["admin"],
   },
 ];
+/** The first page's name follows the role: patients and administrators start at Home, professionals at Today. */
+function labelFor(path: string, role: Profile["role"], fallback: string) {
+  return path === "" ? (role === "provider" ? "nav.today" : "nav.home") : fallback;
+}
+/** Three role-specific tabs on phones; More opens the full menu. */
+const tabs: Record<Profile["role"], string[]> = {
+  patient: ["", "bookings", "messages"],
+  provider: ["", "bookings", "earnings"],
+  admin: ["", "bookings", "providers"],
+};
 export function WorkspaceShell({
   profile,
   unread,
@@ -211,6 +221,11 @@ export function WorkspaceShell({
   const active = links.find(
     (l) => l.path && path.startsWith("/dashboard/" + l.path),
   );
+  const isCurrent = (p: string) =>
+    p ? path.startsWith("/dashboard/" + p) : path === "/dashboard";
+  const title = t(
+    labelFor(active?.path ?? (path === "/dashboard/new" ? "bookings" : ""), profile.role, active?.label ?? "nav.bookings") as MessageKey,
+  );
   return (
     <div className="workspace">
       <button
@@ -249,35 +264,32 @@ export function WorkspaceShell({
               <Link
                 key={l.path}
                 onClick={() => setOpen(false)}
-                aria-current={
-                  (
-                    l.path
-                      ? path.startsWith("/dashboard/" + l.path)
-                      : path === "/dashboard"
-                  )
-                    ? "page"
-                    : undefined
-                }
+                aria-current={isCurrent(l.path) ? "page" : undefined}
                 href={"/dashboard" + (l.path ? "/" + l.path : "")}
               >
-                <l.icon size={18} />
-                <span>{t(l.label as MessageKey)}</span>
+                <l.icon size={19} />
+                <span>{t(labelFor(l.path, profile.role, l.label) as MessageKey)}</span>
                 {l.path === "notifications" && unread > 0 && <b>{unread}</b>}
               </Link>
             ))}
         </nav>
-        <div className="sidebar-help">
-          <HeartHandshake size={23} />
-          <strong>{t("shell.support")}</strong>
-          <Link href="/dashboard/support" onClick={() => setOpen(false)}>
-            {t("shell.talk")} <ChevronRight size={14} />
-          </Link>
+        <div className="sidebar-extra">
+          <button
+            type="button"
+            className="install-entry"
+            onClick={() => {
+              setOpen(false);
+              window.dispatchEvent(new Event("careathome:install"));
+            }}
+          >
+            <Download size={19} /> {t("install.open")}
+          </button>
         </div>
         <div className="sidebar-account">
           <span className="avatar">{initials(profile.name)}</span>
           <div>
             <strong>{profile.name}</strong>
-            <small>{profile.role} account</small>
+            <small>{t(("role:" + profile.role) as MessageKey)}</small>
           </div>
           <form action={logout}>
             <button className="icon-button" aria-label={t("shell.signOut")}>
@@ -289,26 +301,9 @@ export function WorkspaceShell({
       <div className="workspace-body" inert={open}>
         <header className="workspace-topbar">
           <div>
-            <button
-              className="icon-button mobile-only"
-              ref={menuButton}
-              aria-controls="workspace-navigation"
-              aria-label={t("shell.openNav")}
-              aria-expanded={open}
-              onClick={() => setOpen(true)}
-            >
-              <Menu size={22} />
-            </button>
-            <span className="breadcrumb">
-              {t("shell.workspace")} <ChevronRight size={13} />
-              <strong>{t((active?.label ?? "nav.overview") as MessageKey)}</strong>
-            </span>
+            <span className="topbar-title">{title}</span>
           </div>
           <div>
-            <span className="local-indicator">
-              <i />
-              Demonstration
-            </span>
             {profile.role !== "admin" && <LanguageSwitch />}
             <AppearanceControl />
             <Link
@@ -327,8 +322,37 @@ export function WorkspaceShell({
         </main>
         <div className="workspace-footer">
           <span>{t("shell.footer")}</span>
-          <span>{t("shell.private")}</span>
+          <span className="local-indicator">
+            <i />
+            {t("shell.private")}
+          </span>
         </div>
+        <nav className="tabbar" aria-label={t("shell.tabs")}>
+          {tabs[profile.role].map((p) => {
+            const l = links.find((x) => x.path === p)!;
+            return (
+              <Link
+                key={p}
+                href={"/dashboard" + (p ? "/" + p : "")}
+                aria-current={isCurrent(p) ? "page" : undefined}
+              >
+                <l.icon size={22} />
+                {t(labelFor(p, profile.role, p === "bookings" ? "nav.visits" : p === "providers" ? "nav.pros" : l.label) as MessageKey)}
+              </Link>
+            );
+          })}
+          <button
+            type="button"
+            ref={menuButton}
+            aria-controls="workspace-navigation"
+            aria-expanded={open}
+            onClick={() => setOpen(true)}
+          >
+            <MoreHorizontal size={22} />
+            {t("shell.more")}
+            {unread > 0 && <b>{unread > 9 ? "9+" : unread}</b>}
+          </button>
+        </nav>
       </div>
     </div>
   );

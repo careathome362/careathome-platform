@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { Download, X } from "lucide-react";
 import { useI18n } from "@/i18n/client";
@@ -9,6 +10,7 @@ type InstallEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 const DISMISS_KEY = "careathome-install-dismissed";
+const VIEWS_KEY = "careathome-page-views";
 export function AppInstall() {
   const [visible, setVisible] = useState(false);
   const [installed, setInstalled] = useState(true);
@@ -19,6 +21,32 @@ export function AppInstall() {
   const [message, setMessage] = useState("");
   const { t, rich } = useI18n();
   const prompt = useRef<InstallEvent | null>(null);
+  const path = usePathname();
+  const offered = useRef(false);
+
+  // Never on the first screen: offer installing on public pages from the second page view on.
+  useEffect(() => {
+    if (offered.current || path.startsWith("/dashboard") || path.startsWith("/auth")) return;
+    let views = 0;
+    let dismissed = 0;
+    try {
+      views = Number(localStorage.getItem(VIEWS_KEY) ?? 0) + 1;
+      localStorage.setItem(VIEWS_KEY, String(views));
+      dismissed = Number(localStorage.getItem(DISMISS_KEY));
+    } catch {
+      /* Storage may be unavailable in private browsing. */
+    }
+    if (views < 2 || (dismissed && Date.now() - dismissed < 7 * 86400000)) return;
+    offered.current = true;
+    const timer = setTimeout(() => setVisible(true), 0);
+    return () => clearTimeout(timer);
+  }, [path]);
+  // The workspace menu's "Install app" opens the same guidance.
+  useEffect(() => {
+    const open = () => setVisible(true);
+    window.addEventListener("careathome:install", open);
+    return () => window.removeEventListener("careathome:install", open);
+  }, []);
 
   useEffect(() => {
     const standalone = matchMedia("(display-mode: standalone)");
@@ -30,15 +58,6 @@ export function AppInstall() {
       setIos(
         /iPad|iPhone|iPod/.test(navigator.userAgent) ||
           (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
-      );
-      let dismissed = 0;
-      try {
-        dismissed = Number(localStorage.getItem(DISMISS_KEY));
-      } catch {
-        /* Storage may be unavailable in private browsing. */
-      }
-      setVisible(
-        !isInstalled() && (!dismissed || Date.now() - dismissed > 7 * 86400000),
       );
     }, 0);
     const onPrompt = (event: Event) => {

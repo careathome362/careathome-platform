@@ -1,0 +1,754 @@
+/* Premium design layer (docs/design/2026-11-23-premium-redesign.md): one token set for light and
+   dark, readable type (16 px body, nothing under 13 px), 44 px touch targets and the shared pieces
+   every screen uses. Loaded after the older stylesheets so it wins without !important. */
+:root {
+  --ink: #15302a;
+  --ink-2: #3f544b;
+  --ink-3: #5a6c64;
+  --canvas: #f3f6f4;
+  --card: #ffffff;
+  --card-2: #f6f9f7;
+  --line: #dce5df;
+  --line-2: #c6d4cb;
+  --brand: #17594c;
+  --brand-hover: #11473c;
+  --brand-soft: #e3efe9;
+  --brand-soft-2: #cfe4d9;
+  --brand-text: #134d40;
+  --on-brand: #ffffff;
+  --warn-soft: #fdf2da;
+  --warn-line: #ecd298;
+  --warn-text: #6b4400;
+  --danger: #b3261e;
+  --danger-hover: #951f19;
+  --danger-soft: #fdeceb;
+  --danger-line: #f0c3bf;
+  --danger-text: #8a1c17;
+  --r-card: 16px;
+  --r-ctl: 12px;
+  --shadow-1: 0 1px 2px rgb(15 45 35 / 5%), 0 4px 14px rgb(15 45 35 / 4%);
+}
+html[data-theme="dark"] {
+  --ink: #e9f2ee;
+  --ink-2: #c3d3cb;
+  --ink-3: #a3b6ad;
+  --canvas: #0f1a17;
+  --card: #15231e;
+  --card-2: #1a2b25;
+  --line: #2b3f37;
+  --line-2: #3a5147;
+  --brand: #237561;
+  --brand-hover: #2a856f;
+  --brand-soft: #1c372f;
+  --brand-soft-2: #24473c;
+  --brand-text: #a9dcc6;
+  --warn-soft: #382c12;
+  --warn-line: #5b4920;
+  --warn-text: #f2d08e;
+  --danger: #c8362c;
+  --danger-hover: #d9473d;
+  --danger-soft: #3b1e1b;
+  --danger-line: #6a2e29;
+  --danger-text: #f5b6af;
+  --shadow-1: none;
+}
+
+/* Workspace frame */
+:root .workspace {
+  background: var(--canvas);
+  color: var(--ink);
+}
+:root .workspace small {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+:root .workspace .sidebar {
+  width: 252px;
+  padding: 18px 14px 0;
+  background: var(--card);
+  border-color: var(--line);
+}
+:root .workspace .sidebar-brand {
+  padding: 0 8px 18px;
+}
+:root .workspace .sidebar-label {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0 12px 8px;
+}
+:root .workspace .sidebar nav {
+  gap: 2px;
+}
+:root .workspace .sidebar nav a {
+  min-height: 42px;
+  padding: 9px 12px;
+  gap: 12px;
+  border-radius: 10px;
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 500;
+}
+:root .workspace .sidebar nav a:hover {
+  background: var(--card-2);
+  color: var(--ink);
+}
+:root .workspace .sidebar nav a[aria-current="page"] {
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  font-weight: 600;
+}
+:root .workspace .sidebar nav a[aria-current="page"] svg {
+  color: var(--brand-text);
+}
+:root .workspace .sidebar nav b {
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: 12px;
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+:root .workspace .sidebar-help {
+  display: none;
+}
+:root .workspace .sidebar-extra {
+  display: grid;
+  gap: 2px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+:root .workspace .sidebar-extra button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: start;
+}
+:root .workspace .sidebar-extra button:hover {
+  background: var(--card-2);
+  color: var(--ink);
+}
+@media (display-mode: standalone) {
+  .install-entry {
+    display: none !important;
+  }
+}
+:root .workspace .sidebar-account {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  background: var(--card);
+  border-color: var(--line);
+  padding: 14px 4px;
+}
+:root .workspace .sidebar-account strong {
+  font-size: 14px;
+}
+:root .workspace .sidebar-account small {
+  font-size: 12.5px;
+}
+:root .workspace .avatar {
+  width: 38px;
+  height: 38px;
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  font-size: 13px;
+}
+.workspace-body {
+  margin-inline-start: 252px;
+}
+:root .workspace .workspace-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 64px;
+  padding: 0 32px;
+  background: var(--card);
+  border-color: var(--line);
+}
+:root .workspace .workspace-topbar > div {
+  gap: 10px;
+}
+.topbar-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root .workspace .icon-button {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--ink-2);
+}
+:root .workspace .icon-button:hover {
+  background: var(--card-2);
+  color: var(--ink);
+}
+:root .workspace .notification-button i {
+  background: var(--danger);
+  border-color: var(--card);
+  width: 8px;
+  height: 8px;
+  top: 9px;
+  inset-inline-end: 10px;
+}
+:root .workspace .workspace-content {
+  max-width: 1200px;
+  padding: 28px 32px 48px;
+}
+:root .workspace .workspace-footer {
+  font-size: 13px;
+  color: var(--ink-3);
+  padding: 0 32px 24px;
+}
+.local-indicator {
+  font-size: 13px;
+}
+
+/* Page heading */
+:root .workspace .workspace-heading {
+  margin-bottom: 24px;
+  align-items: flex-end;
+}
+:root .workspace .workspace-heading .eyebrow {
+  display: none;
+}
+:root .workspace .workspace-heading h1 {
+  font-size: clamp(26px, 2.6vw, 32px);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+:root .workspace .workspace-heading p:not(.eyebrow) {
+  font-size: 16px;
+  color: var(--ink-2);
+  margin-top: 6px;
+  max-width: 62ch;
+}
+
+/* Cards, notices and controls */
+:root .workspace :is(.surface, .panel) {
+  background: var(--card);
+  border-color: var(--line);
+  border-radius: var(--r-card);
+  padding: 22px;
+  box-shadow: var(--shadow-1);
+}
+:root .workspace .panel-heading {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+:root .workspace :is(.surface, .panel) h2 {
+  font-size: 19px;
+  color: var(--ink);
+}
+:root .workspace .panel-heading p {
+  font-size: 14px;
+  color: var(--ink-3);
+}
+:root .workspace .notice {
+  font-size: 15px;
+  padding: 12px 16px;
+  margin: 0 0 16px;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  border-color: var(--brand-soft-2);
+  color: var(--brand-text);
+}
+:root .workspace .notice.error {
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
+  color: var(--danger-text);
+}
+:root .workspace label {
+  font-size: 14px;
+  color: var(--ink);
+}
+:root .workspace :is(input, select, textarea) {
+  min-height: 48px;
+  font-size: 16px;
+  border-color: var(--line-2);
+  border-radius: var(--r-ctl);
+  background: var(--card);
+  color: var(--ink);
+}
+:root .workspace :is(.primary-link, .secondary-link, .light-link) {
+  min-height: 46px;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: var(--r-ctl);
+  font-size: 15px;
+}
+:root .workspace .primary-link {
+  background: var(--brand);
+  color: var(--on-brand);
+  box-shadow: none;
+}
+:root .workspace .primary-link:hover {
+  background: var(--brand-hover);
+}
+:root .workspace .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--brand-text);
+}
+:root .workspace .filter-row a {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  padding: 8px 14px;
+  background: var(--card);
+  border-color: var(--line-2);
+  color: var(--ink-2);
+}
+:root .workspace .filter-row a[aria-current="true"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
+}
+:root .workspace :is(.badge, .status-badge) {
+  font-size: 12.5px;
+  padding: 3px 10px;
+}
+:root .workspace th {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+:root .workspace td {
+  font-size: 15px;
+}
+:root .workspace .metric-card {
+  background: var(--card);
+  border-color: var(--line);
+  border-radius: var(--r-card);
+  padding: 18px 20px;
+}
+:root .workspace .metric-top {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+:root .workspace .metric-card strong {
+  font-size: 28px;
+  margin-top: 8px;
+  color: var(--ink);
+}
+:root .workspace .metric-card small {
+  font-size: 13px;
+}
+:root .workspace .visit-card h3 {
+  font-size: 16px;
+}
+:root .workspace :is(.visit-main > p, .visit-meta) {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+:root .workspace .visit-end strong {
+  font-size: 16px;
+}
+:root .workspace .visit-end > span {
+  font-size: 13px;
+}
+
+/* Shared pieces */
+.home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.home-grid > div {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.hero-visit {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 20px;
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-soft-2);
+  color: var(--brand-text);
+}
+.hero-visit .when {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.hero-visit h2 {
+  font-size: 24px;
+  color: var(--ink);
+}
+.hero-visit .facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.hero-visit .facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hero-actions > * {
+  flex: 1 1 160px;
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.person > div {
+  min-width: 0;
+}
+.person strong {
+  display: block;
+  font-size: 16px;
+  color: var(--ink);
+}
+.person span:not(.avatar) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.hero-visit .avatar,
+.person .avatar {
+  width: 46px;
+  height: 46px;
+  font-size: 15px;
+  background: var(--card);
+  color: var(--brand-text);
+}
+.row-list {
+  display: grid;
+}
+.row-list > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 2px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+}
+.row-list > *:first-child {
+  border-top: 0;
+}
+.row-list a:hover strong {
+  color: var(--brand-text);
+}
+.row-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.row-main strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.row-main span {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.row-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.progress-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 14px;
+  color: var(--ink-3);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.progress-line li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.progress-line li + li::before {
+  content: "";
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--line-2);
+}
+.progress-line .done {
+  color: var(--brand-text);
+  font-weight: 600;
+}
+.progress-line .now {
+  color: var(--ink);
+  font-weight: 700;
+}
+.progress-line .stopped {
+  color: var(--danger-text);
+  font-weight: 600;
+}
+.status-card {
+  display: grid;
+  gap: 14px;
+}
+.status-card .status-line {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.sos-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.sos-inline small {
+  flex: 1 1 220px;
+}
+.attention {
+  display: grid;
+  gap: 10px;
+}
+.attention a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+.attention a:hover {
+  border-color: var(--line-2);
+}
+.attention strong {
+  font-size: 24px;
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+}
+.attention span {
+  font-size: 15px;
+  flex: 1;
+}
+.attention .urgent {
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
+  color: var(--danger-text);
+}
+.attention .warn {
+  background: var(--warn-soft);
+  border-color: var(--warn-line);
+  color: var(--warn-text);
+}
+.request-callout {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--warn-soft);
+  border: 1px solid var(--warn-line);
+  color: var(--warn-text);
+}
+.mini-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+.mini-stats > div {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+}
+.mini-stats span {
+  display: block;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.mini-stats strong {
+  display: block;
+  font-size: 22px;
+  margin-top: 4px;
+  color: var(--ink);
+}
+.ref-code {
+  font-size: 13px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Install sheet: never on the first screen; opened after a second page view or from a menu. */
+.app-install-card {
+  position: fixed;
+  inset-inline-end: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 50;
+  width: min(400px, calc(100% - 32px));
+  margin: 0;
+  max-height: calc(100svh - 32px);
+  overflow-y: auto;
+  box-shadow: 0 18px 60px rgb(10 40 30 / 22%);
+}
+@media (min-width: 761px) {
+  body:has(.workspace) .app-install-card {
+    width: min(400px, calc(100% - 32px));
+    margin: 0;
+  }
+}
+body:has(.workspace) .app-install-access {
+  display: none;
+}
+
+/* Phone tab bar */
+.tabbar {
+  display: none;
+}
+@media (max-width: 760px) {
+  .workspace-body {
+    margin-inline-start: 0;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+  :root .workspace .workspace-topbar {
+    height: 56px;
+    padding: 0 8px 0 16px;
+  }
+  :root .workspace .workspace-topbar .topbar-menu,
+  :root .workspace .workspace-topbar .appearance-trigger,
+  :root .workspace .workspace-topbar > div > .avatar,
+  :root .workspace .local-indicator {
+    display: none;
+  }
+  :root .workspace .workspace-content {
+    padding: 18px 16px 28px;
+  }
+  :root .workspace .workspace-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  :root .workspace .workspace-heading h1 {
+    font-size: 26px;
+  }
+  :root .workspace .workspace-footer {
+    padding: 0 16px 16px;
+  }
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-visit {
+    padding: 18px;
+  }
+  .tabbar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 35;
+    padding: 6px 6px max(6px, env(safe-area-inset-bottom));
+    background: var(--card);
+    border-top: 1px solid var(--line);
+  }
+  .tabbar :is(a, button) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 54px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--ink-3);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .tabbar [aria-current="page"] {
+    color: var(--brand-text);
+    font-weight: 700;
+    background: var(--brand-soft);
+  }
+  .tabbar b {
+    position: absolute;
+    top: 4px;
+    inset-inline-start: calc(50% + 6px);
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--danger);
+    color: #fff;
+    font-size: 11.5px;
+    line-height: 18px;
+  }
+  body:has(.workspace) .app-install-card,
+  body:has(.workspace) .app-update {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}
+@media print {
+  .tabbar {
+    display: none;
+  }
+}
+
+/* Visit status card: the SOS sits inside it, still red and one tap away, without a full-width alarm bar. */
+:root .workspace .status-card .sos-panel {
+  margin: 0;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+:root .workspace .status-card .sos-button {
+  justify-self: start;
+  min-height: 48px;
+  font-size: 16px;
+}
+:root .workspace .light-link {
+  background: var(--card);
+  border: 1px solid var(--line-2);
+  color: var(--ink);
+  font-weight: 600;
+}
+:root .workspace .light-link:hover {
+  border-color: var(--brand);
+}
+:root .workspace .hero-visit .light-link {
+  border-color: var(--brand-soft-2);
+}
