@@ -1,6 +1,6 @@
 import { authorizedOperator } from "@/lib/operations";
 import { applicationDatabaseConfig } from "@/lib/database/config";
-import { createHttpExecutor } from "@/lib/database/http";
+import { createExecutor } from "@/lib/database/executor";
 import { authenticationPool } from "@/lib/database/auth-server";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   )
     return Response.json({ error: "Not authorized" }, { status: 401, headers });
   try {
-    const execute = createHttpExecutor(
+    const execute = createExecutor(
       applicationDatabaseConfig(process.env),
       null,
     );

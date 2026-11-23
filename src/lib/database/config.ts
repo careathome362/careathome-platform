@@ -1,6 +1,19 @@
 import { types } from "pg";
 export type DatabaseEnvironment = Record<string, string | undefined>;
 
+/**
+ * Development only: a PostgreSQL server on this computer, for reviewing the whole app without Neon.
+ * Needs LOCAL_REVIEW_DATABASE=1 and a loopback address, and never applies on Vercel or in a production build.
+ */
+export function localReviewDatabase(env: DatabaseEnvironment, url: URL) {
+  return (
+    env.LOCAL_REVIEW_DATABASE === "1" &&
+    !env.VERCEL &&
+    env.NODE_ENV !== "production" &&
+    ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname)
+  );
+}
+
 /** Validate without including connection strings or passwords in errors. */
 export function applicationDatabaseConfig(
   env: DatabaseEnvironment,
@@ -14,9 +27,10 @@ export function applicationDatabaseConfig(
   } catch {
     throw new Error("Invalid application database configuration.");
   }
+  const localReview = localReviewDatabase(env, url);
   if (
     !["postgres:", "postgresql:"].includes(url.protocol) ||
-    !url.hostname.endsWith(".neon.tech") ||
+    (!localReview && !url.hostname.endsWith(".neon.tech")) ||
     !url.password ||
     url.pathname.length < 2 ||
     url.hash
@@ -59,7 +73,8 @@ export function applicationDatabaseConfig(
   url.search = "";
   return {
     connectionString: url.toString(),
-    ssl: { rejectUnauthorized: true as const },
+    ssl: localReview ? (false as const) : { rejectUnauthorized: true as const },
+    localReview,
     enableChannelBinding,
     max: poolMax,
     maxLifetimeSeconds: 300,

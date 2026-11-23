@@ -11,7 +11,8 @@ const valid =
 describe("Neon application configuration", () => {
   it("uses a bounded pool and verified TLS without URL overrides", () => {
     const config = applicationDatabaseConfig({ DATABASE_URL: valid });
-    expect(config.ssl.rejectUnauthorized).toBe(true);
+    expect(config.ssl).toEqual({ rejectUnauthorized: true });
+    expect(config.localReview).toBe(false);
     expect(config.enableChannelBinding).toBe(true);
     expect(config.max).toBe(2);
     expect(new URL(config.connectionString).search).toBe("");
@@ -37,6 +38,23 @@ describe("Neon application configuration", () => {
           DATABASE_POOL_MAX: max,
         }),
       ).toThrow("DATABASE_POOL_MAX");
+  });
+  it("allows a database on this computer only in local review mode, never on Vercel or in production", () => {
+    const local = "postgresql://careathome_app:synthetic-password@127.0.0.1:5433/careathome";
+    const config = applicationDatabaseConfig({ DATABASE_URL: local, LOCAL_REVIEW_DATABASE: "1" });
+    expect(config.ssl).toBe(false);
+    expect(config.localReview).toBe(true);
+    for (const env of [
+      { DATABASE_URL: local },
+      { DATABASE_URL: local, LOCAL_REVIEW_DATABASE: "1", VERCEL: "1" },
+      { DATABASE_URL: local, LOCAL_REVIEW_DATABASE: "1", NODE_ENV: "production" },
+      { DATABASE_URL: local.replace("127.0.0.1:5433", "db.example.com"), LOCAL_REVIEW_DATABASE: "1" },
+      { DATABASE_URL: local.replace("careathome_app", "postgres"), LOCAL_REVIEW_DATABASE: "1" },
+    ])
+      expect(() => applicationDatabaseConfig(env), JSON.stringify(env.DATABASE_URL)).toThrow();
+    expect(applicationDatabaseConfig({ DATABASE_URL: valid, LOCAL_REVIEW_DATABASE: "1" }).ssl).toEqual({
+      rejectUnauthorized: true,
+    });
   });
   it.each([
     undefined,

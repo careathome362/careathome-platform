@@ -2,7 +2,7 @@ import "server-only";
 import { applicationDatabaseConfig } from "./config";
 import { verifiedSession } from "./auth-server";
 import { createDataClient } from "./data-client";
-import { createHttpExecutor } from "./http";
+import { createExecutor } from "./executor";
 import { privateStorage } from "./storage";
 
 export function configured() {
@@ -24,7 +24,7 @@ export async function db() {
           : ("aal1" as const),
       }
     : null;
-  const execute = createHttpExecutor(
+  const execute = createExecutor(
     applicationDatabaseConfig(process.env),
     identity,
   );

@@ -38,3 +38,11 @@ The October 16 drill uses only the disposable recovery branch named recovery-dri
 Legacy Supabase/Docker scripts were removed; recover historical references from Git if needed. See TEST_RESULTS.md for the precise recovery evidence and remaining limitations.
 
 The user authorised public synthetic Vercel deployment on October 16. See PROGRESS.md for its actual verification state.
+
+## Local review mode (no Neon)
+
+For reviewing every screen on this computer without a Neon branch. Development only: the app accepts it only with `LOCAL_REVIEW_DATABASE=1`, a loopback database address, outside Vercel and outside production builds (`src/lib/database/config.ts`).
+
+- Run a PostgreSQL 17 server on 127.0.0.1:5433 (a portable copy works; no Docker or admin rights needed), apply every migration to a `careathome` database, give `careathome_app`, `careathome_auth` and `careathome_worker` local login passwords, and keep the URLs, `LOCAL_REVIEW_DATABASE=1` and a fresh `BETTER_AUTH_SECRET` in ignored `.env.review`.
+- Seed with `node --conditions=react-server --experimental-strip-types --env-file=.env.review scripts/neon-demo-accounts.mjs`, then the same for `scripts/neon-seed-care.mjs`. Document files are recorded without bytes (there is no local bucket), so document upload and download do not work in this mode.
+- Start `next dev` with `.env.review` loaded and open http://localhost:3000 (`APP_ORIGIN=http://localhost:3000`). Sign-in codes for `.test` accounts are in the encrypted development inbox.

@@ -18,6 +18,8 @@ export function authenticationPool() {
           DATABASE_URL: process.env.AUTH_DATABASE_URL,
           DATABASE_POOL_MAX: process.env.DATABASE_POOL_MAX,
           VERCEL: process.env.VERCEL,
+          LOCAL_REVIEW_DATABASE: process.env.LOCAL_REVIEW_DATABASE,
+          NODE_ENV: process.env.NODE_ENV,
         },
         "careathome_auth",
       ),
