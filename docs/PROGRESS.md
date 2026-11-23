@@ -1,5 +1,20 @@
 # Current progress
 
+## Payments, earnings and payouts — November 23 (branch, not deployed)
+
+Branch `feat/payments` (on top of `feat/urdu`) adds roadmap item 1.5 and the optional SRS v1.0 earnings screen (FR-055). Design: [docs/design/2026-11-22-payments.md](design/2026-11-22-payments.md); plan: [docs/design/2026-11-22-payments-plan.md](design/2026-11-22-payments-plan.md). Owner's decision: **no commission during the launch period** — professionals receive the full price.
+
+- **Paying for a visit:** once a visit is confirmed, its page shows *Pay for this visit* with JazzCash, Easypaisa, Raast and card. Until merchant accounts exist each opens CareAtHome's demo checkout, marked "Demonstration — no money moves", with *Approve* and *Decline*; cards use Safepay when it is switched on. Patients can also pay cash at the visit. One payment per visit; a declined attempt can be retried.
+- **Cash:** after a visit starts, its professional presses *Record cash received · Rs X* (always the full price); the patient is notified with the receipt.
+- **Receipts:** every paid visit gets a numbered receipt (`CAH-2026-000123`) with date, service, professional, method, amount and "Commission: none" at 0%; the payments list shows receipt numbers and methods for every method.
+- **Earnings (professionals, new screen):** this week, this month, all time and waiting to be paid out; each paid visit with commission and share; payouts received; payout account (bank IBAN, or a JazzCash/Easypaisa/Raast mobile number), shown masked.
+- **Payouts (administrators, new screen):** what each professional is owed (online payments CareAtHome holds, minus any commission due on cash), their payout account (each view audited), and *Record payout* with a transfer reference. Refunds need a reason; a refund after a payout is carried as money owed back.
+- **Commission:** a settings field (0 – 50%, default 0) under the usual password and email-code check; each visit keeps the rate in force when it was booked.
+- **Database:** migration 028 (`earnings`, `payouts`, `payout_accounts`, receipt numbers, `private.record_payment` shared with the Safepay callback). The old simulation panel is gone; earlier simulated payments were given receipts and earning entries.
+- Everything new is in English and Urdu (`docs/translation/urdu-review.csv`, 1,269 lines).
+
+Verified locally: 9 database checks on PGlite, 8 unit tests, 303 tests in total, typecheck, zero-warning lint and optimized build. Not yet run: migration 028 on Neon, the Playwright suites (`payments.spec.ts`, and `workspace.spec.ts` now covers Earnings and Payouts), and a signed-in browser check. Real money needs JazzCash, Easypaisa, Raast and Safepay merchant accounts.
+
 ## Urdu for patients and professionals — November 22 (branch, not deployed)
 
 Branch `feat/urdu` (on top of `feat/official-verification`) adds roadmap item 1.4, beyond SRS v1.0 and supporting NFR-020 usability. Design: [docs/design/2026-11-22-urdu.md](design/2026-11-22-urdu.md); plan: [docs/design/2026-11-22-urdu-plan.md](design/2026-11-22-urdu-plan.md).

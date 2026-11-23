@@ -190,22 +190,34 @@ export const definitions: Record<
       p_mfa: flag,
       p_window: number(1, 72),
       p_lead: number(1, 48),
+      p_commission: z.coerce.number().min(0).max(50),
     }),
     rpc: "save_settings",
     tab: "settings",
   },
-  pay: {
-    schema: z.object({
-      p_booking: uuid,
-      p_outcome: z.enum(["Paid", "Failed"]),
-    }),
-    rpc: "simulate_payment",
-    tab: "payments",
-  },
   refund: {
-    schema: z.object({ p_payment: uuid }),
+    schema: z.object({ p_payment: uuid, p_note: text(3, 500) }),
     rpc: "refund_payment",
     tab: "payments",
+  },
+  cash: {
+    schema: z.object({ p_booking: uuid }),
+    rpc: "record_cash",
+    tab: "bookings",
+  },
+  payout: {
+    schema: z.object({ p_provider: uuid, p_reference: text(3, 100) }),
+    rpc: "record_payout",
+    tab: "payouts",
+  },
+  payout_account: {
+    schema: z.object({
+      p_method: z.enum(["Bank transfer", "JazzCash", "Easypaisa", "Raast"]),
+      p_title: text(2, 100),
+      p_number: text(5, 40),
+    }),
+    rpc: "save_payout_account",
+    tab: "earnings",
   },
   review: {
     schema: z.object({

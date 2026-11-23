@@ -37,7 +37,7 @@ const pay = async (booking: string, approve = true, user = ayesha) => {
 const payment = async (booking: string) =>
   (await db.query("select * from public.payments where booking_id=$1", [booking])).rows[0] as Record<string, unknown>;
 const entries = async (booking: string) =>
-  (await db.query("select kind,gross_minor,commission_minor,net_minor,held_by,payout_id from public.earnings where booking_id=$1 order by created_at", [booking])).rows;
+  (await db.query<Record<string, unknown>>("select kind,gross_minor,commission_minor,net_minor,held_by,payout_id from public.earnings where booking_id=$1 order by created_at", [booking])).rows;
 const titles = async (user: string) =>
   (await db.query<{ title: string }>("select title from public.notifications where user_id=$1", [user])).rows.map((r) => r.title);
 const balance = async (provider: string) =>
@@ -57,7 +57,7 @@ beforeAll(async () => {
 describe("commission", () => {
   it("starts at 0%, is copied when a visit is booked, and changes only new bookings", async () => {
     const before = await visit();
-    expect(Number((await db.query("select commission_percent from public.bookings where id=$1", [before])).rows[0].commission_percent)).toBe(0);
+    expect(Number((await db.query<{ commission_percent: string }>("select commission_percent from public.bookings where id=$1", [before])).rows[0].commission_percent)).toBe(0);
     await expect(call(sara, "select public.set_commission(10)")).rejects.toThrow("Not permitted");
     await expect(call(admin, "select public.set_commission(60)")).rejects.toThrow("Choose a commission from 0 to 50%");
     await call(admin, "select public.set_commission(10)");

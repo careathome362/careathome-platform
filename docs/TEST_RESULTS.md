@@ -1,5 +1,12 @@
 # Test evidence
 
+## Payments — November 23 (local only)
+
+- PGlite `payments.test.ts` (9): commission starts at 0%, is copied at booking and changes only new bookings; demo online payment gives one receipt and one earning; retry after decline and no second payment; a demo checkout cannot confirm a sandbox or live payment; cash only by the visit's professional after it starts; payouts settle open entries and refunds after payout become money owed back; professionals see only their own earnings and payouts, patients none, payout accounts private and audited; the old simulation call goes through the ledger; a Safepay confirmation writes the earning.
+- Unit `payments-ledger.test.ts` (8): amount owed for online and cash entries; week, month, all-time and waiting totals; refunds after payout; methods offered with and without Safepay; every method named in both languages; receipt lines (number, method, no commission at 0%, commission, cash, refund); payment notifications and messages translated to Urdu. `booking-actions.test.ts` now checks the commission field (0 – 50).
+- Full run 303 passed (303); typecheck, zero-warning lint and optimized build passed.
+- Not run: Neon migration 028, Playwright `payments.spec.ts` and the updated `workspace.spec.ts`, and a signed-in browser check (needs the Neon development branch).
+
 ## Urdu — November 22 (local only)
 
 - PGlite `language.test.ts`: English by default, only the signed-in person's language changes, only English or Urdu accepted, only signed-in people, and the sign-in service can read a person's language and role for security-code emails.

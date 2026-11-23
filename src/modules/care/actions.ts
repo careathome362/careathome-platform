@@ -10,7 +10,6 @@ import { safeError } from "./action-errors";
 import { declineReason } from "@/modules/bookings/decline";
 import { securitySession } from "@/modules/accounts/security";
 import { consumeOtp, securityNotice } from "@/modules/accounts/otp";
-import { paymentMode } from "@/modules/payments/safepay";
 function back(form: FormData, fallback: string) {
   const path = String(form.get("return_to") ?? "");
   return /^\/dashboard\/((bookings|courses|concerns|providers)\/[a-f0-9-]{36}|[a-z]+)$/.test(path)
@@ -20,7 +19,6 @@ function back(form: FormData, fallback: string) {
 export async function careAction(form: FormData) {
   const { client, user } = await requireAccount();
   const op = String(form.get("op"));
-  if (op === "pay" && paymentMode() !== "simulation") redirect("/dashboard/payments");
   const definition = Object.hasOwn(definitions, op)
     ? definitions[op]
     : undefined;
@@ -102,10 +100,15 @@ export async function careAction(form: FormData) {
           "?error=Verify%20your%20password%2C%20authenticator%20and%20email%20code%20for%20these%20exact%20changes.",
       );
   }
-  const { data, error } = await client.rpc(
-    definition.rpc,
-    parsed.data as Record<string, unknown>,
-  );
+  const args = { ...(parsed.data as Record<string, unknown>) };
+  // Commission is saved with the other settings, under the same password and email-code check.
+  const commission = args.p_commission;
+  delete args.p_commission;
+  const result = await client.rpc(definition.rpc, args);
+  const { data } = result;
+  let { error } = result;
+  if (!error && op === "settings")
+    ({ error } = await client.rpc("set_commission", { p_percent: commission }));
   revalidatePath("/dashboard", "layout");
   revalidatePath("/providers");
   revalidatePath("/services");
@@ -128,9 +131,13 @@ export async function careAction(form: FormData) {
     destination +
       "?message=" +
       encodeURIComponent(
-        op === "pay"
-          ? "Simulation recorded. No real money was charged."
-          : "Changes saved successfully.",
+        op === "cash"
+          ? "Cash payment recorded. The patient's receipt is ready."
+          : op === "payout"
+            ? "Payout recorded. The professional has been notified."
+            : op === "refund"
+              ? "Payment refunded. The patient has been notified."
+              : "Changes saved successfully.",
       ),
   );
 }

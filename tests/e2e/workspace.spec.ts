@@ -83,6 +83,7 @@ for (const role of ["patient", "provider", "admin"])
             ? [
                 "bookings",
                 "schedule",
+                "earnings",
                 "records",
                 "reports",
                 "reviews",
@@ -97,6 +98,7 @@ for (const role of ["patient", "provider", "admin"])
                 "users",
                 "services",
                 "payments",
+                "payouts",
                 "reviews",
                 "support",
                 "notifications",

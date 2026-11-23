@@ -1,6 +1,6 @@
 import { bookingStatusGuidance } from "@/modules/bookings/validation";
 import { CheckoutPanel } from "@/modules/payments/panel";
-import { paymentMode } from "@/modules/payments/safepay";
+import { VisitPayment } from "@/modules/payments/visit-payment";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
@@ -615,35 +615,18 @@ export default async function Visit({
             <CheckoutPanel
               client={client}
               booking={id}
-              payable={["Confirmed", "In Progress", "Completed"].includes(
-                b.status,
-              )}
+              payable={
+                ["Confirmed", "In Progress", "Completed"].includes(b.status) &&
+                !["Paid", "Refunded"].includes(pay.data?.status ?? "")
+              }
             />
           )}
-          {patient &&
-            paymentMode() === "simulation" &&
-            ["Confirmed", "In Progress", "Completed"].includes(b.status) &&
-            !pay.data?.status?.match(/Paid|Refunded/) && (
-              <Panel title={t("visit.simTitle")}>
-                <ActionForm
-                  op="pay"
-                  fields={{ p_booking: id }}
-                  back={back}
-                  label={t("visit.simRun")}
-                >
-                  <label>
-                    {t("visit.simOutcome")}
-                    <select name="p_outcome">
-                      <option value="Paid">{t("visit.simPaid")}</option>
-                      <option value="Failed">{t("visit.simFailed")}</option>
-                    </select>
-                  </label>
-                  <small>
-                                        {t("visit.simNote", { amount: money(b.price_minor, b.currency) })}
-                  </small>
-                </ActionForm>
-              </Panel>
-            )}
+          <VisitPayment
+            visit={b}
+            payment={(pay.data ?? null) as Parameters<typeof VisitPayment>[0]["payment"]}
+            role={profile.role}
+            back={back}
+          />
           {patient && b.status === "Completed" && !review.data && (
             <Panel title={t("visit.reviewTitle")}>
               <ActionForm

@@ -26,14 +26,17 @@ describe("booking decision actions", () => {
     ).toBe(true);
     expect(definitions.choose.schema.safeParse({ p_provider: provider }).success).toBe(false);
   });
-  it("settings include the response window and lead time", () => {
+  it("settings include the response window, lead time and commission", () => {
     const valid = {
       p_timezone: "Asia/Karachi", p_currency: "PKR", p_buffer: "30", p_cutoff: "24",
-      p_expiry: "on", p_mfa: "", p_window: "24", p_lead: "12",
+      p_expiry: "on", p_mfa: "", p_window: "24", p_lead: "12", p_commission: "0",
     };
     expect(definitions.settings.schema.safeParse(valid).success).toBe(true);
     expect(definitions.settings.schema.safeParse({ ...valid, p_window: "0" }).success).toBe(false);
     expect(definitions.settings.schema.safeParse({ ...valid, p_lead: "49" }).success).toBe(false);
+    expect(definitions.settings.schema.safeParse({ ...valid, p_commission: "12.5" }).success).toBe(true);
+    expect(definitions.settings.schema.safeParse({ ...valid, p_commission: "60" }).success).toBe(false);
+    expect(definitions.settings.schema.safeParse({ ...valid, p_commission: "-1" }).success).toBe(false);
   });
 });
 

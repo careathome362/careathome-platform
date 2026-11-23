@@ -22,7 +22,7 @@ build → local checks → Neon development branch checks → release with owner
 | 1.2 | Official verification: PNMC / AHPC / provincial council registration numbers, CNIC and police character certificate documents, admin checklist with register links, expiry reminders | Built on branch `feat/official-verification` (migration 026); licensed KYC vendor later |
 | 1.3 | Visit safety: GPS check-in and check-out near the visit address, emergency (SOS) button, patient emergency contacts, incident reports | Built on branch `feat/visit-safety` (migration 025); incident reports come from 0.3 |
 | 1.4 | Urdu throughout (bilingual, right-to-left), Pashto later | Built on branch `feat/urdu` (migration 027); translator review pending |
-| 1.5 | Real payments: cash on visit with receipts, Raast / JazzCash / Easypaisa / cards through the gateway adapter, refunds, professional payouts and commission ledger, tax invoices | Merchant account |
+| 1.5 | Real payments: cash on visit with receipts, Raast / JazzCash / Easypaisa / cards through the gateway adapter, refunds, professional payouts and commission ledger, tax invoices | Built on branch `feat/payments` (migration 028) with a labelled demo checkout; merchant accounts needed for real money; tax invoices once a commission is charged |
 | 1.6 | WhatsApp and SMS notifications through an adapter with a development inbox (like email today), Urdu templates; a business email sender | WhatsApp Business API, SMS provider, domain |
 | 1.7 | Operations: scheduled jobs (reminders, expiry sweep), monitoring and alerts, separate production database, backups and restore drill, error tracking | Hosting budget |
 | 1.8 | Terms of service, cancellation and refund policy drafts for a lawyer's review | Lawyer |

@@ -24,6 +24,8 @@ import {
   MessageCircle,
   ShieldAlert,
   HeartHandshake,
+  Banknote,
+  BanknoteArrowUp,
 } from "lucide-react";
 import { Brand } from "./site-chrome";
 import { useI18n } from "@/i18n/client";
@@ -100,6 +102,18 @@ const links = [
     label: "nav.payments",
     icon: Wallet,
     roles: ["patient", "admin"],
+  },
+  {
+    path: "earnings",
+    label: "nav.earnings",
+    icon: Banknote,
+    roles: ["provider"],
+  },
+  {
+    path: "payouts",
+    label: "nav.payouts",
+    icon: BanknoteArrowUp,
+    roles: ["admin"],
   },
   {
     path: "reviews",

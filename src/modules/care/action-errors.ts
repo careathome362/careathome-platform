@@ -44,6 +44,15 @@ export function safeError(raw: string): string {
     "A note is required when asking for a new copy",
     "Complete profile, service, accepted documents and registration checks required",
     "This CNIC is already registered to another professional",
+    "Payment opens once the visit is confirmed",
+    "This visit is already paid",
+    "Record cash after the visit starts",
+    "The professional has not added a payout account",
+    "Nothing is owed to this professional",
+    "Check the payout account details",
+    "Choose a commission from 0 to 50%",
+    "Refund card payments in the Safepay dashboard",
+    "Enter the payout reference",
   ];
   return allowed.includes(raw)
     ? raw
