@@ -9,7 +9,14 @@ import { authenticationOptions } from "./auth-options";
 import { applicationDatabaseConfig } from "./config";
 import { otpDigest } from "@/modules/accounts/otp-crypto";
 import { APIError } from "better-auth/api";
-import { isVerifiedSignInPath, linkDecision, readSignupRole, signupRoleCookieName } from "@/modules/accounts/sign-in-rules";
+import {
+  isVerifiedSignInPath,
+  linkDecision,
+  mayCreateFromGoogle,
+  readSignupRole,
+  signupRoleCookieName,
+  verifiedSignInBlock,
+} from "@/modules/accounts/sign-in-rules";
 
 /** One cookie value from a request's Cookie header. */
 function cookieValue(headers: Headers | undefined, name: string) {
@@ -81,6 +88,11 @@ function makeAuth() {
           // A Google account is created only from the create-account page, with the role chosen there.
           before: async (user, context) => {
             if (context?.path !== "/callback/:id") return;
+            if (!mayCreateFromGoogle(user.emailVerified === true))
+              throw new APIError("FORBIDDEN", {
+                code: "GOOGLE_EMAIL_UNVERIFIED",
+                message: "Google hasn't verified this email address. Create the account with your email instead.",
+              });
             const role = readSignupRole(cookieValue(context.headers, signupRoleCookieName), secret);
             if (!role)
               throw new APIError("FORBIDDEN", {
@@ -147,10 +159,20 @@ function makeAuth() {
               context?.path === "/callback/:id" ? "/callback/" + String(context.params?.id ?? "") : (context?.path ?? "");
             // Google and passkey sign-ins have already verified the person: no email code.
             if (isVerifiedSignInPath(signInPath)) {
-              if (result.rows[0].role === "admin")
+              const block = verifiedSignInBlock({
+                path: signInPath,
+                role: result.rows[0].role,
+                twoFactorEnabled: result.rows[0].twoFactorEnabled === true,
+              });
+              if (block === "admin")
                 throw new APIError("FORBIDDEN", {
                   code: "ADMIN_USE_PASSWORD",
                   message: "Administrators sign in with their password and authenticator.",
+                });
+              if (block === "authenticator")
+                throw new APIError("FORBIDDEN", {
+                  code: "USE_AUTHENTICATOR",
+                  message: "Your account uses an authenticator app. Sign in with your password and code.",
                 });
               if (signInPath === "/callback/google" && !result.rows[0].photoHidden) {
                 const google = await connection.query(

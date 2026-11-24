@@ -8,6 +8,8 @@ export const payoutMethods = ["Bank transfer", "JazzCash", "Easypaisa", "Raast"]
  * on (sandbox or live) cards use Safepay's own checkout panel instead, so Card is left out here.
  */
 export function demoMethods(paymentMode: string): OnlineMethod[] {
+  // Live payments: no demonstration checkout at all, so nothing is ever marked paid without money moving.
+  if (paymentMode === "safepay_live") return [];
   return onlineMethods.filter((m) => m !== "Card" || paymentMode === "simulation");
 }
 

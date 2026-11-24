@@ -1502,6 +1502,10 @@ export const en = {
   // Privacy: sign-in methods
   "privacy.collectGoogle": "If you sign in with Google: your name, email address and profile photo from Google, used to sign you in and to show your photo to you. You can show your initials instead in Settings, or disconnect Google.",
   "privacy.collectPasskeys": "If you turn on fingerprint or face sign-in: a public key for your device. Your fingerprint or face never leaves your phone.",
+
+  // Google sign-in refusals
+  "signin.errUnverified": "Google hasn't verified this email address. Create the account with your email instead.",
+  "signin.errAuthenticator": "Your account uses an authenticator app. Sign in with your password and code.",
 } as const;
 
 export type MessageKey = keyof typeof en;

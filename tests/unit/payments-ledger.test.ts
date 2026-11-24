@@ -45,7 +45,8 @@ describe("payment methods", () => {
   it("offers every online method through the demo checkout, and cards through Safepay when it is on", () => {
     expect(demoMethods("simulation")).toEqual([...onlineMethods]);
     expect(demoMethods("safepay_sandbox")).toEqual(["JazzCash", "Easypaisa", "Raast"]);
-    expect(demoMethods("safepay_live")).not.toContain("Card");
+    // Live payments never offer the demonstration checkout.
+    expect(demoMethods("safepay_live")).toEqual([]);
   });
   it("names every method and payout method in both languages", () => {
     for (const m of [...onlineMethods, ...payoutMethods, "Cash", "Local simulation"]) {

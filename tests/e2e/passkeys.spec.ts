@@ -12,6 +12,19 @@ async function signIn(page: Page) {
   await expect(page).toHaveURL(/dashboard/, { timeout: 90000 });
 }
 
+test("a sign-in that has not passed the email code cannot add a fingerprint", async ({ page }) => {
+  test.setTimeout(180000);
+  await page.goto("/auth");
+  await page.getByLabel("Email address").fill("provider@careathome.test");
+  await page.getByLabel("Password", { exact: true }).fill(demoPassword("provider"));
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/auth\/email-code/, { timeout: 90000 });
+  // Password only: the session exists but the email code is still missing.
+  const options = await page.request.get("/api/auth/passkey/generate-register-options");
+  expect(options.status()).toBe(403);
+  expect(await options.text()).toContain("Finish signing in with your email code first.");
+});
+
 test("a professional adds a fingerprint sign-in and uses it without an email code", async ({ page }) => {
   test.setTimeout(240000);
   // A virtual authenticator stands in for the phone's fingerprint sensor.

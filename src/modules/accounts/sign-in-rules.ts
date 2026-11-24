@@ -52,3 +52,33 @@ export function linkDecision(user: { emailVerified: boolean; role: string }): "l
 export function mayDisconnectGoogle(providerIds: string[]): boolean {
   return providerIds.includes("credential");
 }
+
+/** Adding a fingerprint sign-in needs a session that passed every check (email code included) in the last 10 minutes. */
+export function passkeyRegistrationBlock(
+  session: { emailOtpVerified: boolean; role: string; createdAt: string | Date },
+  now = Date.now(),
+): "verify-first" | "admin" | "stale" | null {
+  if (session.role === "admin") return "admin";
+  if (!session.emailOtpVerified) return "verify-first";
+  if (now - new Date(session.createdAt).getTime() > 10 * 60 * 1000) return "stale";
+  return null;
+}
+
+/**
+ * Google and passkey sign-ins skip the email code, but never an administrator's checks, and Google never
+ * skips an authenticator app the person turned on (a passkey is itself a strong second factor).
+ */
+export function verifiedSignInBlock(attempt: {
+  path: string;
+  role: string;
+  twoFactorEnabled: boolean;
+}): "admin" | "authenticator" | null {
+  if (attempt.role === "admin") return "admin";
+  if (attempt.path === "/callback/google" && attempt.twoFactorEnabled) return "authenticator";
+  return null;
+}
+
+/** New accounts come only from Google emails that Google itself has verified. */
+export function mayCreateFromGoogle(emailVerified: boolean): boolean {
+  return emailVerified === true;
+}

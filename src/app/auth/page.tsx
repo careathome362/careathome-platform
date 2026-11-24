@@ -17,6 +17,8 @@ const googleErrors: Record<string, MessageKey> = {
   account_not_linked: "signin.errConfirmFirst",
   ADMIN_USE_PASSWORD: "signin.errAdmin",
   access_denied: "signin.errCancelled",
+  GOOGLE_EMAIL_UNVERIFIED: "signin.errUnverified",
+  USE_AUTHENTICATOR: "signin.errAuthenticator",
 };
 export default async function Auth({
   searchParams,

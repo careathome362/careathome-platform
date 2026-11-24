@@ -63,3 +63,32 @@ describe("disconnecting Google", async () => {
     expect(mayDisconnectGoogle([])).toBe(false);
   });
 });
+
+describe("security review fixes (24 November)", async () => {
+  const { passkeyRegistrationBlock, verifiedSignInBlock, mayCreateFromGoogle } = await import(
+    "../../src/modules/accounts/sign-in-rules"
+  );
+  const now = Date.UTC(2026, 10, 24, 15);
+  const fresh = new Date(now - 60000).toISOString();
+  it("adds a fingerprint only from a fully verified, fresh, non-administrator session", () => {
+    expect(passkeyRegistrationBlock({ emailOtpVerified: true, role: "patient", createdAt: fresh }, now)).toBeNull();
+    // Password typed but the email code not yet entered: refused.
+    expect(passkeyRegistrationBlock({ emailOtpVerified: false, role: "patient", createdAt: fresh }, now)).toBe("verify-first");
+    expect(passkeyRegistrationBlock({ emailOtpVerified: true, role: "admin", createdAt: fresh }, now)).toBe("admin");
+    expect(
+      passkeyRegistrationBlock({ emailOtpVerified: true, role: "provider", createdAt: new Date(now - 11 * 60000).toISOString() }, now),
+    ).toBe("stale");
+  });
+  it("never lets Google or a fingerprint skip an administrator's checks or a person's authenticator app", () => {
+    expect(verifiedSignInBlock({ path: "/callback/google", role: "patient", twoFactorEnabled: false })).toBeNull();
+    expect(verifiedSignInBlock({ path: "/callback/google", role: "admin", twoFactorEnabled: false })).toBe("admin");
+    expect(verifiedSignInBlock({ path: "/callback/google", role: "provider", twoFactorEnabled: true })).toBe("authenticator");
+    // A passkey is itself a strong second factor.
+    expect(verifiedSignInBlock({ path: "/passkey/verify-authentication", role: "provider", twoFactorEnabled: true })).toBeNull();
+    expect(verifiedSignInBlock({ path: "/passkey/verify-authentication", role: "admin", twoFactorEnabled: true })).toBe("admin");
+  });
+  it("creates accounts only from Google emails that Google has verified", () => {
+    expect(mayCreateFromGoogle(true)).toBe(true);
+    expect(mayCreateFromGoogle(false)).toBe(false);
+  });
+});

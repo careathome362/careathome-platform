@@ -5,6 +5,7 @@ import { passkey } from "@better-auth/passkey";
 import { z } from "zod";
 import { authenticationBuckets } from "./auth-throttle.ts";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
+import { passkeyRegistrationBlock } from "../../modules/accounts/sign-in-rules.ts";
 
 /** Google sign-in is offered only when the owner has configured a Google OAuth client. */
 export function googleConfigured(env: Record<string, string | undefined> = process.env) {
@@ -32,9 +33,17 @@ export function authenticationOptions(
           const current = await getSessionFromCtx(ctx);
           if (!current) throw new APIError("UNAUTHORIZED", { message: "Sign in first." });
           const role = await database.query("select role from public.profiles where id=$1", [current.user.id]);
-          if (role.rows[0]?.role === "admin")
+          // A session that has not passed the email code (only the password) must not add a sign-in method.
+          const block = passkeyRegistrationBlock({
+            emailOtpVerified: (current.session as { emailOtpVerified?: boolean }).emailOtpVerified === true,
+            role: role.rows[0]?.role ?? "admin",
+            createdAt: current.session.createdAt,
+          });
+          if (block === "admin")
             throw new APIError("FORBIDDEN", { message: "Administrators sign in with their password and authenticator." });
-          if (Date.now() - new Date(current.session.createdAt).getTime() > passkeyFreshMs)
+          if (block === "verify-first")
+            throw new APIError("FORBIDDEN", { message: "Finish signing in with your email code first." });
+          if (block === "stale")
             throw new APIError("FORBIDDEN", { message: "Sign in again to add a fingerprint or face sign-in." });
         }
         if (
@@ -134,8 +143,9 @@ export function authenticationOptions(
     },
     account: {
       modelName: "identity_accounts",
-      // Google may join an existing account; the hooks refuse unconfirmed and administrator accounts.
-      accountLinking: { enabled: true, trustedProviders: ["google"], allowDifferentEmails: false },
+      // Google may join an existing account only when Google has verified that email and the account's own
+      // email is confirmed (no "trusted provider" shortcut); the hooks also refuse administrator accounts.
+      accountLinking: { enabled: true, requireLocalEmailVerified: true, allowDifferentEmails: false },
     },
     ...(googleConfigured()
       ? {
