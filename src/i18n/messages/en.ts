@@ -1429,6 +1429,26 @@ export const en = {
 
   // Search
   "find.more": "More filters",
+
+  // Sign-in methods
+  "signin.google": "Continue with Google",
+  "signin.passkey": "Sign in with fingerprint or face",
+  "signin.passkeyBusy": "Waiting for your fingerprint or face…",
+  "signin.passkeyFailed": "That didn't work. Try again, or sign in with Google or your email.",
+  "signin.orEmail": "or sign in with your email",
+  "signin.orCreateEmail": "or create it with your email",
+  "signin.whoFor": "Who is this account for?",
+  "signin.forPatient": "Patient or family member",
+  "signin.forPatientText": "Book and follow care at home",
+  "signin.forPro": "Care professional",
+  "signin.forProText": "Nurses and physiotherapists who give care",
+  "signin.profession": "If you're a care professional",
+  "signin.errNoAccount": "There's no CareAtHome account for that Google email yet. Create one below.",
+  "signin.errChooseType": "Choose who the account is for, then continue with Google.",
+  "signin.errConfirmFirst": "This email already has an account. Sign in with your password first, then connect Google in Settings.",
+  "signin.errAdmin": "Administrators sign in with their password and authenticator.",
+  "signin.errCancelled": "Google sign-in was cancelled.",
+  "signin.errGeneric": "Google sign-in didn't work. Try again or use your email.",
 } as const;
 
 export type MessageKey = keyof typeof en;

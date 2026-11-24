@@ -4,16 +4,31 @@ import { configured } from "@/lib/database/server";
 import { Button } from "@/components/ui/button";
 import { redirect } from "next/navigation";
 import { getI18n } from "@/i18n/server";
+import { googleConfigured } from "@/lib/database/auth-options";
+import { startGoogle } from "@/modules/accounts/google-actions";
+import { GoogleMark, PasskeySignIn } from "@/components/social-sign-in";
+import type { MessageKey } from "@/i18n/messages/en";
+
+/** Plain words for the codes Google sign-in can come back with. */
+const googleErrors: Record<string, MessageKey> = {
+  signup_disabled: "signin.errNoAccount",
+  CHOOSE_ACCOUNT_TYPE: "signin.errChooseType",
+  CONFIRM_EMAIL_FIRST: "signin.errConfirmFirst",
+  account_not_linked: "signin.errConfirmFirst",
+  ADMIN_USE_PASSWORD: "signin.errAdmin",
+  access_denied: "signin.errCancelled",
+};
 export default async function Auth({
   searchParams,
 }: {
-  searchParams: Promise<{ mode?: string; message?: string }>;
+  searchParams: Promise<{ mode?: string; message?: string; error?: string }>;
 }) {
   const p = await searchParams;
   if (p.mode === "recover") redirect("/auth/recovery");
   const { t, rich, text } = await getI18n();
   const mode =
     p.mode === "register" ? "register" : p.mode === "recover" ? "recover" : "login";
+  const google = configured() && googleConfigured();
   return (
     <main className="auth-wrap">
       <section className="auth-intro">
@@ -52,28 +67,75 @@ export default async function Auth({
             {text(p.message)}
           </p>
         )}
+        {p.error && (
+          <p role="alert" className="notice error">
+            {t(googleErrors[p.error] ?? "signin.errGeneric")}
+          </p>
+        )}
+        {mode === "login" && (
+          <div className="social-stack">
+            {google && (
+              <form action={startGoogle}>
+                <input type="hidden" name="mode" value="login" />
+                <button className="social-button">
+                  <GoogleMark />
+                  {t("signin.google")}
+                </button>
+              </form>
+            )}
+            <PasskeySignIn />
+          </div>
+        )}
+        {mode === "login" && google && <p className="or-divider">{t("signin.orEmail")}</p>}
         <form action={authenticate}>
           <input type="hidden" name="mode" value={mode} />
           {mode === "register" && (
             <>
+              <fieldset className="role-choice">
+                <legend>{t("signin.whoFor")}</legend>
+                <label className="choice-card">
+                  <input type="radio" name="role" value="patient" defaultChecked />
+                  <strong>{t("signin.forPatient")}</strong>
+                  <small>{t("signin.forPatientText")}</small>
+                </label>
+                <label className="choice-card">
+                  <input type="radio" name="role" value="provider" />
+                  <strong>{t("signin.forPro")}</strong>
+                  <small>{t("signin.forProText")}</small>
+                </label>
+              </fieldset>
               <label>
-                {t("auth.fullName")}
-                <input name="name" autoComplete="name" minLength={2} maxLength={100} required />
-              </label>
-              <label>
-                {t("auth.accountType")}
-                <select name="role">
-                  <option value="patient">{t("auth.patientOption")}</option>
-                  <option value="provider">{t("auth.providerOption")}</option>
-                </select>
-              </label>
-              <label>
-                {t("auth.profession")}
+                {t("signin.profession")}
                 <select name="profession">
                   <option value="nurse">{t("pro.nurse")}</option>
                   <option value="physiotherapist">{t("pro.physio")}</option>
                 </select>
                 <small>{t("auth.professionHint")}</small>
+              </label>
+              <label className="check-label">
+                <input name="privacy_notice" type="checkbox" required />
+                <span>
+                  {rich("auth.privacyConsent", {
+                    privacy: (
+                      <Link href="/privacy" className="text-link" target="_blank">
+                        {t("help.privacyLink")}
+                      </Link>
+                    ),
+                  })}
+                </span>
+              </label>
+              {google && (
+                <>
+                  <button className="social-button" formAction={startGoogle} formNoValidate>
+                    <GoogleMark />
+                    {t("signin.google")}
+                  </button>
+                  <p className="or-divider">{t("signin.orCreateEmail")}</p>
+                </>
+              )}
+              <label>
+                {t("auth.fullName")}
+                <input name="name" autoComplete="name" minLength={2} maxLength={100} required />
               </label>
             </>
           )}
@@ -101,20 +163,6 @@ export default async function Auth({
                 required
               />
               {mode === "register" && <small>{t("auth.passwordHint")}</small>}
-            </label>
-          )}
-          {mode === "register" && (
-            <label className="check-label">
-              <input name="privacy_notice" type="checkbox" required />
-              <span>
-                {rich("auth.privacyConsent", {
-                  privacy: (
-                    <Link href="/privacy" className="text-link" target="_blank">
-                      {t("help.privacyLink")}
-                    </Link>
-                  ),
-                })}
-              </span>
             </label>
           )}
           <Button disabled={!configured()}>

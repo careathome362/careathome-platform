@@ -1424,4 +1424,24 @@ export const ur: Record<MessageKey, string> = {
 
   // Search
   "find.more": "مزید فلٹرز",
+
+  // Sign-in methods
+  "signin.google": "Google کے ساتھ جاری رکھیں",
+  "signin.passkey": "فنگر پرنٹ یا چہرے سے سائن اِن کریں",
+  "signin.passkeyBusy": "آپ کے فنگر پرنٹ یا چہرے کا انتظار…",
+  "signin.passkeyFailed": "یہ کام نہیں کیا۔ دوبارہ کوشش کریں، یا Google یا اپنی ای میل سے سائن اِن کریں۔",
+  "signin.orEmail": "یا اپنی ای میل سے سائن اِن کریں",
+  "signin.orCreateEmail": "یا اپنی ای میل سے بنائیں",
+  "signin.whoFor": "یہ اکاؤنٹ کس کے لیے ہے؟",
+  "signin.forPatient": "مریض یا گھر والے",
+  "signin.forPatientText": "گھر پر دیکھ بھال بُک کریں اور اس پر نظر رکھیں",
+  "signin.forPro": "کیئر پیشہ ور",
+  "signin.forProText": "دیکھ بھال فراہم کرنے والی نرسیں اور فزیوتھراپسٹ",
+  "signin.profession": "اگر آپ کیئر پیشہ ور ہیں",
+  "signin.errNoAccount": "اس Google ای میل کا ابھی کوئی کیئر ایٹ ہوم اکاؤنٹ نہیں۔ نیچے نیا بنائیں۔",
+  "signin.errChooseType": "منتخب کریں کہ اکاؤنٹ کس کے لیے ہے، پھر Google کے ساتھ جاری رکھیں۔",
+  "signin.errConfirmFirst": "اس ای میل کا پہلے سے اکاؤنٹ ہے۔ پہلے اپنے پاس ورڈ سے سائن اِن کریں، پھر سیٹنگز میں Google جوڑیں۔",
+  "signin.errAdmin": "منتظمین اپنے پاس ورڈ اور تصدیقی ایپ سے سائن اِن کرتے ہیں۔",
+  "signin.errCancelled": "Google سائن اِن منسوخ کر دیا گیا۔",
+  "signin.errGeneric": "Google سائن اِن کام نہیں کیا۔ دوبارہ کوشش کریں یا اپنی ای میل استعمال کریں۔",
 };
