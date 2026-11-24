@@ -8,6 +8,12 @@ const publicRoutes = new Set([
   "sign-out",
   "two-factor/verify-totp",
   "two-factor/verify-backup-code",
+  // Google returns here; passkey ceremonies run from the browser (registration needs a fresh session).
+  "callback/google",
+  "passkey/generate-authenticate-options",
+  "passkey/verify-authentication",
+  "passkey/generate-register-options",
+  "passkey/verify-registration",
 ]);
 async function handle(request: Request) {
   const path = new URL(request.url).pathname.replace(/^\/api\/auth\//, "");

@@ -1,9 +1,17 @@
 import type { Pool } from "pg";
 import type { BetterAuthOptions } from "better-auth";
 import { twoFactor } from "better-auth/plugins";
+import { passkey } from "@better-auth/passkey";
 import { z } from "zod";
 import { authenticationBuckets } from "./auth-throttle.ts";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
+
+/** Google sign-in is offered only when the owner has configured a Google OAuth client. */
+export function googleConfigured(env: Record<string, string | undefined> = process.env) {
+  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+}
+/** Adding a passkey needs a sign-in from the last 10 minutes. */
+export const passkeyFreshMs = 10 * 60 * 1000;
 
 /** Shared by schema generation and the runtime; passwords use Better Auth's hashing. */
 export function authenticationOptions(
@@ -19,6 +27,16 @@ export function authenticationOptions(
     trustedOrigins: [baseURL],
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        // Passkeys: only patients and professionals, and only right after signing in.
+        if (ctx.path === "/passkey/generate-register-options" || ctx.path === "/passkey/verify-registration") {
+          const current = await getSessionFromCtx(ctx);
+          if (!current) throw new APIError("UNAUTHORIZED", { message: "Sign in first." });
+          const role = await database.query("select role from public.profiles where id=$1", [current.user.id]);
+          if (role.rows[0]?.role === "admin")
+            throw new APIError("FORBIDDEN", { message: "Administrators sign in with their password and authenticator." });
+          if (Date.now() - new Date(current.session.createdAt).getTime() > passkeyFreshMs)
+            throw new APIError("FORBIDDEN", { message: "Sign in again to add a fingerprint or face sign-in." });
+        }
         if (
           ![
             "/sign-in/email",
@@ -35,6 +53,7 @@ export function authenticationOptions(
             "/two-factor/generate-backup-codes",
             "/two-factor/verify-totp",
             "/two-factor/verify-backup-code",
+            "/passkey/verify-authentication",
           ].includes(ctx.path)
         )
           return;
@@ -71,6 +90,12 @@ export function authenticationOptions(
     user: {
       modelName: "identity_users",
       additionalFields: {
+        photoHidden: {
+          type: "boolean" as const,
+          required: false,
+          defaultValue: false,
+          input: false,
+        },
         accountType: {
           type: "string" as const,
           required: true,
@@ -107,7 +132,25 @@ export function authenticationOptions(
         },
       },
     },
-    account: { modelName: "identity_accounts" },
+    account: {
+      modelName: "identity_accounts",
+      // Google may join an existing account; the hooks refuse unconfirmed and administrator accounts.
+      accountLinking: { enabled: true, trustedProviders: ["google"], allowDifferentEmails: false },
+    },
+    ...(googleConfigured()
+      ? {
+          socialProviders: {
+            google: {
+              clientId: process.env.GOOGLE_CLIENT_ID!,
+              clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+              scope: ["openid", "email", "profile"],
+              prompt: "select_account" as const,
+              // The sign-in button never creates accounts; only the create-account page does.
+              disableImplicitSignUp: true,
+            },
+          },
+        }
+      : {}),
     verification: { modelName: "identity_verifications" },
     rateLimit: {
       enabled: true,
@@ -120,6 +163,12 @@ export function authenticationOptions(
       twoFactor({
         issuer: "CareAtHome",
         schema: { twoFactor: { modelName: "identity_two_factors" } },
+      }),
+      passkey({
+        rpID: new URL(baseURL).hostname,
+        rpName: "CareAtHome",
+        origin: baseURL,
+        schema: { passkey: { modelName: "identity_passkeys" } },
       }),
     ],
   } satisfies BetterAuthOptions;
