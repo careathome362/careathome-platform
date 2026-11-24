@@ -1449,6 +1449,12 @@ export const en = {
   "signin.errAdmin": "Administrators sign in with their password and authenticator.",
   "signin.errCancelled": "Google sign-in was cancelled.",
   "signin.errGeneric": "Google sign-in didn't work. Try again or use your email.",
+
+  // Account menu
+  "account.menuFor": "Account menu for {name}",
+  "account.manage": "Manage your account",
+  "account.language": "Language",
+  "account.display": "Display",
 } as const;
 
 export type MessageKey = keyof typeof en;

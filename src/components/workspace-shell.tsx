@@ -32,8 +32,8 @@ import { useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/messages/en";
 import { AppearanceControl } from "./appearance";
 import { LanguageSwitch } from "./language-switch";
+import { AccountMenu, AccountPhoto } from "./account-menu";
 import { logout } from "@/modules/accounts/actions";
-import { initials } from "@/lib/format";
 import type { Profile } from "@/modules/care/types";
 const links = [
   {
@@ -165,10 +165,12 @@ const tabs: Record<Profile["role"], string[]> = {
 export function WorkspaceShell({
   profile,
   unread,
+  account,
   children,
 }: {
   profile: Profile;
   unread: number;
+  account: { email: string; image: string | null };
   children: React.ReactNode;
 }) {
   const path = usePathname();
@@ -286,7 +288,7 @@ export function WorkspaceShell({
           </button>
         </div>
         <div className="sidebar-account">
-          <span className="avatar">{initials(profile.name)}</span>
+          <AccountPhoto name={profile.name} image={account.image} size={38} />
           <div>
             <strong>{profile.name}</strong>
             <small>{t(("role:" + profile.role) as MessageKey)}</small>
@@ -314,7 +316,7 @@ export function WorkspaceShell({
               <Bell size={20} />
               {unread > 0 && <i />}
             </Link>
-            <span className="avatar">{initials(profile.name)}</span>
+            <AccountMenu name={profile.name} email={account.email} role={profile.role} image={account.image} />
           </div>
         </header>
         <main id="content" tabIndex={-1} className="workspace-content">

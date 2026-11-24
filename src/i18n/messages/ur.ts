@@ -1444,4 +1444,10 @@ export const ur: Record<MessageKey, string> = {
   "signin.errAdmin": "منتظمین اپنے پاس ورڈ اور تصدیقی ایپ سے سائن اِن کرتے ہیں۔",
   "signin.errCancelled": "Google سائن اِن منسوخ کر دیا گیا۔",
   "signin.errGeneric": "Google سائن اِن کام نہیں کیا۔ دوبارہ کوشش کریں یا اپنی ای میل استعمال کریں۔",
+
+  // Account menu
+  "account.menuFor": "{name} کا اکاؤنٹ مینو",
+  "account.manage": "اپنا اکاؤنٹ سنبھالیں",
+  "account.language": "زبان",
+  "account.display": "ڈسپلے",
 };

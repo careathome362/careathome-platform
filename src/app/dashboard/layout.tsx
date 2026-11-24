@@ -9,7 +9,9 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { client, profile } = await requireAccount();
+  const { client, profile, user } = await requireAccount();
+  // The Google photo, unless the person chose initials instead.
+  const signedIn = user as { email: string; image?: string | null; photoHidden?: boolean };
   if (profile.role === "admin") {
     const { data: settings } = await client
       .from("settings")
@@ -44,7 +46,11 @@ export default async function DashboardLayout({
     .eq("user_id", profile.id)
     .is("read_at", null);
   return (
-    <WorkspaceShell profile={profile} unread={count ?? 0}>
+    <WorkspaceShell
+      profile={profile}
+      unread={count ?? 0}
+      account={{ email: signedIn.email, image: signedIn.photoHidden ? null : (signedIn.image ?? null) }}
+    >
       <LanguageSync target={profile.role === "admin" ? "en" : profile.language} />
       {children}
     </WorkspaceShell>
