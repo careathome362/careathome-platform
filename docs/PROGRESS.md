@@ -1,5 +1,10 @@
 # Current progress
 
+## Security review and alignment check — November 24 (branch, not deployed)
+
+- **Security review** of everything since the October release: four issues fixed (passkey setup on a half-finished sign-in, Google trusted-provider linking, Google skipping an authenticator app, demonstration checkout under live payments). Details: [SECURITY_REVIEW.md](SECURITY_REVIEW.md).
+- **Alignment check** (`tests/e2e/layout.spec.ts`): every public, patient, professional and administrator page at 375, 768 and 1280 px, English and Urdu, checked for sideways scrolling and content off the screen, with screenshots reviewed. Fixes: tables become labelled cards on phones (payments, users, audit), visit and concern filters become one swipeable row on phones, compact install sheet on phones, larger detail/history/list text, plain administrator page titles, shorter account-number example.
+
 ## Easy, secure sign-in — November 24 (branch, not deployed)
 
 Branch `feat/easy-sign-in` (on `feat/premium-redesign`). Design: [docs/design/2026-11-24-easy-secure-sign-in.md](design/2026-11-24-easy-secure-sign-in.md); plan: [docs/design/2026-11-24-easy-secure-sign-in-plan.md](design/2026-11-24-easy-secure-sign-in-plan.md). Chosen after researching comparable apps (Zocdoc, Care.com, oladoc, Practo), NIST SP 800-63B-4 and PTA code-scam warnings.

@@ -59,7 +59,7 @@ test("administrators see the payouts screen and the commission setting", async (
   test.setTimeout(180000);
   await signIn(page, "admin");
   await page.goto("/dashboard/payouts");
-  await expect(page.getByRole("heading", { level: 1, name: "Pay professionals what they are owed." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Payouts" })).toBeVisible();
   await page.goto("/dashboard/settings");
   await expect(page.getByLabel("Commission, % of each new visit")).toHaveValue("0");
 });

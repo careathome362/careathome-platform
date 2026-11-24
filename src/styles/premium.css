@@ -1132,3 +1132,129 @@ small {
 .passkey-offer .stack {
   gap: 8px;
 }
+@media (max-width: 760px) {
+  /* A compact install sheet on phones: it should never cover half the screen. */
+  .app-install-card {
+    padding: 16px 18px;
+    max-height: 60svh;
+  }
+  .app-install-card img {
+    width: 40px;
+    height: 40px;
+  }
+  .app-install-card h2 {
+    font-size: 18px;
+    margin: 10px 36px 6px 0;
+  }
+  .app-install-card p,
+  .app-install-card li {
+    font-size: 14px;
+  }
+  .app-install-card small {
+    display: none;
+  }
+}
+
+/* Filter chips: label and count spaced; one sideways-scrolling row on phones instead of five wrapped rows. */
+:root .workspace .filter-row a {
+  gap: 6px;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  :root .workspace .filter-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -16px;
+    padding: 2px 16px 6px;
+    scroll-padding-inline: 16px;
+  }
+  :root .workspace .filter-row::-webkit-scrollbar {
+    display: none;
+  }
+  :root .workspace .filter-row a {
+    flex-shrink: 0;
+  }
+}
+
+/* Tables become stacked cards on phones: each cell shows its column name, nothing is cut off. */
+@media (max-width: 760px) {
+  :root .table-scroll {
+    overflow: visible;
+  }
+  :root .table-scroll :is(table, tbody, tr, td) {
+    display: block;
+    width: 100%;
+  }
+  :root .table-scroll thead {
+    display: none;
+  }
+  :root .table-scroll tr {
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+  :root .table-scroll tr:first-child {
+    border-top: 0;
+  }
+  :root .table-scroll td {
+    display: grid;
+    grid-template-columns: minmax(96px, 34%) minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    padding: 5px 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  :root .table-scroll td::before {
+    content: attr(data-label);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  :root .table-scroll td > * {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* Readable detail lists, history notes and expandable actions. */
+:root .workspace :is(.detail-list dt, .detail-list dd) {
+  font-size: 14px;
+}
+:root .workspace .detail-list dd {
+  color: var(--ink);
+}
+:root .workspace .activity-item p {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+:root .workspace .activity-item small {
+  font-size: 13px;
+}
+:root .workspace summary {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--brand-text);
+}
+:root .workspace .security-item strong {
+  font-size: 15px;
+}
+:root .workspace .security-item :is(small, p) {
+  font-size: 13px;
+}
+:root .workspace .security-item p:not(.muted) {
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  /* A cell holding a form (for example account access) uses the whole card width, label above. */
+  :root .table-scroll td:has(form) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root .table-scroll td:has(form) > * {
+    grid-column: 1;
+    justify-self: stretch;
+  }
+}

@@ -49,11 +49,11 @@ export async function PaymentsSection({ account }: SectionProps) {
               <tbody>
                 {data.map((p) => (
                   <tr key={p.id}>
-                    <td>
+                    <td data-label={t("pay.receiptNo")}>
                       <bdi>{p.receipt_number ?? "—"}</bdi>
                       <small>{dateTime(p.paid_at ?? p.created_at, tz)}</small>
                     </td>
-                    <td>
+                    <td data-label={t("pay.amount")}>
                       <bdi>{money(p.amount_minor, p.currency)}</bdi>
                       <small>
                         {t(("method:" + p.method) as MessageKey)}
@@ -62,11 +62,11 @@ export async function PaymentsSection({ account }: SectionProps) {
                           : ""}
                       </small>
                     </td>
-                    <td>
+                    <td data-label={t("pay.status")}>
                       <Badge status={p.status} label={status(p.status)} />
                       {p.refund_note && admin && <small>{p.refund_note}</small>}
                     </td>
-                    <td>
+                    <td data-label={t("pay.visit")}>
                       <Link
                         className="text-link"
                         href={"/dashboard/bookings/" + p.booking_id}
@@ -83,7 +83,7 @@ export async function PaymentsSection({ account }: SectionProps) {
                       )}
                     </td>
                     {admin && (
-                      <td>
+                      <td data-label={t("pay.action")}>
                         {p.status === "Paid" &&
                           (p.method === "Card" &&
                           ["sandbox", "live"].includes(p.environment) ? (
@@ -140,7 +140,7 @@ export async function PaymentsSection({ account }: SectionProps) {
                 <tbody>
                   {online?.map((p) => (
                     <tr key={p.id}>
-                      <td>
+                      <td data-label={t("pay.reference")}>
                         {p.id.slice(0, 8)}
                         <small>
                           {p.environment === "sandbox"
@@ -148,7 +148,7 @@ export async function PaymentsSection({ account }: SectionProps) {
                             : "Safepay"}
                         </small>
                       </td>
-                      <td>
+                      <td data-label={t("pay.amount")}>
                         <bdi>{money(p.amount_minor, p.currency)}</bdi>
                         {p.refunded_minor > 0 && (
                           <small>
@@ -158,8 +158,8 @@ export async function PaymentsSection({ account }: SectionProps) {
                           </small>
                         )}
                       </td>
-                      <td>{status(p.status)}</td>
-                      <td>
+                      <td data-label={t("pay.status")}>{status(p.status)}</td>
+                      <td data-label={t("pay.visit")}>
                         <Link
                           className="text-link"
                           href={"/dashboard/bookings/" + p.booking_id}

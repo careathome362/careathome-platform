@@ -15,7 +15,7 @@ export async function UsersSection({ account, query }: SectionProps) {
   return (
     <>
       <PageHeading
-        title="The people behind every visit."
+        title="People and access"
         description="Manage account access without exposing private clinical records."
       />
       <form className="search-form mb-6">
@@ -42,15 +42,15 @@ export async function UsersSection({ account, query }: SectionProps) {
             <tbody>
               {people.map((p) => (
                 <tr key={p.id}>
-                  <td>
+                  <td data-label={"Person"}>
                     {p.name}
                     <small>{p.id.slice(0, 8)}</small>
                   </td>
-                  <td>{p.role}</td>
-                  <td>
+                  <td data-label={"Role"}>{p.role}</td>
+                  <td data-label={"Status"}>
                     <Badge status={p.active ? "Active" : "Inactive"} />
                   </td>
-                  <td>
+                  <td data-label={"Account access"}>
                     {p.role !== "admin" ? (
                       <ActionForm
                         op="account"

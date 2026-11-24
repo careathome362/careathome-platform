@@ -88,7 +88,7 @@ export async function ServicesSection({ account }: SectionProps) {
   return (
     <>
       <PageHeading
-        title="A considered catalogue of care."
+        title="Service catalogue"
         description="Clear descriptions, transparent prices, and services matched to professional qualifications."
       />
       <div className="detail-grid">

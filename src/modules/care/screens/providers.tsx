@@ -39,7 +39,7 @@ export async function ProvidersSection({ account, query }: SectionProps) {
   return (
     <>
       <PageHeading
-        title="Trust starts with a careful review."
+        title="Care professionals"
         description="Check professional details and private credentials before approving care delivery."
       />
       <div className="filter-row">

@@ -137,7 +137,7 @@ export async function EarningsSection({ account }: SectionProps) {
               </label>
               <label>
                 {t("earn.number")}
-                <input name="p_number" inputMode="text" placeholder="PK36SCBL0000001123456702 / 03001234567" maxLength={40} required />
+                <input name="p_number" inputMode="text" placeholder="PK36SCBL… or 03001234567" maxLength={40} required />
               </label>
               <small className="muted">{t("earn.accountHint")}</small>
             </ActionForm>

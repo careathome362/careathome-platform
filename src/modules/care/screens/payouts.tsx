@@ -33,7 +33,7 @@ export async function PayoutsSection({ account }: SectionProps) {
   return (
     <>
       <PageHeading
-        title="Pay professionals what they are owed."
+        title="Payouts"
         description={`Commission: ${Number(config?.commission_percent ?? 0)}% of each new visit. Record each payout after sending it by bank or wallet.`}
       />
       <Panel title="Waiting to be paid out" description="Viewing payout accounts is recorded in the audit log.">

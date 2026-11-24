@@ -1,5 +1,12 @@
 # Test evidence
 
+## Security review and alignment check — November 24 (local review mode)
+
+- Unit `sign-in-rules.test.ts` now 8 tests: fingerprint setup only from a fully verified, fresh, non-administrator session; Google never skips an administrator's checks or an authenticator app (passkeys may); accounts only from Google-verified emails. `payments-ledger.test.ts`: live payments offer no demonstration checkout. Full run 321 passed (321); typecheck, zero-warning lint and optimized build passed.
+- Playwright against the local review database: `passkeys.spec.ts` 2 passed (a password-only session gets 403 when adding a passkey; add, sign in with it, remove). `layout.spec.ts` 4 passed — every public, patient, professional and administrator page at 375, 768 and 1280 px in English and Urdu with no sideways scrolling and nothing off the screen (sideways-scrolling filter chips and tables excluded by design), screenshots reviewed; `payments.spec.ts` 3 and `account-menu.spec.ts` 2 passed in the same run.
+- `npm audit --omit=dev`: 0 vulnerabilities. No secrets in tracked files.
+- Not run: Neon, the hosted site, a real Google sign-in.
+
 ## Easy, secure sign-in — November 24 (local review mode)
 
 - Unit `sign-in-rules.test.ts` (5): role cookie round-trip; tampered, expired (11 min), missing, wrong-key and invalid roles refused; only Google and passkey sign-ins skip the email code; Google links only to confirmed patient/professional accounts and never administrators; disconnecting Google refused when it is the only way in. PGlite `sign-in-methods.test.ts` (3): passkeys readable and writable only by the sign-in service (not `authenticated`, `careathome_app`, `anon`, `service_role`); credentials unique; photo preference defaults off.

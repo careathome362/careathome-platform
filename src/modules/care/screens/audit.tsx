@@ -15,7 +15,7 @@ export async function AuditSection({ account }: SectionProps) {
   return (
     <>
       <PageHeading
-        title="Every important change, accounted for."
+        title="Audit activity"
         description="The latest 200 recorded administrative and care events. Audit entries cannot be edited through the application."
       />
       <Panel>
@@ -32,10 +32,10 @@ export async function AuditSection({ account }: SectionProps) {
             <tbody>
               {data?.map((x) => (
                 <tr key={x.id}>
-                  <td>{dateTime(x.created_at, tz)}</td>
-                  <td>{x.action.replaceAll("_", " ")}</td>
-                  <td>{x.actor?.slice(0, 8) ?? "System"}</td>
-                  <td>{x.target?.slice(0, 8) ?? "—"}</td>
+                  <td data-label={"When"}>{dateTime(x.created_at, tz)}</td>
+                  <td data-label={"Action"}>{x.action.replaceAll("_", " ")}</td>
+                  <td data-label={"Actor"}>{x.actor?.slice(0, 8) ?? "System"}</td>
+                  <td data-label={"Related record"}>{x.target?.slice(0, 8) ?? "—"}</td>
                 </tr>
               ))}
             </tbody>

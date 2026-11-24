@@ -35,7 +35,7 @@ export async function ConcernsSection({ account, query }: SectionProps) {
   return (
     <>
       <PageHeading
-        title="Concerns, safety first."
+        title="Concerns and SOS"
         description="Reports from patients and professionals. Urgent safety concerns stay at the top until they are closed."
       />
       <div className="filter-row">
