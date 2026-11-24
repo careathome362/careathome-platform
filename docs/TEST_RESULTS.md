@@ -1,5 +1,12 @@
 # Test evidence
 
+## Easy, secure sign-in — November 24 (local review mode)
+
+- Unit `sign-in-rules.test.ts` (5): role cookie round-trip; tampered, expired (11 min), missing, wrong-key and invalid roles refused; only Google and passkey sign-ins skip the email code; Google links only to confirmed patient/professional accounts and never administrators; disconnecting Google refused when it is the only way in. PGlite `sign-in-methods.test.ts` (3): passkeys readable and writable only by the sign-in service (not `authenticated`, `careathome_app`, `anon`, `service_role`); credentials unique; photo preference defaults off.
+- Playwright against the local review database: `passkeys.spec.ts` 1 passed (virtual authenticator: add a fingerprint sign-in in Settings, sign out, sign in with it without an email code, remove it); `account-menu.spec.ts` 2 passed (keyboard open, Manage your account → Settings, Escape returns focus; Urdu at 375 px fits); `google-start.spec.ts` 2 passed with a temporary test-only Google key (only openid, email and profile requested, return address `/api/auth/callback/google`, account chooser shown; create-account needs the privacy agreement and sets the signed http-only role cookie). The test caught and fixed duplicated Google scopes.
+- Full run 318 passed (318); typecheck, zero-warning lint and optimized build passed.
+- Not run: a real Google sign-in (needs the owner's Google key), administrator passkey refusal in a browser (covered by the server rule), anything on Neon or the hosted site.
+
 ## Premium redesign — November 23 (local review mode)
 
 - Unit `home-when.test.ts` (6): "now", "in N min", today, tomorrow and dated labels in the service's time zone; maps search link for an address; initials skip separators. `booking-actions.test.ts` unchanged scope. Full run 310 passed (310); typecheck, zero-warning lint and optimized build passed on the final code.

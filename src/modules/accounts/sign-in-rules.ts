@@ -47,3 +47,8 @@ export function linkDecision(user: { emailVerified: boolean; role: string }): "l
   if (user.role === "admin") return "refuse-admin";
   return user.emailVerified ? "link" : "confirm-first";
 }
+
+/** Google may be disconnected only when the account can still sign in with a password. */
+export function mayDisconnectGoogle(providerIds: string[]): boolean {
+  return providerIds.includes("credential");
+}

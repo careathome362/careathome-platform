@@ -50,6 +50,8 @@ stays consistent without redesigning later. Source: `src/styles/premium.css` (lo
 | Status | `Badge` | Translated status with tone |
 | Time | `whenText` / `whenLabel` | "Today, 7:00 PM", "In 20 min", "Tomorrow, …" |
 | Directions | `directionsUrl(address, area)` | Opens the phone's maps app |
+| Account | `AccountMenu`, `AccountPhoto` | Photo (or initials) button and Google-style account card |
+| Sign-in buttons | `.social-button`, `GoogleMark`, `PasskeySignIn` | Google and fingerprint first, then email |
 
 Names and English addresses inside Urdu text are wrapped in `<bdi>`.
 

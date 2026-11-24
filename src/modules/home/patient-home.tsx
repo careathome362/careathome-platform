@@ -8,6 +8,8 @@ import { bookingDisplayLabel } from "@/modules/bookings/status";
 import type { Booking, CourseOverview } from "@/modules/care/types";
 import type { SectionProps } from "@/modules/care/screens/types";
 import { LatestUpdates, whenText } from "./parts";
+import { PasskeyOffer } from "@/components/passkey-offer";
+import { signInMethods } from "@/modules/accounts/sign-in-methods";
 import { requestTime } from "./when";
 
 type Pro = { id: string; public_name: string; profession: string; verification: string };
@@ -27,6 +29,7 @@ export async function PatientHome({ account }: { account: SectionProps["account"
     client.from("settings").select("timezone").single(),
   ]);
   const tz = settings.data?.timezone ?? "Asia/Karachi";
+  const methods = await signInMethods();
   const now = requestTime();
   const bookings = (b.data ?? []) as Booking[];
   const services = (s.data ?? []) as { id: string; name: string }[];
@@ -62,6 +65,7 @@ export async function PatientHome({ account }: { account: SectionProps["account"
           </Link>
         }
       />
+      <PasskeyOffer fresh={methods.fresh} hasPasskey={methods.passkeys.length > 0} />
       <div className="home-grid">
         <div>
           {next ? (

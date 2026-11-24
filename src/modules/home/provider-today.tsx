@@ -12,6 +12,8 @@ import type { Booking, ChatThread, ProviderRequest } from "@/modules/care/types"
 import type { SectionProps } from "@/modules/care/screens/types";
 import { directionsUrl, requestTime } from "./when";
 import { LatestUpdates, whenText } from "./parts";
+import { PasskeyOffer } from "@/components/passkey-offer";
+import { signInMethods } from "@/modules/accounts/sign-in-methods";
 
 /** Professional home ("Today"): requests waiting for a reply, the next patient, the week and earnings. */
 export async function ProviderToday({ account }: { account: SectionProps["account"] }) {
@@ -28,6 +30,7 @@ export async function ProviderToday({ account }: { account: SectionProps["accoun
     client.from("settings").select("timezone,currency").single(),
   ]);
   const tz = settings.data?.timezone ?? "Asia/Karachi";
+  const methods = await signInMethods();
   const currency = settings.data?.currency ?? "PKR";
   const now = requestTime();
   const bookings = (b.data ?? []) as Booking[];
@@ -65,6 +68,7 @@ export async function ProviderToday({ account }: { account: SectionProps["accoun
           <ArrowUpRight size={16} className="flip-rtl ms-auto" />
         </Link>
       )}
+      <PasskeyOffer fresh={methods.fresh} hasPasskey={methods.passkeys.length > 0} />
       <div className="home-grid">
         <div>
           {requests.length > 0 && (

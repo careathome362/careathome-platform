@@ -46,3 +46,9 @@ For reviewing every screen on this computer without a Neon branch. Development o
 - Run a PostgreSQL 17 server on 127.0.0.1:5433 (a portable copy works; no Docker or admin rights needed), apply every migration to a `careathome` database, give `careathome_app`, `careathome_auth` and `careathome_worker` local login passwords, and keep the URLs, `LOCAL_REVIEW_DATABASE=1` and a fresh `BETTER_AUTH_SECRET` in ignored `.env.review`.
 - Seed with `node --conditions=react-server --experimental-strip-types --env-file=.env.review scripts/neon-demo-accounts.mjs`, then the same for `scripts/neon-seed-care.mjs`. Document files are recorded without bytes (there is no local bucket), so document upload and download do not work in this mode.
 - Start `next dev` with `.env.review` loaded and open http://localhost:3000 (`APP_ORIGIN=http://localhost:3000`). Sign-in codes for `.test` accounts are in the encrypted development inbox.
+
+## Google sign-in key (owner, one time)
+
+1. In Google Cloud Console create a project (or use an existing one), configure the OAuth consent screen (app name CareAtHome, support email, logo, privacy-notice link `https://careathome-platform.vercel.app/privacy`; scopes `openid`, `email`, `profile` only).
+2. Create an OAuth client of type Web application with authorised redirect URIs `http://localhost:3000/api/auth/callback/google` and `https://careathome-platform.vercel.app/api/auth/callback/google`.
+3. Put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in ignored `.env.review` / `.env.local` and in Vercel's environment variables. Never commit or paste them. Until both are set, the Google button stays hidden.

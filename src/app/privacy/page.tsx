@@ -18,6 +18,8 @@ export default async function Privacy() {
           <li>{t("privacy.collectEveryone")}</li>
           <li>{t("privacy.collectPatients")}</li>
           <li>{t("privacy.collectPros")}</li>
+          <li>{t("privacy.collectGoogle")}</li>
+          <li>{t("privacy.collectPasskeys")}</li>
         </ul>
       ),
     },

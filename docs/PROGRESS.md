@@ -1,5 +1,16 @@
 # Current progress
 
+## Easy, secure sign-in — November 24 (branch, not deployed)
+
+Branch `feat/easy-sign-in` (on `feat/premium-redesign`). Design: [docs/design/2026-11-24-easy-secure-sign-in.md](design/2026-11-24-easy-secure-sign-in.md); plan: [docs/design/2026-11-24-easy-secure-sign-in-plan.md](design/2026-11-24-easy-secure-sign-in-plan.md). Chosen after researching comparable apps (Zocdoc, Care.com, oladoc, Practo), NIST SP 800-63B-4 and PTA code-scam warnings.
+
+- **Continue with Google** on sign-in and create-account (shown once the owner adds a Google OAuth key). Signing in never creates an account; creating one fixes the chosen role (patient or family member, or nurse/physiotherapist) in a signed 10-minute cookie. Google links only to accounts whose email is already confirmed; administrators are refused.
+- **Fingerprint or face (passkeys)** through the official Better Auth plugin (migration 029, `identity_passkeys`, sign-in service only). A one-time card after sign-in offers it; Settings lists, adds and removes them; adding needs a sign-in from the last 10 minutes and sends an email notice.
+- Google and passkey sign-ins skip the email code; email and password is unchanged; administrators keep password, email code and authenticator.
+- **Photo account menu:** the Google photo (or initials) at the top of every workspace screen opens a Google-style card — Manage your account, profile, language, display, help and sign out; phone top bar is page name · notifications · photo.
+- **Settings → Sign-in and security:** Google connect/disconnect (disconnect refused without a password), passkeys, password (or set one by email), initials instead of photo. Privacy notice updated.
+- Owner setup still needed: a Google Cloud OAuth client and `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` in the env files and Vercel (see LOCAL_RUNBOOK.md).
+
 ## Premium redesign and local review mode — November 23 (branch, not deployed)
 
 Branch `feat/premium-redesign` (on `chore/local-review`, on `feat/payments`). Design: [docs/design/2026-11-23-premium-redesign.md](design/2026-11-23-premium-redesign.md); standard for new screens: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).

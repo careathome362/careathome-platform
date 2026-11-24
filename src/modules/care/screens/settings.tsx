@@ -9,6 +9,7 @@ import {
   CloseAccountPanel,
 } from "@/components/account-security";
 import type { SectionProps } from "./types";
+import { SignInSecurity } from "@/components/sign-in-security";
 
 export async function SettingsSection({ account }: SectionProps) {
   const { client, profile } = account;
@@ -21,6 +22,11 @@ export async function SettingsSection({ account }: SectionProps) {
         title={t("settings.title")}
         description={t("settings.intro")}
       />
+      {profile.role !== "admin" && (
+        <div className="mb-6">
+          <SignInSecurity role={profile.role} />
+        </div>
+      )}
       <div className="grid-2">
         <AccountEmailPanel email={account.user.email} />
         <AccountSessionsPanel />

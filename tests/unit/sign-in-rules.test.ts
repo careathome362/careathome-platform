@@ -54,3 +54,12 @@ describe("linking Google to an existing account", () => {
     expect(linkDecision({ emailVerified: false, role: "admin" })).toBe("refuse-admin");
   });
 });
+
+describe("disconnecting Google", async () => {
+  const { mayDisconnectGoogle } = await import("../../src/modules/accounts/sign-in-rules");
+  it("is refused when Google is the only way in", () => {
+    expect(mayDisconnectGoogle(["google"])).toBe(false);
+    expect(mayDisconnectGoogle(["google", "credential"])).toBe(true);
+    expect(mayDisconnectGoogle([])).toBe(false);
+  });
+});

@@ -143,7 +143,7 @@ export function authenticationOptions(
             google: {
               clientId: process.env.GOOGLE_CLIENT_ID!,
               clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-              scope: ["openid", "email", "profile"],
+              // The provider asks only for openid, email and profile by default; nothing more is added.
               prompt: "select_account" as const,
               // The sign-in button never creates accounts; only the create-account page does.
               disableImplicitSignUp: true,
