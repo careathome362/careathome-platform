@@ -6,12 +6,23 @@ import { money } from "@/lib/utils";
 import type { Provider } from "@/modules/care/types";
 import { z } from "zod";
 import { visitInstant } from "@/modules/bookings/validation";
+import { SafetyNotice } from "@/components/safety-notice";
+import { getI18n } from "@/i18n/server";
+import { checkedBadgeText, genderOptions, professionalText } from "@/i18n/labels";
+import type { Metadata } from "next";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("chrome.find") };
+}
+
 export default async function Providers({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const p = await searchParams;
+  const { t } = await getI18n();
   const client = await db();
   const { data: services, error: servicesError } = await client
     .from("services")
@@ -36,6 +47,8 @@ export default async function Providers({
         )
         .default(""),
       rating: z.enum(["", "3", "4"]).default(""),
+      experience: z.enum(["", "2", "5", "10"]).default(""),
+      gender: z.enum(["", "Female", "Male"]).default(""),
       start: z.string().default(""),
     })
     .safeParse(p);
@@ -56,25 +69,25 @@ export default async function Providers({
             ? Math.round(Number(values.price) * 100)
             : null,
           p_min_rating: values.rating ? Number(values.rating) : null,
+          p_min_experience: values.experience ? Number(values.experience) : null,
+          p_gender: values.gender || null,
           p_start: start?.toISOString() ?? null,
         })
       : { data: null, error: null };
   return (
     <main className="page-shell">
       <div className="page-title">
-        <p className="eyebrow">EXPERTISE, WITH A HUMAN TOUCH</p>
-        <h1>Find your kind of care.</h1>
-        <p>
-          Explore reviewed professionals, their approach, and the places they
-          serve. Your care team confirms availability before a visit is booked.
-        </p>
+        <p className="eyebrow">{t("find.eyebrow")}</p>
+        <h1>{t("find.heading")}</h1>
+        <p>{t("find.intro")}</p>
       </div>
+      <SafetyNotice compact />
       <Panel>
         <form className="search-form">
           <label>
-            Service type
+            {t("find.serviceType")}
             <select name="service" defaultValue={p.service ?? ""}>
-              <option value="">All care services</option>
+              <option value="">{t("find.allServices")}</option>
               {services?.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -83,37 +96,50 @@ export default async function Providers({
             </select>
           </label>
           <label>
-            Care profession
-            <select name="profession" defaultValue={p.profession ?? ""}>
-              <option value="">All professionals</option>
-              <option value="nurse">Nursing</option>
-              <option value="physiotherapist">Physiotherapy</option>
-            </select>
-          </label>
-          <label>
-            Service area
+            {t("find.area")}
             <input
               name="area"
               defaultValue={p.area}
-              placeholder="e.g. Peshawar"
+              placeholder={t("find.areaExample")}
               maxLength={100}
             />
           </label>
           <label>
-            Specialisation
+            {t("gender.label")}
+            <select name="gender" defaultValue={p.gender ?? ""}>
+              {genderOptions(t).map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <details className="more-filters" open={Boolean(p.profession || p.specialisation || p.start || p.price || p.rating || p.experience)}>
+            <summary>{t("find.more")}</summary>
+            <div className="more-filters-grid">
+          <label>
+            {t("find.profession")}
+            <select name="profession" defaultValue={p.profession ?? ""}>
+              <option value="">{t("find.allPros")}</option>
+              <option value="nurse">{t("find.nursing")}</option>
+              <option value="physiotherapist">{t("common.physio")}</option>
+            </select>
+          </label>
+          <label>
+            {t("find.specialisation")}
             <input
               name="specialisation"
               defaultValue={p.specialisation}
-              placeholder="e.g. Mobility"
+              placeholder={t("find.specialisationExample")}
               maxLength={200}
             />
           </label>
           <label>
-            Available at · {settings?.timezone}
+            {t("find.availableAt", { timezone: settings?.timezone })}
             <input name="start" type="datetime-local" defaultValue={p.start} />
           </label>
           <label>
-            Maximum price, {settings?.currency ?? "PKR"}
+            {t("find.maxPrice", { currency: settings?.currency ?? "PKR" })}
             <input
               name="price"
               type="number"
@@ -121,42 +147,51 @@ export default async function Providers({
               step="0.01"
               max={1000000}
               defaultValue={p.price}
-              placeholder="Any price"
+              placeholder={t("find.anyPrice")}
             />
           </label>
           <label>
-            Minimum rating
+            {t("find.minRating")}
             <select name="rating" defaultValue={p.rating ?? ""}>
-              <option value="">Any rating</option>
-              <option value="4">4 stars and above</option>
-              <option value="3">3 stars and above</option>
+              <option value="">{t("find.anyRating")}</option>
+              <option value="4">{t("find.stars", { stars: 4 })}</option>
+              <option value="3">{t("find.stars", { stars: 3 })}</option>
             </select>
           </label>
+          <label>
+            {t("find.experience")}
+            <select name="experience" defaultValue={p.experience ?? ""}>
+              <option value="">{t("find.anyExperience")}</option>
+              {[2, 5, 10].map((years) => (
+                <option key={years} value={years}>
+                  {t("find.years", { years })}
+                </option>
+              ))}
+            </select>
+          </label>
+            </div>
+          </details>
           <button className="primary-link">
-            Find professionals <ArrowUpRight size={16} />
+            {t("find.submit")} <ArrowUpRight size={16} className="flip-rtl" />
           </button>
           <Link className="text-link" href="/providers">
-            Clear filters
+            {t("find.clear")}
           </Link>
         </form>
       </Panel>
       {invalid && (
         <p className="notice error" role="alert">
-          Check your filters: use a valid date, a price between 0 and 1,000,000,
-          and the available service, profession and rating options.
+          {t("find.invalid")}
         </p>
       )}
       {!invalid && !error && !unavailable && (
         <p className="muted mt-6" role="status">
-          {data?.length ?? 0} verified{" "}
-          {data?.length === 1 ? "professional matches" : "professionals match"}{" "}
-          your search.
+          {t(data?.length === 1 ? "find.countOne" : "find.countMany", { count: data?.length ?? 0 })}
         </p>
       )}
       {error || unavailable ? (
         <p className="notice error" role="alert">
-          The directory is temporarily unavailable. Please try again shortly.
-          Your filters are preserved.
+          {t("find.unavailable")}
         </p>
       ) : (
         <div className="provider-grid">
@@ -167,15 +202,31 @@ export default async function Providers({
                 <div>
                   <span className="status-badge success">
                     <ShieldCheck size={12} />
-                    Verified profile
+                    {t("find.verified")}
                   </span>
                   <h2>{p.public_name}</h2>
                 </div>
               </div>
+              {p.documents_checked && (
+                <p className="muted text-xs">
+                  <ShieldCheck size={12} className="inline me-1" />
+                  {checkedBadgeText(t, p.profession)}
+                </p>
+              )}
               <p>
-                {p.profession === "nurse" ? "Home nursing" : "Physiotherapy"} ·{" "}
-                {p.experience_years} years’ experience
+                {professionalText(t, p.gender, p.profession)} ·{" "}
+                {t("pro.experience", { years: p.experience_years })}
               </p>
+              {p.services?.length ? (
+                <p className="service-price">
+                  {t("home.fromPrice", {
+                    price: money(
+                      Math.min(...p.services.map((x) => x.price_minor)),
+                      p.services[0].currency,
+                    ),
+                  })}
+                </p>
+              ) : null}
               <div className="provider-details">
                 <span className="flex items-center gap-1">
                   <MapPin size={13} />
@@ -184,25 +235,25 @@ export default async function Providers({
                 <span className="flex items-center gap-1">
                   <Star size={13} />
                   {p.rating
-                    ? Number(p.rating).toFixed(1) +
-                      " (" +
-                      p.review_count +
-                      (Number(p.review_count) === 1 ? " review)" : " reviews)")
-                    : "No reviews yet"}
+                    ? t(Number(p.review_count) === 1 ? "pro.ratingOne" : "pro.ratingMany", {
+                        rating: Number(p.rating).toFixed(1),
+                        count: Number(p.review_count),
+                      })
+                    : t("pro.noReviews")}
                 </span>
               </div>
               <p>{p.bio || p.specialisation}</p>
               <details>
-                <summary>Qualifications & services</summary>
+                <summary>{t("find.qualifications")}</summary>
                 <p>{p.qualifications}</p>
                 {p.services?.map((s) => (
                   <p key={s.id}>
-                    {s.name} · {money(s.price_minor, s.currency)} ·{" "}
-                    {s.duration_minutes} min
+                    {s.name} · <bdi>{money(s.price_minor, s.currency)}</bdi> ·{" "}
+                    {t("find.min", { minutes: s.duration_minutes })}
                   </p>
                 ))}
               </details>
-              {p.demo && <small>Synthetic demonstration profile</small>}
+              {p.demo && <small>{t("find.demo")}</small>}
               <Link
                 className="primary-link"
                 href={
@@ -215,7 +266,7 @@ export default async function Providers({
                     "")
                 }
               >
-                Request this professional <ArrowUpRight size={16} />
+                {t("find.request")} <ArrowUpRight size={16} className="flip-rtl" />
               </Link>
             </article>
           ))}
@@ -224,10 +275,10 @@ export default async function Providers({
       {!invalid && !unavailable && !error && !data?.length && (
         <Panel className="mt-6">
           <Empty
-            title="Let’s widen the search"
-            description="No verified professionals match these filters yet. Try another area or check back after your care team reviews new applications."
+            title={t("find.emptyTitle")}
+            description={t("find.emptyText")}
             href="/providers"
-            label="Reset filters"
+            label={t("find.reset")}
           />
         </Panel>
       )}

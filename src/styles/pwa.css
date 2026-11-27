@@ -11,7 +11,7 @@
 .app-install-card,
 .app-update {
   position: fixed;
-  right: max(16px, env(safe-area-inset-right));
+  inset-inline-end: max(16px, env(safe-area-inset-right));
   bottom: max(16px, env(safe-area-inset-bottom));
   width: min(370px, calc(100vw - 32px));
   z-index: 30;
@@ -29,7 +29,7 @@
 }
 .app-install-card {
   position: relative;
-  right: auto;
+  inset-inline-end: auto;
   bottom: auto;
   z-index: auto;
   width: min(720px, calc(100% - 32px));
@@ -41,10 +41,10 @@
 @media (min-width: 761px) {
   body:has(.workspace) .app-install-card {
     width: min(720px, calc(100% - 300px));
-    margin-left: max(280px, calc((100% - 720px) / 2));
+    margin-inline-start: max(280px, calc((100% - 720px) / 2));
   }
   body:has(.workspace) .app-install-access {
-    margin-left: 260px;
+    margin-inline-start: 260px;
   }
 }
 .app-install-card h2 {
@@ -59,7 +59,7 @@
 }
 .app-install-card ol {
   list-style: decimal;
-  padding-left: 22px;
+  padding-inline-start: 22px;
   margin: 12px 0;
 }
 .app-install-card li {
@@ -77,7 +77,7 @@
 .app-install-close {
   position: absolute;
   top: 12px;
-  right: 12px;
+  inset-inline-end: 12px;
 }
 .app-update {
   z-index: 31;

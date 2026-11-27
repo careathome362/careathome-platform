@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { concernCategories } from "../concerns/categories";
+import { accuracyField, latitudeField, longitudeField } from "../safety/location";
 const uuid = z.uuid(),
   nullableUuid = z.preprocess(
     (v) => (v === "" || v === undefined ? null : v),
@@ -27,14 +29,57 @@ export const definitions: Record<
       p_bio: text(0, 2000),
       p_phone: z.string().regex(/^\+?[0-9 ()-]{7,25}$/),
       p_services: z.array(uuid).min(1),
+      p_gender: z.enum(["Female", "Male"]),
     }),
     rpc: "save_provider",
+    tab: "profile",
+  },
+  registration: {
+    schema: z.object({ p_cnic: text(0, 25), p_number: text(0, 40) }),
+    rpc: "save_registration",
+    tab: "profile",
+  },
+  review_document: {
+    schema: z.object({
+      p_credential: uuid,
+      p_accept: flag,
+      p_note: z.preprocess(
+        (v) => (v === "" || v === undefined ? null : v),
+        text(0, 500).nullable(),
+      ),
+    }),
+    rpc: "review_document",
+    tab: "providers",
+  },
+  check_registration: {
+    schema: z.object({
+      p_provider: uuid,
+      p_item: z.enum(["number", "cnic"]),
+      p_checked: flag,
+    }),
+    rpc: "check_registration",
+    tab: "providers",
+  },
+  emergency_contact: {
+    schema: z.object({
+      p_position: number(1, 2),
+      p_name: text(0, 100),
+      p_relationship: text(0, 50),
+      p_phone: text(0, 25),
+      p_delete: flag,
+    }),
+    rpc: "save_emergency_contact",
     tab: "profile",
   },
   verify: {
     schema: z.object({
       p_provider: uuid,
-      p_status: z.enum(["Verified", "Rejected", "Suspended"]),
+      p_status: z.enum([
+        "Verified",
+        "Rejected",
+        "Suspended",
+        "Resubmission Required",
+      ]),
       p_reason: text(3),
     }),
     rpc: "verify_provider",
@@ -81,7 +126,12 @@ export const definitions: Record<
     tab: "bookings",
   },
   start: {
-    schema: z.object({ p_booking: uuid }),
+    schema: z.object({
+      p_booking: uuid,
+      p_lat: latitudeField,
+      p_lng: longitudeField,
+      p_accuracy: accuracyField,
+    }),
     rpc: "start_visit",
     tab: "bookings",
   },
@@ -95,6 +145,9 @@ export const definitions: Record<
         (v) => (v === "" ? null : v),
         number(0, 1440).nullable(),
       ),
+      p_lat: latitudeField,
+      p_lng: longitudeField,
+      p_accuracy: accuracyField,
     }),
     rpc: "complete_visit",
     tab: "records",
@@ -135,22 +188,36 @@ export const definitions: Record<
       p_cutoff: number(0, 168),
       p_expiry: flag,
       p_mfa: flag,
+      p_window: number(1, 72),
+      p_lead: number(1, 48),
+      p_commission: z.coerce.number().min(0).max(50),
     }),
     rpc: "save_settings",
     tab: "settings",
   },
-  pay: {
-    schema: z.object({
-      p_booking: uuid,
-      p_outcome: z.enum(["Paid", "Failed"]),
-    }),
-    rpc: "simulate_payment",
-    tab: "payments",
-  },
   refund: {
-    schema: z.object({ p_payment: uuid }),
+    schema: z.object({ p_payment: uuid, p_note: text(3, 500) }),
     rpc: "refund_payment",
     tab: "payments",
+  },
+  cash: {
+    schema: z.object({ p_booking: uuid }),
+    rpc: "record_cash",
+    tab: "bookings",
+  },
+  payout: {
+    schema: z.object({ p_provider: uuid, p_reference: text(3, 100) }),
+    rpc: "record_payout",
+    tab: "payouts",
+  },
+  payout_account: {
+    schema: z.object({
+      p_method: z.enum(["Bank transfer", "JazzCash", "Easypaisa", "Raast"]),
+      p_title: text(2, 100),
+      p_number: text(5, 40),
+    }),
+    rpc: "save_payout_account",
+    tab: "earnings",
   },
   review: {
     schema: z.object({
@@ -213,5 +280,70 @@ export const definitions: Record<
     schema: z.object({ p_booking: uuid, p_reason: text(3) }),
     rpc: "cancel_booking",
     tab: "bookings",
+  },
+  accept: {
+    schema: z.object({ p_booking: uuid }),
+    rpc: "accept_booking",
+    tab: "bookings",
+  },
+  decline: {
+    schema: z.object({ p_booking: uuid, p_reason: text(3) }),
+    rpc: "decline_booking",
+    tab: "bookings",
+  },
+  choose: {
+    schema: z.object({ p_booking: uuid, p_provider: uuid }),
+    rpc: "choose_provider",
+    tab: "bookings",
+  },
+  accept_course: {
+    schema: z.object({ p_course: uuid }),
+    rpc: "accept_course",
+    tab: "courses",
+  },
+  decline_course: {
+    schema: z.object({ p_course: uuid, p_reason: text(3) }),
+    rpc: "decline_course",
+    tab: "courses",
+  },
+  offer_course: {
+    schema: z.object({ p_course: uuid, p_provider: uuid, p_reason: text(3) }),
+    rpc: "offer_course",
+    tab: "courses",
+  },
+  choose_course: {
+    schema: z.object({ p_course: uuid, p_provider: uuid }),
+    rpc: "choose_course_provider",
+    tab: "courses",
+  },
+  cancel_course: {
+    schema: z.object({ p_course: uuid, p_reason: text(3) }),
+    rpc: "cancel_course",
+    tab: "courses",
+  },
+  report_concern: {
+    schema: z.object({
+      p_category: z.enum(concernCategories),
+      p_description: text(10, 2000),
+      p_booking: nullableUuid,
+      p_course: nullableUuid,
+      p_thread: nullableUuid,
+    }),
+    rpc: "report_concern",
+    tab: "support",
+  },
+  update_concern: {
+    schema: z.object({
+      p_report: uuid,
+      p_status: z.enum(["In review", "Resolved", "Dismissed"]),
+      p_outcome: text(0, 1000),
+    }),
+    rpc: "update_concern",
+    tab: "concerns",
+  },
+  concern_note: {
+    schema: z.object({ p_report: uuid, p_body: text(3, 2000) }),
+    rpc: "add_concern_note",
+    tab: "concerns",
   },
 };

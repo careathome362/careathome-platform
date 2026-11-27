@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { requireAccount } from "@/modules/accounts/session";
+import { documentKinds, type DocumentKind } from "@/modules/verification/checklist";
 
 export async function prepareCredential(input: { type: string; size: number }) {
   const { client, profile } = await requireAccount();
@@ -35,17 +36,29 @@ export async function prepareCredential(input: { type: string; size: number }) {
   );
 }
 
+/** Database messages about an upload that are safe to show as they are. */
+const uploadMessages = [
+  "Choose the document type",
+  "Enter the expiry date printed on the document",
+  "A police certificate must be issued within the last 12 months",
+];
+const optionalDate = z.union([z.iso.date(), z.literal("")]).default("");
+
 export async function finishCredential(input: {
   path: string;
-  label: string;
-  expiry: string;
+  kind: DocumentKind;
+  label?: string;
+  expiry?: string;
+  issued?: string;
 }) {
   const { client, profile } = await requireAccount();
   const parsed = z
     .object({
       path: z.string().regex(/^[a-f0-9-]{36}\/[a-f0-9-]{36}\.(pdf|png|jpg)$/),
-      label: z.string().trim().min(3).max(100),
-      expiry: z.iso.date(),
+      kind: z.enum(documentKinds as [DocumentKind, ...DocumentKind[]]),
+      label: z.union([z.string().trim().min(3).max(100), z.literal("")]).default(""),
+      expiry: optionalDate,
+      issued: optionalDate,
     })
     .safeParse(input);
   if (
@@ -59,7 +72,7 @@ export async function finishCredential(input: {
     await storage.remove([input.path]);
     return { error };
   };
-  if (input.expiry <= new Date().toISOString().slice(0, 10))
+  if (parsed.data.expiry && parsed.data.expiry <= new Date().toISOString().slice(0, 10))
     return reject("Choose a future expiry date.");
   const file = await storage.download(input.path);
   if (!file.data)
@@ -77,16 +90,19 @@ export async function finishCredential(input: {
           : null;
   if (!type || type !== file.data.type)
     return reject("File content does not match a supported document type.");
-  const result = await client.rpc("register_credential", {
+  const result = await client.rpc("register_document", {
     p_path: input.path,
-    p_label: parsed.data.label,
-    p_expiry: input.expiry,
+    p_kind: parsed.data.kind,
+    p_expiry: parsed.data.expiry || null,
+    p_issued: parsed.data.issued || null,
+    p_label: parsed.data.label || null,
   });
   if (result.error)
-    return {
-      error:
-        "Document could not be registered. Please refresh and check your documents before retrying.",
-    };
+    return reject(
+      uploadMessages.includes(result.error.message)
+        ? result.error.message
+        : "Document could not be registered. Please refresh and check your documents before retrying.",
+    );
   revalidatePath("/dashboard/profile");
   return { success: true };
 }

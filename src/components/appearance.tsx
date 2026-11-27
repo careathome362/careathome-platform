@@ -9,6 +9,7 @@ import {
   saveAppearance,
   validTheme,
 } from "@/lib/appearance";
+import { useI18n } from "@/i18n/client";
 
 export function AppearancePreferences() {
   const snapshot = useSyncExternalStore(
@@ -20,27 +21,21 @@ export function AppearancePreferences() {
   const theme = validTheme(themeValue),
     large = readingValue === "true";
   const [message, setMessage] = useState("");
+  const { t } = useI18n();
   function update(nextTheme = theme, nextLarge = large) {
-    setMessage(
-      saveAppearance(nextTheme, nextLarge)
-        ? "Preferences saved on this device."
-        : "Applied for this visit. Your browser has blocked saving preferences.",
-    );
+    setMessage(saveAppearance(nextTheme, nextLarge) ? t("look.saved") : t("look.notSaved"));
   }
   return (
     <div className="appearance-preferences">
-      <p className="muted">
-        Make your care space comfortable. Changes apply immediately on this
-        browser, including the installed app.
-      </p>
+      <p className="muted">{t("look.intro")}</p>
       <fieldset>
-        <legend>Colour theme</legend>
+        <legend>{t("look.theme")}</legend>
         <div className="theme-options">
           {(
             [
-              { value: "light", label: "Light", Icon: Sun },
-              { value: "dark", label: "Dark", Icon: Moon },
-              { value: "system", label: "System", Icon: Monitor },
+              { value: "light", label: t("look.light"), Icon: Sun },
+              { value: "dark", label: t("look.dark"), Icon: Moon },
+              { value: "system", label: t("look.system"), Icon: Monitor },
             ] as const
           ).map(({ value, label, Icon }) => (
             <button
@@ -54,14 +49,12 @@ export function AppearancePreferences() {
             </button>
           ))}
         </div>
-        <p className="hint">
-          System follows your device’s light or dark setting.
-        </p>
+        <p className="hint">{t("look.systemHint")}</p>
       </fieldset>
       <label className="reading-choice">
         <span>
-          <strong>Larger text</strong>
-          <small>More readable descriptions, navigation and form labels.</small>
+          <strong>{t("look.larger")}</strong>
+          <small>{t("look.largerHint")}</small>
         </span>
         <input
           type="checkbox"
@@ -70,14 +63,14 @@ export function AppearancePreferences() {
         />
       </label>
       <p role="status" className="hint appearance-feedback">
-        {message ||
-          "Your preference is private to this browser, not your account."}
+        {message || t("look.private")}
       </p>
     </div>
   );
 }
 
 export function AppearanceControl() {
+  const { t } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();
   return (
@@ -86,22 +79,22 @@ export function AppearanceControl() {
         type="button"
         className="appearance-trigger"
         onClick={() => dialog.current?.showModal()}
-        aria-label="Appearance settings"
+        aria-label={t("look.open")}
         aria-haspopup="dialog"
       >
         <SlidersHorizontal size={18} aria-hidden="true" />
-        <span>Appearance</span>
+        <span>{t("look.button")}</span>
       </button>
       <dialog ref={dialog} className="appearance-dialog" aria-labelledby={id}>
         <div className="appearance-heading">
           <div>
-            <p className="eyebrow">MADE FOR YOUR COMFORT</p>
-            <h2 id={id}>Your view. Your choice.</h2>
+            <p className="eyebrow">{t("look.eyebrow")}</p>
+            <h2 id={id}>{t("look.title")}</h2>
           </div>
           <button
             type="button"
             className="icon-button"
-            aria-label="Close appearance settings"
+            aria-label={t("look.close")}
             onClick={() => dialog.current?.close()}
           >
             <X size={20} />
@@ -113,7 +106,7 @@ export function AppearanceControl() {
           className="primary-link"
           onClick={() => dialog.current?.close()}
         >
-          Done
+          {t("look.done")}
         </button>
       </dialog>
     </>

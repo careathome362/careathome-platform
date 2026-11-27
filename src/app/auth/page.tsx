@@ -3,99 +3,146 @@ import { authenticate } from "@/modules/accounts/actions";
 import { configured } from "@/lib/database/server";
 import { Button } from "@/components/ui/button";
 import { redirect } from "next/navigation";
+import { getI18n } from "@/i18n/server";
+import { googleConfigured } from "@/lib/database/auth-options";
+import { startGoogle } from "@/modules/accounts/google-actions";
+import { GoogleMark, PasskeySignIn } from "@/components/social-sign-in";
+import type { MessageKey } from "@/i18n/messages/en";
+
+/** Plain words for the codes Google sign-in can come back with. */
+const googleErrors: Record<string, MessageKey> = {
+  signup_disabled: "signin.errNoAccount",
+  CHOOSE_ACCOUNT_TYPE: "signin.errChooseType",
+  CONFIRM_EMAIL_FIRST: "signin.errConfirmFirst",
+  account_not_linked: "signin.errConfirmFirst",
+  ADMIN_USE_PASSWORD: "signin.errAdmin",
+  access_denied: "signin.errCancelled",
+  GOOGLE_EMAIL_UNVERIFIED: "signin.errUnverified",
+  USE_AUTHENTICATOR: "signin.errAuthenticator",
+};
 export default async function Auth({
   searchParams,
 }: {
-  searchParams: Promise<{ mode?: string; message?: string }>;
+  searchParams: Promise<{ mode?: string; message?: string; error?: string }>;
 }) {
   const p = await searchParams;
   if (p.mode === "recover") redirect("/auth/recovery");
+  const { t, rich, text } = await getI18n();
   const mode =
-    p.mode === "register"
-      ? "register"
-      : p.mode === "recover"
-        ? "recover"
-        : "login";
+    p.mode === "register" ? "register" : p.mode === "recover" ? "recover" : "login";
+  const google = configured() && googleConfigured();
   return (
     <main className="auth-wrap">
       <section className="auth-intro">
-        <p className="eyebrow">YOUR CARE, CONNECTED</p>
+        <p className="eyebrow">{t("auth.eyebrow")}</p>
         <h1>
-          A little support.
-          <br />A familiar place.
-        </h1>
-        <p>
-          Plan home visits and keep your care journey together, one step at a
-          time.
-        </p>
-        <div className="care-note">
-          CareAtHome demonstration
+          {t("auth.line1")}
           <br />
-          <strong>Synthetic accounts only</strong>
+          {t("auth.line2")}
+        </h1>
+        <p>{t("auth.intro")}</p>
+        <div className="care-note">
+          {t("auth.demo")}
+          <br />
+          <strong>{t("auth.synthetic")}</strong>
         </div>
       </section>
       <section className="panel auth-card">
-        <p className="eyebrow">WELCOME TO CAREATHOME</p>
+        <p className="eyebrow">{t("auth.welcome")}</p>
         <h2>
           {mode === "register"
-            ? "Start your care journey"
+            ? t("home.start")
             : mode === "recover"
-              ? "Reset your password"
-              : "Good to see you again"}
+              ? t("auth.recoverTitle")
+              : t("auth.loginTitle")}
         </h2>
         <p className="muted">
           {mode === "register"
-            ? "Create a patient account or apply as a care provider."
+            ? t("auth.registerText")
             : mode === "recover"
-              ? "This demonstration saves recovery links in a private test inbox; it does not send email."
-              : "Sign in to your personal care workspace."}
+              ? t("auth.recoverText")
+              : t("auth.loginText")}
         </p>
-        {!configured() && (
-          <p className="notice">
-            Authentication is not configured. Follow the setup guide before
-            signing in.
-          </p>
-        )}
+        {!configured() && <p className="notice">{t("auth.notConfigured")}</p>}
         {p.message && (
           <p role="status" className="notice">
-            {p.message}
+            {text(p.message)}
           </p>
         )}
+        {p.error && (
+          <p role="alert" className="notice error">
+            {t(googleErrors[p.error] ?? "signin.errGeneric")}
+          </p>
+        )}
+        {mode === "login" && (
+          <div className="social-stack">
+            {google && (
+              <form action={startGoogle}>
+                <input type="hidden" name="mode" value="login" />
+                <button className="social-button">
+                  <GoogleMark />
+                  {t("signin.google")}
+                </button>
+              </form>
+            )}
+            <PasskeySignIn />
+          </div>
+        )}
+        {mode === "login" && google && <p className="or-divider">{t("signin.orEmail")}</p>}
         <form action={authenticate}>
           <input type="hidden" name="mode" value={mode} />
           {mode === "register" && (
             <>
+              <fieldset className="role-choice">
+                <legend>{t("signin.whoFor")}</legend>
+                <label className="choice-card">
+                  <input type="radio" name="role" value="patient" defaultChecked />
+                  <strong>{t("signin.forPatient")}</strong>
+                  <small>{t("signin.forPatientText")}</small>
+                </label>
+                <label className="choice-card">
+                  <input type="radio" name="role" value="provider" />
+                  <strong>{t("signin.forPro")}</strong>
+                  <small>{t("signin.forProText")}</small>
+                </label>
+              </fieldset>
               <label>
-                Full name
-                <input
-                  name="name"
-                  autoComplete="name"
-                  minLength={2}
-                  maxLength={100}
-                  required
-                />
-              </label>
-              <label>
-                Account type
-                <select name="role">
-                  <option value="patient">Patient — arrange home care</option>
-                  <option value="provider">
-                    Provider — apply to offer care
-                  </option>
-                </select>
-              </label>
-              <label>
-                Provider profession
+                {t("signin.profession")}
                 <select name="profession">
-                  <option value="nurse">Nurse</option>
-                  <option value="physiotherapist">Physiotherapist</option>
+                  <option value="nurse">{t("pro.nurse")}</option>
+                  <option value="physiotherapist">{t("pro.physio")}</option>
                 </select>
-                <small>Only used for provider applications.</small>
+                <small>{t("auth.professionHint")}</small>
+              </label>
+              <label className="check-label">
+                <input name="privacy_notice" type="checkbox" required />
+                <span>
+                  {rich("auth.privacyConsent", {
+                    privacy: (
+                      <Link href="/privacy" className="text-link" target="_blank">
+                        {t("help.privacyLink")}
+                      </Link>
+                    ),
+                  })}
+                </span>
+              </label>
+              {google && (
+                <>
+                  <button className="social-button" formAction={startGoogle} formNoValidate>
+                    <GoogleMark />
+                    {t("signin.google")}
+                  </button>
+                  <p className="or-divider">{t("signin.orCreateEmail")}</p>
+                </>
+              )}
+              <label>
+                {t("auth.fullName")}
+                <input name="name" autoComplete="name" minLength={2} maxLength={100} required />
               </label>
             </>
           )}
           <label>
-            Email address
+            {t("auth.email")}
             <input
               name="email"
               type="email"
@@ -107,36 +154,32 @@ export default async function Auth({
           </label>
           {mode !== "recover" && (
             <label>
-              Password
+              {t("auth.password")}
               <input
-                aria-label="Password"
+                aria-label={t("auth.password")}
                 name="password"
                 type="password"
-                autoComplete={
-                  mode === "register" ? "new-password" : "current-password"
-                }
+                autoComplete={mode === "register" ? "new-password" : "current-password"}
                 minLength={mode === "register" ? 12 : 1}
                 maxLength={128}
                 required
               />
-              {mode === "register" && <small>At least 12 characters.</small>}
+              {mode === "register" && <small>{t("auth.passwordHint")}</small>}
             </label>
           )}
           <Button disabled={!configured()}>
             {mode === "register"
-              ? "Create account"
+              ? t("auth.create")
               : mode === "recover"
-                ? "Send recovery link"
-                : "Sign in"}
+                ? t("auth.sendRecovery")
+                : t("auth.signIn")}
           </Button>
         </form>
         <div className="auth-links">
           <Link href={mode === "login" ? "/auth?mode=register" : "/auth"}>
-            {mode === "login" ? "Create an account" : "Back to sign in"}
+            {mode === "login" ? t("help.createLink") : t("auth.backToSignIn")}
           </Link>
-          {mode === "login" && (
-            <Link href="/auth?mode=recover">Forgot password?</Link>
-          )}
+          {mode === "login" && <Link href="/auth?mode=recover">{t("auth.forgot")}</Link>}
         </div>
       </section>
     </main>

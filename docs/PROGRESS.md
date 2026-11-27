@@ -1,5 +1,171 @@
 # Current progress
 
+## Release rehearsal — November 25–27 (branch, not deployed)
+
+- Migrations 018–029 applied cleanly to `release-test`, a Neon copy of the live database, and the whole app was tested against it. Details: [TEST_RESULTS.md](TEST_RESULTS.md).
+- Fixed: on phones, the account menu's Display row had no button. Out-of-date browser tests were updated for the redesign and the new rules; test fixtures now switch off the synthetic administrators they create.
+- Found in the live data and needed at release: 24 active administrators (all synthetic test leftovers, while migration 018 allows 3); 6 verified professionals without the documents migration 026 requires, including the demo nurse, so they cannot take new visits until documents are uploaded and accepted; the demo nurse's availability ends on 13 January 2027; her gender is not set.
+- Next step: the owner creates the `backup-before-release` Neon branch, then decides how to handle the administrators and the demo nurse on live before migrating `development` and merging.
+
+## Security review and alignment check — November 24 (branch, not deployed)
+
+- **Security review** of everything since the October release: four issues fixed (passkey setup on a half-finished sign-in, Google trusted-provider linking, Google skipping an authenticator app, demonstration checkout under live payments). Details: [SECURITY_REVIEW.md](SECURITY_REVIEW.md).
+- **Alignment check** (`tests/e2e/layout.spec.ts`): every public, patient, professional and administrator page at 375, 768 and 1280 px, English and Urdu, checked for sideways scrolling and content off the screen, with screenshots reviewed. Fixes: tables become labelled cards on phones (payments, users, audit), visit and concern filters become one swipeable row on phones, compact install sheet on phones, larger detail/history/list text, plain administrator page titles, shorter account-number example.
+
+## Easy, secure sign-in — November 24 (branch, not deployed)
+
+Branch `feat/easy-sign-in` (on `feat/premium-redesign`). Design: [docs/design/2026-11-24-easy-secure-sign-in.md](design/2026-11-24-easy-secure-sign-in.md); plan: [docs/design/2026-11-24-easy-secure-sign-in-plan.md](design/2026-11-24-easy-secure-sign-in-plan.md). Chosen after researching comparable apps (Zocdoc, Care.com, oladoc, Practo), NIST SP 800-63B-4 and PTA code-scam warnings.
+
+- **Continue with Google** on sign-in and create-account (shown once the owner adds a Google OAuth key). Signing in never creates an account; creating one fixes the chosen role (patient or family member, or nurse/physiotherapist) in a signed 10-minute cookie. Google links only to accounts whose email is already confirmed; administrators are refused.
+- **Fingerprint or face (passkeys)** through the official Better Auth plugin (migration 029, `identity_passkeys`, sign-in service only). A one-time card after sign-in offers it; Settings lists, adds and removes them; adding needs a sign-in from the last 10 minutes and sends an email notice.
+- Google and passkey sign-ins skip the email code; email and password is unchanged; administrators keep password, email code and authenticator.
+- **Photo account menu:** the Google photo (or initials) at the top of every workspace screen opens a Google-style card — Manage your account, profile, language, display, help and sign out; phone top bar is page name · notifications · photo.
+- **Settings → Sign-in and security:** Google connect/disconnect (disconnect refused without a password), passkeys, password (or set one by email), initials instead of photo. Privacy notice updated.
+- Owner setup still needed: a Google Cloud OAuth client and `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` in the env files and Vercel (see LOCAL_RUNBOOK.md).
+
+## Premium redesign and local review mode — November 23 (branch, not deployed)
+
+Branch `feat/premium-redesign` (on `chore/local-review`, on `feat/payments`). Design: [docs/design/2026-11-23-premium-redesign.md](design/2026-11-23-premium-redesign.md); standard for new screens: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).
+
+- **Local review mode** (`chore/local-review`): the whole app runs on this computer with a local PostgreSQL, the demo accounts and sample visits, without a Neon branch. Development only; refused on Vercel and in production builds. See [LOCAL_RUNBOOK.md](LOCAL_RUNBOOK.md).
+- **Frame:** page name in the top bar; sidebar fits short screens with sign-out always visible; phone tab bar per role with More; install sheet never on the first screen.
+- **Homes:** patient — next visit first (time in plain words, verified professional, address, Pay / Open visit / Message), visits waiting for a professional, care course progress, coming up; professional ("Today") — requests waiting for a reply, next patient with name, address and Directions, coming up, earnings; administrator — "Needs attention" (SOS, concerns, visits needing a professional, reviews, payouts, support) and the service at a glance.
+- **Visit page:** one message at a time, status card with a progress line and the SOS inside it, professional-specific status lines, professionals see their patient (name, address, Directions) instead of themselves, `#pay` and `#chat` anchors, reference code small.
+- **Everywhere:** plain page titles, patient names in professionals' visit lists, messages with unread first, notifications without repeated filler text, readable sizes (16 px body, nothing under 13 px, 44 px targets), light and dark tokens, Urdu right to left with English names isolated.
+- **Public site:** hero states what, where, from what price and how professionals are checked; services show "From Rs … a visit"; search shows service, area and gender first, the rest under More filters, with prices on each professional.
+
+Verified locally: typecheck, zero-warning lint, 310 unit and database tests, optimized build, and Playwright suites against the local review database (see TEST_RESULTS.md). Not yet run: Neon, the hosted site, a native Urdu review of the new lines.
+
+## Payments, earnings and payouts — November 23 (branch, not deployed)
+
+Branch `feat/payments` (on top of `feat/urdu`) adds roadmap item 1.5 and the optional SRS v1.0 earnings screen (FR-055). Design: [docs/design/2026-11-22-payments.md](design/2026-11-22-payments.md); plan: [docs/design/2026-11-22-payments-plan.md](design/2026-11-22-payments-plan.md). Owner's decision: **no commission during the launch period** — professionals receive the full price.
+
+- **Paying for a visit:** once a visit is confirmed, its page shows *Pay for this visit* with JazzCash, Easypaisa, Raast and card. Until merchant accounts exist each opens CareAtHome's demo checkout, marked "Demonstration — no money moves", with *Approve* and *Decline*; cards use Safepay when it is switched on. Patients can also pay cash at the visit. One payment per visit; a declined attempt can be retried.
+- **Cash:** after a visit starts, its professional presses *Record cash received · Rs X* (always the full price); the patient is notified with the receipt.
+- **Receipts:** every paid visit gets a numbered receipt (`CAH-2026-000123`) with date, service, professional, method, amount and "Commission: none" at 0%; the payments list shows receipt numbers and methods for every method.
+- **Earnings (professionals, new screen):** this week, this month, all time and waiting to be paid out; each paid visit with commission and share; payouts received; payout account (bank IBAN, or a JazzCash/Easypaisa/Raast mobile number), shown masked.
+- **Payouts (administrators, new screen):** what each professional is owed (online payments CareAtHome holds, minus any commission due on cash), their payout account (each view audited), and *Record payout* with a transfer reference. Refunds need a reason; a refund after a payout is carried as money owed back.
+- **Commission:** a settings field (0 – 50%, default 0) under the usual password and email-code check; each visit keeps the rate in force when it was booked.
+- **Database:** migration 028 (`earnings`, `payouts`, `payout_accounts`, receipt numbers, `private.record_payment` shared with the Safepay callback). The old simulation panel is gone; earlier simulated payments were given receipts and earning entries.
+- Everything new is in English and Urdu (`docs/translation/urdu-review.csv`, 1,269 lines).
+
+Verified locally: 9 database checks on PGlite, 8 unit tests, 303 tests in total, typecheck, zero-warning lint and optimized build. Not yet run: migration 028 on Neon, the Playwright suites (`payments.spec.ts`, and `workspace.spec.ts` now covers Earnings and Payouts), and a signed-in browser check. Real money needs JazzCash, Easypaisa, Raast and Safepay merchant accounts.
+
+## Urdu for patients and professionals — November 22 (branch, not deployed)
+
+Branch `feat/urdu` (on top of `feat/official-verification`) adds roadmap item 1.4, beyond SRS v1.0 and supporting NFR-020 usability. Design: [docs/design/2026-11-22-urdu.md](design/2026-11-22-urdu.md); plan: [docs/design/2026-11-22-urdu-plan.md](design/2026-11-22-urdu-plan.md).
+
+- **Language switch:** an اردو / English switch in the header of public pages and the patient and professional workspace, saved in a server-only cookie and on the account (migration 027, `profiles.language`, `set_language`); on a first visit Urdu is used when the browser lists Urdu first. Administrators always see English and have no switch.
+- **Right to left:** `<html lang="ur" dir="rtl">`, a self-hosted Noto Nastaliq Urdu font (downloaded only when Urdu text appears) with taller lines, stylesheets mirrored with start/end, arrows flipped, and phone numbers, CNICs, emails, codes and prices kept left to right. Dates use the built-in `ur-PK` format.
+- **Translated:** public pages (home, services, find a professional, help, privacy), sign-in, registration, security codes, password and recovery screens, the install banner and display settings, and the whole patient and professional workspace: dashboard, booking form, visits, care courses, chat, SOS, concerns, notifications, profile and verification checklist, schedule, records, reports and sharing, payments, reviews, support and settings. Statuses, notification titles, database error messages and action messages are translated when shown (with names, dates, statuses and document names inside them); unknown text stays English. Security-code emails follow the recipient's account language.
+- **Not translated (by design):** administrator screens, what people type, service names entered by administrators, and the generated care-summary report document.
+- **Translation quality:** the Urdu is a first draft written for review by a native speaker. `npm.cmd run i18n:export` writes `docs/translation/urdu-review.csv` (1,191 lines with English, Urdu and space for corrections).
+- Fixed on the way: `date` columns arrive as `Date` objects, so the saved-reports dates are formatted safely.
+
+Verified locally: 3 new database checks, 9 unit checks (including every Urdu line having the same placeholders as its English line), 286 tests in total, typecheck, zero-warning lint and optimized build. Checked in the real app (production build, public pages without a database): switching to Urdu on the help, privacy, home and registration pages gives a right-to-left Nastaliq layout with translated titles, and the choice is remembered across pages. Not yet run: migration 027 on Neon, `urdu.spec.ts`, and a browser check of the signed-in workspace in Urdu (needs the Neon dev branch).
+
+## Official verification — November 22 (branch, not deployed)
+
+Branch `feat/official-verification` (on top of `feat/visit-safety`) adds roadmap item 1.2, beyond SRS v1.0 and deepening FR-009 – FR-014. Design: [docs/design/2026-11-22-official-verification.md](design/2026-11-22-official-verification.md); plan: [docs/design/2026-11-22-official-verification-plan.md](design/2026-11-22-official-verification-plan.md).
+
+- **Checklist per profession (owner-approved):** nurses — CNIC front and back, a police character certificate issued within the last 12 months, PNMC licence; physiotherapists — CNIC front and back, police certificate, degree, AHPC registration certificate. Each upload asks only for the date it needs (expiry, issue date, lifetime CNIC, or none).
+- **Professionals** see each item as Missing, Waiting for review, Accepted, Needs a new copy (with the reason), Expiring soon or Expired, and upload per item; they enter their CNIC (shown masked) and council number.
+- **Administrators** review each professional on their own page: registration details (every view audited), a *Check on PNMC* link to the public register, two checks (number on the register, CNIC matches the photos), and accept or ask for a new copy per item. Approval is refused until every item is accepted and current and both checks are done. The list shows checklist progress and a *Needs review* filter, and the dashboard count includes waiting documents. Changing a checked number clears its check and alerts administrators.
+- **Expiry:** a daily job (`/api/cron/daily`, 08:00 Karachi time, protected by `CRON_SECRET`) reminds at 30 and 7 days and on expiry, once per document and stage, and tells administrators on expiry. From the expiry date the professional is not offered for new visits; a renewal waiting for review never interrupts a valid copy.
+- **Patients** see "ID, police certificate and PNMC licence checked" (or the physiotherapy wording) on search cards.
+- **Existing professionals** keep their status but are not offered for new visits until their checklist is complete, and are told what to upload; the demo seed completes the demo nurse's checklist with synthetic documents.
+- Migration 026 (`credentials.kind/issued_on/review_status/review_note`, `provider_registration`, `register_document`, `review_document`, `verification_checklist`, `save_registration`, `my_registration`, `registration_for`, `check_registration`, `private.documents_complete`, `private.verification_reminders`; changed `private.eligible`, `verify_provider`, `discover_providers`). CNICs are unique across professionals.
+- Fixed on the way: document expiry dates from the database are `Date` objects, which the old profile and administrator screens rendered directly; they are now formatted safely.
+
+Verified locally: 12 new database checks on PGlite, 11 unit tests, 274 tests in total, typecheck, zero-warning lint and optimized build. Not yet run: migrations 019 – 026 on Neon, the daily job on Vercel (needs `CRON_SECRET`), and the Playwright suites (`verification.spec.ts`). Not checked in a browser: the app needs the Neon dev branch to run. The AHPC register link is left out until the owner confirms the official page.
+
+## Visit safety — November 22 (branch, not deployed)
+
+Branch `feat/visit-safety` (on top of `feat/gender-preference`) adds roadmap item 1.3, beyond SRS v1.0 and building on NFR-010. Design: [docs/design/2026-11-22-visit-safety.md](design/2026-11-22-visit-safety.md); plan: [docs/design/2026-11-22-visit-safety-plan.md](design/2026-11-22-visit-safety-plan.md).
+
+- **Check-in and check-out:** Start and Finish read the professional's phone position once (up to 10 seconds) and always go ahead. The database records time, position, accuracy and distance to the visit's pin, and alerts every administrator when a check is more than 500 m away (after allowing for accuracy) or the position was not shared. Administrators and the professional see distances (administrators also get a map link and a "not started" line); patients see times only.
+- **Visit pin:** patients save a home location from their profile ("Use my current location", removable; a new usual address clears it), which pins upcoming visits at that address; the booking form can pin the address for one request.
+- **SOS:** a button on the visit page for the patient and the accepted professional from 1 hour before to 2 hours after the visit. After one confirmation it raises an urgent SOS report that alerts every administrator (in the app and by email), shows call buttons for Rescue 1122, Police 15 and the patient's emergency contacts, and leads the Concerns queue with the sender's position. Repeated presses within 10 minutes return the same alert; SOS does not use up the daily report limit.
+- **Emergency contacts:** up to two per patient in the profile; the professional sees them only after their own SOS on that visit, and every read by someone other than the patient is audited. The booking review reminds patients without contacts.
+- **Privacy:** the privacy notice has a Location section; the security header now allows location for CareAtHome's own pages only (`geolocation=(self)`).
+- Migration 025 (`visit_checks`, `emergency_contacts`, positions on profiles, bookings and reports; `start_visit`, `complete_visit`, `request_booking`, `request_course` take optional positions; `visit_checks_for`, `save_home_location`, `clear_home_location`, `save_emergency_contact`, `my_emergency_contacts`, `emergency_contacts_for`, `raise_sos`). The demo seed records quiet check-ins and adds a confirmed visit starting 20 minutes after seeding, for showing check-in and SOS live.
+
+Verified locally: 16 new database checks on PGlite, 13 unit tests, 251 tests in total, typecheck, zero-warning lint and optimized build. Not yet run: migrations 019 – 025 on Neon and the Playwright suites (`safety.spec.ts`). Not checked in a browser or on a phone: the app needs the Neon dev branch to run.
+
+## Female or male professional choice — November 22 (branch, not deployed)
+
+Branch `feat/gender-preference` (on top of `feat/concerns`) adds roadmap item 1.1, beyond SRS v1.0. Design: [docs/design/2026-11-22-gender-preference.md](design/2026-11-22-gender-preference.md).
+
+- Professionals record Female or Male on their profile (required in the form; profiles saved before this stay unset and are left out of matches that ask for a gender).
+- In the booking form's "Who" step, patients choose No preference, Female professional or Male professional for a single visit or a care course; the list of free professionals follows the choice, and the review step shows it.
+- Search has a gender filter and cards read, for example, "Female nurse". "Let the care team choose" keeps the preference: the administrator's offer lists on the visit and course pages only show matching professionals, and the visit and course pages show the preference.
+- Migration 024: `provider_profiles.gender`, `bookings.gender_preference`, `care_courses.gender_preference`, and one trigger (`bookings_gender_preference`) that refuses a non-matching professional on every path — request, offer, course hand-over — with "This professional does not match the requested gender". `save_provider`, `request_booking`, `request_course`, `discover_providers` and `course_candidates` take an optional `p_gender`; older calls keep working.
+
+Verified locally: 5 new database checks on PGlite, 5 unit tests, 223 tests in total, typecheck, zero-warning lint and optimized build. Not yet run: migrations 019 – 024 on Neon and the Playwright suites (`gender.spec.ts`). Not checked in a browser: the app needs the Neon dev branch to run.
+
+## Complaints and reports — November 22 (branch, not deployed)
+
+Branch `feat/concerns` (on top of `feat/chat`) adds roadmap item 0.3 and SRS v1.0 FR-041, FR-042, FR-049 and NFR-010. Design: [docs/design/2026-11-22-concerns.md](design/2026-11-22-concerns.md).
+
+- "Report a concern" on visits, care courses and chats for the patient and the accepted professional, with seven categories and a Rescue 1122 reminder. Safety concerns are urgent and notify every active administrator; at most 5 reports per person per day.
+- Reports move Open → In review → Resolved or Dismissed; closing needs an outcome note that the reporter sees, and the reporter is notified of each change. The reported person cannot read the report.
+- Administrators get a Concerns queue (urgent first, status and category filters) and a detail page with internal notes, links to existing actions, and the reported chat transcript, which is audited every time it is opened. Patients and professionals see "Your reports" in Help & support.
+- Migration 023 (`concern_reports`, `concern_notes`, `report_concern`, `update_concern`, `add_concern_note`, `reported_chat`).
+
+Verified locally: 9 new database checks on PGlite, 5 unit tests, 213 tests in total, typecheck, zero-warning lint and optimized build. Not yet run: migrations 019 – 023 on Neon and the Playwright suites (`concerns.spec.ts`). With this, every SRS v1.0 functional requirement except the optional earnings screen (FR-055) is implemented on the branch stack.
+
+## Patient–professional chat — November 22 (branch, not deployed)
+
+Branch `feat/chat` (on top of `feat/care-courses`) adds roadmap item 0.2 and SRS v1.0 FR-034, FR-035 and FR-038. Roadmap: [docs/design/2026-11-22-market-leader-roadmap.md](design/2026-11-22-market-leader-roadmap.md); design: [docs/design/2026-11-22-chat.md](design/2026-11-22-chat.md).
+
+- One chat per single visit and one per care course, opening once the professional accepts; only the patient and the current accepted professional take part. A replaced professional loses access; a new professional sees only their own assignment's messages; the patient keeps everything.
+- Read-only 7 days after every visit in the chat is completed or cancelled. Text up to 2,000 characters in Urdu or English. At most one in-app notification per chat per person every 10 minutes.
+- Chat panel on the visit page and the course page refreshes every 5 seconds while the page is visible, keeps failed messages with "Try again", and reminds people to keep phone numbers in the app. A Messages section lists chats with unread counts.
+- Migration 022 (`chat_messages`, `chat_reads`, `send_message`, `chat_messages_for`, `mark_chat_read`, `chat_threads`); clients have no direct table access.
+
+Verified locally: 13 new database checks on PGlite, 3 unit tests, 199 tests in total, typecheck, zero-warning lint and optimized build. A care-course test that could clash with other tests depending on the clock now uses its own professional. Not yet run: migrations 019 – 022 on Neon and the Playwright suites (`chat.spec.ts`).
+
+## Care courses — November 21 (branch, not deployed)
+
+Branch `feat/care-courses` (on top of `feat/srs-gap-closure`) implements SRS v1.0 FR-029 – FR-033 and BR-006. Design: [docs/design/2026-11-21-care-courses.md](design/2026-11-21-care-courses.md); plan: [docs/design/2026-11-21-care-courses-plan.md](design/2026-11-21-care-courses-plan.md).
+
+- Patients book a care course upfront: one service, 2 – 12 visits on 1 – 3 weekdays at one time, with a chosen professional (free on every date) or the care team. The professional accepts or declines the whole course once; declined or unanswered courses go to the administrator, whose offer also needs acceptance; patients can choose another professional for the whole course.
+- Each visit stays an ordinary visit (start, complete with a record, reschedule or cancel after acceptance). Progress (planned, completed, remaining, cancelled) and status (Pending, Not Started, In Progress, Completed, Cancelled) are derived from the visits by `course_overview`, so completed can never exceed planned.
+- Migration 021 adds `care_courses`, `bookings.course_id`, `notifications.course_id`, the weekly schedule, candidates and conflicts, course actions and access rules. Single-visit accept/decline/offer/choose refuse course visits (they are now wrappers over the 019 functions). Course-wide changes send one notification per person.
+- Screens: Single visit / Care course in the booking form, a Care courses section, a course page with a progress bar, course request cards, "Visit n of N" on visit pages, course links in notifications. The demo data script adds one accepted 4-visit course.
+- Two booking-branch defects found while planning were fixed on `feat/booking-decisions` and replayed up the stack: the visit page read `booking_declines` through a table the data client did not allow, and `provider_requests` was read as a single value instead of rows.
+
+Verified locally: 33 new database checks on PGlite (schedule, requests, decisions, guards, notifications, progress, access), unit tests (183 in total), typecheck, zero-warning lint and optimized build. Not yet run: migrations 019 – 021 on Neon, the seed and Neon workflow additions, and the Playwright suites (`care-courses.spec.ts`). The final whole-branch review is still owed.
+
+## SRS v1.0 gap closure — November 21 (branch, not deployed)
+
+Branch `feat/srs-gap-closure` (on top of `feat/booking-decisions`) closes four partial requirements and the safety/privacy notices:
+
+- FR-011 / FR-013: administrators can mark an application **Resubmission Required** with a note; the professional sees what to do next for every status and returns to review by saving the profile or uploading a document (migration 020). Such professionals stay out of search and booking.
+- FR-017: professional search gains a minimum-experience filter (any, 2+, 5+, 10+ years).
+- FR-053: public help page with common questions and how to reach the care team; linked from the footer and Help & support.
+- FR-054: removing availability, removing time off and revoking a shared report now need a second, deliberate click with a warning.
+- NFR-006 – NFR-008 and NFR-019: a safety notice (booking platform, not a medical or emergency service; Rescue 1122) on search, booking and help; a privacy notice page; sign-up requires confirming the privacy notice.
+
+Verified locally: 7 new database checks on PGlite, unit tests (132 in total), typecheck, zero-warning lint, optimized build, and a browser look at the help, privacy and sign-up pages on a local production build. Not yet run: migrations 019–020 on Neon and the Playwright suites (sign-up and report-revocation steps were updated). Remaining SRS v1.0 work: care courses (FR-029 – FR-033), patient–professional messaging (FR-034, FR-035, FR-038), complaints and moderation (FR-041, FR-042, FR-049, NFR-010), optional earnings (FR-055), and the NFR measurement, compatibility, retention and requirement-to-test documents.
+
+## Booking decisions: professionals accept or decline — November 20 (branch, not deployed)
+
+Branch `feat/booking-decisions` (on top of the administrator-limit branch) implements SRS v1.0 FR-020 – FR-024, FR-036, FR-037 and BR-003. Design: [docs/design/2026-11-20-booking-decision.md](design/2026-11-20-booking-decision.md); plan: [docs/design/2026-11-20-booking-decision-plan.md](design/2026-11-20-booking-decision-plan.md).
+
+- Patients choose a professional free at their visit time, or let the care team choose. A chosen professional's request is Pending with a respond-by time; the professional accepts (Confirmed) or declines with a reason. Declined, unchosen and unanswered requests go to the administrator, whose "Offer to a professional" still needs acceptance. Patients can choose someone else after a decline or missed deadline.
+- Migration 019 adds `respond_by`, `accepted_at`, `booking_declines`, response window and lead-time settings, and a database rule that Confirmed, In Progress and Completed visits must have been accepted. Professionals see a request's address and history only after accepting; before that they read safe fields through `provider_requests`. Existing assigned visits are marked accepted by the migration.
+- Every new request needs the owner-confirmed minimum notice (13 hours with defaults: 24-hour window, 12-hour lead). Notifications name what happened ("Your visit is confirmed", "<name> couldn't take this visit").
+- Screens use SRS status names (Pending, Finding a professional, Finding a new professional, No reply) over the unchanged stored statuses.
+
+Verified locally: database rules on an in-memory Postgres (PGlite 0.5.15, now part of `npm test`), unit tests, typecheck, zero-warning lint. Not yet run: migration 019 on Neon, the Neon integration and seed scripts, and the Playwright suites (including the new `booking-decisions.spec.ts`). Next: the owner creates a Neon development branch and adds its host to `approvedHosts` in `database/neon-target.json`; then run `db:migrate`, the seed scripts, `test:workflows`, `test:integration` and the browser suites there; merge 018, then 019, and deploy together.
+
+## Administrator limit and separate demo passwords — November 19 (branch, not deployed)
+
+Migration 018 limits CareAtHome to three active administrators. A database trigger refuses any promotion or reactivation beyond the limit, and administrator invitations count pending invitations toward it. The invitation panel states the limit, and the new refusal message is shown to the inviter. The demo-account script now gives the patient, provider and administrator accounts separate generated passwords; `--rotate` replaces an older shared password and signs those accounts out. The admin overview button shows how many professionals are waiting for review and opens the Pending filter.
+
+Verified: all migrations 000–018 apply in a local in-memory Postgres (PGlite 0.5.15), and 17 admin-limit checks pass. Typecheck, zero-warning lint, 64 unit tests (including three new demo-manifest tests) and the optimized build pass. Not yet run: migration 018 against Neon, the demo-account rotation against Neon, and the Playwright suites that read the updated password helper. Next: after the November 20 supervisor session, apply migration 018 with `npm.cmd run db:migrate`, run `npm.cmd run local:seed-accounts -- --rotate`, then the database and browser suites before merging.
+
 ## Security patch — November 17
 
 Upgraded Next.js 16.4.0 → 16.4.6 (critical advisories GHSA-2464-fhr4-w9xw, GHSA-673q-mjm6-r5xr and others fixed from 16.4.5) and nodemailer 10.1.2 → 10.1.7 (address-parser advisories fixed from 10.1.4); eslint-config-next follows Next.js. Typecheck, zero-warning lint, 61 unit tests and the optimized build pass. `npm audit --omit=dev` still reports a high-severity picomatch ReDoS inside vitest/vite (pulled in by better-auth); its only offered fix is a breaking vitest downgrade, so it remains open.

@@ -20,6 +20,10 @@ const tables = new Set([
   "availability",
   "bookings",
   "booking_history",
+  "booking_declines",
+  "care_courses",
+  "concern_reports",
+  "concern_notes",
   "audit_log",
   "provider_contacts",
   "provider_services",
@@ -30,6 +34,8 @@ const tables = new Set([
   "payments",
   "gateway_payments",
   "payment_history",
+  "earnings",
+  "payouts",
   "reviews",
   "review_moderation",
   "support_requests",
@@ -59,8 +65,54 @@ const functions = new Set([
   "set_account_active",
   "save_settings",
   "prefer_provider",
+  "accept_booking",
+  "decline_booking",
+  "choose_provider",
+  "provider_requests",
+  "course_schedule",
+  "course_candidates",
+  "course_conflicts",
+  "request_course",
+  "accept_course",
+  "decline_course",
+  "offer_course",
+  "choose_course_provider",
+  "cancel_course",
+  "course_overview",
+  "send_message",
+  "chat_messages_for",
+  "mark_chat_read",
+  "chat_threads",
+  "report_concern",
+  "update_concern",
+  "add_concern_note",
+  "reported_chat",
+  "save_home_location",
+  "clear_home_location",
+  "save_emergency_contact",
+  "emergency_contacts_for",
+  "my_emergency_contacts",
+  "visit_checks_for",
+  "raise_sos",
+  "set_language",
+  "register_document",
+  "review_document",
+  "verification_checklist",
+  "save_registration",
+  "my_registration",
+  "registration_for",
+  "check_registration",
   "simulate_payment",
   "refund_payment",
+  "start_payment",
+  "finish_demo_payment",
+  "record_cash",
+  "payout_balances",
+  "record_payout",
+  "save_payout_account",
+  "my_payout_account",
+  "payout_account_for",
+  "set_commission",
   "submit_review",
   "moderate_review",
   "create_support",
@@ -209,6 +261,27 @@ class ReadQuery implements PromiseLike<Result<QueryResultRow[]>> {
   }
 }
 
+// Functions that return rows; everything else returns a single value.
+const setReturningFunctions = new Set([
+  "eligible_providers",
+  "discover_providers",
+  "provider_requests",
+  "course_overview",
+  "course_candidates",
+  "chat_messages_for",
+  "chat_threads",
+  "reported_chat",
+  "visit_checks_for",
+  "emergency_contacts_for",
+  "my_emergency_contacts",
+  "verification_checklist",
+  "my_registration",
+  "registration_for",
+  "payout_balances",
+  "my_payout_account",
+  "payout_account_for",
+]);
+
 export function createDataClient(execute: QueryExecutor) {
   return {
     from(table: string) {
@@ -227,8 +300,7 @@ export function createDataClient(execute: QueryExecutor) {
       try {
         const entries = Object.entries(args);
         const call = `public.${identifier(name)}(${entries.map(([key], i) => `${identifier(key)} => $${i + 1}`).join(",")})`;
-        const setReturning =
-          name === "eligible_providers" || name === "discover_providers";
+        const setReturning = setReturningFunctions.has(name);
         const result = await execute(
           setReturning
             ? "SELECT * FROM " + call

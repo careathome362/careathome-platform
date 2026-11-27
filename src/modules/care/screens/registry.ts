@@ -12,6 +12,11 @@ import { ProvidersSection } from "./providers";
 import { UsersSection } from "./users";
 import { ServicesSection } from "./services";
 import { AuditSection } from "./audit";
+import { CoursesSection } from "./courses";
+import { MessagesSection } from "./messages";
+import { ConcernsSection } from "./concerns";
+import { EarningsSection } from "./earnings";
+import { PayoutsSection } from "./payouts";
 import type { ReactNode } from "react";
 import type { SectionProps } from "./types";
 // Navigation visibility is supplementary; database RLS remains authoritative.
@@ -26,9 +31,17 @@ export const dashboardSections: Record<
     roles: ["patient", "provider", "admin"],
     render: BookingsSection,
   },
+  courses: {
+    roles: ["patient", "provider", "admin"],
+    render: CoursesSection,
+  },
+  messages: { roles: ["patient", "provider"], render: MessagesSection },
+  concerns: { roles: ["admin"], render: ConcernsSection },
   records: { roles: ["patient", "provider"], render: RecordsSection },
   reports: { roles: ["patient", "provider"], render: ReportsSection },
   payments: { roles: ["patient", "admin"], render: PaymentsSection },
+  earnings: { roles: ["provider"], render: EarningsSection },
+  payouts: { roles: ["admin"], render: PayoutsSection },
   reviews: { roles: ["patient", "provider", "admin"], render: ReviewsSection },
   support: { roles: ["patient", "provider", "admin"], render: SupportSection },
   notifications: {

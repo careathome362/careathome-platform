@@ -1,11 +1,13 @@
 ﻿"use client";
 import { useActionState, useState } from "react";
+import { useI18n } from "@/i18n/client";
 import Image from "next/image";
 import { mfaAction, manageMfa } from "@/modules/accounts/mfa";
 import { EmailOtp } from "./email-otp";
 import { PasswordField } from "./security-form";
 import { SubmitButton } from "./submit-button";
 export function MfaPanel({ enabled = false }: { enabled?: boolean }) {
+  const { t } = useI18n();
   const [state, action] = useActionState(
     mfaAction,
     enabled ? { factor: "totp" } : {},
@@ -32,8 +34,7 @@ export function MfaPanel({ enabled = false }: { enabled?: boolean }) {
       {state.backupCodes && (
         <div className="notice">
           <p>
-            Save these single-use recovery codes somewhere private before
-            continuing.
+            {t("mfa.saveCodes")}
           </p>
           <code>{state.backupCodes.join(" · ")}</code>
         </div>
@@ -44,14 +45,14 @@ export function MfaPanel({ enabled = false }: { enabled?: boolean }) {
           src={state.qr}
           width={190}
           height={190}
-          alt="Scan with your authenticator to enrol"
+          alt={t("mfa.scan")}
         />
       )}
       {state.factor && (
         <>
           <input name="factor" type="hidden" value={state.factor} />
           <label>
-            Six-digit authenticator code
+            {t("mfa.code")}
             <input
               name="code"
               inputMode="numeric"
@@ -78,7 +79,7 @@ export function MfaPanel({ enabled = false }: { enabled?: boolean }) {
         <>
           {!state.factor && <EmailOtp purpose="mfa-enroll" />}
           <SubmitButton>
-            {state.factor ? "Verify code" : "Set up or verify authenticator"}
+            {state.factor ? t("mfa.verify") : t("mfa.setup")}
           </SubmitButton>
         </>
       )}
@@ -88,17 +89,17 @@ export function MfaPanel({ enabled = false }: { enabled?: boolean }) {
 
 export function MfaMaintenance() {
   const [operation, setOperation] = useState<"backup" | "disable">("backup");
+  const { t } = useI18n();
   const [state, action] = useActionState(manageMfa, {});
   return (
     <details className="security-item">
-      <summary>Recovery codes and authenticator changes</summary>
+      <summary>{t("mfa.changes")}</summary>
       <form action={action} className="form-stack">
         <p className="hint">
-          Verify your current authenticator above first. Email codes cannot
-          replace authenticator verification.
+          {t("mfa.verifyFirst")}
         </p>
         <label>
-          Security action
+          {t("mfa.action")}
           <select
             name="operation"
             value={operation}
@@ -106,9 +107,9 @@ export function MfaMaintenance() {
               setOperation(e.target.value as "backup" | "disable")
             }
           >
-            <option value="backup">Replace recovery codes</option>
+            <option value="backup">{t("mfa.replace")}</option>
             <option value="disable">
-              Disable authenticator (non-admin accounts)
+              {t("mfa.disable")}
             </option>
           </select>
         </label>
@@ -130,13 +131,12 @@ export function MfaMaintenance() {
         {state.backupCodes && (
           <div className="notice">
             <p>
-              Save privately. These codes will not be shown again here after
-              leaving.
+              {t("mfa.savePrivately")}
             </p>
             <code>{state.backupCodes.join(" · ")}</code>
           </div>
         )}
-        <SubmitButton>Confirm security change</SubmitButton>
+        <SubmitButton>{t("mfa.confirm")}</SubmitButton>
       </form>
     </details>
   );

@@ -3,18 +3,30 @@ import { test, expect } from "@playwright/test";
 test.use({ trace: "off" });
 import { randomUUID } from "node:crypto";
 import { Pool, type PoolClient, type QueryResult } from "pg";
+// @ts-expect-error Operational script is intentionally executable JavaScript.
+import { assertApprovedTarget } from "../../scripts/neon-approved-target.mjs";
 import { withDatabaseIdentity } from "../../src/lib/database/transaction";
 import { applicationDatabaseConfig } from "../../src/lib/database/config";
 
-test("administrator reviews a persisted patient request", async ({ page }) => {
+// At most three administrators may be active (migration 018): the test administrator steps down afterwards.
+let testAdministrator: string | undefined;
+test.afterEach(async () => {
+  if (!testAdministrator) return;
+  const url = new URL(process.env.DATABASE_MIGRATION_URL!);
+  assertApprovedTarget(url);
+  url.search = "";
+  const pool = new Pool({ connectionString: url.toString(), ssl: { rejectUnauthorized: true } });
+  try {
+    await pool.query("update public.profiles set active=false where id=$1", [testAdministrator]);
+  } finally {
+    await pool.end();
+  }
+});
+
+test("administrator sees a persisted request in the offer queue", async ({ page }) => {
   process.loadEnvFile(".env.neon");
   const url = new URL(process.env.DATABASE_MIGRATION_URL!);
-  if (
-    url.hostname !==
-      "ep-long-sunset-b3s9l8hr.c-4.ap-southeast-1.aws.neon.tech" ||
-    url.pathname !== "/careathome"
-  )
-    throw new Error("Unexpected synthetic test target");
+  assertApprovedTarget(url);
   url.search = "";
   const pool = new Pool({
     connectionString: url.toString(),
@@ -41,6 +53,7 @@ test("administrator reviews a persisted patient request", async ({ page }) => {
   let booking: string;
   const application = new Pool(applicationDatabaseConfig(process.env));
   try {
+    testAdministrator = administrator.id;
     await pool.query("update public.profiles set role='admin' where id=$1", [
       administrator.id,
     ]);
@@ -67,13 +80,15 @@ test("administrator reviews a persisted patient request", async ({ page }) => {
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await finishSyntheticSignIn(page);
-  await expect(page.getByText("CARE OPERATIONS")).toBeVisible();
+  // The administrator home: greeting, then what needs attention.
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Hello, Browser.");
+  await expect(page.getByRole("heading", { name: "Needs attention" })).toBeVisible();
   await page.goto("/dashboard/bookings/" + booking);
-  const card = page;
-  await card.getByRole("button", { name: "Move to assignment queue" }).click();
-  await expect(page.getByRole("status")).toContainText("Changes saved");
   await expect(
-    page.getByText("Pending Assignment", { exact: true }).first(),
+    page.getByText("Finding a professional", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Offer to a professional" }),
   ).toBeVisible();
   const verificationPool = new Pool(applicationDatabaseConfig(process.env));
   try {

@@ -1,9 +1,13 @@
 export const maxDuration = 60;
 import { db } from "@/lib/database/server";
 import { createPdf, escapeHtml } from "@/lib/pdf";
+import { dateTime } from "@/lib/format";
 import { money } from "@/lib/utils";
+import { receiptLines } from "@/modules/payments/receipt";
 import { z } from "zod";
 export const runtime = "nodejs";
+
+/** A numbered receipt for a paid (or later refunded) visit payment, readable by its patient, professional and administrators. */
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -20,16 +24,53 @@ export async function GET(
     .from("payments")
     .select("*")
     .eq("id", id)
-    .single();
-  if (!p) return new Response("Not found", { status: 404 });
+    .maybeSingle();
+  if (!p?.receipt_number) return new Response("Not found", { status: 404 });
+  const [{ data: b }, { data: config }] = await Promise.all([
+    client.from("bookings").select("*").eq("id", p.booking_id).maybeSingle(),
+    client.from("settings").select("timezone").single(),
+  ]);
+  const [{ data: service }, { data: pro }] = await Promise.all([
+    b
+      ? client.from("services").select("name").eq("id", b.service_id).maybeSingle()
+      : Promise.resolve({ data: null }),
+    b?.provider_id
+      ? client
+          .from("provider_profiles")
+          .select("public_name")
+          .eq("id", b.provider_id)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
+  const tz = config?.timezone ?? "Asia/Karachi";
+  const lines = receiptLines({
+    receipt: p.receipt_number,
+    paidAt: dateTime(String(p.paid_at ?? p.created_at), tz),
+    service: service?.name ?? "Home visit",
+    professional: pro?.public_name ?? "Your professional",
+    method: p.method,
+    environment: p.environment,
+    amount: money(p.amount_minor, p.currency),
+    commissionPercent: Number(b?.commission_percent ?? 0),
+    commission: money(
+      Math.round((p.amount_minor * Number(b?.commission_percent ?? 0)) / 100),
+      p.currency,
+    ),
+    status: p.status,
+    refundedAt: p.refunded_at ? dateTime(String(p.refunded_at), tz) : null,
+  });
   try {
     const pdf = await createPdf(
-      `<h1>Payment simulation receipt</h1><aside>LOCAL DEMONSTRATION · No real funds charged or refunded.</aside><p>Reference: ${escapeHtml(p.reference)}</p><p>Status: ${escapeHtml(p.status)}</p><p>Amount: ${escapeHtml(money(p.amount_minor, p.currency))}</p><p>Method: ${escapeHtml(p.method)}</p><p>Recorded: ${escapeHtml(p.created_at)}</p><p>Booking: ${escapeHtml(p.booking_id)}</p>`,
+      `<h1>CareAtHome receipt</h1>${
+        p.environment === "demo" || p.method === "Local simulation"
+          ? "<aside>DEMONSTRATION · No real money moved.</aside>"
+          : ""
+      }${lines.map(([label, value]) => `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</p>`).join("")}`,
     );
     return new Response(new Uint8Array(pdf), {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": 'attachment; filename="simulation-receipt.pdf"',
+        "Content-Disposition": `attachment; filename="receipt-${p.receipt_number}.pdf"`,
         "Cache-Control": "private, no-store",
       },
     });

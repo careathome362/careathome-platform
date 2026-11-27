@@ -1,4 +1,31 @@
-# Security review — October 19, 2026
+# Security reviews
+
+## November 24, 2026 — whole-app review (branches up to `feat/easy-sign-in`)
+
+Scope: everything built since the October release — booking decisions, care courses, chat, concerns, gender choice, visit safety, verification, Urdu, payments ledger, the premium redesign, local review mode and the new sign-in (Google, passkeys, account menu). Method: read the new database functions (identity and role checks, grants), every new server action and API route, the auth configuration and its library's linking and two-factor code paths, HTML/PDF output, secrets in tracked files, and the production dependency audit. A focused engineering review, not a penetration test.
+
+### Found and fixed (commit `0a9d52e`)
+| # | Severity | Issue | Fix | Proof |
+|---|---|---|---|---|
+| 1 | High | Passkey registration accepted a session that had passed the password but not the email code, so someone who knew only a password could add their own passkey and then skip the code. | Registration needs a session with `emailOtpVerified`, created within 10 minutes, and never an administrator. | `passkeys.spec.ts` (password-only session gets 403); `sign-in-rules.test.ts`. |
+| 2 | Medium | Google was a "trusted provider", which makes the library link a Google login to an existing account even when Google has not verified that email. | No trusted-provider shortcut: linking needs Google's verified email and a confirmed local email; new Google accounts need a Google-verified email. | `sign-in-rules.test.ts`. |
+| 3 | Medium | The authenticator-app step runs only for email sign-in, so Google sign-in skipped an authenticator the person had turned on. | Accounts with an authenticator must use password and code; passkeys remain allowed (strong second factor). | `sign-in-rules.test.ts`. |
+| 4 | Medium (business logic) | With live payments switched on, the demonstration checkout could still mark a visit paid without money moving. | `PAYMENT_MODE=safepay_live` offers no demonstration methods and the server refuses them. | `payments-ledger.test.ts`. |
+
+### Checked without findings
+- Application queries: values are parameterised; table, column and function names are allow-listed (`data-client.ts`).
+- New database functions check the caller or delegate to private functions that do; each feature has PGlite permission tests.
+- Workspace pages check the role server-side; admin detail pages refuse other roles.
+- Daily job: constant-time secret check, refuses when unset. Receipts and reports escape all values before PDF rendering; the only raw-HTML use is the static appearance script.
+- No secrets in tracked files (only placeholders in `.env.example`); `npm audit --omit=dev`: 0 vulnerabilities on November 24.
+
+### Before real users
+- Run migrations 018 – 029 and the browser suites on a Neon branch, then production.
+- Add the Google OAuth key; check a real Google sign-in end to end.
+- Keep `PAYMENT_MODE` on simulation until merchant accounts are live; then `safepay_live` disables the demonstration checkout.
+- Consider a stricter Content-Security-Policy (script and image sources) as defence in depth.
+
+## October 19, 2026
 
 Scope: automatic sign-in email verification, dashboard transition, public request boundaries, authentication throttling and browser restrictions. This is a focused engineering review of the synthetic demonstration, not a penetration-test certification or a guarantee against every attack.
 

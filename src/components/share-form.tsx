@@ -1,35 +1,36 @@
 "use client";
 import { useActionState, useState } from "react";
+import { useI18n } from "@/i18n/client";
 import { createShare } from "@/modules/care/actions";
 import { SubmitButton } from "@/components/submit-button";
 export function ShareForm({ report }: { report: string }) {
   const [state, action] = useActionState(createShare, {});
-  const [copied, setCopied] = useState(false);
+    const [copied, setCopied] = useState(false);
+  const { t, text } = useI18n();
   return (
     <form action={action} className="form-stack">
       <input type="hidden" name="report" value={report} />
       <label>
-        Link expires after
+        {t("share.expiresAfter")}
         <select name="days">
-          <option value="1">24 hours</option>
-          <option value="7">7 days</option>
-          <option value="30">30 days</option>
+          <option value="1">{t("share.day")}</option>
+          <option value="7">{t("share.week")}</option>
+          <option value="30">{t("share.month")}</option>
         </select>
       </label>
       <p className="hint">
-        Anyone holding this link can read this report until it expires or you
-        revoke it. No other records are shared.
+        {t("share.hint")}
       </p>
-      <SubmitButton>Create private sharing link</SubmitButton>
+      <SubmitButton>{t("share.create")}</SubmitButton>
       {state.error && (
         <p role="alert" className="feedback error">
-          {state.error}
+                    {text(state.error)}
         </p>
       )}
       {state.url && (
         <div className="share-result">
           <label>
-            Your private link
+            {t("share.yourLink")}
             <input readOnly value={state.url} />
           </label>
           <button
@@ -40,7 +41,7 @@ export function ShareForm({ report }: { report: string }) {
               setCopied(true);
             }}
           >
-            {copied ? "Copied" : "Copy link"}
+            {copied ? t("share.copied") : t("share.copy")}
           </button>
         </div>
       )}

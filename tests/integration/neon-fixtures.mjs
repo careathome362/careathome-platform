@@ -2,29 +2,33 @@
 import { Pool } from "pg";
 import { betterAuth } from "better-auth";
 import { authenticationOptions } from "../../src/lib/database/auth-options.ts";
-import { applicationDatabaseConfig } from "../../src/lib/database/config.ts";
+import {
+  applicationDatabaseConfig,
+  localReviewDatabase,
+} from "../../src/lib/database/config.ts";
 import { withDatabaseIdentity } from "../../src/lib/database/transaction.ts";
 import { createDataClient } from "../../src/lib/database/data-client.ts";
 import { createHttpExecutor } from "../../src/lib/database/http.ts";
 import { privateStorage } from "../../src/lib/database/storage.ts";
+import { assertApprovedTarget } from "../../scripts/neon-approved-target.mjs";
 const url = new URL(
   process.env.DATABASE_MIGRATION_URL ?? "postgresql://invalid",
 );
-if (
-  url.hostname !== "ep-long-sunset-b3s9l8hr.c-4.ap-southeast-1.aws.neon.tech" ||
-  url.pathname !== "/careathome"
-)
-  throw new Error("Synthetic fixture target refused");
+assertApprovedTarget(url);
 url.search = "";
+const localReview = localReviewDatabase(process.env, url);
 export const owner = new Pool({
   connectionString: url.toString(),
-  ssl: { rejectUnauthorized: true },
+  ssl: localReview ? false : { rejectUnauthorized: true },
   max: 2,
 });
 const app = new Pool(applicationDatabaseConfig(process.env));
 const identities = new Pool(
   applicationDatabaseConfig(
-    { DATABASE_URL: process.env.AUTH_DATABASE_URL },
+    {
+      DATABASE_URL: process.env.AUTH_DATABASE_URL,
+      LOCAL_REVIEW_DATABASE: process.env.LOCAL_REVIEW_DATABASE,
+    },
     "careathome_auth",
   ),
 );
@@ -41,7 +45,14 @@ for (const pool of [owner, app, identities])
       "An idle test connection closed; subsequent queries will acquire a new connection.",
     ),
   );
+// Synthetic administrators step down when a suite ends: at most three may be active (migration 018).
+const syntheticAdmins = [];
 export const close = async () => {
+  if (syntheticAdmins.length)
+    await owner.query(
+      "update public.profiles set active=false where id=any($1::uuid[])",
+      [syntheticAdmins],
+    );
   await Promise.all([owner.end(), app.end(), identities.end()]);
 };
 export async function deniedRecordEdit(id, record) {
@@ -58,11 +69,29 @@ export async function deniedRecordEdit(id, record) {
   }
 }
 export function clientFor(id) {
-  const execute = createHttpExecutor(
-    applicationDatabaseConfig(process.env),
-    id ? { userId: id, assurance: "aal1" } : null,
-  );
-  return { ...createDataClient(execute), storage: privateStorage(execute, id) };
+  const identity = id ? { userId: id, assurance: "aal1" } : null;
+  // Local review mode reuses the app pool with the same per-query identity rules.
+  const execute = localReview
+    ? (sql, values) => withDatabaseIdentity(app, identity, (c) => c.query(sql, values))
+    : createHttpExecutor(applicationDatabaseConfig(process.env), identity);
+  return {
+    ...createDataClient(execute),
+    storage: localReview ? metadataOnlyStorage(execute, id) : privateStorage(execute, id),
+  };
+}
+/** Local review mode has no S3 bucket: synthetic documents keep their database record but no file. */
+function metadataOnlyStorage(execute, userId) {
+  return {
+    from: (bucket) => ({
+      async upload(path, bytes, options) {
+        await execute(
+          "insert into storage.objects(bucket_id,name,owner_id,metadata) values($1,$2,$3,$4)",
+          [bucket, path, userId, { mimetype: options.contentType, size: bytes.length }],
+        );
+        return { data: { path }, error: null };
+      },
+    }),
+  };
 }
 export async function createAccount(email, password, name, role) {
   const { user } = await auth.api.signUpEmail({
@@ -75,6 +104,7 @@ export async function createAccount(email, password, name, role) {
     },
   });
   if (role === "admin") {
+    syntheticAdmins.push(user.id);
     await owner.query("update public.profiles set role='admin' where id=$1", [
       user.id,
     ]);

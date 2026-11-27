@@ -3,14 +3,11 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
+import { assertApprovedTarget } from "../../scripts/neon-approved-target.mjs";
 const url = new URL(
   process.env.DATABASE_MIGRATION_URL ?? "postgresql://invalid",
 );
-if (
-  url.hostname !== "ep-long-sunset-b3s9l8hr.c-4.ap-southeast-1.aws.neon.tech" ||
-  url.pathname !== "/careathome"
-)
-  throw new Error("Synthetic target refused");
+assertApprovedTarget(url);
 url.search = "";
 const pool = new Pool({
   connectionString: url.toString(),

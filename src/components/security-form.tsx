@@ -8,16 +8,19 @@ import {
   changeOwnPassword,
   type SecurityState,
 } from "@/modules/accounts/security-actions";
+import { useI18n } from "@/i18n/client";
 
 export function PasswordField({
   name = "current_password",
-  label = "Current password",
+  label: givenLabel,
   newPassword = false,
 }: {
   name?: string;
   label?: string;
   newPassword?: boolean;
 }) {
+  const { t } = useI18n();
+  const label = givenLabel ?? t("sec.currentPassword");
   const id = useId();
   const [visible, setVisible] = useState(false);
   return (
@@ -36,7 +39,7 @@ export function PasswordField({
         <button
           type="button"
           className="icon-button"
-          aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`}
+          aria-label={t(visible ? "sec.hide" : "sec.show", { label: label.toLowerCase() })}
           aria-pressed={visible}
           onClick={() => setVisible(!visible)}
         >
@@ -60,6 +63,7 @@ export function SecurityForm({
   otp?: OtpPurpose;
 }) {
   const [state, submit, pending] = useActionState(action, {});
+  const { t, text } = useI18n();
   return (
     <form
       action={submit}
@@ -76,38 +80,28 @@ export function SecurityForm({
       {otp && <EmailOtp purpose={otp} />}
       {state.error && (
         <p role="alert" className="notice error">
-          {state.error}
+          {text(state.error)}
         </p>
       )}
       {state.message && (
         <p role="status" className="notice">
-          {state.message}
+          {text(state.message)}
         </p>
       )}
       <Button type="submit" disabled={pending}>
-        {pending ? "Verifying…" : label}
+        {pending ? t("sec.verifying") : label}
       </Button>
     </form>
   );
 }
 export function ChangePasswordForm() {
+  const { t } = useI18n();
   return (
-    <SecurityForm
-      action={changeOwnPassword}
-      label="Change password and sign out"
-      otp="password"
-    >
-      <p className="hint">
-        Use 12–128 characters. A long, unique passphrase is easier to remember.
-        Changing your password signs out all sessions.
-      </p>
+    <SecurityForm action={changeOwnPassword} label={t("sec.changePassword")} otp="password">
+      <p className="hint">{t("sec.passwordHint")}</p>
       <PasswordField />
-      <PasswordField name="new_password" label="New password" newPassword />
-      <PasswordField
-        name="confirm_password"
-        label="Confirm new password"
-        newPassword
-      />
+      <PasswordField name="new_password" label={t("sec.newPassword")} newPassword />
+      <PasswordField name="confirm_password" label={t("sec.confirmPassword")} newPassword />
     </SecurityForm>
   );
 }

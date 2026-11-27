@@ -7,11 +7,12 @@ import {
   Badge,
   ActionForm,
 } from "@/components/care-ui";
-import { dateTime } from "@/lib/format";
+import { getI18n } from "@/i18n/server";
 import type { SectionProps } from "./types";
 
 export async function ReviewsSection({ account }: SectionProps) {
   const { client, profile } = account;
+  const { t, dateTime } = await getI18n(profile.role);
   const admin = profile.role === "admin";
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";
@@ -23,11 +24,11 @@ export async function ReviewsSection({ account }: SectionProps) {
   return (
     <>
       <PageHeading
-        title="A little feedback goes a long way."
+        title={t("reviews.title")}
         description={
           admin
             ? "Moderate reviews with a recorded reason. Original feedback is retained."
-            : "Reviews are connected to completed visits, so feedback comes from a real care journey."
+            : t("reviews.introPatient")
         }
       />
       <div className="grid-2">
@@ -37,7 +38,7 @@ export async function ReviewsSection({ account }: SectionProps) {
               <div className="flex justify-between gap-4">
                 <span
                   className="flex gap-1 text-amber-600"
-                  aria-label={r.rating + " out of 5 stars"}
+                  aria-label={t("reviews.stars", { rating: r.rating })}
                 >
                   {Array.from({ length: r.rating }, (_, i) => (
                     <Star key={i} size={15} fill="currentColor" />
@@ -46,14 +47,14 @@ export async function ReviewsSection({ account }: SectionProps) {
                 <Badge status={r.visible ? "Visible" : "Hidden"} />
               </div>
               <p className="text-sm mt-5 mb-4">
-                {r.comment || "Rating without a written comment."}
+                {r.comment || t("reviews.noComment")}
               </p>
               <small>{dateTime(r.created_at, tz)}</small>
               <Link
                 href={"/dashboard/bookings/" + r.booking_id}
                 className="text-link mt-4"
               >
-                Related visit <ArrowUpRight size={14} />
+                                {t("reviews.related")} <ArrowUpRight size={14} className="flip-rtl" />
               </Link>
               {admin && (
                 <details className="mt-5">
@@ -83,10 +84,10 @@ export async function ReviewsSection({ account }: SectionProps) {
         ) : (
           <Panel>
             <Empty
-              title="Your experience matters"
-              description="After a visit is completed, open its details to leave your rating and review."
+              title={t("reviews.emptyTitle")}
+              description={t("reviews.emptyText")}
               href="/dashboard/bookings"
-              label="View visits"
+              label={t("common.viewVisits")}
             />
           </Panel>
         )}

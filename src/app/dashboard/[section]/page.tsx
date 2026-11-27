@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { requireAccount } from "@/modules/accounts/session";
 import { dashboardSections } from "@/modules/care/screens/registry";
+import { getI18n } from "@/i18n/server";
 export default async function Section({
   params,
   searchParams,
@@ -10,7 +11,8 @@ export default async function Section({
 }) {
   const { section } = await params;
   const query = await searchParams;
-  const account = await requireAccount();
+    const account = await requireAccount();
+  const { text } = await getI18n(account.profile.role);
   const definition = Object.hasOwn(dashboardSections, section)
     ? dashboardSections[section]
     : undefined;
@@ -20,12 +22,12 @@ export default async function Section({
     <>
       {query.message && (
         <p className="notice" role="status">
-          {query.message}
+                    {text(query.message)}
         </p>
       )}
       {query.error && (
         <p className="notice error" role="alert">
-          {query.error}
+                    {text(query.error)}
         </p>
       )}
       <Screen account={account} query={query} />

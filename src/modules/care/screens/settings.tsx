@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import Link from "next/link";
 import { PageHeading, Panel, ActionForm } from "@/components/care-ui";
 import { MfaPanel, MfaMaintenance } from "@/components/mfa-panel";
@@ -8,33 +9,39 @@ import {
   CloseAccountPanel,
 } from "@/components/account-security";
 import type { SectionProps } from "./types";
+import { SignInSecurity } from "@/components/sign-in-security";
 
 export async function SettingsSection({ account }: SectionProps) {
   const { client, profile } = account;
+  const { t } = await getI18n(profile.role);
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";
   return (
     <>
       <PageHeading
-        title="Your preferences. Your peace of mind."
-        description="Manage account security and the rules that guide your care workspace."
+        title={t("settings.title")}
+        description={t("settings.intro")}
       />
+      {profile.role !== "admin" && (
+        <div className="mb-6">
+          <SignInSecurity role={profile.role} />
+        </div>
+      )}
       <div className="grid-2">
         <AccountEmailPanel email={account.user.email} />
         <AccountSessionsPanel />
         {profile.role !== "admin" && <CloseAccountPanel />}
-        <Panel title="Appearance & reading comfort">
+        <Panel title={t("settings.appearance")}>
           <AppearancePreferences />
         </Panel>
-        <Panel title="Two-step account security">
+        <Panel title={t("settings.twoStep")}>
           <MfaPanel enabled={account.user.twoFactorEnabled === true} />
           {account.user.twoFactorEnabled && <MfaMaintenance />}
           <p className="security-note">
-            Use an authenticator app to protect your account with a one-time
-            verification code.
+            {t("settings.twoStepText")}
           </p>
           <Link className="text-link" href="/auth/password">
-            Change your password →
+            {t("settings.changePassword")}
           </Link>
         </Panel>
         {profile.role === "admin" ? (
@@ -82,6 +89,51 @@ export async function SettingsSection({ account }: SectionProps) {
                   />
                 </label>
               </div>
+              <div className="form-row">
+                <label>
+                  Response window, hours
+                  <input
+                    name="p_window"
+                    type="number"
+                    min={1}
+                    max={72}
+                    defaultValue={config?.decision_window_hours ?? 24}
+                    required
+                  />
+                </label>
+                <label>
+                  Response lead time, hours
+                  <input
+                    name="p_lead"
+                    type="number"
+                    min={1}
+                    max={48}
+                    defaultValue={config?.decision_lead_hours ?? 12}
+                    required
+                  />
+                </label>
+              </div>
+              <small>
+                Professionals answer within the response window, and no later
+                than the lead time before the visit. Patients book at least the
+                lead time plus one hour ahead.
+              </small>
+              <label>
+                Commission, % of each new visit
+                <input
+                  name="p_commission"
+                  type="number"
+                  min={0}
+                  max={50}
+                  step={0.01}
+                  defaultValue={Number(config?.commission_percent ?? 0)}
+                  required
+                />
+              </label>
+              <small>
+                0% during the launch period: professionals receive the full
+                visit price. A change applies only to visits booked afterwards.
+              </small>
               <label className="check-label">
                 <input
                   name="p_expiry"
@@ -105,24 +157,23 @@ export async function SettingsSection({ account }: SectionProps) {
             </ActionForm>
           </Panel>
         ) : (
-          <Panel title="Your current care settings">
+          <Panel title={t("settings.current")}>
             <dl className="detail-list">
               <div>
                 <dt>Timezone</dt>
                 <dd>{tz}</dd>
               </div>
               <div>
-                <dt>Cancellation notice</dt>
-                <dd>{config?.cancellation_cutoff_hours} hours</dd>
+                <dt>{t("settings.cancelNotice")}</dt>
+                <dd>{t("settings.hours", { hours: config?.cancellation_cutoff_hours })}</dd>
               </div>
               <div>
-                <dt>Travel buffer</dt>
-                <dd>{config?.travel_buffer_minutes} minutes</dd>
+                <dt>{t("settings.buffer")}</dt>
+                <dd>{t("common.minutes", { minutes: config?.travel_buffer_minutes })}</dd>
               </div>
             </dl>
             <p className="security-note">
-              For changes within the cancellation cutoff, contact your care team
-              through support.
+              {t("settings.contactWithin")}
             </p>
           </Panel>
         )}

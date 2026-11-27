@@ -1,0 +1,102 @@
+import Link from "next/link";
+import { Panel, ActionForm } from "@/components/care-ui";
+import { SubmitButton } from "@/components/submit-button";
+import { money } from "@/lib/utils";
+import { getI18n } from "@/i18n/server";
+import type { MessageKey } from "@/i18n/messages/en";
+import { startPayment } from "./ledger-actions";
+import { demoMethods } from "./methods";
+import { paymentMode } from "./safepay";
+
+type Payment = {
+  id: string;
+  status: string;
+  method: string;
+  environment: string;
+  amount_minor: number;
+  currency: string;
+  receipt_number: string | null;
+} | null;
+type Visit = { id: string; status: string; price_minor: number; currency: string; accepted_at: string | null };
+
+const payable = ["Confirmed", "In Progress", "Completed"];
+
+/** The visit page's payment panel: pay online or in cash (patient), record cash received (professional). */
+export async function VisitPayment({
+  visit,
+  payment,
+  role,
+  back,
+}: {
+  visit: Visit;
+  payment: Payment;
+  role: "patient" | "provider" | "admin";
+  back: string;
+}) {
+  const { t } = await getI18n(role);
+  const price = money(visit.price_minor, visit.currency);
+  const method = (m: string) => t(("method:" + m) as MessageKey);
+  if (role === "admin" || !payable.includes(visit.status)) return null;
+  if (payment && ["Paid", "Refunded"].includes(payment.status))
+    return (
+      <Panel id="pay" title={t("visitPay.title")}>
+        <p role="status">
+          {t(payment.status === "Paid" ? "visitPay.paid" : "visitPay.refunded", {
+            amount: money(payment.amount_minor, payment.currency),
+            method: method(payment.method),
+          })}
+          {payment.environment === "demo" && <> · {t("visitPay.demoTag")}</>}
+        </p>
+        {payment.receipt_number && (
+          <a className="text-link mt-2" href={"/api/payments/" + payment.id + "/receipt"}>
+            {t("visitPay.receipt", { number: payment.receipt_number })}
+          </a>
+        )}
+      </Panel>
+    );
+  if (role === "provider") {
+    if (!visit.accepted_at) return null;
+    return (
+      <Panel title={t("visitPay.title")}>
+        {["In Progress", "Completed"].includes(visit.status) ? (
+          <ActionForm op="cash" fields={{ p_booking: visit.id }} back={back} label={t("visitPay.recordCash", { amount: price })}>
+            <small>{t("visitPay.cashNote")}</small>
+          </ActionForm>
+        ) : (
+          <p className="muted">{t("visitPay.proWaiting", { amount: price })}</p>
+        )}
+      </Panel>
+    );
+  }
+  const pendingDemo = payment?.status === "Pending" && payment.environment === "demo";
+  const methods = demoMethods(paymentMode());
+  return (
+    <Panel id="pay" title={t("visitPay.payTitle")} description={t("visitPay.amount", { amount: price })}>
+      {payment?.status === "Failed" && <p className="notice">{t("visitPay.failed")}</p>}
+      {pendingDemo && (
+        <p className="notice">
+          <Link className="text-link" href={"/dashboard/payments/demo/" + payment.id}>
+            {t("visitPay.continue", { method: method(payment.method) })}
+          </Link>
+        </p>
+      )}
+      <form action={startPayment} className="form-stack">
+        <input type="hidden" name="booking" value={visit.id} />
+        <fieldset className="choice-list">
+          <legend>{t("visitPay.choose")}</legend>
+          {methods.map((m, i) => (
+            <label key={m} className="check-label">
+              <input type="radio" name="method" value={m} defaultChecked={i === 0} required />
+              {method(m)}
+            </label>
+          ))}
+        </fieldset>
+        <SubmitButton>{t("visitPay.payNow", { amount: price })}</SubmitButton>
+        <small className="muted">{t("visitPay.demoNote")}</small>
+      </form>
+      <p className="mt-4">
+        <strong>{t("visitPay.cashTitle")}</strong> {t("visitPay.cashText")}
+      </p>
+    </Panel>
+  );
+}

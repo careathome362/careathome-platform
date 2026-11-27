@@ -1,13 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { Download, X } from "lucide-react";
+import { useI18n } from "@/i18n/client";
 
 type InstallEvent = Event & {
   prompt(): Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 const DISMISS_KEY = "careathome-install-dismissed";
+const VIEWS_KEY = "careathome-page-views";
+// Counts each page view once, even when React runs effects twice in development.
+let countedPath = "";
 export function AppInstall() {
   const [visible, setVisible] = useState(false);
   const [installed, setInstalled] = useState(true);
@@ -16,7 +21,40 @@ export function AppInstall() {
   const [busy, setBusy] = useState(false);
   const [newVersion, setNewVersion] = useState(false);
   const [message, setMessage] = useState("");
+  const { t, rich } = useI18n();
   const prompt = useRef<InstallEvent | null>(null);
+  const path = usePathname();
+  const offered = useRef(false);
+
+  // Never on the first screen: offer installing on public pages from the second page view on.
+  useEffect(() => {
+    if (offered.current || path.startsWith("/dashboard") || path.startsWith("/auth")) return;
+    let views = 0;
+    let dismissed = 0;
+    try {
+      views = Number(localStorage.getItem(VIEWS_KEY) ?? 0);
+      if (countedPath !== path) {
+        countedPath = path;
+        views += 1;
+        localStorage.setItem(VIEWS_KEY, String(views));
+      }
+      dismissed = Number(localStorage.getItem(DISMISS_KEY));
+    } catch {
+      /* Storage may be unavailable in private browsing. */
+    }
+    if (views < 2 || (dismissed && Date.now() - dismissed < 7 * 86400000)) return;
+    const timer = setTimeout(() => {
+      offered.current = true;
+      setVisible(true);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [path]);
+  // The workspace menu's "Install app" opens the same guidance.
+  useEffect(() => {
+    const open = () => setVisible(true);
+    window.addEventListener("careathome:install", open);
+    return () => window.removeEventListener("careathome:install", open);
+  }, []);
 
   useEffect(() => {
     const standalone = matchMedia("(display-mode: standalone)");
@@ -28,15 +66,6 @@ export function AppInstall() {
       setIos(
         /iPad|iPhone|iPod/.test(navigator.userAgent) ||
           (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
-      );
-      let dismissed = 0;
-      try {
-        dismissed = Number(localStorage.getItem(DISMISS_KEY));
-      } catch {
-        /* Storage may be unavailable in private browsing. */
-      }
-      setVisible(
-        !isInstalled() && (!dismissed || Date.now() - dismissed > 7 * 86400000),
       );
     }, 0);
     const onPrompt = (event: Event) => {
@@ -125,9 +154,9 @@ export function AppInstall() {
       if (choice.outcome === "accepted") {
         setVisible(false);
         setInstalled(true);
-      } else setMessage("You can install later using your browser menu.");
+      } else setMessage(t("install.later"));
     } catch {
-      setMessage("Use your browser menu to install, or try again later.");
+      setMessage(t("install.retry"));
     } finally {
       prompt.current = null;
       setAvailable(false);
@@ -137,13 +166,13 @@ export function AppInstall() {
   return (
     <>
       {!installed && !visible && (
-        <aside className="app-install-access" aria-label="App installation">
+        <aside className="app-install-access" aria-label={t("install.label")}>
           <button
             type="button"
             className="text-button"
             onClick={() => setVisible(true)}
           >
-            <Download size={16} /> Install CareAtHome
+            <Download size={16} /> {t("install.open")}
           </button>
         </aside>
       )}
@@ -152,7 +181,7 @@ export function AppInstall() {
           <button
             type="button"
             className="icon-button app-install-close"
-            aria-label="Dismiss installation reminder"
+            aria-label={t("install.dismiss")}
             onClick={dismiss}
           >
             <X size={18} />
@@ -164,11 +193,8 @@ export function AppInstall() {
             alt=""
             unoptimized
           />
-          <h2 id="app-install-title">Your care, one tap away</h2>
-          <p>
-            Add <strong>CareAtHome</strong> to your home screen for easy access
-            to visits and your care team.
-          </p>
+          <h2 id="app-install-title">{t("install.title")}</h2>
+          <p>{rich("install.text", { app: <strong>CareAtHome</strong> })}</p>
           {available ? (
             <button
               type="button"
@@ -177,51 +203,41 @@ export function AppInstall() {
               onClick={install}
             >
               <Download size={18} />
-              {busy ? "Opening installer…" : "Install app"}
+              {busy ? t("install.opening") : t("install.install")}
             </button>
           ) : ios ? (
             <ol>
+              <li>{rich("install.ios1", { safari: <strong>Safari</strong> })}</li>
               <li>
-                Open this website in <strong>Safari</strong>.
+                {rich("install.ios2", { share: <strong>Share</strong>, add: <strong>Add to Home Screen</strong> })}
               </li>
               <li>
-                Tap <strong>Share</strong>, then{" "}
-                <strong>Add to Home Screen</strong>.
-              </li>
-              <li>
-                Keep <strong>Open as Web App</strong> on if shown, then tap{" "}
-                <strong>Add</strong>.
+                {rich("install.ios3", { webapp: <strong>Open as Web App</strong>, addButton: <strong>Add</strong> })}
               </li>
             </ol>
           ) : (
             <p>
-              Open your browser menu and choose <strong>Install app</strong> or{" "}
-              <strong>Add to Home screen</strong>. If unavailable, try Chrome on
-              Android or Safari on iPhone.
+              {rich("install.android", { install: <strong>Install app</strong>, home: <strong>Add to Home screen</strong> })}
             </p>
           )}
-          <small>
-            Internet is needed for care features. Updates arrive through this
-            same app—no reinstall needed.
-          </small>
+          <small>{t("install.internet")}</small>
           {message && <p role="status">{message}</p>}
           <button type="button" className="text-button" onClick={dismiss}>
-            Not now
+            {t("install.notNow")}
           </button>
         </aside>
       )}
       {newVersion && (
-        <aside className="app-update" aria-label="Application update">
+        <aside className="app-update" aria-label={t("install.updateLabel")}>
           <p role="status">
-            <strong>A CareAtHome update is ready.</strong> Save your work before
-            refreshing. Unsaved entries will be lost.
+            <strong>{t("install.updateTitle")}</strong> {t("install.updateText")}
           </p>
           <button
             type="button"
             className="primary-link"
             onClick={() => location.reload()}
           >
-            Refresh to update
+            {t("install.refresh")}
           </button>
         </aside>
       )}

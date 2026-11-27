@@ -4,10 +4,11 @@ The user selected Neon, GitHub and Vercel, removed Docker, and authorised public
 
 | Topic | Current decision |
 | --- | --- |
+| Booking model (Nov 20) | SRS v1.0 option A, owner approved: the patient's chosen professional accepts or declines; administrators offer unchosen, declined or unanswered requests, and those offers also need acceptance. Stored statuses are unchanged and shown with SRS names. Minimum notice is 13 hours with defaults (24-hour response window, 12-hour lead), confirmed by the owner; administrators can change both in Settings. See docs/design/2026-11-20-booking-decision.md. |
 | Platform | Responsive Next.js/TypeScript web app with PWA installation. Android TWA preparation and production-readiness work authorized October 20; final Play identity/signing and physical-device acceptance pending. Separate iPhone App Store/native clinical-offline clients remain undecided. |
 | Identity | Patient, provider (nurse/physiotherapist), administrator. No separate doctor/platform-owner account. Better Auth with Neon. |
 | Assignment | Administrator assigns; no autonomous assignment or provider acceptance step. |
-| Packages | Multi-session care packages deferred by user brief (FR-031/041). |
+| Packages | Superseded on Nov 21: the owner chose SRS v1.0 and approved care courses (FR-029 – FR-033) booked upfront, 2 – 12 weekly visits accepted as a whole. See docs/design/2026-11-21-care-courses.md. The earlier v1.1 deferral no longer applies. |
 | Payments | Real payments authorized October 21 for Pakistan. Safepay hosted-checkout preparation; merchant onboarding/sandbox acceptance/live activation pending. Simulation remains isolated. |
 | Summaries | Labelled deterministic template; external AI requires separate scope/data handling decisions (FR-056-063). |
 | Cancellation | Default 24-hour patient cutoff, configurable; administrator override needs a reason. Rescheduling revalidates eligibility/conflicts. |

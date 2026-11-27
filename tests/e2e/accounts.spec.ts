@@ -11,6 +11,7 @@ test("patient registers, requests, saves profile, cancels and signs out", async 
   await page
     .getByLabel("Password", { exact: true })
     .fill("SyntheticOnlyPass123!");
+  await page.getByLabel(/privacy notice/).check();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/auth\/email-code$/);
   await finishSyntheticSignIn(page);
@@ -38,6 +39,8 @@ test("patient registers, requests, saves profile, cancels and signs out", async 
     .getByLabel("Date and time")
     .fill(new Date(Date.now() + 96 * 3600000).toISOString().slice(0, 16));
   await page.getByRole("button", { name: "Continue", exact: true }).click();
+  // Leave the choice to the care team, then review.
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   // A service can become unavailable between selection and submission.
   const selectedService = page.locator('input[name="service"]:checked');
   const realService = await selectedService.inputValue();
@@ -56,10 +59,11 @@ test("patient registers, requests, saves profile, cancels and signs out", async 
     input.value = value;
   }, realService);
   await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("button", { name: "Send visit request" }).click();
   await expect(page.getByRole("status")).toContainText("Request saved");
   await expect(
-    page.getByText("Requested", { exact: true }).first(),
+    page.getByText("Finding a professional", { exact: true }).first(),
   ).toBeVisible();
   const visitUrl = page.url();
   await page.goto("/dashboard/profile");
@@ -78,6 +82,8 @@ test("patient registers, requests, saves profile, cancels and signs out", async 
     page.getByText("Cancelled", { exact: true }).first(),
   ).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
+  // Let the sign-out finish before trying the dashboard again.
+  await expect(page).toHaveURL(/\/auth/);
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/auth/);
 });
@@ -85,12 +91,13 @@ test("provider registers as Pending", async ({ page }) => {
   await page.goto("/auth?mode=register");
   const email = "provider-browser-" + Date.now() + "@careathome.test";
   await page.getByLabel("Full name").fill("Browser Nurse");
-  await page.getByLabel("Account type").selectOption("provider");
-  await page.getByLabel("Provider profession").selectOption("nurse");
+  await page.getByRole("radio", { name: /Care professional/ }).check();
+  await page.getByRole("combobox", { name: /care professional/ }).selectOption("nurse");
   await page.getByLabel("Email address").fill(email);
   await page
     .getByLabel("Password", { exact: true })
     .fill("SyntheticOnlyPass123!");
+  await page.getByLabel(/privacy notice/).check();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/auth\/email-code$/);
   await finishSyntheticSignIn(page);
@@ -100,7 +107,7 @@ test("provider registers as Pending", async ({ page }) => {
     page.getByText("Pending", { exact: true }).first(),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Professional profile" }),
+    page.getByRole("heading", { name: "Professional profile", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Submit visit request" }),

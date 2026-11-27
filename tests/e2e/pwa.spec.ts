@@ -33,6 +33,11 @@ test("iPhone guidance appears on first visit, remembers dismissal and can reopen
   );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  // Never on the first screen; offered from the second page view.
+  await expect(
+    page.getByRole("complementary", { name: "Your care, one tap away" }),
+  ).toHaveCount(0);
+  await page.goto("/services");
   const card = page.getByRole("complementary", {
     name: "Your care, one tap away",
   });
@@ -56,6 +61,7 @@ test("native install is invoked only after a user click and installed mode hides
   page,
 }) => {
   await page.goto("/");
+  await page.goto("/services");
   await expect(
     page.getByRole("heading", { name: "Your care, one tap away" }),
   ).toBeVisible();

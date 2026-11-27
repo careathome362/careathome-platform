@@ -3,6 +3,7 @@ export type Profile = {
   name: string;
   role: "patient" | "provider" | "admin";
   active: boolean;
+  language?: "en" | "ur";
 };
 export type Service = {
   id: string;
@@ -28,6 +29,120 @@ export type Booking = {
   price_minor: number;
   currency: string;
   created_at: string;
+  respond_by: string | null;
+  accepted_at: string | null;
+  course_id: string | null;
+  gender_preference: "Female" | "Male" | null;
+  visit_lat: number | null;
+  visit_lng: number | null;
+};
+/** An open request as the chosen professional sees it before accepting (no street address). */
+export type ProviderRequest = {
+  id: string;
+  service_name: string;
+  duration_minutes: number;
+  price_minor: number;
+  currency: string;
+  starts_at: string;
+  ends_at: string;
+  area: string;
+  patient_label: string;
+  respond_by: string;
+  course_id: string | null;
+};
+/** A concern report as the reporter or an administrator sees it. */
+export type ConcernReport = {
+  id: string;
+  reporter: string;
+  category: string;
+  description: string;
+  booking_id: string | null;
+  course_id: string | null;
+  thread_id: string | null;
+  status: "Open" | "In review" | "Resolved" | "Dismissed";
+  outcome: string | null;
+  urgent: boolean;
+  sos: boolean;
+  lat: number | null;
+  lng: number | null;
+  created_at: string;
+  updated_at: string;
+};
+/** A start or finish check; positions and flags are null for the patient. */
+export type VisitCheck = {
+  kind: "start" | "finish";
+  checked_at: string;
+  lat: number | null;
+  lng: number | null;
+  accuracy_m: number | null;
+  distance_m: number | null;
+  flag: "far" | "no_location" | null;
+};
+/** One required item on a professional's verification checklist. */
+export type VerificationItem = {
+  kind: string;
+  status: "Missing" | "Waiting for review" | "Accepted" | "Needs a new copy" | "Expiring soon" | "Expired";
+  credential_id: string | null;
+  /** A `date` column: pg returns a Date; use isoDate / dateLabel to read it. */
+  expires_on: Date | string | null;
+  note: string | null;
+  uploaded_at: string | null;
+  renewal_waiting: boolean;
+};
+/** A stored document as the professional or an administrator reads it. */
+export type CredentialDocument = {
+  id: string;
+  provider_id: string;
+  kind: string;
+  label: string;
+  expires_on: Date | string | null;
+  issued_on: Date | string | null;
+  review_status: "Waiting" | "Accepted" | "Needs new copy";
+  review_note: string | null;
+  created_at: string;
+};
+export type EmergencyContact = {
+  slot: number;
+  name: string;
+  relationship: string;
+  phone: string;
+};
+/** A chat message as the signed-in person sees it. */
+export type ChatMessage = {
+  id: string;
+  sender_name: string;
+  mine: boolean;
+  body: string;
+  created_at: string;
+};
+/** One of the signed-in person's chats (a single visit or a care course). */
+export type ChatThread = {
+  thread_id: string;
+  kind: "visit" | "course";
+  title: string | null;
+  counterpart: string | null;
+  last_body: string | null;
+  last_at: string | null;
+  unread: number;
+  read_only: boolean;
+};
+/** One row of course_overview: a care course's derived progress (SRS FR-030, FR-032). */
+export type CourseOverview = {
+  id: string;
+  service_name: string;
+  provider_id: string | null;
+  provider_name: string | null;
+  planned: number;
+  completed: number;
+  remaining: number;
+  cancelled: number;
+  status: "Pending" | "Not Started" | "In Progress" | "Completed" | "Cancelled";
+  needs_new_professional: number;
+  next_visit: string | null;
+  total_price_minor: number;
+  currency: string | null;
+  weekdays: number[];
+  first_start: string;
 };
 export type Provider = {
   id: string;
@@ -40,6 +155,8 @@ export type Provider = {
   verification: string;
   bio: string;
   demo: boolean;
+  gender: "Female" | "Male" | null;
+  documents_checked?: boolean;
   rating?: number | null;
   review_count?: number;
   min_price?: number;
@@ -88,4 +205,6 @@ export type Settings = {
   cancellation_cutoff_hours: number;
   enforce_credential_expiry: boolean;
   require_admin_mfa: boolean;
+  decision_window_hours: number;
+  decision_lead_hours: number;
 };

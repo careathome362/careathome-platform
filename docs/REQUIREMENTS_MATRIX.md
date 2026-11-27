@@ -1,8 +1,48 @@
 # Requirements-to-tests matrix
 
+## Beyond SRS v1.0: Urdu — November 22 (branch, not deployed)
+
+On branch `feat/urdu`: roadmap item 1.4, supporting NFR-020 (first-time users find booking and search without training) for Urdu readers, with a right-to-left layout across every patient and professional screen. Evidence: `tests/db/language.test.ts`, `tests/unit/i18n.test.ts`, `tests/e2e/urdu.spec.ts`, and the review sheet `docs/translation/urdu-review.csv`. Status: **unit- and DB-tested; public pages checked in a real browser; workspace browser check and native-speaker review pending.**
+
+## Beyond SRS v1.0: official verification — November 22 (branch, not deployed)
+
+On branch `feat/official-verification`: roadmap item 1.2, deepening FR-009 – FR-014 (credential submission, review decisions, verified-only presentation, status shown to the professional, private documents) with a per-profession checklist, item-by-item review, council registration checks, expiry reminders and a patient-facing badge; FR-048 (decision records) now also covers per-document reviews and registration checks in the audit log. Evidence: `tests/db/official-verification.test.ts`, `tests/unit/verification-checklist.test.ts`, `tests/e2e/verification.spec.ts`. Status: **DB- and unit-tested locally; Neon, scheduled job and browser acceptance pending.**
+
+## Beyond SRS v1.0: visit safety — November 22 (branch, not deployed)
+
+On branch `feat/visit-safety`: roadmap item 1.3, extending NFR-010 (safety concerns reach administrators) with an SOS on every visit, check-in and check-out positions that administrators inspect for support and disputes (FR-047), and patient emergency contacts. Evidence: `tests/db/safety.test.ts`, `tests/unit/safety.test.ts`, `tests/e2e/safety.spec.ts`. Status: **DB- and unit-tested locally; Neon, phone and browser acceptance pending.**
+
+## Beyond SRS v1.0: female or male professional choice — November 22 (branch, not deployed)
+
+On branch `feat/gender-preference`: roadmap item 1.1, an extension of SRS v1.0 FR-016/FR-017 (search and filters) and FR-020 (the booking request). Patients ask for a female or male professional; the database refuses any non-matching assignment. Evidence: `tests/db/gender.test.ts`, `tests/unit/gender.test.ts`, `tests/e2e/gender.spec.ts`. Status: **DB- and unit-tested locally; Neon and browser acceptance pending.**
+
+## SRS v1.0 complaints — November 22 (branch, not deployed)
+
+On branch `feat/concerns`: FR-041 (report a concern about a visit, care course or chat), FR-042 (administrators review reports and record an outcome, with links to existing actions), FR-049 (complaint management alongside the existing review moderation) and NFR-010 (safety concerns reach administrators immediately). Status: **DB- and unit-tested locally; Neon and browser acceptance pending.**
+
+## SRS v1.0 chat — November 22 (branch, not deployed)
+
+On branch `feat/chat`: FR-034 (messaging between the patient and the professional of a booking or course), FR-035 (participants only, enforced in the database) and FR-038 (a failed message stays with a retry action; the panel shows when it is reconnecting). Status: **DB- and unit-tested locally; Neon and browser acceptance pending.**
+
+## SRS v1.0 care courses — November 21 (branch, not deployed)
+
+On branch `feat/care-courses`: FR-029 (a course with a defined number of planned visits), FR-030 (planned, completed and remaining shown), FR-031 (progress changes only through the professional completing a visit), FR-032 (derived Not Started / In Progress / Completed, plus Pending and Cancelled), FR-033 (completed cannot exceed planned) and BR-006 (Completed only when every remaining visit is completed). Status: **DB- and unit-tested locally; Neon and browser acceptance pending.**
+
+## SRS v1.0 gap closure — November 21 (branch, not deployed)
+
+On branch `feat/srs-gap-closure`: FR-011 (Resubmission Required with a decision note), FR-013 (status and next steps shown to the professional), FR-017 (experience filter alongside rating and availability), FR-053 (help and contact page; sign-out already present), FR-054 (confirmation before removing availability, time off or shared report access), NFR-006 – NFR-008 (platform, medical and emergency notices) and NFR-019 (privacy notice and sign-up consent). Status: **DB- and unit-tested locally; Neon and browser acceptance pending.**
+
+## SRS v1.0 booking decision — November 20 (branch, not deployed)
+
+The owner selected SRS v1.0 as the baseline on November 17. Its booking requirements are implemented on branch `feat/booking-decisions`: FR-020 (request for a selected verified professional), FR-021 (new requests start Pending; stored as Requested and shown as Pending), FR-022 (the professional accepts or rejects), FR-023 (status updates visible to patient and professional), FR-024 and BR-003 (Confirmed only after acceptance, enforced by a database constraint), FR-036 (notifications for request creation and decisions) and FR-037 (professionals notified of new requests). Status: **DB-tested locally (PGlite); Neon and browser acceptance pending.** Rows below keep the earlier v1.1 numbering.
+
 ## Pakistan payment extension — October 21
 
 FR-068/069 additionally have a Safepay hosted-checkout foundation: signed callbacks, separate online ledger, server prices, ownership checks, duplicate handling and monotonic refunds. Six adapter unit tests and 22 database checks pass. Provider sandbox/live acceptance, reconciliation, invoicing and merchant approval remain **pending**; older simulation evidence is not real-payment acceptance. See [payment launch guide](PAKISTAN_PAYMENTS.md).
+
+## Payments, earnings and payouts — November 23
+
+Branch `feat/payments` (migration 028) delivers the optional SRS v1.0 earnings screen (FR-055) and extends FR-064 – FR-069: one payment per visit by card, JazzCash, Easypaisa, Raast (demo checkout until merchant accounts exist) or cash recorded by the professional; numbered receipts; an earnings ledger with commission (0% at launch), payouts and refunds. Status: **DB-tested and unit-tested locally (PGlite); Neon and browser acceptance pending.**
 
 ## Production and Android extension — October 20
 
@@ -185,7 +225,7 @@ Neon migrations 000-009 are applied. Docker is no longer required. Public Vercel
 | --- | --- | --- |
 | Change own password | Current-password confirmation, password policy, session retirement and audit | Implemented; current evidence in TEST_RESULTS.md |
 | Change own login email | Verify new address before applying; expiring/cancellable single-use link | Synthetic delivery implemented; real sender configuration pending |
-| Add another administrator | Dedicated new account, verified MFA for inviter, recipient-chosen password, expiring/revocable invitation | Database protection and browser activation checked; real delivery pending |
+| Add another administrator | Dedicated new account, verified MFA for inviter, recipient-chosen password, expiring/revocable invitation, at most three active administrators | Database protection and browser activation checked; real delivery pending. Three-administrator limit (migration 018) verified only in a local in-memory Postgres; pending Neon application |
 | Manage active sessions | Own-session list and password-protected revocation of other sessions | Database ownership and token non-disclosure checked |
 
 Migration 010 adds these controls without changing migrations 000–009. Operational setup and remaining quality acceptance are tracked in [ACCOUNT_SECURITY.md](ACCOUNT_SECURITY.md).

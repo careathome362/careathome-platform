@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import {
+  ConfirmAction,
   PageHeading,
   Panel,
   Empty,
@@ -9,12 +10,14 @@ import {
 } from "@/components/care-ui";
 import { ReportView } from "@/components/report-view";
 import { ShareForm } from "@/components/share-form";
-import { dateTime } from "@/lib/format";
+import { getI18n } from "@/i18n/server";
+import { dateLabel } from "@/modules/verification/checklist";
 import type { Report } from "../types";
 import type { SectionProps } from "./types";
 
 export async function ReportsSection({ account, query }: SectionProps) {
   const { client, profile } = account;
+  const { t, dateTime } = await getI18n(profile.role);
   const patient = profile.role === "patient";
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";
@@ -38,8 +41,8 @@ export async function ReportsSection({ account, query }: SectionProps) {
   return (
     <>
       <PageHeading
-        title="A clearer picture of your care."
-        description="Choose a period, review the original records, and decide what to share."
+        title={t("reports.title")}
+        description={t("reports.intro")}
       />
       <div className="detail-grid">
         <div className="stack">
@@ -52,19 +55,19 @@ export async function ReportsSection({ account, query }: SectionProps) {
                     className="primary-link"
                     href={"/api/reports/" + selected.id + "/pdf"}
                   >
-                    Download PDF <ArrowUpRight size={16} />
+                    {t("reports.download")} <ArrowUpRight size={16} />
                   </a>
                 ) : (
                   <ActionForm
                     op="report_review"
                     fields={{ p_report: selected.id }}
-                    label="I have reviewed these records"
+                    label={t("reports.reviewed")}
                   />
                 )}
               </div>
               <ReportView report={selected} />
               {patient && selected.reviewed_at && (
-                <Panel title="Share on your terms">
+                <Panel title={t("reports.share")}>
                   <ShareForm report={selected.id} />
                   <div className="stack mt-6">
                     {s.data
@@ -81,16 +84,18 @@ export async function ReportsSection({ account, query }: SectionProps) {
                             }
                           />
                           <p className="muted text-xs mt-3">
-                            Expires {dateTime(x.expires_at, tz)} ·{" "}
-                            {a.data?.filter((log) => log.share_id === x.id)
-                              .length ?? 0}{" "}
-                            access events
+                                                        {t("reports.expires", {
+                              time: dateTime(x.expires_at, tz),
+                              count: a.data?.filter((log) => log.share_id === x.id).length ?? 0,
+                            })}
                           </p>
                           {!x.revoked_at && (
-                            <ActionForm
+                            <ConfirmAction
+                              summary={t("reports.revoke")}
+                              warning={t("reports.revokeWarning")}
                               op="revoke"
                               fields={{ p_share: x.id }}
-                              label="Revoke access"
+                              label={t("reports.revokeYes")}
                               variant="outline"
                             />
                           )}
@@ -103,59 +108,58 @@ export async function ReportsSection({ account, query }: SectionProps) {
           ) : (
             <Panel>
               <Empty
-                title="Bring your care story together"
-                description="Create a report from completed visits, then review the source records before downloading or sharing."
+                title={t("reports.emptyTitle")}
+                description={t("reports.emptyText")}
               />
             </Panel>
           )}
         </div>
         <div className="stack">
-          <Panel title="Create a care report">
+          <Panel title={t("reports.create")}>
             <ActionForm
               op="report"
               fields={patient ? { p_patient: profile.id } : {}}
-              label="Generate report"
+              label={t("reports.generate")}
             >
               {!patient && (
-                <label>
-                  Patient
+                                <label>
+                  {t("reports.patient")}
                   <select name="p_patient" required>
                     {patients.map((id) => (
                       <option key={id} value={id}>
-                        Patient {id.slice(0, 8)}
+                                                {t("reports.patientId", { id: id.slice(0, 8) })}
                       </option>
                     ))}
                   </select>
-                  <small>Only records from your own visits are included.</small>
+                  <small>{t("reports.ownOnly")}</small>
                 </label>
               )}
               <label>
-                From
+                {t("reports.from")}
                 <input name="p_from" type="date" required />
               </label>
               <label>
-                Through
+                {t("reports.through")}
                 <input name="p_to" type="date" required />
               </label>
               <small>
-                Up to one year. The summary is generated locally from source
-                records; no external AI is used.
+                {t("reports.limit")}
               </small>
             </ActionForm>
           </Panel>
-          <Panel title="Saved reports">
+          <Panel title={t("reports.saved")}>
             <div className="report-list">
               {reports.map((r) => (
                 <Link href={"/dashboard/reports?report=" + r.id} key={r.id}>
                   {r.title}
                   <small>
-                    {r.period_start} — {r.period_end}
+                                        {dateLabel(r.period_start)} — {dateLabel(r.period_end)}
                   </small>
                 </Link>
               ))}
               {!reports.length && (
                 <p className="muted text-xs">
-                  Your generated reports will appear here.
+                  {t("reports.none")}
                 </p>
               )}
             </div>

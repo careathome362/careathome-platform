@@ -7,15 +7,32 @@ import {
   Badge,
   ActionForm,
 } from "@/components/care-ui";
-import { dateTime } from "@/lib/format";
+import { getI18n } from "@/i18n/server";
+import type { MessageKey } from "@/i18n/messages/en";
 import type { SectionProps } from "./types";
 
 export async function SupportSection({ account, query }: SectionProps) {
   const { client, profile } = account;
+  const { t, rich, dateTime } = await getI18n(profile.role);
   const admin = profile.role === "admin";
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";
 
+  const { data: concernRows } =
+    profile.role === "admin"
+      ? { data: [] }
+      : await client
+          .from("concern_reports")
+          .select("id,category,status,outcome,created_at")
+          .eq("reporter", profile.id)
+          .order("created_at", { ascending: false });
+  const myReports = (concernRows ?? []) as {
+    id: string;
+    category: string;
+    status: string;
+    outcome: string | null;
+    created_at: string;
+  }[];
   const [s, r, b] = await Promise.all([
     client
       .from("support_requests")
@@ -30,30 +47,30 @@ export async function SupportSection({ account, query }: SectionProps) {
   return (
     <>
       <PageHeading
-        title="A real place to ask for help."
-        description="Keep questions and responses together, with the visit they relate to."
+        title={t("support.title")}
+        description={t("support.intro")}
       />
       <div className="detail-grid">
         <div className="stack">
           {s.data?.length ? (
-            s.data.map((t) => (
-              <Panel key={t.id}>
+            s.data.map((ticket) => (
+              <Panel key={ticket.id}>
                 <div className="panel-heading">
-                  <h2>{t.subject}</h2>
-                  <Badge status={t.status} />
+                  <h2>{ticket.subject}</h2>
+                  <Badge status={ticket.status} />
                 </div>
-                <p className="text-sm whitespace-pre-wrap">{t.message}</p>
-                <small>{dateTime(t.created_at, tz)}</small>
-                {t.booking_id && (
+                <p className="text-sm whitespace-pre-wrap">{ticket.message}</p>
+                <small>{dateTime(ticket.created_at, tz)}</small>
+                {ticket.booking_id && (
                   <Link
                     className="text-link mt-3"
-                    href={"/dashboard/bookings/" + t.booking_id}
+                    href={"/dashboard/bookings/" + ticket.booking_id}
                   >
-                    Related visit <ArrowUpRight size={14} />
+                    {t("reviews.related")} <ArrowUpRight size={14} />
                   </Link>
                 )}
                 {r.data
-                  ?.filter((x) => x.request_id === t.id)
+                  ?.filter((x) => x.request_id === ticket.id)
                   .map((x) => (
                     <div className="notice" key={x.id}>
                       <strong>{x.author_name}</strong>
@@ -62,17 +79,17 @@ export async function SupportSection({ account, query }: SectionProps) {
                     </div>
                   ))}
                 <details className="mt-5">
-                  <summary>Reply to this conversation</summary>
+                  <summary>{t("support.reply")}</summary>
                   <ActionForm
                     op="reply"
                     fields={{
-                      p_request: t.id,
-                      ...(!admin ? { p_status: t.status } : {}),
+                      p_request: ticket.id,
+                      ...(!admin ? { p_status: ticket.status } : {}),
                     }}
-                    label="Send reply"
+                    label={t("support.sendReply")}
                   >
                     <label>
-                      Your response
+                      {t("support.response")}
                       <textarea
                         name="p_body"
                         minLength={3}
@@ -83,7 +100,7 @@ export async function SupportSection({ account, query }: SectionProps) {
                     {admin && (
                       <label>
                         Status
-                        <select name="p_status" defaultValue={t.status}>
+                        <select name="p_status" defaultValue={ticket.status}>
                           {["Open", "In review", "Resolved"].map((v) => (
                             <option key={v}>{v}</option>
                           ))}
@@ -97,18 +114,48 @@ export async function SupportSection({ account, query }: SectionProps) {
           ) : (
             <Panel>
               <Empty
-                title="We’re here when you need a hand"
-                description="Start a conversation and your care team can respond here."
+                title={t("support.emptyTitle")}
+                description={t("support.emptyText")}
               />
             </Panel>
           )}
         </div>
-        <Panel title="Start a conversation">
-          <ActionForm op="support" label="Send to care team">
-            <label>
-              Related visit
+        {myReports.length > 0 && (
+          <Panel
+            title={t("support.reports")}
+            description={t("support.reportsText")}
+          >
+            {myReports.map((x) => (
+              <div key={x.id} className="activity-item">
+                <i />
+                <div>
+                  <strong>{t(("cat:" + x.category) as MessageKey)}</strong> <Badge status={x.status} />
+                  {x.outcome && (
+                    <p dir="auto" className="concern-text">
+                      {x.outcome}
+                    </p>
+                  )}
+                  <small>{dateTime(x.created_at, tz)}</small>
+                </div>
+              </div>
+            ))}
+          </Panel>
+        )}
+        <Panel title={t("support.start")}>
+          <p className="muted text-xs mb-4">
+                        {rich("support.quick", {
+              link: (
+                <Link className="text-link" href="/help">
+                  {t("privacy.helpLink")}
+                </Link>
+              ),
+            })}
+          </p>
+          <ActionForm op="support" label={t("support.send")}>
+                        <label>
+              {t("reviews.related")}
               <select name="p_booking" defaultValue={query.booking ?? ""}>
-                <option value="">General question</option>
+                <option value="">{t("support.general")}</option>
                 {b.data?.map((b) => (
                   <option key={b.id} value={b.id}>
                     {dateTime(b.starts_at, tz)} · {b.id.slice(0, 8)}
@@ -117,11 +164,11 @@ export async function SupportSection({ account, query }: SectionProps) {
               </select>
             </label>
             <label>
-              Subject
+              {t("support.subject")}
               <input name="p_subject" minLength={3} maxLength={150} required />
             </label>
             <label>
-              How can we help?
+              {t("support.how")}
               <textarea
                 name="p_message"
                 rows={5}
@@ -130,7 +177,7 @@ export async function SupportSection({ account, query }: SectionProps) {
                 required
               />
             </label>
-            <small>This inbox is not monitored for emergencies.</small>
+            <small>{t("support.notEmergency")}</small>
           </ActionForm>
         </Panel>
       </div>

@@ -8,7 +8,7 @@ This is a synthetic demonstration. Do not enter real patient information or paym
 
 ## Access
 
-Create a patient account from the sign-in page to try registration and bookings. Existing synthetic accounts are patient@careathome.test, provider@careathome.test and admin@careathome.test. Their generated password is stored only in the ignored local `.env.demo` file. Do not publish those credentials or add them to this guide.
+Create a patient account from the sign-in page to try registration and bookings. Existing synthetic accounts are patient@careathome.test, provider@careathome.test and admin@careathome.test. Each has its own generated password, stored only in the ignored local `.env.demo` file. Do not publish those credentials or add them to this guide.
 
 ## Walkthrough
 

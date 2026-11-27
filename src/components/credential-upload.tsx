@@ -6,13 +6,33 @@ import {
   prepareCredential,
   finishCredential,
 } from "@/modules/care/credential-actions";
+import { dateRule, requiredKinds, type DocumentKind } from "@/modules/verification/checklist";
+import { useI18n } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/messages/en";
 
-export function CredentialUpload() {
+/** Uploads one checklist item privately, asking only for the date that item needs. */
+export function CredentialUpload({
+  profession,
+  initialKind,
+}: {
+  profession: string;
+  initialKind?: DocumentKind;
+}) {
+  const kinds: DocumentKind[] = [...requiredKinds(profession), "other"];
+  const [kind, setKind] = useState<DocumentKind>(
+    initialKind && kinds.includes(initialKind) ? initialKind : kinds[0],
+  );
+  const [lifetime, setLifetime] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const router = useRouter();
+    const router = useRouter();
+  const { t, text } = useI18n();
+  const kindName = (k: DocumentKind) => t(("doc:" + k) as MessageKey);
+  const rule = dateRule(kind);
+  const today = new Date().toISOString().slice(0, 10);
   return (
     <form
+      className="form-stack"
       onSubmit={async (event) => {
         event.preventDefault();
         const form = event.currentTarget;
@@ -20,14 +40,14 @@ export function CredentialUpload() {
         const file = data.get("document");
         if (!(file instanceof File)) return;
         setBusy(true);
-        setMessage("Preparing your private upload…");
+        setMessage(t("upload.preparing"));
         try {
           const prepared = await prepareCredential({
             type: file.type,
             size: file.size,
           });
-          if ("error" in prepared) throw new Error(prepared.error);
-          setMessage("Uploading your document securely…");
+          if ("error" in prepared) throw new Error(text(prepared.error));
+          setMessage(t("upload.uploading"));
           const response = await fetch(prepared.url, {
             method: "PUT",
             body: file,
@@ -36,25 +56,28 @@ export function CredentialUpload() {
           });
           if (!response.ok)
             throw new Error(
-              "Upload failed. Check your connection and try again.",
+              t("upload.failed"),
             );
-          setMessage("Checking your document…");
+          setMessage(t("upload.checking"));
           const result = await finishCredential({
             path: prepared.path,
-            label: String(data.get("label")),
-            expiry: String(data.get("expires_on")),
+            kind,
+            label: kind === "other" ? String(data.get("label") ?? "") : "",
+            expiry: lifetime ? "" : String(data.get("expires_on") ?? ""),
+            issued: String(data.get("issued_on") ?? ""),
           });
-          if (result.error) throw new Error(result.error);
-          setMessage("Credential submitted for review.");
+                    if (result.error) throw new Error(text(result.error));
+          setMessage(t("upload.submitted", { kind: kindName(kind) }));
           form.reset();
+          setLifetime(false);
           router.refresh();
         } catch (error) {
           setMessage(
             error instanceof Error && error.name === "TimeoutError"
-              ? "Upload timed out. Check your connection and try again."
+              ? t("upload.timeout")
               : error instanceof Error
                 ? error.message
-                : "Upload failed. Please try again.",
+                : t("upload.failedRetry"),
           );
         } finally {
           setBusy(false);
@@ -62,22 +85,68 @@ export function CredentialUpload() {
       }}
     >
       <label>
-        Document label
-        <input
-          name="label"
-          placeholder="e.g. Professional registration"
-          minLength={3}
-          maxLength={100}
-          required
+                {t("upload.document")}
+        <select
+          name="kind"
+          value={kind}
+          onChange={(e) => {
+            setKind(e.target.value as DocumentKind);
+            setLifetime(false);
+          }}
           disabled={busy}
-        />
+        >
+          {kinds.map((k) => (
+            <option key={k} value={k}>
+                            {kindName(k)}
+            </option>
+          ))}
+        </select>
       </label>
+      {kind === "other" && (
+        <label>
+          {t("upload.label")}
+          <input
+            name="label"
+            placeholder={t("upload.labelExample")}
+            minLength={3}
+            maxLength={100}
+            required
+            disabled={busy}
+          />
+        </label>
+      )}
+      {rule === "issued" && (
+        <label>
+          {t("upload.issueDate")}
+          <input name="issued_on" type="date" max={today} required disabled={busy} />
+          <small className="muted">{t("upload.issueHint")}</small>
+        </label>
+      )}
+      {(rule === "expiry" || rule === "expiry-or-lifetime" || rule === "optional-expiry") && (
+        <label>
+                    {rule === "optional-expiry" ? t("upload.expiryIfPrinted") : t("upload.expiry")}
+          <input
+            name="expires_on"
+            type="date"
+            min={today}
+            required={rule === "expiry" || (rule === "expiry-or-lifetime" && !lifetime)}
+            disabled={busy || lifetime}
+          />
+        </label>
+      )}
+      {rule === "expiry-or-lifetime" && (
+        <label className="check-label">
+          <input
+            type="checkbox"
+            checked={lifetime}
+            onChange={(e) => setLifetime(e.target.checked)}
+            disabled={busy}
+          />
+          {t("upload.lifetime")}
+        </label>
+      )}
       <label>
-        Expiry date
-        <input name="expires_on" type="date" required disabled={busy} />
-      </label>
-      <label>
-        PDF, JPEG or PNG · up to 5 MB
+        {t("upload.file")}
         <input
           name="document"
           type="file"
@@ -87,7 +156,7 @@ export function CredentialUpload() {
         />
       </label>
       <Button type="submit" disabled={busy}>
-        {busy ? "Uploading…" : "Upload credential"}
+        {busy ? t("upload.uploadingButton") : t("upload.submit")}
       </Button>
       {message && (
         <p role="status" className="muted text-sm mt-3">

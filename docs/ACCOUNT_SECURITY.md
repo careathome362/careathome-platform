@@ -6,7 +6,7 @@ These sensitive operations now also require a fresh email OTP. Enter the request
 
 - Open **Settings & security → Change password**. Enter the current password and a new password of 12–128 characters. Success signs out every session, including the current one.
 - In **Your login email**, enter a new address and the current password. Confirm the delivered link while signed into the original account. The original email remains active until confirmation; confirmation signs out all sessions. Links expire after 30 minutes and can be cancelled.
-- An administrator opens **Users → Invite an administrator** after enrolling and verifying two-step security. Enter a new, dedicated email and the current password. The recipient follows the 24-hour invitation and chooses their own password. Invitations can be revoked, cannot be reused and lose authority if the sender is deactivated. Public registration cannot choose the administrator role.
+- An administrator opens **Users → Invite an administrator** after enrolling and verifying two-step security. Enter a new, dedicated email and the current password. The recipient follows the 24-hour invitation and chooses their own password. Invitations can be revoked, cannot be reused and lose authority if the sender is deactivated. Public registration cannot choose the administrator role. At most three administrators can be active, and pending invitations count toward that limit; the database enforces it for invitations, acceptance and manual changes (migration 018).
 - **Where you’re signed in** lists active sessions without exposing their tokens. The user can revoke one or all other sessions after confirming their password. Browser descriptions are approximate.
 
 ## Delivery configuration

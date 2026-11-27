@@ -7,36 +7,43 @@ import {
   Clock3,
 } from "lucide-react";
 import { careAction } from "@/modules/care/actions";
+import { StatusText, T, When } from "@/i18n/client";
 import { SubmitButton } from "./submit-button";
 import { EmailOtp } from "./email-otp";
 import { PasswordField } from "./security-form";
 import { money } from "@/lib/utils";
-import { dateTime, initials } from "@/lib/format";
+import { initials } from "@/lib/format";
 import type { Booking, Service } from "@/modules/care/types";
-export function Badge({ status }: { status: string }) {
+import { bookingDisplayLabel, isOverdueRequest } from "@/modules/bookings/status";
+export function Badge({ status, label }: { status: string; label?: string }) {
   const tone = [
     "Confirmed",
     "Verified",
     "Paid",
     "Completed",
     "Resolved",
+    "Accepted",
   ].includes(status)
     ? "success"
-    : ["Cancelled", "Rejected", "Suspended", "Failed"].includes(status)
+    : ["Cancelled", "Rejected", "Suspended", "Failed", "Expired", "Needs a new copy"].includes(status)
       ? "danger"
       : [
             "Pending",
+            "Resubmission Required",
             "Requested",
             "Pending Assignment",
             "Reassignment Required",
             "Open",
+            "Missing",
+            "Waiting for review",
+            "Expiring soon",
           ].includes(status)
         ? "amber"
         : "neutral";
   return (
     <span className={"status-badge " + tone}>
       <i />
-      {status}
+      <StatusText status={label ?? status} />
     </span>
   );
 }
@@ -69,7 +76,7 @@ export function Empty({
       <p>{description}</p>
       {href && (
         <Link className="primary-link" href={href}>
-          {label ?? "Get started"}
+                    {label ?? <T k="common.getStarted" />}
           <ArrowUpRight size={16} />
         </Link>
       )}
@@ -99,18 +106,20 @@ export function PageHeading({
   );
 }
 export function Panel({
+  id,
   title,
   description,
   children,
   className = "",
 }: {
+  id?: string;
   title?: string;
   description?: string;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
-    <section className={"surface " + className}>
+    <section id={id} className={"surface " + className}>
       {title && (
         <div className="panel-heading">
           <h2>{title}</h2>
@@ -154,6 +163,23 @@ export function ActionForm({
     </form>
   );
 }
+/** Opens a short warning first, so a destructive action always takes a second, deliberate click. */
+export function ConfirmAction({
+  summary,
+  warning,
+  ...form
+}: {
+  summary: string;
+  warning: string;
+} & Parameters<typeof ActionForm>[0]) {
+  return (
+    <details className="confirm-action">
+      <summary>{summary}</summary>
+      <p className="muted text-xs mt-2">{warning}</p>
+      <ActionForm {...form} />
+    </details>
+  );
+}
 export function BookingCard({
   booking,
   service,
@@ -172,21 +198,32 @@ export function BookingCard({
       </div>
       <div className="visit-main">
         <div className="visit-title">
-          <h3>{service?.name ?? "Home care visit"}</h3>
-          <Badge status={booking.status} />
+          <h3>{service?.name ?? <T k="card.visit" />}</h3>
+          <Badge
+            status={booking.status}
+            label={bookingDisplayLabel(booking)}
+          />
         </div>
         <p>
-          {providerName ??
-            (booking.provider_id
-              ? "Care professional assigned — view visit for details"
-              : booking.status === "Cancelled"
-                ? "This visit has been cancelled"
-                : "Your care team will arrange a provider")}
+                    {isOverdueRequest(booking) ? (
+            <T k="card.noReply" />
+          ) : booking.status === "Requested" && booking.provider_id ? (
+            providerName ? <T k="card.waiting" params={{ name: providerName }} /> : <T k="card.waitingDefault" />
+          ) : (
+            (providerName ??
+            (booking.provider_id ? (
+              <T k="card.assigned" />
+            ) : booking.status === "Cancelled" ? (
+              <T k="card.cancelled" />
+            ) : (
+              <T k="card.finding" />
+            )))
+          )}
         </p>
         <div className="visit-meta">
           <span>
             <Clock3 size={14} />
-            {dateTime(booking.starts_at, timezone)}
+                        <When value={booking.starts_at} timeZone={timezone} />
           </span>
           <span>
             <MapPin size={14} />
@@ -195,9 +232,11 @@ export function BookingCard({
         </div>
       </div>
       <div className="visit-end">
-        <strong>{money(booking.price_minor, booking.currency)}</strong>
+                <strong>
+          <bdi>{money(booking.price_minor, booking.currency)}</bdi>
+        </strong>
         <span>
-          View visit <ArrowUpRight size={15} />
+          <T k="card.view" /> <ArrowUpRight size={15} className="flip-rtl" />
         </span>
       </div>
     </Link>

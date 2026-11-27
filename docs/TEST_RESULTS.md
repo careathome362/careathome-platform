@@ -1,5 +1,107 @@
 # Test evidence
 
+## Release rehearsal on a Neon copy of the live database — November 25–27 (branch, not deployed)
+
+- Target: Neon branch `release-test`, a copy of `development` (the live database) made on November 24, host `ep-little-dust-b3g91ehs` (added to `approvedHosts`). Migrations 018–029 applied in one transaction in about 10 seconds; the hashes of 000–017 were verified first.
+- Copy-only data steps (a rehearsal for live): the copy's runtime role passwords were replaced; 23 of 24 active administrators (all synthetic `.test` leftovers from October test runs) were switched off, keeping `admin@careathome.test`, because migration 018 allows 3; the demo account passwords were set to the ones in `.env.demo`; the demo nurse got a synthetic document checklist (records only, no file bytes), gender Female and a longer availability window (hers ended on 13 January 2027); `local:seed-care` added the demo course and a visit starting soon.
+- Neon integration suites: `test:otp` passed. `test:integration`, `test:workflows`, `test:account-security` and `test:gateway` do not pass: they were written before 019–026 and stop where a new rule applies (verification needs documents, a confirmed booking needs acceptance, the administrator limit, document upload needs the storage keys). Their fixtures now use the approved-host list and switch off the synthetic administrators they create; updating the suites to the new rules is still open.
+- Playwright (Chrome) against the copy: the first full run had 35 passed, 19 failed and 3 skipped (55.9 min). The failures were out-of-date tests (sign-up role cards, the administrator home, the document forms, text that now appears twice), leftover test administrators at the limit, missing demo data, the email-code limits (30 per address per hour from one computer) and fingerprint sign-in on `127.0.0.1`. After the fixes, 18 of the 19 passed in reruns at `http://localhost:3000`. `credentials.spec.ts` reaches the upload and stops at "Unable to start the upload" because the storage keys exist only in Vercel; it was not run to completion.
+- One app bug found and fixed: on phones the account menu's Display row had no button, because `premium.css` hid every appearance button inside the top bar. Now only the top bar's own button is hidden. Checked at 390 px with screenshots; `appearance.spec.ts` and `account-menu.spec.ts` 8 passed.
+- Typecheck, zero-warning lint, 321 passed (321) and the optimized build passed.
+- Load (`scripts/load-public.mjs`, the built app on this laptop reaching Neon in Singapore, public pages only): 10 at once, 200 requests, 0 failures, p95 859 ms; 20 at once, 400 requests, 0 failures, p95 2,622 ms (`/providers` slowest at 3,093 ms). This is not signed-in or clinical capacity.
+- Not run: document upload end to end (needs the Vercel storage keys), anything on the live site.
+
+## Security review and alignment check — November 24 (local review mode)
+
+- Unit `sign-in-rules.test.ts` now 8 tests: fingerprint setup only from a fully verified, fresh, non-administrator session; Google never skips an administrator's checks or an authenticator app (passkeys may); accounts only from Google-verified emails. `payments-ledger.test.ts`: live payments offer no demonstration checkout. Full run 321 passed (321); typecheck, zero-warning lint and optimized build passed.
+- Playwright against the local review database: `passkeys.spec.ts` 2 passed (a password-only session gets 403 when adding a passkey; add, sign in with it, remove). `layout.spec.ts` 4 passed — every public, patient, professional and administrator page at 375, 768 and 1280 px in English and Urdu with no sideways scrolling and nothing off the screen (sideways-scrolling filter chips and tables excluded by design), screenshots reviewed; `payments.spec.ts` 3 and `account-menu.spec.ts` 2 passed in the same run.
+- `npm audit --omit=dev`: 0 vulnerabilities. No secrets in tracked files.
+- Not run: Neon, the hosted site, a real Google sign-in.
+
+## Easy, secure sign-in — November 24 (local review mode)
+
+- Unit `sign-in-rules.test.ts` (5): role cookie round-trip; tampered, expired (11 min), missing, wrong-key and invalid roles refused; only Google and passkey sign-ins skip the email code; Google links only to confirmed patient/professional accounts and never administrators; disconnecting Google refused when it is the only way in. PGlite `sign-in-methods.test.ts` (3): passkeys readable and writable only by the sign-in service (not `authenticated`, `careathome_app`, `anon`, `service_role`); credentials unique; photo preference defaults off.
+- Playwright against the local review database: `passkeys.spec.ts` 1 passed (virtual authenticator: add a fingerprint sign-in in Settings, sign out, sign in with it without an email code, remove it); `account-menu.spec.ts` 2 passed (keyboard open, Manage your account → Settings, Escape returns focus; Urdu at 375 px fits); `google-start.spec.ts` 2 passed with a temporary test-only Google key (only openid, email and profile requested, return address `/api/auth/callback/google`, account chooser shown; create-account needs the privacy agreement and sets the signed http-only role cookie). The test caught and fixed duplicated Google scopes.
+- Full run 318 passed (318); typecheck, zero-warning lint and optimized build passed.
+- After the top-bar change: `workspace.spec.ts`, `pwa.spec.ts` and `payments.spec.ts` 13 passed against the local review database.
+- Not run: a real Google sign-in (needs the owner's Google key), administrator passkey refusal in a browser (covered by the server rule), anything on Neon or the hosted site.
+
+## Premium redesign — November 23 (local review mode)
+
+- Unit `home-when.test.ts` (6): "now", "in N min", today, tomorrow and dated labels in the service's time zone; maps search link for an address; initials skip separators. `booking-actions.test.ts` unchanged scope. Full run 310 passed (310); typecheck, zero-warning lint and optimized build passed on the final code.
+- Playwright against the local review database (`PLAYWRIGHT_BASE_URL=http://localhost:3000`, Chrome): `payments.spec.ts` 3 passed (pay a visit through the demo checkout and get a numbered receipt; earnings and payout account; payouts screen and commission setting); `pwa.spec.ts` 5 passed (install sheet not on the first screen, offered from the second page view, dismissal remembered); `workspace.spec.ts`, `urdu.spec.ts`, `public.spec.ts` and `gender.spec.ts` 13 passed — 9 on the first run and the 4 that failed then (the More button's name included its badge; the tablet header overflowed at 768 px) after the fixes.
+- Browser review of every role's main screens at 375 – 411, 768 and 1280 px, English and Urdu, light and dark.
+- Not run: `safety.spec.ts` (needs a visit seeded about 20 minutes ahead), the document-upload and Neon-only suites (no local bucket), anything on Neon or the hosted site.
+
+## Payments — November 23 (local only)
+
+- PGlite `payments.test.ts` (9): commission starts at 0%, is copied at booking and changes only new bookings; demo online payment gives one receipt and one earning; retry after decline and no second payment; a demo checkout cannot confirm a sandbox or live payment; cash only by the visit's professional after it starts; payouts settle open entries and refunds after payout become money owed back; professionals see only their own earnings and payouts, patients none, payout accounts private and audited; the old simulation call goes through the ledger; a Safepay confirmation writes the earning.
+- Unit `payments-ledger.test.ts` (8): amount owed for online and cash entries; week, month, all-time and waiting totals; refunds after payout; methods offered with and without Safepay; every method named in both languages; receipt lines (number, method, no commission at 0%, commission, cash, refund); payment notifications and messages translated to Urdu. `booking-actions.test.ts` now checks the commission field (0 – 50).
+- Full run 303 passed (303); typecheck, zero-warning lint and optimized build passed.
+- Not run: Neon migration 028, Playwright `payments.spec.ts` and the updated `workspace.spec.ts`, and a signed-in browser check (needs the Neon development branch).
+
+## Urdu — November 22 (local only)
+
+- PGlite `language.test.ts`: English by default, only the signed-in person's language changes, only English or Urdu accepted, only signed-in people, and the sign-in service can read a person's language and role for security-code emails.
+- Unit `i18n.test.ts`: administrators always English; device choice first, then a browser that lists Urdu first; right-to-left and `ur-PK`; placeholder filling; every English line has a non-empty Urdu line with the same placeholders and no extra lines; notification titles with names, statuses, document names and dates translated; every patient/professional notification translated; unknown text and English pages unchanged; status, date and day words in Urdu. Full run 286 passed; typecheck, zero-warning lint, optimized build passed.
+- Real app (production build, no database): `/help`, `/privacy`, `/` and `/auth?mode=register` switched to Urdu — `lang=ur`, `dir=rtl`, Nastaliq font, translated text and tab titles, email field left to right, choice kept across pages, switching back works.
+- Not run: Neon migration 027, Playwright `urdu.spec.ts`, the signed-in workspace in Urdu in a browser.
+
+## Official verification — November 22 (local only)
+
+- PGlite `official-verification.test.ts`: checklist per profession, all missing at first, readable only by the professional and administrators; date rules (PNMC expiry required, lifetime CNIC, police issued within 12 months and expiring 12 months after issue, wrong item types and expired dates refused, unregistered files refused); per-item review with a required reason, professional notified, audited, re-upload and acceptance, expiring soon, withdrawal of an accepted copy; registration stored formatted, masked for the professional, full and audited for administrators, refused to patients and other professionals, table not readable, CNIC unique; approval refused until all items are accepted and both checks done; eligibility drops on expiry, a waiting renewal does not interrupt, the expiry setting switches the check off; changing a checked number clears the check, alerts administrators and keeps confirmed visits; reminders at 30 / 7 days and on expiry once each, administrators told on expiry, a missed day sends only the most urgent stage, only verified professionals, not callable by users; the search flag; professionals verified before the migration keep their status, old documents become accepted "other" documents, and they are notified.
+- Unit `verification-checklist.test.ts`: items and date rules per profession, CNIC formatting, register links and badge wording, database date reading, the administrators' card summary, the daily job's secret handling (not configured, wrong, right, failing), action schemas, allowed messages, row reads. Full run 274 passed; typecheck, zero-warning lint, optimized build passed.
+- Not run: Neon migration 026, the Vercel daily job, Playwright `verification.spec.ts`, a browser check of the upload, review and checklist screens.
+
+## Visit safety — November 22 (local only)
+
+- PGlite `safety.test.ts`: distance in metres; the home spot is copied to requests at the profile address and not to others; a sent position is used and invalid ones refused; saving a home spot pins upcoming visits at that address and a new address clears it; checks record accuracy-allowed distances, flag a far finish and alert administrators with the agreed wording; a start without location still starts and is flagged; an unpinned visit records the position without a flag or alert; the patient sees times only and outsiders are refused; SOS creates an urgent report, alerts administrators, notifies and audits; a second press within 10 minutes returns the same alert; the professional can send one even after 5 reports, others cannot, and a bad position is dropped rather than refused; SOS is outside the daily limit; the 1-hour-before / 2-hours-after window; at most two valid contacts; the professional reads contacts only after their own SOS on that visit; outside reads audited; the tables are not readable directly.
+- Unit `safety.test.ts`: reading the position (success, refusal, unsupported, timeout); distance wording matches the database; flag labels, map link, emergency numbers; SOS window and late starts; start/finish schemas never fail over a bad position; emergency contact action; optional request positions; allowed messages; row reads. Full run 251 passed; typecheck, zero-warning lint, optimized build passed.
+- Not run: Neon migration 025, Playwright `safety.spec.ts`, a phone or browser check of location prompts, Start/Finish and SOS.
+
+## Female or male professional choice — November 22 (local only)
+
+- PGlite `gender.test.ts`: professionals save Female or Male and other values are refused; a request to a matching professional succeeds, a non-matching or unset one is refused, and an invalid preference is refused; the care team's offer must match; a care course carries the preference to every visit and refuses a non-matching hand-over; search and course candidates filter by gender.
+- Unit `gender.test.ts`: options, labels, booking and course form values, the required profile field, allowed messages. Full run 223 passed; typecheck, zero-warning lint, optimized build passed.
+- Not run: Neon migration 024, Playwright `gender.spec.ts`, a browser check of the booking form.
+
+## Complaints and reports — November 22 (local only)
+
+- PGlite `concerns.test.ts`: patient and accepted professional report a visit; visits, courses and chats the reporter is not part of are refused; the reported professional and other users cannot read reports; safety concerns are urgent and notify every administrator; receipt notification; category and length rules; 5 per day limit; status flow with required outcome and reporter notifications; notes administrator-only; reported chat readable by administrators only through its report, with an audit row.
+- Unit `concerns.test.ts`: categories, action schemas, allowed messages, data access. Full run 213 passed; typecheck, zero-warning lint, optimized build passed.
+- Not run: Neon migration 023, Playwright `concerns.spec.ts`.
+
+## Chat — November 22 (local only)
+
+- PGlite `chat.test.ts`: chat opens only after acceptance; strangers, other professionals and administrators cannot read or send, and clients cannot read the table directly; one chat per course (a course visit's id is refused); message order; a replaced professional loses earlier messages while the patient keeps them; closing 7 days after the last visit; length limits; one notification per chat every 10 minutes; Urdu text round-trips. `chat-threads.test.ts`: unread counts, marking read, counterpart names, strangers see nothing.
+- Unit `chat.test.ts`: phone-number reminder and data-client access. Full run 199 passed; typecheck, zero-warning lint, optimized build passed.
+- Not run: Neon migration 022, Playwright `chat.spec.ts`.
+
+## Care courses — November 21 (local only)
+
+- PGlite suites `course-schedule`, `course-requests`, `course-decisions`, `course-notifications`, `course-progress`: weekly dates in Asia/Karachi time including weeks that wrap; weekday, visit-count and 180-day refusals; every date checked before a course is created, with clashing dates listed; idempotent requests; minimum notice; whole-course accept and decline; overlapping courses (the second accept confirms nothing); cancelling one pending visit then accepting the rest; offers needing acceptance and skipping decliners; patient re-choice; whole-course cancellation skipping visits inside the cutoff; single-visit actions refusing course visits; rescheduling only after acceptance; one notification per person for request, accept, decline, offer, cancel, expiry and release; status Pending → Not Started → In Progress → Completed; cancelled visits leaving the plan; completed never above planned; visits needing a new professional; who can see a course.
+- Unit tests: course display helpers, request grouping, course actions, form rules, data-client rows for set-returning functions and the decline table. Full run: 183 tests passed. Typecheck, zero-warning lint and optimized build passed.
+- Not run: Neon migration 021, seed and workflow additions, Playwright `care-courses.spec.ts`.
+
+## SRS gap closure — November 21 (local only)
+
+- `tests/db/verification.test.ts` (PGlite): resubmission decision with a required note and notification; return to Pending by saving the profile or uploading a document; no search or booking while resubmission is required; reject allowed and direct verify refused afterwards; minimum-experience search filter.
+- Unit tests: verification next-step messages and the verification action schema. Full run: 132 tests passed. Typecheck, zero-warning lint and optimized build passed.
+- Browser look (local production build, no database): help page, privacy page, footer links and the sign-up privacy checkbox render as intended.
+- Not run: Neon migration 020 and Playwright suites (`accounts.spec.ts` now ticks the privacy checkbox; `workspace.spec.ts` confirms report revocation).
+
+## Booking decisions — November 20 (local only)
+
+- New database suite on PGlite 0.5.15 (`tests/db`, run by `npm test`) applies migrations 000–019 and checks: requests with a chosen professional and respond-by deadline; care-team requests going straight to the queue; eligibility and minimum-notice refusals; idempotent retries; the older five-argument call; the "Confirmed needs acceptance" rule; backfill and access for existing visits; accept, decline and their refusals; overlapping accepts (only one wins); professionals seeing open requests only through the safe function; cancelled requests disappearing; offers needing acceptance; no re-offer to a decliner; re-offering unanswered requests; late offers refused; patient re-choice; reschedule keeping or releasing the professional; expiry; suspension releasing open requests; settings compatibility; all notification titles.
+- Unit tests for status labels, overdue detection, decline reasons, action schemas, allowed messages and the approved database target list. Typecheck and zero-warning lint pass.
+- Not run: Neon migration 019, `test:workflows`, `test:integration`, the seed scripts and Playwright suites (`booking-decisions.spec.ts`, updated `admin.spec.ts` and `accounts.spec.ts`). PGlite is not the production engine build, so Neon checks remain required before merge.
+
+## Administrator limit and demo passwords — November 19 (local only)
+
+- Migrations 000–018 applied in order to an in-memory PostgreSQL (PGlite 0.5.15 with pgcrypto and btree_gist). 17 checks passed: three promotions allowed, a fourth refused and rolled back, edits to existing administrators unaffected, deactivation frees a place, reactivation over the limit refused, invitations refused at the limit, pending invitations counted, re-sending to the same address replaces the pending invitation, email-change links unaffected, acceptance refused when the limit filled after invitation and allowed once a place is free.
+- Typecheck, zero-warning lint, 64 unit tests (three new demo-manifest tests) and the optimized build passed.
+- Not run: Neon migration, `--rotate` against Neon, Playwright suites. PGlite is not the production database engine build, so Neon checks remain required before merge.
+
 ## Hosted Pakistan-brand release — October 22
 
 PR #3 merged as `65d1503a65c10dfb422efaba623a78c10325acb5`. Public `/api/app-version` returned this SHA, and browser inspection confirmed Sukoonara Care branding. All 12 hosted public/PWA/role-workspace scenarios passed in 2.8 minutes. The unconfigured payment webhook returned 503. Master application run `39664998712` and Android run `39664998617` passed. Initial command-line verification encountered transient connection/TLS timeouts; subsequent browser and hosted test verification succeeded. No provider checkout or real-money acceptance was performed.

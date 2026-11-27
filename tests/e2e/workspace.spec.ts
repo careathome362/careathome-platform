@@ -1,13 +1,13 @@
 import { finishSyntheticSignIn } from "./otp-helpers";
+import { demoPassword } from "./demo-passwords";
 import { test, expect } from "@playwright/test";
 test.use({ trace: "off" });
-import { readFileSync, mkdirSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-const password = readFileSync(".env.demo", "utf8").trim().split("=")[1];
 async function login(page: import("@playwright/test").Page, role: string) {
   await page.goto("/auth");
   await page.getByLabel("Email address").fill(role + "@careathome.test");
-  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Password", { exact: true }).fill(demoPassword(role));
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await finishSyntheticSignIn(page);
   await expect(page).toHaveURL(/dashboard/, { timeout: 90000 });
@@ -49,7 +49,8 @@ test("patient report review, PDF export, bearer sharing and revocation", async (
   await expect(
     shared.getByText("DEMO / TEMPLATE SUMMARY.", { exact: false }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Revoke access" }).last().click();
+  await page.getByText("Revoke access…", { exact: true }).last().click();
+  await page.getByRole("button", { name: "Yes, revoke access" }).last().click();
   await expect(page.getByRole("status")).toContainText("Changes saved");
   await expect(page.getByText("Revoked", { exact: true }).last()).toBeVisible();
   await shared.reload();
@@ -82,6 +83,7 @@ for (const role of ["patient", "provider", "admin"])
             ? [
                 "bookings",
                 "schedule",
+                "earnings",
                 "records",
                 "reports",
                 "reviews",
@@ -96,6 +98,7 @@ for (const role of ["patient", "provider", "admin"])
                 "users",
                 "services",
                 "payments",
+                "payouts",
                 "reviews",
                 "support",
                 "notifications",
@@ -112,7 +115,7 @@ for (const role of ["patient", "provider", "admin"])
       }
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto("/dashboard");
-      const menu = page.getByRole("button", { name: "Open navigation" });
+      const menu = page.getByRole("button", { name: "More", exact: true });
       await menu.click();
       await expect(page.locator(".workspace-body")).toHaveAttribute(
         "inert",

@@ -14,14 +14,14 @@
 @media (max-width: 1150px) {
   .sidebar {
     width: 215px;
-    padding-left: 12px;
-    padding-right: 12px;
+    padding-inline-start: 12px;
+    padding-inline-end: 12px;
   }
   .sidebar .brand {
     font-size: 19px;
   }
   .workspace-body {
-    margin-left: 215px;
+    margin-inline-start: 215px;
   }
   .workspace-content {
     padding: 28px 25px;
@@ -237,7 +237,7 @@
     backdrop-filter: blur(2px);
   }
   .workspace-body {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
   .workspace-topbar {
     height: 65px;
@@ -289,8 +289,8 @@
     height: 430px;
   }
   .hero-photo .photo-note {
-    left: 18px;
-    right: 18px;
+    inset-inline-start: 18px;
+    inset-inline-end: 18px;
     padding: 15px;
     gap: 10px;
   }
@@ -366,7 +366,7 @@
     width: 100%;
     display: flex;
     justify-content: space-between;
-    padding-left: 55px;
+    padding-inline-start: 55px;
   }
   .visit-title h3 {
     font-size: 12px;
@@ -398,8 +398,8 @@
     padding: 20px;
   }
   .workspace-content {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-inline-start: 16px;
+    padding-inline-end: 16px;
   }
   .step-indicator {
     gap: 13px;

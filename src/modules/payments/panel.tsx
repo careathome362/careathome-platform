@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import Link from "next/link";
 import { Panel } from "@/components/care-ui";
 import { SubmitButton } from "@/components/submit-button";
@@ -16,6 +17,7 @@ export async function CheckoutPanel({
   booking: string;
   payable: boolean;
 }) {
+    const { t, status } = await getI18n();
   const { data: payment, error } = await client
     .from("gateway_payments")
     .select(gatewayColumns)
@@ -23,27 +25,26 @@ export async function CheckoutPanel({
     .maybeSingle();
   if (error)
     return (
-      <Panel title="Online payment">
+      <Panel title={t("pay.panelTitle")}>
         <p>
-          Payment status is temporarily unavailable. Please try again before
-          making a payment.
+          {t("pay.panelUnavailable")}
         </p>
       </Panel>
     );
   const mode = paymentMode();
   if (mode === "simulation" && !payment) return null;
   return (
-    <Panel title="Online payment">
+    <Panel title={t("pay.panelTitle")}>
       <p className="notice">
         {mode === "safepay_sandbox" || payment?.environment === "sandbox"
-          ? "Payment-provider sandbox. Use test payment details only; this is not a real charge."
-          : "Payment details are entered securely on Safepay. A return to this page does not by itself confirm a payment."}
+          ? t("pay.sandboxNote")
+          : t("pay.safepayNote")}
       </p>
       {payment && (
         <p role="status">
-          {payment.status} · {money(payment.amount_minor, payment.currency)}
+                    {status(payment.status)} · <bdi>{money(payment.amount_minor, payment.currency)}</bdi>
           {payment.refunded_minor > 0 && (
-            <> · Refunded {money(payment.refunded_minor, payment.currency)}</>
+                        <> · {t("pay.refunded", { amount: money(payment.refunded_minor, payment.currency) })}</>
           )}
         </p>
       )}
@@ -54,16 +55,15 @@ export async function CheckoutPanel({
           <form action={startCheckout}>
             <input type="hidden" name="booking" value={booking} />
             <SubmitButton>
-              {payment ? "Continue secure checkout" : "Pay securely"}
+              {payment ? t("pay.continue") : t("pay.pay")}
             </SubmitButton>
           </form>
         )}
       <p className="muted mt-3">
-        Confirmation comes from the payment provider. Refresh this page to check
-        the latest status. Payments do not change your visit status.
+        {t("pay.confirmNote")}
       </p>
       <Link className="text-link" href="/dashboard/support">
-        Get help with a payment or refund
+        {t("pay.help")}
       </Link>
     </Panel>
   );

@@ -28,7 +28,7 @@ See the [review guide](docs/REVIEW_GUIDE.md) for account access and a walkthroug
 - [Desktop preview](docs/screenshots/home-1440.png)
 - [Mobile preview](docs/screenshots/home-390.png)
 
-Synthetic demo accounts use patient@careathome.test, provider@careathome.test and admin@careathome.test. Their generated password is in ignored .env.demo. Never use real patient information or payment details.
+Synthetic demo accounts use patient@careathome.test, provider@careathome.test and admin@careathome.test. Each account has its own generated password in ignored .env.demo; run `npm.cmd run local:seed-accounts -- --rotate` to replace older shared passwords. Never use real patient information or payment details.
 
 ## Checks
 Use npm.cmd run typecheck, npm.cmd run lint, npm.cmd test and npm.cmd run build.

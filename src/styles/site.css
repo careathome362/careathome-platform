@@ -28,7 +28,7 @@
 }
 .brand-dot {
   color: #71967a;
-  margin-left: -8px;
+  margin-inline-start: -8px;
 }
 .header nav {
   display: flex;
@@ -106,8 +106,8 @@
   box-shadow: 0 6px 20px #174d4225;
 }
 .secondary-link {
-  padding-left: 10px;
-  padding-right: 10px;
+  padding-inline-start: 10px;
+  padding-inline-end: 10px;
   gap: 12px;
 }
 .light-link {
@@ -174,8 +174,8 @@
 .photo-note {
   position: absolute;
   bottom: 34px;
-  left: 24px;
-  right: 24px;
+  inset-inline-start: 24px;
+  inset-inline-end: 24px;
   background: #fcfdf5ed;
   backdrop-filter: blur(10px);
   border: 1px solid #fff8;
@@ -200,7 +200,7 @@
 .photo-disclosure {
   position: absolute;
   bottom: 10px;
-  left: 0;
+  inset-inline-start: 0;
   width: 100%;
   text-align: center;
   color: white;
@@ -358,7 +358,7 @@
 .journey-steps svg {
   color: #8b9c81;
   width: 16px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .home-cta {
   margin: 0 5% 65px;

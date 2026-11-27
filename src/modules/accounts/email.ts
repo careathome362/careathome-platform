@@ -1,4 +1,6 @@
 import "server-only";
+import { i18nFor } from "../../i18n/dictionary";
+import type { Language } from "../../i18n/languages";
 import type { Pool } from "pg";
 import { createCipheriv, randomBytes } from "node:crypto";
 import nodemailer from "nodemailer";
@@ -24,8 +26,9 @@ export function canDeliverAccountEmail(email: string) {
 }
 export async function sendAccountMail(
   pool: Pool,
-  mail: { to: string; subject: string; text: string; url?: string },
+  mail: { to: string; subject: string; text: string; url?: string; lang?: Language },
 ) {
+  const { t, dir } = i18nFor(mail.lang ?? "en");
   // Reserved synthetic recipients never leave the encrypted test inbox.
   if (mail.to.toLowerCase().endsWith(".test")) {
     const secret = process.env.BETTER_AUTH_SECRET;
@@ -93,8 +96,8 @@ export async function sendAccountMail(
         from: { name: "CareAtHome Security", address: process.env.GMAIL_USER! },
         to: mail.to,
         subject: mail.subject,
-        text: `${mail.text}\n${mail.url ?? ""}\n\nCareAtHome account security. Never share verification codes.`,
-        html: `<div style="background:#f3f7f5;padding:28px;font-family:Arial,sans-serif;color:#163d32"><div style="max-width:520px;margin:auto;background:white;padding:28px;border-radius:16px"><h2>CareAtHome</h2><h3>${escape(mail.subject)}</h3><p style="white-space:pre-line;line-height:1.7">${escape(mail.text)}</p>${mail.url ? `<p><a href="${escape(mail.url)}">Continue securely</a></p>` : ""}<hr><p>Never share your code or password. If you did not request this action, do not approve it.</p></div></div>`,
+        text: `${mail.text}\n${mail.url ?? ""}\n\n${t("email.footer")}`,
+        html: `<div dir="${dir}" style="background:#f3f7f5;padding:28px;font-family:Arial,sans-serif;color:#163d32"><div style="max-width:520px;margin:auto;background:white;padding:28px;border-radius:16px"><h2 dir="ltr">CareAtHome</h2><h3>${escape(mail.subject)}</h3><p style="white-space:pre-line;line-height:1.9">${escape(mail.text)}</p>${mail.url ? `<p><a href="${escape(mail.url)}">${escape(t("email.continue"))}</a></p>` : ""}<hr><p>${escape(t("email.warning"))}</p></div></div>`,
       });
     } catch {
       throw new Error("Email delivery failed. Try again later");
@@ -113,7 +116,7 @@ export async function sendAccountMail(
       from: process.env.EMAIL_FROM,
       to: [mail.to],
       subject: mail.subject,
-      text: `${mail.text}${mail.url ? `\n\n${mail.url}` : ""}\n\nCareAtHome · Synthetic demonstration. Never share your password or verification links.`,
+      text: `${mail.text}${mail.url ? `\n\n${mail.url}` : ""}\n\n${t("email.devFooter")}`,
     }),
     cache: "no-store",
     signal: AbortSignal.timeout(15000),

@@ -3,7 +3,9 @@ import { redirect } from "next/navigation";
 import { requireAccount } from "@/modules/accounts/session";
 import { PageHeading } from "@/components/care-ui";
 import { BookingWizard } from "@/components/booking-wizard";
+import { SafetyNotice } from "@/components/safety-notice";
 import type { Service } from "@/modules/care/types";
+import { getI18n } from "@/i18n/server";
 export default async function NewBooking({
   searchParams,
 }: {
@@ -16,25 +18,27 @@ export default async function NewBooking({
   const { client, profile } = await requireAccount();
   if (profile.role !== "patient") redirect("/dashboard");
   const p = await searchParams;
-  const [s, patient, config] = await Promise.all([
+  const { t, text } = await getI18n(profile.role);
+  const [s, patient, config, contacts] = await Promise.all([
     client.from("services").select("*").eq("active", true),
     client.from("patient_profiles").select("*").eq("id", profile.id).single(),
     client
       .from("settings")
-      .select("timezone,cancellation_cutoff_hours")
+      .select("timezone,cancellation_cutoff_hours,decision_lead_hours")
       .single(),
+    client.rpc("my_emergency_contacts", {}),
   ]);
   if (s.error || patient.error || config.error || !config.data)
     throw new Error("Unable to load booking details. Please try again.");
   return (
     <>
       <PageHeading
-        title="Book a home visit"
-        description="Choose your care, tell us when and where, then review your request."
+        title={t("help.bookLabel")}
+        description={t("new.intro")}
       />
       {p.error && (
         <p className="notice error" role="alert">
-          {p.error}
+                    {text(p.error)}
         </p>
       )}
       <div className="detail-grid">
@@ -47,21 +51,20 @@ export default async function NewBooking({
           preferred={p.provider}
           timezone={config.data.timezone}
           cancellationHours={config.data.cancellation_cutoff_hours}
+          minimumNoticeHours={Number(config.data.decision_lead_hours) + 1}
+          homePinned={patient.data?.home_lat != null}
+          hasEmergencyContact={Array.isArray(contacts.data) && contacts.data.length > 0}
         />
         <aside className="surface">
-          <p className="eyebrow">WHAT HAPPENS NEXT</p>
-          <h2>You choose. We coordinate.</h2>
+          <p className="eyebrow">{t("new.next")}</p>
+          <h2>{t("new.nextTitle")}</h2>
           <p className="muted text-sm mt-4">
-            Your care team reviews your request, checks professional credentials
-            and availability, and confirms your visit.
+            {t("new.nextText")}
           </p>
           <p className="notice">
-            A requested time is a preference until your visit is confirmed.
+                        {t("new.notice", { hours: Number(config.data.decision_lead_hours) + 1 })}
           </p>
-          <p className="muted text-xs">
-            Need something urgent? This service is not for emergencies. Contact
-            your local emergency service.
-          </p>
+          <SafetyNotice />
         </aside>
       </div>
     </>

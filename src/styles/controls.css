@@ -154,7 +154,7 @@ input[type="radio"] {
   margin-top: 25px;
 }
 .care-note {
-  border-left: 2px solid #b0c2a8;
+  border-inline-start: 2px solid #b0c2a8;
   padding: 10px 20px;
   margin-top: 35px;
   font-size: 12px;
@@ -182,7 +182,7 @@ input[type="radio"] {
 .skip {
   position: fixed;
   top: -100px;
-  left: 20px;
+  inset-inline-start: 20px;
   z-index: 100;
   background: white;
   padding: 12px;

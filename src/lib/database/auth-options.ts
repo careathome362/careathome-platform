@@ -1,9 +1,18 @@
 import type { Pool } from "pg";
 import type { BetterAuthOptions } from "better-auth";
 import { twoFactor } from "better-auth/plugins";
+import { passkey } from "@better-auth/passkey";
 import { z } from "zod";
 import { authenticationBuckets } from "./auth-throttle.ts";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
+import { passkeyRegistrationBlock } from "../../modules/accounts/sign-in-rules.ts";
+
+/** Google sign-in is offered only when the owner has configured a Google OAuth client. */
+export function googleConfigured(env: Record<string, string | undefined> = process.env) {
+  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+}
+/** Adding a passkey needs a sign-in from the last 10 minutes. */
+export const passkeyFreshMs = 10 * 60 * 1000;
 
 /** Shared by schema generation and the runtime; passwords use Better Auth's hashing. */
 export function authenticationOptions(
@@ -19,6 +28,24 @@ export function authenticationOptions(
     trustedOrigins: [baseURL],
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        // Passkeys: only patients and professionals, and only right after signing in.
+        if (ctx.path === "/passkey/generate-register-options" || ctx.path === "/passkey/verify-registration") {
+          const current = await getSessionFromCtx(ctx);
+          if (!current) throw new APIError("UNAUTHORIZED", { message: "Sign in first." });
+          const role = await database.query("select role from public.profiles where id=$1", [current.user.id]);
+          // A session that has not passed the email code (only the password) must not add a sign-in method.
+          const block = passkeyRegistrationBlock({
+            emailOtpVerified: (current.session as { emailOtpVerified?: boolean }).emailOtpVerified === true,
+            role: role.rows[0]?.role ?? "admin",
+            createdAt: current.session.createdAt,
+          });
+          if (block === "admin")
+            throw new APIError("FORBIDDEN", { message: "Administrators sign in with their password and authenticator." });
+          if (block === "verify-first")
+            throw new APIError("FORBIDDEN", { message: "Finish signing in with your email code first." });
+          if (block === "stale")
+            throw new APIError("FORBIDDEN", { message: "Sign in again to add a fingerprint or face sign-in." });
+        }
         if (
           ![
             "/sign-in/email",
@@ -35,6 +62,7 @@ export function authenticationOptions(
             "/two-factor/generate-backup-codes",
             "/two-factor/verify-totp",
             "/two-factor/verify-backup-code",
+            "/passkey/verify-authentication",
           ].includes(ctx.path)
         )
           return;
@@ -71,6 +99,12 @@ export function authenticationOptions(
     user: {
       modelName: "identity_users",
       additionalFields: {
+        photoHidden: {
+          type: "boolean" as const,
+          required: false,
+          defaultValue: false,
+          input: false,
+        },
         accountType: {
           type: "string" as const,
           required: true,
@@ -107,7 +141,26 @@ export function authenticationOptions(
         },
       },
     },
-    account: { modelName: "identity_accounts" },
+    account: {
+      modelName: "identity_accounts",
+      // Google may join an existing account only when Google has verified that email and the account's own
+      // email is confirmed (no "trusted provider" shortcut); the hooks also refuse administrator accounts.
+      accountLinking: { enabled: true, requireLocalEmailVerified: true, allowDifferentEmails: false },
+    },
+    ...(googleConfigured()
+      ? {
+          socialProviders: {
+            google: {
+              clientId: process.env.GOOGLE_CLIENT_ID!,
+              clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+              // The provider asks only for openid, email and profile by default; nothing more is added.
+              prompt: "select_account" as const,
+              // The sign-in button never creates accounts; only the create-account page does.
+              disableImplicitSignUp: true,
+            },
+          },
+        }
+      : {}),
     verification: { modelName: "identity_verifications" },
     rateLimit: {
       enabled: true,
@@ -120,6 +173,12 @@ export function authenticationOptions(
       twoFactor({
         issuer: "CareAtHome",
         schema: { twoFactor: { modelName: "identity_two_factors" } },
+      }),
+      passkey({
+        rpID: new URL(baseURL).hostname,
+        rpName: "CareAtHome",
+        origin: baseURL,
+        schema: { passkey: { modelName: "identity_passkeys" } },
       }),
     ],
   } satisfies BetterAuthOptions;

@@ -15,6 +15,7 @@ export function authenticationBuckets(
       /^(?:__Secure-)?better-auth\.(session_token|two_factor)=/.test(value),
     );
   // Only email authentication endpoints may select an account from the body.
+  const passkeyId = (body?.response as { id?: unknown } | undefined)?.id;
   const identity =
     path === "/sign-in/email" ||
     path === "/sign-up/email" ||
@@ -22,7 +23,9 @@ export function authenticationBuckets(
       ? String(body?.email ?? "anonymous")
           .trim()
           .toLowerCase()
-      : (cookie ?? "anonymous");
+      : path === "/passkey/verify-authentication"
+        ? "passkey:" + String(passkeyId ?? "anonymous").slice(0, 200)
+        : (cookie ?? "anonymous");
   const hash = (value: string) =>
     createHmac("sha256", secret).update(value).digest("hex");
   const buckets = [{ key: hash(path + ":" + identity), max: 5 }];

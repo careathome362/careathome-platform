@@ -8,6 +8,8 @@ import {
   Empty,
 } from "@/components/care-ui";
 import { dateTime } from "@/lib/format";
+import { checklistSummary } from "@/modules/verification/checklist";
+import type { CredentialDocument } from "../types";
 import type { SectionProps } from "./types";
 
 export async function ProvidersSection({ account, query }: SectionProps) {
@@ -26,17 +28,30 @@ export async function ProvidersSection({ account, query }: SectionProps) {
       .select("*")
       .order("created_at", { ascending: false }),
   ]);
-  const providers = (p.data ?? []).filter(
-    (p) => !query.status || p.verification === query.status,
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date());
+  const documents = (c.data ?? []) as CredentialDocument[];
+  const documentsOf = (id: string) => documents.filter((d) => d.provider_id === id);
+  const needsReview = (x: Record<string, unknown>) =>
+    x.verification === "Pending" || documentsOf(String(x.id)).some((d) => d.review_status === "Waiting");
+  const providers = (p.data ?? []).filter((p) =>
+    !query.status ? true : query.status === "Needs review" ? needsReview(p) : p.verification === query.status,
   );
   return (
     <>
       <PageHeading
-        title="Trust starts with a careful review."
+        title="Care professionals"
         description="Check professional details and private credentials before approving care delivery."
       />
       <div className="filter-row">
-        {["", "Pending", "Verified", "Rejected", "Suspended"].map((v) => (
+        {[
+          "",
+          "Needs review",
+          "Pending",
+          "Resubmission Required",
+          "Verified",
+          "Rejected",
+          "Suspended",
+        ].map((v) => (
           <Link
             key={v}
             aria-current={(query.status ?? "") === v}
@@ -68,28 +83,19 @@ export async function ProvidersSection({ account, query }: SectionProps) {
               </p>
               <p className="muted text-xs mt-3">{p.bio}</p>
               <div className="mt-5">
-                <h3 className="text-sm mb-3">Credential documents</h3>
-                {c.data
-                  ?.filter((c) => c.provider_id === p.id)
-                  .map((c) => (
-                    <div key={c.id} className="activity-item">
-                      <div>
-                        <a
-                          className="text-link"
-                          href={"/api/credentials/" + c.id}
-                        >
-                          {c.label} ↗
-                        </a>
-                        <small>
-                          Expires {c.expires_on} ·{" "}
-                          {c.reviewed_at ? "Reviewed" : "Not yet reviewed"}
-                        </small>
-                      </div>
-                    </div>
-                  ))}
-                {!c.data?.some((c) => c.provider_id === p.id) && (
-                  <p className="muted text-xs">No credentials uploaded.</p>
-                )}
+                <h3 className="text-sm mb-3">Verification checklist</h3>
+                {(() => {
+                  const s = checklistSummary(p.profession, documentsOf(p.id), today);
+                  return (
+                    <p className="muted text-xs">
+                      {s.accepted} of {s.required} required items accepted
+                      {s.waiting ? ` · ${s.waiting} waiting for review` : ""}
+                    </p>
+                  );
+                })()}
+                <Link className="text-link mt-3" href={"/dashboard/providers/" + p.id}>
+                  Review documents and registration →
+                </Link>
               </div>
               {p.verification !== "Rejected" && (
                 <details className="mt-5">
@@ -102,16 +108,16 @@ export async function ProvidersSection({ account, query }: SectionProps) {
                     <label>
                       Decision
                       <select name="p_status">
-                        {p.verification === "Verified" ? (
-                          <option>Suspended</option>
-                        ) : (
-                          <>
-                            <option>Verified</option>
-                            {p.verification === "Pending" && (
-                              <option>Rejected</option>
-                            )}
-                          </>
-                        )}
+                        {(p.verification === "Verified"
+                          ? ["Suspended"]
+                          : p.verification === "Pending"
+                            ? ["Verified", "Resubmission Required", "Rejected"]
+                            : p.verification === "Resubmission Required"
+                              ? ["Rejected"]
+                              : ["Verified"]
+                        ).map((option) => (
+                          <option key={option}>{option}</option>
+                        ))}
                       </select>
                     </label>
                     <label>
@@ -124,10 +130,10 @@ export async function ProvidersSection({ account, query }: SectionProps) {
                       />
                     </label>
                     <small>
-                      Approval requires current credentials, a completed
-                      profile, and an eligible service. Suspending a
-                      professional releases future confirmed visits for
-                      reassignment.
+                      Approval needs a complete profile and service, every
+                      checklist item accepted and current, and both
+                      registration checks. Suspending a professional releases
+                      future confirmed visits for reassignment.
                     </small>
                   </ActionForm>
                 </details>
