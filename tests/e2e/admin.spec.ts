@@ -8,6 +8,21 @@ import { assertApprovedTarget } from "../../scripts/neon-approved-target.mjs";
 import { withDatabaseIdentity } from "../../src/lib/database/transaction";
 import { applicationDatabaseConfig } from "../../src/lib/database/config";
 
+// At most three administrators may be active (migration 018): the test administrator steps down afterwards.
+let testAdministrator: string | undefined;
+test.afterEach(async () => {
+  if (!testAdministrator) return;
+  const url = new URL(process.env.DATABASE_MIGRATION_URL!);
+  assertApprovedTarget(url);
+  url.search = "";
+  const pool = new Pool({ connectionString: url.toString(), ssl: { rejectUnauthorized: true } });
+  try {
+    await pool.query("update public.profiles set active=false where id=$1", [testAdministrator]);
+  } finally {
+    await pool.end();
+  }
+});
+
 test("administrator sees a persisted request in the offer queue", async ({ page }) => {
   process.loadEnvFile(".env.neon");
   const url = new URL(process.env.DATABASE_MIGRATION_URL!);
@@ -38,6 +53,7 @@ test("administrator sees a persisted request in the offer queue", async ({ page 
   let booking: string;
   const application = new Pool(applicationDatabaseConfig(process.env));
   try {
+    testAdministrator = administrator.id;
     await pool.query("update public.profiles set role='admin' where id=$1", [
       administrator.id,
     ]);
@@ -64,7 +80,9 @@ test("administrator sees a persisted request in the offer queue", async ({ page 
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await finishSyntheticSignIn(page);
-  await expect(page.getByText("CARE OPERATIONS")).toBeVisible();
+  // The administrator home: greeting, then what needs attention.
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Hello, Browser.");
+  await expect(page.getByRole("heading", { name: "Needs attention" })).toBeVisible();
   await page.goto("/dashboard/bookings/" + booking);
   await expect(
     page.getByText("Finding a professional", { exact: true }).first(),

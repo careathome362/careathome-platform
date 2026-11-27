@@ -38,7 +38,8 @@ test("a patient books a care course and the professional accepts it as a whole",
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByLabel(/Sara Ahmed/).check();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page.getByText("Course schedule")).toBeVisible();
+  // The review step's summary row (the form's own "Course schedule" group is also on the page).
+  await expect(page.getByRole("term").filter({ hasText: "Course schedule" })).toBeVisible();
   await page.getByRole("button", { name: "Send course request" }).click();
   await expect(page.getByRole("status")).toContainText("Course request sent");
   await expect(page.getByText("Pending", { exact: true }).first()).toBeVisible();

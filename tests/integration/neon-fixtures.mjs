@@ -45,7 +45,14 @@ for (const pool of [owner, app, identities])
       "An idle test connection closed; subsequent queries will acquire a new connection.",
     ),
   );
+// Synthetic administrators step down when a suite ends: at most three may be active (migration 018).
+const syntheticAdmins = [];
 export const close = async () => {
+  if (syntheticAdmins.length)
+    await owner.query(
+      "update public.profiles set active=false where id=any($1::uuid[])",
+      [syntheticAdmins],
+    );
   await Promise.all([owner.end(), app.end(), identities.end()]);
 };
 export async function deniedRecordEdit(id, record) {
@@ -97,6 +104,7 @@ export async function createAccount(email, password, name, role) {
     },
   });
   if (role === "admin") {
+    syntheticAdmins.push(user.id);
     await owner.query("update public.profiles set role='admin' where id=$1", [
       user.id,
     ]);

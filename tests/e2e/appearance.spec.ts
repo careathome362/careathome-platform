@@ -10,6 +10,16 @@ async function openAppearance(page: Page) {
   return page.getByRole("dialog");
 }
 
+/** Signed-in screens on a phone keep appearance in the photo account menu ("Display"). */
+async function openWorkspaceAppearance(page: Page) {
+  await page.getByRole("button", { name: /^Account menu for / }).click();
+  await page
+    .locator(".account-panel")
+    .getByRole("button", { name: "Appearance settings", exact: true })
+    .click();
+  return page.getByRole("dialog");
+}
+
 test("appearance persists, synchronizes tabs and follows system without clearing forms", async ({
   page,
   context,
@@ -158,7 +168,7 @@ for (const role of ["patient", "provider", "admin"]) {
       path: `test-results/visual/${role}-dark-settings.png`,
       fullPage: true,
     });
-    const dialog = await openAppearance(page);
+    const dialog = await openWorkspaceAppearance(page);
     await expect(dialog.getByLabel("Larger text")).toBeChecked();
     await dialog.getByRole("button", { name: "Light", exact: true }).click();
     await dialog.getByRole("button", { name: "Done", exact: true }).click();

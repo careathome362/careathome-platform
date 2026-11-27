@@ -66,7 +66,8 @@ test("a chosen professional accepts, declines, and cannot act on a cancelled req
   await expect(pro.getByText("Synthetic decision test address")).toHaveCount(0);
   await pro.getByRole("button", { name: "Accept visit" }).click();
   await expect(pro.getByText("Confirmed", { exact: true }).first()).toBeVisible();
-  await expect(pro.getByText("Synthetic decision test address")).toBeVisible();
+  // After acceptance the address shows in the visit details and on the patient card.
+  await expect(pro.getByText("Synthetic decision test address").first()).toBeVisible();
 
   await pro.goto("/dashboard/bookings/" + declined);
   await pro.getByText("Decline…", { exact: true }).click();

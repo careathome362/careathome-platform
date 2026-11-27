@@ -82,6 +82,8 @@ test("patient registers, requests, saves profile, cancels and signs out", async 
     page.getByText("Cancelled", { exact: true }).first(),
   ).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
+  // Let the sign-out finish before trying the dashboard again.
+  await expect(page).toHaveURL(/\/auth/);
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/auth/);
 });
@@ -89,8 +91,8 @@ test("provider registers as Pending", async ({ page }) => {
   await page.goto("/auth?mode=register");
   const email = "provider-browser-" + Date.now() + "@careathome.test";
   await page.getByLabel("Full name").fill("Browser Nurse");
-  await page.getByLabel("Account type").selectOption("provider");
-  await page.getByLabel("Provider profession").selectOption("nurse");
+  await page.getByRole("radio", { name: /Care professional/ }).check();
+  await page.getByRole("combobox", { name: /care professional/ }).selectOption("nurse");
   await page.getByLabel("Email address").fill(email);
   await page
     .getByLabel("Password", { exact: true })
@@ -105,7 +107,7 @@ test("provider registers as Pending", async ({ page }) => {
     page.getByText("Pending", { exact: true }).first(),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Professional profile" }),
+    page.getByRole("heading", { name: "Professional profile", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Submit visit request" }),

@@ -42,13 +42,14 @@ test("patient and professional chat on an accepted visit", async ({ page, browse
   await expect(pro.getByText("Confirmed", { exact: true }).first()).toBeVisible();
 
   await page.goto(visitUrl);
-  await page.getByLabel("Message").fill("Salaam, the gate is on the left side.");
+  // The chat box (the visit's "Report a concern" menus also mention messages).
+  await page.getByRole("textbox", { name: "Message" }).fill("Salaam, the gate is on the left side.");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByText("Salaam, the gate is on the left side.")).toBeVisible();
 
   await pro.goto(visitUrl);
   await expect(pro.getByText("Salaam, the gate is on the left side.")).toBeVisible();
-  await pro.getByLabel("Message").fill("Thank you, see you then.");
+  await pro.getByRole("textbox", { name: "Message" }).fill("Thank you, see you then.");
   await pro.getByRole("button", { name: "Send" }).click();
 
   // The patient's open chat picks up the reply without reloading.

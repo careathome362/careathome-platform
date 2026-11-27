@@ -18,15 +18,22 @@ test("the demo nurse's checklist is complete and an administrator can review it"
   await signIn(page, "provider");
   await page.goto("/dashboard/profile");
   const checklist = page.locator("section.surface", { hasText: "Verification checklist" });
+  // Match each row by its own title: every row's "Upload a new copy" menu lists all document types.
   for (const item of ["CNIC (front)", "CNIC (back)", "Police character certificate", "PNMC licence"])
-    await expect(checklist.locator(".security-item", { hasText: item })).toContainText(/Accepted|Expiring soon/);
+    await expect(
+      checklist.locator(".security-item", { has: page.locator("strong", { hasText: item }) }),
+    ).toContainText(/Accepted|Expiring soon/);
   await expect(page.getByText(/•••••-•••\d{4}-\d/)).toBeVisible();
 
   const adminContext = await browser.newContext();
   const admin = await adminContext.newPage();
   await signIn(admin, "admin");
   await admin.goto("/dashboard/providers?status=Verified");
-  await admin.getByRole("link", { name: /Review documents and registration/ }).first().click();
+  // The demo nurse's card (other verified professionals may be listed first).
+  await admin
+    .locator("section.surface", { has: admin.getByRole("heading", { name: /Sara Ahmed/ }) })
+    .getByRole("link", { name: /Review documents and registration/ })
+    .click();
   await expect(admin.getByRole("link", { name: /Check on PNMC/ })).toHaveAttribute("href", "https://online.pnmc.gov.pk/");
   await expect(admin.getByText("Registration number checked on the council register")).toBeVisible();
   await adminContext.close();

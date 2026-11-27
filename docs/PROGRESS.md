@@ -1,5 +1,12 @@
 # Current progress
 
+## Release rehearsal — November 25–27 (branch, not deployed)
+
+- Migrations 018–029 applied cleanly to `release-test`, a Neon copy of the live database, and the whole app was tested against it. Details: [TEST_RESULTS.md](TEST_RESULTS.md).
+- Fixed: on phones, the account menu's Display row had no button. Out-of-date browser tests were updated for the redesign and the new rules; test fixtures now switch off the synthetic administrators they create.
+- Found in the live data and needed at release: 24 active administrators (all synthetic test leftovers, while migration 018 allows 3); 6 verified professionals without the documents migration 026 requires, including the demo nurse, so they cannot take new visits until documents are uploaded and accepted; the demo nurse's availability ends on 13 January 2027; her gender is not set.
+- Next step: the owner creates the `backup-before-release` Neon branch, then decides how to handle the administrators and the demo nurse on live before migrating `development` and merging.
+
 ## Security review and alignment check — November 24 (branch, not deployed)
 
 - **Security review** of everything since the October release: four issues fixed (passkey setup on a half-finished sign-in, Google trusted-provider linking, Google skipping an authenticator app, demonstration checkout under live payments). Details: [SECURITY_REVIEW.md](SECURITY_REVIEW.md).

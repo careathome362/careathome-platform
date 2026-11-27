@@ -647,7 +647,8 @@ body:has(.workspace) .app-install-access {
     padding: 0 8px 0 16px;
   }
   :root .workspace .workspace-topbar .topbar-menu,
-  :root .workspace .workspace-topbar .appearance-trigger,
+  /* Only the top bar's own button: the account menu's Display row keeps its button on phones. */
+  :root .workspace .workspace-topbar > div > .appearance-trigger,
   :root .workspace .workspace-topbar > div > .avatar,
   :root .workspace .local-indicator {
     display: none;

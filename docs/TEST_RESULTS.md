@@ -1,5 +1,16 @@
 # Test evidence
 
+## Release rehearsal on a Neon copy of the live database — November 25–27 (branch, not deployed)
+
+- Target: Neon branch `release-test`, a copy of `development` (the live database) made on November 24, host `ep-little-dust-b3g91ehs` (added to `approvedHosts`). Migrations 018–029 applied in one transaction in about 10 seconds; the hashes of 000–017 were verified first.
+- Copy-only data steps (a rehearsal for live): the copy's runtime role passwords were replaced; 23 of 24 active administrators (all synthetic `.test` leftovers from October test runs) were switched off, keeping `admin@careathome.test`, because migration 018 allows 3; the demo account passwords were set to the ones in `.env.demo`; the demo nurse got a synthetic document checklist (records only, no file bytes), gender Female and a longer availability window (hers ended on 13 January 2027); `local:seed-care` added the demo course and a visit starting soon.
+- Neon integration suites: `test:otp` passed. `test:integration`, `test:workflows`, `test:account-security` and `test:gateway` do not pass: they were written before 019–026 and stop where a new rule applies (verification needs documents, a confirmed booking needs acceptance, the administrator limit, document upload needs the storage keys). Their fixtures now use the approved-host list and switch off the synthetic administrators they create; updating the suites to the new rules is still open.
+- Playwright (Chrome) against the copy: the first full run had 35 passed, 19 failed and 3 skipped (55.9 min). The failures were out-of-date tests (sign-up role cards, the administrator home, the document forms, text that now appears twice), leftover test administrators at the limit, missing demo data, the email-code limits (30 per address per hour from one computer) and fingerprint sign-in on `127.0.0.1`. After the fixes, 18 of the 19 passed in reruns at `http://localhost:3000`. `credentials.spec.ts` reaches the upload and stops at "Unable to start the upload" because the storage keys exist only in Vercel; it was not run to completion.
+- One app bug found and fixed: on phones the account menu's Display row had no button, because `premium.css` hid every appearance button inside the top bar. Now only the top bar's own button is hidden. Checked at 390 px with screenshots; `appearance.spec.ts` and `account-menu.spec.ts` 8 passed.
+- Typecheck, zero-warning lint, 321 passed (321) and the optimized build passed.
+- Load (`scripts/load-public.mjs`, the built app on this laptop reaching Neon in Singapore, public pages only): 10 at once, 200 requests, 0 failures, p95 859 ms; 20 at once, 400 requests, 0 failures, p95 2,622 ms (`/providers` slowest at 3,093 ms). This is not signed-in or clinical capacity.
+- Not run: document upload end to end (needs the Vercel storage keys), anything on the live site.
+
 ## Security review and alignment check — November 24 (local review mode)
 
 - Unit `sign-in-rules.test.ts` now 8 tests: fingerprint setup only from a fully verified, fresh, non-administrator session; Google never skips an administrator's checks or an authenticator app (passkeys may); accounts only from Google-verified emails. `payments-ledger.test.ts`: live payments offer no demonstration checkout. Full run 321 passed (321); typecheck, zero-warning lint and optimized build passed.

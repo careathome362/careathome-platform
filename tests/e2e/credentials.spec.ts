@@ -15,23 +15,27 @@ test("provider uploads a full 5 MiB private credential and rejects disguised con
   await finishSyntheticSignIn(page);
   await expect(page).toHaveURL(/dashboard/);
   await page.goto("/dashboard/profile");
+  // Checklist rows have their own "Upload a new copy" forms; this test uses the general one.
+  const other = page.locator("section.surface", {
+    has: page.getByRole("heading", { name: "Other documents" }),
+  });
   const label = "Synthetic hosted credential " + Date.now();
-  await page.getByLabel("Document label").fill(label);
-  await page
-    .getByLabel("Expiry date", { exact: true })
+  await other.getByLabel("Document label").fill(label);
+  await other
+    .getByLabel(/^Expiry date/)
     .fill(new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10));
   const bytes = Buffer.alloc(5 * 1024 * 1024, 32);
   bytes.write("%PDF-1.4\nSynthetic maximum-size transfer check\n%%EOF");
-  await page.getByLabel("PDF, JPEG or PNG").setInputFiles({
+  await other.getByLabel(/PDF, JPEG or PNG/).setInputFiles({
     name: "synthetic.pdf",
     mimeType: "application/pdf",
     buffer: bytes,
   });
-  await page
-    .getByRole("button", { name: "Upload credential", exact: true })
+  await other
+    .getByRole("button", { name: "Upload document", exact: true })
     .click();
   await expect(page.getByRole("status")).toContainText(
-    "Credential submitted for review",
+    "submitted for review",
     { timeout: 120000 },
   );
   const item = page.locator(".activity-item").filter({ hasText: label });
@@ -44,17 +48,17 @@ test("provider uploads a full 5 MiB private credential and rejects disguised con
   const chunks: Buffer[] = [];
   for await (const chunk of stream!) chunks.push(Buffer.from(chunk));
   expect(Buffer.concat(chunks).equals(bytes)).toBe(true);
-  await page.getByLabel("Document label").fill("Rejected disguised document");
-  await page
-    .getByLabel("Expiry date", { exact: true })
+  await other.getByLabel("Document label").fill("Rejected disguised document");
+  await other
+    .getByLabel(/^Expiry date/)
     .fill(new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10));
-  await page.getByLabel("PDF, JPEG or PNG").setInputFiles({
+  await other.getByLabel(/PDF, JPEG or PNG/).setInputFiles({
     name: "disguised.pdf",
     mimeType: "application/pdf",
     buffer: Buffer.from("This is not a PDF"),
   });
-  await page
-    .getByRole("button", { name: "Upload credential", exact: true })
+  await other
+    .getByRole("button", { name: "Upload document", exact: true })
     .click();
   await expect(page.getByRole("status")).toContainText(
     "File content does not match",
