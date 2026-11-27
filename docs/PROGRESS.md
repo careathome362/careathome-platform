@@ -1,6 +1,13 @@
 # Current progress
 
-## Release rehearsal — November 25–27 (branch, not deployed)
+## Released — November 27 (live, b25b0bc)
+
+- Live database (`development`) backed up to the Neon branch `backup-before-release`, then migrations 018–029 applied in 12 seconds. Pull request #6 merged; the live site reported `b25b0bc` about a minute later.
+- Owner-approved live data changes (synthetic accounts only): 23 synthetic test administrators switched off (not deleted), leaving `admin@careathome.test` as the only active administrator; the demo nurse got a synthetic document checklist (records only, no file bytes), availability to 26 May 2027 and gender Female.
+- `CRON_SECRET` is set in Vercel Production; Google sign-in stays hidden until its keys are added.
+- Still open: a signed-in check and a real document upload on the live site (owner); invite a real-email administrator (the demo administrator's codes go to the database inbox); update the Neon integration suites to the new rules; delete the `release-test` Neon branch when no longer needed; decide whether the GitHub repository should be private.
+
+## Release rehearsal — November 25–27
 
 - Migrations 018–029 applied cleanly to `release-test`, a Neon copy of the live database, and the whole app was tested against it. Details: [TEST_RESULTS.md](TEST_RESULTS.md).
 - Fixed: on phones, the account menu's Display row had no button. Out-of-date browser tests were updated for the redesign and the new rules; test fixtures now switch off the synthetic administrators they create.

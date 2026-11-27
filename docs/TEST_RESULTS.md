@@ -1,6 +1,13 @@
 # Test evidence
 
-## Release rehearsal on a Neon copy of the live database — November 25–27 (branch, not deployed)
+## Live release check — November 27 (b25b0bc)
+
+- `/api/app-version` reported `b25b0bc` about 60 seconds after the merge. `/`, `/services`, `/providers`, `/help`, `/privacy`, `/auth`, `/auth?mode=register`, `/api/health` and the web manifest returned 200; `/api/cron/daily` without the secret returned 401.
+- In a browser (not signed in): the redesigned home page loads; `/providers` lists the demo nurse with "ID, police certificate and PNMC licence checked" and "Female nurse"; no console errors.
+- Live database: 30 migrations recorded, last `029_sign_in_methods.sql`; one active administrator.
+- Not run on live: anything signed in, document upload.
+
+## Release rehearsal on a Neon copy of the live database — November 25–27
 
 - Target: Neon branch `release-test`, a copy of `development` (the live database) made on November 24, host `ep-little-dust-b3g91ehs` (added to `approvedHosts`). Migrations 018–029 applied in one transaction in about 10 seconds; the hashes of 000–017 were verified first.
 - Copy-only data steps (a rehearsal for live): the copy's runtime role passwords were replaced; 23 of 24 active administrators (all synthetic `.test` leftovers from October test runs) were switched off, keeping `admin@careathome.test`, because migration 018 allows 3; the demo account passwords were set to the ones in `.env.demo`; the demo nurse got a synthetic document checklist (records only, no file bytes), gender Female and a longer availability window (hers ended on 13 January 2027); `local:seed-care` added the demo course and a visit starting soon.
