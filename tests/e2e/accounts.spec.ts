@@ -39,7 +39,8 @@ test("patient registers, requests, saves profile, cancels and signs out", async 
     .getByLabel("Date and time")
     .fill(new Date(Date.now() + 96 * 3600000).toISOString().slice(0, 16));
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  // Leave the choice to the care team, then review.
+  // Leave the choice to the care team (the default is now to get offers), then review.
+  await page.getByRole("radio", { name: "Let the care team choose" }).check();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   // A service can become unavailable between selection and submission.
   const selectedService = page.locator('input[name="service"]:checked');
@@ -74,10 +75,9 @@ test("patient registers, requests, saves profile, cancels and signs out", async 
   );
   await page.goto(visitUrl);
   await page.getByText("Cancel this visit", { exact: true }).click();
-  await page
-    .getByLabel("Cancellation reason", { exact: true })
-    .fill("Synthetic test cancellation");
-  await page.getByRole("button", { name: "Confirm cancellation" }).click();
+  // Single visits use the cancellation policy: a reason from the list (migration 033).
+  await page.locator(".cancel-sheet").getByLabel("Reason").selectOption("plans_changed");
+  await page.getByRole("button", { name: "Cancel request", exact: true }).click();
   await expect(
     page.getByText("Cancelled", { exact: true }).first(),
   ).toBeVisible();

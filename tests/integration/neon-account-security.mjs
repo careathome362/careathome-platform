@@ -307,6 +307,11 @@ try {
       'delete from public.identity_sessions where "userId"=any($1::uuid[])',
       [ids],
     );
+    // Pending invitations count toward the three-administrator limit for 24 hours: retire this run's.
+    await owner.query(
+      "update private.account_links set revoked_at=now() where actor=any($1::uuid[]) and consumed_at is null and revoked_at is null",
+      [ids],
+    );
   }
   await Promise.all([restricted.end(), app.end(), close()]);
 }

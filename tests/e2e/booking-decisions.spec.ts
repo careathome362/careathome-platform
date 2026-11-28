@@ -1,5 +1,6 @@
 import { finishSyntheticSignIn } from "./otp-helpers";
 import { demoPassword } from "./demo-passwords";
+import { continueWhenFree } from "./wizard-helpers";
 import { test, expect, type Page } from "@playwright/test";
 test.use({ trace: "off" });
 
@@ -25,12 +26,11 @@ function visitTime(): string {
 async function requestWithProfessional(page: Page): Promise<string> {
   await page.goto("/dashboard/new");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByLabel("Date and time").fill(visitTime());
   await page.getByLabel("Service area", { exact: true }).fill("Peshawar");
   await page
     .getByLabel("Visit address", { exact: true })
     .fill("Synthetic decision test address");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await continueWhenFree(page, professional, visitTime);
   await page.getByLabel(professional).check();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("button", { name: "Send visit request" }).click();
@@ -49,10 +49,9 @@ test("a chosen professional accepts, declines, and cannot act on a cancelled req
   const declined = await requestWithProfessional(page);
   const cancelled = await requestWithProfessional(page);
   await page.getByText("Cancel this visit", { exact: true }).click();
-  await page
-    .getByLabel("Cancellation reason", { exact: true })
-    .fill("Synthetic test cancellation");
-  await page.getByRole("button", { name: "Confirm cancellation" }).click();
+  // Single visits use the cancellation policy: a reason from the list (migration 033).
+  await page.locator(".cancel-sheet").getByLabel("Reason").selectOption("plans_changed");
+  await page.getByRole("button", { name: "Cancel request", exact: true }).click();
   await expect(page.getByText("Cancelled", { exact: true }).first()).toBeVisible();
 
   const providerContext = await browser.newContext();

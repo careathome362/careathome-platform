@@ -23,8 +23,8 @@ import {
 import { SubmitButton } from "./submit-button";
 import { money } from "@/lib/utils";
 import type { Service } from "@/modules/care/types";
+import { OFFERS, keptChoice } from "@/modules/bookings/choice";
 /** The "get offers from professionals near you" choice (an open request, migration 032). */
-const OFFERS = "offers";
 export function BookingWizard({
   services,
   requestKey,
@@ -75,7 +75,13 @@ export function BookingWizard({
   const [visits, setVisits] = useState(4);
   const [weekdays, setWeekdays] = useState<number[]>([]);
   const [courseDates, setCourseDates] = useState<string[]>([]);
-  const [chosen, setChosen] = useState(preferred ? "" : OFFERS);
+  const [chosen, setChosenState] = useState(preferred ? "" : OFFERS);
+  // Once the person picks, a refresh of the free professionals keeps their pick while it is still possible.
+  const picked = useRef(false);
+  function setChosen(value: string) {
+    picked.current = true;
+    setChosenState(value);
+  }
   const offers = mode === "single" && chosen === OFFERS;
   const result = mode === "course" ? course : offers ? open : single;
   const action = mode === "course" ? courseAction : offers ? openAction : singleAction;
@@ -121,19 +127,11 @@ export function BookingWizard({
     request
       .then((list) => {
         setProfessionals(list);
-        setChosen((current) =>
-          list.some((p) => p.id === current) || (current === OFFERS && mode === "single")
-            ? current
-            : preferred && list.some((p) => p.id === preferred)
-              ? preferred
-              : mode === "single"
-                ? OFFERS
-                : "",
-        );
+        setChosenState((current) => keptChoice(list, current, { mode, preferred, picked: picked.current }));
       })
       .catch(() => {
         setProfessionals([]);
-        setChosen(mode === "single" ? OFFERS : "");
+        setChosenState((current) => keptChoice([], current, { mode, preferred, picked: picked.current }));
       });
   }
   function loadProfessionals(wanted: GenderPreference = gender) {
