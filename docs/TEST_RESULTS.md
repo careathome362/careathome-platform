@@ -1,5 +1,16 @@
 # Test evidence
 
+## Open requests with price offers — November 28 (branch, not deployed)
+
+- Target: the Neon `release-test` copy with migrations 031–035 applied. The live database is untouched (still at 029).
+- Full run 397 passed (57 files): PGlite database tests for open requests (16), cancellations (17, including paying again after a re-opened visit and a checkout started before a cancellation) and notification delivery, plus unit tests for price bands, request status, the wizard's professional choice and a visit's current payment. Typecheck, zero-warning lint and the optimized build passed.
+- Neon integration suites on `release-test`: after 031–034, `test:integration` 18, `test:workflows` 67, `test:otp` 11, `test:gateway` 22 and `test:account-security` 17 checks passed; after 035, `test:gateway` 22, `test:integration` 18 and `test:workflows` 67 passed again.
+- Playwright (Chrome) against the copy: `open-requests.spec.ts` 2 passed — an open request posted at Rs 3,700, seen by the nurse without the address, offered at Rs 4,000 with a note, chosen and confirmed, then cancelled by the nurse and open for offers again, then cancelled free by the patient; and a private request where the nurse offers Rs 3,800 and the patient accepts. Also passed: `booking-decisions.spec.ts` 1, `accounts.spec.ts` 2, `payments.spec.ts` 3, `layout.spec.ts` 4 (every page at 375, 768 and 1280 px in English and Urdu, including the new Live requests board) and `workspace.spec.ts` 5.
+- Found by these tests and fixed: in the booking wizard, choosing "Let the care team choose" before the list of free professionals loaded was switched back to "Get offers" when the list arrived. Older browser tests were updated for "Get offers" being the default and for the cancellation reason list; tests that need the demo nurse at a random time now try another time when earlier runs left her busy.
+- Final self-review (by the author, no independent reviewer) found two gaps, both fixed with tests that failed first: a visit re-opened after a professional's cancellation could never be paid again (the refund counted as "already paid"), and a checkout started before the cancellation could still complete; a professional's counter-offer on a private request never reached the patient's screen.
+- Observed, not caused by this branch: during the 20-minute layout run one Neon connection dropped ("Connection terminated unexpectedly") and a few page loads could not read the session until the pool reconnected; the test still passed.
+- Not run: the live site (nothing released), Safepay card checkout after a re-opened visit (not live), `test:storage`.
+
 ## Pre-handover fixes — November 28 (branch, not deployed)
 
 - Chat refresh (`chat-poll.test.ts`, 5 tests): checks slow from 5 to 10, 20 and 30 seconds while a chat is quiet; messages already shown are ignored. In Chrome against the `release-test` copy, an idle open chat made 42 server calls in 125 seconds before the change (each check returned the newest message again and also called "mark as read") and 14 after, slowing from about every 6 to about every 12 seconds. `chat.spec.ts` passed (a reply still appears without reloading).

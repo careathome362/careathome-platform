@@ -1,5 +1,17 @@
 # Current progress
 
+## Open requests with price offers — November 28 (branch, not deployed)
+
+Branch `feat/open-requests` (on `feat/pre-handover-fixes`), migrations 031–035, applied to the `release-test` copy only. Owner-approved design: [docs/design/2026-11-28-open-requests.md](design/2026-11-28-open-requests.md); plan: [docs/design/2026-11-28-open-requests-plan.md](design/2026-11-28-open-requests-plan.md). Test evidence: [TEST_RESULTS.md](TEST_RESULTS.md).
+
+- **Open requests:** the patient posts a visit with their own price (70–150% of the standard price, in Rs 100 steps). Matching professionals nearby are told at once (in the app, and at most one email per 15 minutes) without seeing the address, and accept the price or offer their own with a short note. The patient chooses and the visit is confirmed at once — no administrator approval, everything recorded. A request needs 2 hours' notice, stays open 60 minutes and disappears once confirmed; with no deal the patient posts again or hands it to the care team.
+- **Private requests** to one professional stay, with the same short timing; the professional accepts, declines or offers a price of their own, which the patient can choose.
+- **Cancellations** always need a reason. Patients cancel free until 6 hours before; later, 20% of an online payment goes to the professional. A professional who cancels sends the request straight back out to others (under 70 minutes before, to the care team's urgent queue); cancelling under 12 hours before is a strike, and 3 strikes in 30 days pause new requests for 7 days. "Unsafe location" never counts and alerts administrators.
+- **Administrators:** a Live requests board (open requests, deals, agreed price against standard, cancellations, reliability with Lift pause) and the policy numbers in Settings (password and emailed code).
+- **Email:** notification emails now go out within seconds of an action (migration 031); the daily job also sends visit reminders and tidies lapsed requests.
+- **Found and fixed in the final review and browser tests:** a visit re-opened by a professional's cancellation can be paid again, and a checkout started before the cancellation can no longer complete (migration 035); the patient now sees and can choose a professional's counter-offer on a private request; choosing "Let the care team choose" before the list of free professionals loads is no longer reset to "Get offers".
+- **Not done:** the live release (planned as one combined release with the pre-handover fixes, after the accounts move to the client); Safepay card checkout still allows one checkout per visit (it is not live yet), so a visit re-opened after a card payment would need the care team.
+
 ## Pre-handover fixes — November 28 (branch, not deployed)
 
 - Lighter chat refresh (about 70–85% fewer server calls from open chats) and a 30-minute new-version check.

@@ -1,5 +1,9 @@
 # Requirements-to-tests matrix
 
+## Beyond SRS v1.0: open requests with price offers — November 28 (branch, not deployed)
+
+On branch `feat/open-requests` (migrations 031–035): open requests with a patient price in a 70–150% band, offers and counter-offers from eligible professionals, instant confirmation when the patient chooses, private requests with counter-offers, the cancellation policy (free window, late fee, professional re-open, strikes and pause), the administrator Live requests board and policy settings, and prompt notification emails. It extends the SRS v1.0 booking decision (FR-020 – FR-024, BR-003: confirmed only after the professional agrees — here by making or accepting an offer) and payments (FR-064 – FR-069); the seven stored booking states are unchanged. Evidence: `tests/db/open-requests.test.ts`, `tests/db/cancellations.test.ts`, `tests/db/notification-delivery.test.ts`, `tests/unit/request-price.test.ts`, `tests/unit/request-status.test.ts`, `tests/unit/request-actions.test.ts`, `tests/unit/booking-choice.test.ts`, `tests/unit/payments-ledger.test.ts`, `tests/e2e/open-requests.spec.ts`, and the Neon suites on `release-test`. Status: **DB-, unit- and browser-tested on the `release-test` copy; not released.** Pending: live release, Safepay card checkout after a re-opened visit (one checkout per visit until Safepay goes live).
+
 ## Beyond SRS v1.0: Urdu — November 22 (branch, not deployed)
 
 On branch `feat/urdu`: roadmap item 1.4, supporting NFR-020 (first-time users find booking and search without training) for Urdu readers, with a right-to-left layout across every patient and professional screen. Evidence: `tests/db/language.test.ts`, `tests/unit/i18n.test.ts`, `tests/e2e/urdu.spec.ts`, and the review sheet `docs/translation/urdu-review.csv`. Status: **unit- and DB-tested; public pages checked in a real browser; workspace browser check and native-speaker review pending.**
