@@ -17,6 +17,7 @@ import { MessagesSection } from "./messages";
 import { ConcernsSection } from "./concerns";
 import { EarningsSection } from "./earnings";
 import { PayoutsSection } from "./payouts";
+import { RequestsSection } from "./requests";
 import type { ReactNode } from "react";
 import type { SectionProps } from "./types";
 // Navigation visibility is supplementary; database RLS remains authoritative.
@@ -37,6 +38,7 @@ export const dashboardSections: Record<
   },
   messages: { roles: ["patient", "provider"], render: MessagesSection },
   concerns: { roles: ["admin"], render: ConcernsSection },
+  requests: { roles: ["admin"], render: RequestsSection },
   records: { roles: ["patient", "provider"], render: RecordsSection },
   reports: { roles: ["patient", "provider"], render: ReportsSection },
   payments: { roles: ["patient", "admin"], render: PaymentsSection },

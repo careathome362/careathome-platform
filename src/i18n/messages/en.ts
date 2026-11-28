@@ -1605,6 +1605,7 @@ export const en = {
   "db.cancelNote": "Keep the note under 300 characters",
   "db.started": "This visit has already started",
   "db.courseCancel": "Cancel course visits from the care course page",
+  "nav.requests": "Live requests",
 } as const;
 
 export type MessageKey = keyof typeof en;

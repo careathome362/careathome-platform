@@ -5,6 +5,7 @@ import { isOverdueRequest } from "@/modules/bookings/status";
 import type { Booking, Service } from "@/modules/care/types";
 import type { SectionProps } from "@/modules/care/screens/types";
 import { LatestUpdates } from "./parts";
+import { requestTime } from "./when";
 
 /** Administrator home: what needs action now, then a compact count of the service. Admin screens stay English. */
 export async function AdminHome({ account }: { account: SectionProps["account"] }) {
@@ -29,6 +30,11 @@ export async function AdminHome({ account }: { account: SectionProps["account"] 
     ["Open", "In review"].includes(x.status),
   );
   const sos = open.filter((x) => x.sos).length;
+  // Open requests need no approval; shown for awareness, with the live board one tap away.
+  const now = requestTime();
+  const openRequests = bookings.filter(
+    (v) => v.status === "Requested" && !v.provider_id && v.open_until && Date.parse(v.open_until) > now,
+  ).length;
   const needingPro = bookings.filter(
     (v) => ["Pending Assignment", "Reassignment Required"].includes(v.status) || isOverdueRequest(v),
   );
@@ -85,6 +91,14 @@ export async function AdminHome({ account }: { account: SectionProps["account"] 
               <div>
                 <span>Visits booked</span>
                 <strong>{bookings.length}</strong>
+              </div>
+              <div>
+                <span>
+                  <Link className="text-link" href="/dashboard/requests">
+                    Open requests now <ArrowUpRight size={13} />
+                  </Link>
+                </span>
+                <strong>{openRequests}</strong>
               </div>
               <div>
                 <span>Completed</span>

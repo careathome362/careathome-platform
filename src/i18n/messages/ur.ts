@@ -1600,4 +1600,5 @@ export const ur: Record<MessageKey, string> = {
   "db.cancelNote": "نوٹ 300 حروف سے کم رکھیں",
   "db.started": "یہ وزٹ شروع ہو چکا ہے",
   "db.courseCancel": "کورس کے وزٹ کیئر کورس کے صفحے سے منسوخ کریں",
+  "nav.requests": "جاری درخواستیں",
 };
