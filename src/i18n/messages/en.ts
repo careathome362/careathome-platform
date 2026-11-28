@@ -1533,6 +1533,8 @@ export const en = {
   "req.acceptedYours": "Accepted your price",
   "req.choose": "Choose · {price}",
   "req.waiting": "Waiting for offers. You will be notified as each one arrives.",
+  "req.counterTitle": "Your professional offered a different price",
+  "req.counterText": "Choose it to confirm the visit at this price, or wait: they can still accept your price until their reply time ends.",
   "req.noDealText": "The time ended without a deal. Post it again (you can change your price) or ask your care team to find someone.",
   "req.repost": "Post again",
   "req.askTeam": "Ask the care team",

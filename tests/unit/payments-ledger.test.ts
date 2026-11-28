@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { demoMethods, earningsTotals, onlineMethods, owedFor, payoutMethods } from "../../src/modules/payments/methods";
 import { receiptLines } from "../../src/modules/payments/receipt";
+import { currentPayment } from "../../src/modules/payments/current";
 import { i18nFor } from "../../src/i18n/dictionary";
 import { en, type MessageKey } from "../../src/i18n/messages/en";
 
@@ -116,5 +117,22 @@ describe("payment notifications and messages in Urdu", () => {
     ])
       expect(urdu.text(line), line).not.toBe(line);
     expect(urdu.text("Payment received · receipt CAH-2026-000123")).toContain("CAH-2026-000123");
+  });
+});
+
+describe("the current payment of a visit (migration 035)", () => {
+  const at = (h: number) => new Date(Date.UTC(2026, 10, 28, h)).toISOString();
+  const refunded = { id: "old", status: "Refunded", created_at: at(1), refunded_at: at(2) };
+  it("is the unrefunded payment when a re-opened visit was paid again", () => {
+    const paid = { id: "new", status: "Paid", created_at: at(4), refunded_at: null };
+    expect(currentPayment([refunded, paid], at(3))?.id).toBe("new");
+  });
+  it("is nothing when the refund was before the visit was confirmed again, so it can be paid", () => {
+    expect(currentPayment([refunded], at(3))).toBeNull();
+  });
+  it("is the refund when it came after the visit was confirmed, or the visit is not confirmed yet", () => {
+    expect(currentPayment([refunded], at(0))?.id).toBe("old");
+    expect(currentPayment([refunded], null)?.id).toBe("old");
+    expect(currentPayment([], at(0))).toBeNull();
   });
 });

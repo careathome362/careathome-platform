@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cancellationOutcome, requestPhase } from "../../src/modules/requests/status";
+import { cancellationOutcome, privateRequestOpen, requestPhase } from "../../src/modules/requests/status";
 import { canTransition } from "../../src/modules/bookings/validation";
 
 const now = Date.UTC(2026, 10, 28, 9);
@@ -14,6 +14,20 @@ describe("where an open request stands", () => {
     expect(requestPhase({ status: "Confirmed", provider_id: "p", open_until: null }, now)).toBeNull();
     expect(requestPhase({ status: "Requested", provider_id: "p", open_until: null }, now)).toBeNull();
     expect(requestPhase({ status: "Pending Assignment", provider_id: null, open_until: null }, now)).toBeNull();
+  });
+});
+
+describe("a private request whose professional may still answer, with a price of their own", () => {
+  const request = { status: "Requested", provider_id: "p", accepted_at: null, respond_by: at(0.5) };
+  it("is open while the reply window runs", () => {
+    expect(privateRequestOpen(request, now)).toBe(true);
+  });
+  it("is closed once answered or past the window, and is not an open or care-team request", () => {
+    expect(privateRequestOpen({ ...request, accepted_at: at(-0.1) }, now)).toBe(false);
+    expect(privateRequestOpen({ ...request, respond_by: at(-0.1) }, now)).toBe(false);
+    expect(privateRequestOpen({ ...request, respond_by: null }, now)).toBe(false);
+    expect(privateRequestOpen({ ...request, provider_id: null }, now)).toBe(false);
+    expect(privateRequestOpen({ ...request, status: "Confirmed" }, now)).toBe(false);
   });
 });
 

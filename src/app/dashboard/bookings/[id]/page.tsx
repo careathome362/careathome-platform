@@ -1,6 +1,7 @@
 import { bookingStatusGuidance } from "@/modules/bookings/validation";
 import { CheckoutPanel } from "@/modules/payments/panel";
 import { VisitPayment } from "@/modules/payments/visit-payment";
+import { currentPayment } from "@/modules/payments/current";
 import { VisitProgress } from "@/components/visit-progress";
 import type { MessageKey } from "@/i18n/messages/en";
 import { whenText } from "@/modules/home/parts";
@@ -35,10 +36,10 @@ import { initials, localInput } from "@/lib/format";
 import { getI18n } from "@/i18n/server";
 import { preferenceText, professionalText } from "@/i18n/labels";
 import { money } from "@/lib/utils";
-import { CancelVisitSheet, OpenRequestPanel } from "@/modules/requests/panels";
+import { CancelVisitSheet, CounterOfferPanel, OpenRequestPanel } from "@/modules/requests/panels";
 import { loadOpenRequests, privateOffer } from "@/modules/requests/professional";
 import { OpenRequestCard } from "@/components/open-request-card";
-import { requestPhase } from "@/modules/requests/status";
+import { privateRequestOpen, requestPhase } from "@/modules/requests/status";
 import { requestTime } from "@/modules/home/when";
 
 import type {
@@ -177,7 +178,8 @@ export default async function Visit({
         .eq("booking_id", id)
         .maybeSingle(),
       client.from("record_amendments").select("*").order("created_at"),
-      client.from("payments").select("*").eq("booking_id", id).maybeSingle(),
+      // Every payment of the visit: after a professional cancelled, a refunded one can sit before the current one.
+      client.from("payments").select("*").eq("booking_id", id).order("created_at"),
       client.from("reviews").select("id").eq("booking_id", id).maybeSingle(),
       wantsCandidates
         ? client.rpc("discover_providers", {
@@ -269,11 +271,17 @@ export default async function Visit({
     { status: b.status, provider_id: b.provider_id, open_until: b.open_until ?? null },
     requestTime(),
   );
+  // A private request whose professional may still answer can carry their own price (a counter-offer).
+  const counterOpen = !phase && privateRequestOpen(b, requestTime());
   const offerRows =
-    phase === "offers" && (patient || admin)
+    (phase === "offers" || counterOpen) && (patient || admin)
       ? (await client.rpc("offers_for", { p_booking: id })).data
       : [];
   const offers = (Array.isArray(offerRows) ? offerRows : []) as OfferRow[];
+  const payment = currentPayment(
+    (Array.isArray(pay.data) ? pay.data : []) as ({ status: string; created_at: string; refunded_at: string | null } & Record<string, unknown>)[],
+    b.accepted_at,
+  );
   return (
     <>
       <Link href="/dashboard/bookings" className="text-link mb-4">
@@ -324,6 +332,9 @@ export default async function Visit({
           role={patient ? "patient" : "admin"}
           back={back}
         />
+      )}
+      {counterOpen && (patient || admin) && (
+        <CounterOfferPanel booking={b} offers={offers} role={patient ? "patient" : "admin"} back={back} />
       )}
       <div className="detail-grid">
         <div className="stack">
@@ -391,7 +402,7 @@ export default async function Visit({
               <div>
                 <dt>{t("visit.payment")}</dt>
                 <dd>
-                  <Badge status={pay.data?.status ?? "Not simulated"} />
+                  <Badge status={payment?.status ?? "Not simulated"} />
                 </dd>
               </div>
             </dl>
@@ -710,13 +721,13 @@ export default async function Visit({
               booking={id}
               payable={
                 ["Confirmed", "In Progress", "Completed"].includes(b.status) &&
-                !["Paid", "Refunded"].includes(pay.data?.status ?? "")
+                !["Paid", "Refunded"].includes(payment?.status ?? "")
               }
             />
           )}
           <VisitPayment
             visit={b}
-            payment={(pay.data ?? null) as Parameters<typeof VisitPayment>[0]["payment"]}
+            payment={payment as Parameters<typeof VisitPayment>[0]["payment"]}
             role={profile.role}
             back={back}
           />

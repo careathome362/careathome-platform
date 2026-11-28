@@ -68,58 +68,7 @@ export async function OpenRequestPanel({
       )}
       {phase === "offers" &&
         (offers.length ? (
-          <ul className="offer-list">
-            {offers.map((o) => (
-              <li className="offer-card" key={o.offer_id}>
-                <div className="offer-head">
-                  <AccountPhoto name={o.public_name ?? "?"} image={null} size={44} />
-                  <div>
-                    <strong>{o.public_name}</strong>
-                    <small>
-                      {[
-                        o.gender ? t(o.gender === "Female" ? "gender.female" : "gender.male") : null,
-                        o.experience_years != null ? t("pro.experience", { years: o.experience_years }) : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </small>
-                  </div>
-                  <span className="offer-price">
-                    <bdi>{money(o.price_minor, booking.currency)}</bdi>
-                  </span>
-                </div>
-                <p className="offer-facts">
-                  {o.rating != null ? (
-                    <span>
-                      <Star size={13} aria-hidden="true" /> {Number(o.rating).toFixed(1)}
-                    </span>
-                  ) : (
-                    <span>{t("pro.newHere")}</span>
-                  )}
-                  <span>{t("req.completed", { count: o.completed })}</span>
-                  <span>{t("req.cancelRate", { percent: o.cancellation_rate })}</span>
-                  {o.accepted_patient_price && (
-                    <span className="badge-soft">
-                      <ShieldCheck size={13} aria-hidden="true" /> {t("req.acceptedYours")}
-                    </span>
-                  )}
-                </p>
-                {o.note && (
-                  <p className="offer-note" dir="auto">
-                    “{o.note}”
-                  </p>
-                )}
-                {role === "patient" && (
-                  <ActionForm
-                    op="choose-offer"
-                    fields={{ p_offer: o.offer_id }}
-                    back={back}
-                    label={t("req.choose", { price: money(o.price_minor, booking.currency) })}
-                  />
-                )}
-              </li>
-            ))}
-          </ul>
+          offerList(offers, booking, role, back, t)
         ) : (
           <p className="muted" role="status">
             {t("req.waiting")}
@@ -139,6 +88,91 @@ export async function OpenRequestPanel({
           />
         </div>
       )}
+    </Panel>
+  );
+}
+
+type Translate = Awaited<ReturnType<typeof getI18n>>["t"];
+
+/** Offer cards with a Choose button for the patient, cheapest first (offers_for orders them). */
+function offerList(offers: OfferRow[], booking: Booking, role: "patient" | "admin", back: string, t: Translate) {
+  return (
+    <ul className="offer-list">
+      {offers.map((o) => (
+        <li className="offer-card" key={o.offer_id}>
+          <div className="offer-head">
+            <AccountPhoto name={o.public_name ?? "?"} image={null} size={44} />
+            <div>
+              <strong>{o.public_name}</strong>
+              <small>
+                {[
+                  o.gender ? t(o.gender === "Female" ? "gender.female" : "gender.male") : null,
+                  o.experience_years != null ? t("pro.experience", { years: o.experience_years }) : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </small>
+            </div>
+            <span className="offer-price">
+              <bdi>{money(o.price_minor, booking.currency)}</bdi>
+            </span>
+          </div>
+          <p className="offer-facts">
+            {o.rating != null ? (
+              <span>
+                <Star size={13} aria-hidden="true" /> {Number(o.rating).toFixed(1)}
+              </span>
+            ) : (
+              <span>{t("pro.newHere")}</span>
+            )}
+            <span>{t("req.completed", { count: o.completed })}</span>
+            <span>{t("req.cancelRate", { percent: o.cancellation_rate })}</span>
+            {o.accepted_patient_price && (
+              <span className="badge-soft">
+                <ShieldCheck size={13} aria-hidden="true" /> {t("req.acceptedYours")}
+              </span>
+            )}
+          </p>
+          {o.note && (
+            <p className="offer-note" dir="auto">
+              “{o.note}”
+            </p>
+          )}
+          {role === "patient" && (
+            <ActionForm
+              op="choose-offer"
+              fields={{ p_offer: o.offer_id }}
+              back={back}
+              label={t("req.choose", { price: money(o.price_minor, booking.currency) })}
+            />
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * A private request whose professional offered a price of their own (migration 032): the patient can
+ * choose it and the visit is confirmed at that price, or wait — the professional can still accept theirs.
+ */
+export async function CounterOfferPanel({
+  booking,
+  offers,
+  role,
+  back,
+}: {
+  booking: Booking;
+  offers: OfferRow[];
+  role: "patient" | "admin";
+  back: string;
+}) {
+  const { t } = await getI18n(role);
+  if (!offers.length) return null;
+  return (
+    <Panel id="offers" className="mb-5" title={t("req.counterTitle")}>
+      <p className="muted">{t("req.counterText")}</p>
+      {offerList(offers, booking, role, back, t)}
     </Panel>
   );
 }

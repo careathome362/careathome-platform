@@ -11,6 +11,7 @@ import { LatestUpdates, whenText } from "./parts";
 import { PasskeyOffer } from "@/components/passkey-offer";
 import { signInMethods } from "@/modules/accounts/sign-in-methods";
 import { requestTime } from "./when";
+import { currentPayment } from "@/modules/payments/current";
 
 type Pro = { id: string; public_name: string; profession: string; verification: string };
 const payable = ["Confirmed", "In Progress", "Completed"];
@@ -23,7 +24,7 @@ export async function PatientHome({ account }: { account: SectionProps["account"
     client.from("bookings").select("*").order("starts_at"),
     client.from("services").select("id,name"),
     client.from("provider_profiles").select("id,public_name,profession,verification"),
-    client.from("payments").select("booking_id,status"),
+    client.from("payments").select("booking_id,status,created_at,refunded_at"),
     client.rpc("course_overview", {}),
     client.from("notifications").select("id,title,created_at").eq("user_id", profile.id).order("created_at", { ascending: false }).limit(3),
     client.from("settings").select("timezone").single(),
@@ -34,10 +35,13 @@ export async function PatientHome({ account }: { account: SectionProps["account"
   const bookings = (b.data ?? []) as Booking[];
   const services = (s.data ?? []) as { id: string; name: string }[];
   const pros = (p.data ?? []) as Pro[];
+  // Visits whose current payment is paid or refunded (migration 035): no "pay now" for them.
+  type PayLite = { booking_id: string; status: string; created_at: string; refunded_at: string | null };
+  const payments = (pay.data ?? []) as PayLite[];
   const paid = new Set(
-    ((pay.data ?? []) as { booking_id: string; status: string }[])
-      .filter((x) => ["Paid", "Refunded"].includes(x.status))
-      .map((x) => x.booking_id),
+    bookings
+      .filter((v) => ["Paid", "Refunded"].includes(currentPayment(payments.filter((x) => x.booking_id === v.id), v.accepted_at)?.status ?? ""))
+      .map((v) => v.id),
   );
   const serviceName = (v: Booking) => services.find((x) => x.id === v.service_id)?.name ?? t("card.visit");
   const pro = (v: Booking) => pros.find((x) => x.id === v.provider_id);

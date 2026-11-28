@@ -9,7 +9,18 @@ export function requestPhase(b: RequestState, now = Date.now()): "offers" | "no-
   return Date.parse(b.open_until) > now ? "offers" : "no-deal";
 }
 
-export type CancellationPolicy = { freeHours: number; strikeHours: number; feePercent: number };
+/**
+ * A private request its professional may still answer — accept, decline, or offer a price of their own,
+ * which the patient can then choose (offers_for / choose_offer in migration 032).
+ */
+export function privateRequestOpen(
+  b: { status: string; provider_id: string | null; accepted_at: string | null; respond_by: string | null },
+  now = Date.now(),
+): boolean {
+  return b.status === "Requested" && !!b.provider_id && !b.accepted_at && !!b.respond_by && Date.parse(b.respond_by) > now;
+}
+
+export type CancellationPolicy ={ freeHours: number; strikeHours: number; feePercent: number };
 const defaults: CancellationPolicy = { freeHours: 6, strikeHours: 12, feePercent: 20 };
 
 /**

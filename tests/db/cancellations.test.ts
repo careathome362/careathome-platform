@@ -137,6 +137,65 @@ describe("professionals cancelling", () => {
     expect((await titles(p, id)).some((t) => t.includes("cancelled"))).toBe(true);
   });
 
+  const payments = async (id: string) =>
+    (await db.query<Row>("select status,amount_minor from public.payments where booking_id=$1 order by created_at", [id])).rows;
+  const ledger = async (id: string) =>
+    (await db.query<Row>("select provider_id,kind,gross_minor from public.earnings where booking_id=$1 order by created_at,kind", [id])).rows;
+  /** Sara confirmed and was paid online, then cancelled; Hina's offer is chosen on the re-opened request. */
+  async function retaken(price: number, hours: number, next = hina) {
+    const p = await patient();
+    const id = await confirmed(p, sara, hours, 400000);
+    await payDemo(p, id);
+    await cancel(sara, id, "illness");
+    const o = await call(next, "select public.make_offer($1,$2) as id", [id, price]);
+    await call(p, "select public.choose_offer($1)", [o.rows[0].id]);
+    return { p, id };
+  }
+
+  it("after a re-open, the patient pays the new professional online; the refund stays as history", async () => {
+    const { p, id } = await retaken(380000, 30);
+    await payDemo(p, id);
+    expect(await payments(id)).toEqual([
+      { status: "Refunded", amount_minor: 400000 },
+      { status: "Paid", amount_minor: 380000 },
+    ]);
+    expect(await ledger(id)).toEqual([
+      { provider_id: sara, kind: "earning", gross_minor: 400000 },
+      { provider_id: sara, kind: "reversal", gross_minor: -400000 },
+      { provider_id: hina, kind: "earning", gross_minor: 380000 },
+    ]);
+    await expect(call(p, "select public.start_payment($1,'JazzCash')", [id])).rejects.toThrow("This visit is already paid");
+    // A later cancellation refunds the new payment.
+    expect(await cancel(p, id, "plans_changed")).toMatchObject({ refund_minor: 380000, late: false });
+  });
+
+  it("after a re-open, the new professional can record cash", async () => {
+    // Its own professional: the visit moves to 10 minutes from now, which would clash with other tests.
+    const amna = await verifiedProvider(db, { name: "Amna Khan", area: "Peshawar", serviceId: service, availableFrom: hoursFromNow(-2), availableTo: hoursFromNow(24 * 60) });
+    const { id } = await retaken(400000, 32, amna);
+    await db.query(
+      "update public.bookings set starts_at=now()+interval '10 minutes',ends_at=now()+interval '70 minutes',busy_until=now()+interval '100 minutes' where id=$1",
+      [id],
+    );
+    await call(amna, "select public.start_visit($1)", [id]);
+    await call(amna, "select public.record_cash($1)", [id]);
+    expect((await payments(id)).map((r) => r.status)).toEqual(["Refunded", "Paid"]);
+    expect((await ledger(id)).at(-1)).toEqual({ provider_id: amna, kind: "earning", gross_minor: 400000 });
+  });
+
+  it("a checkout started before the professional cancelled is charged at the new agreed price", async () => {
+    const p = await patient();
+    const id = await confirmed(p, sara, 34, 400000);
+    const started = await call(p, "select public.start_payment($1,'JazzCash') as id", [id]); // never finished
+    await cancel(sara, id, "transport");
+    // The old checkout cannot be finished once the visit is cancelled (it would pay for nobody, at the old price).
+    await expect(call(p, "select public.finish_demo_payment($1,true)", [started.rows[0].id])).rejects.toThrow("Not permitted");
+    const o = await call(hina, "select public.make_offer($1,$2) as id", [id, 380000]);
+    await call(p, "select public.choose_offer($1)", [o.rows[0].id]);
+    await payDemo(p, id);
+    expect(await payments(id)).toEqual([{ status: "Paid", amount_minor: 380000 }]);
+  });
+
   it("10 hours ahead is a strike", async () => {
     const id = await confirmed(await patient(), hina, 10);
     expect(await cancel(hina, id, "transport")).toMatchObject({ strike: true, reopened: true });
