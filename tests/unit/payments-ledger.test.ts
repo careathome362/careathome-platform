@@ -35,6 +35,17 @@ describe("what CareAtHome owes a professional", () => {
     );
     expect(totals).toEqual({ week: 0, month: 350000, all: 700000, open: 0 });
   });
+  it("counts a late cancellation fee as earnings after the refund", () => {
+    const totals = earningsTotals(
+      [
+        entry({}),
+        entry({ kind: "reversal", gross_minor: -350000, net_minor: -350000 }),
+        entry({ kind: "cancellation_fee", gross_minor: 70000, net_minor: 70000 }),
+      ],
+      now,
+    );
+    expect(totals).toMatchObject({ week: 70000, all: 70000, open: 70000 });
+  });
   it("carries a refund after payout as money owed back", () => {
     const totals = earningsTotals([entry({ kind: "reversal", net_minor: -350000, gross_minor: -350000 })], now);
     expect(totals.open).toBe(-350000);

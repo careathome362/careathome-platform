@@ -7,6 +7,8 @@ import { ActionForm, Badge } from "@/components/care-ui";
 import { money } from "@/lib/utils";
 import { declineReasons } from "@/modules/bookings/decline";
 import type { ProviderRequest } from "@/modules/care/types";
+import type { Band } from "@/modules/requests/price";
+import { OfferForm } from "./open-request-card";
 
 /** The agreed decline reasons plus an optional note (required for Other). */
 export function DeclineReasonFields() {
@@ -39,10 +41,13 @@ export function ProviderRequestCard({
   request,
   timezone,
   back,
+  offer,
 }: {
   request: ProviderRequest;
   timezone: string;
-    back: string;
+  back: string;
+  /** When set, the professional may also offer their own price (private requests, migration 032). */
+  offer?: { band: Band; standard: number; mine: number | null };
 }) {
   const { t, dateTime } = useI18n();
   return (
@@ -79,6 +84,16 @@ export function ProviderRequestCard({
           back={back}
           label={t("req.accept")}
         />
+        {offer && (
+          <OfferForm
+            booking={request.id}
+            band={offer.band}
+            standard={offer.standard}
+            initial={offer.mine ?? request.price_minor}
+            currency={request.currency}
+            back={back}
+          />
+        )}
         <details>
           <summary>{t("req.decline")}</summary>
           <ActionForm

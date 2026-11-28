@@ -5,6 +5,7 @@ import { PageHeading, Panel, Empty, BookingCard } from "@/components/care-ui";
 import { ProviderRequestCard } from "@/components/provider-request-card";
 import { CourseRequestCard } from "@/components/course-request-card";
 import { splitRequests } from "@/modules/courses/display";
+import { loadOpenRequests, privateOffer, ProfessionalOpenRequests } from "@/modules/requests/professional";
 import {
   bookingStatusLabel,
   isOverdueRequest,
@@ -33,6 +34,7 @@ export async function BookingsSection({ account, query }: SectionProps) {
     // Professionals see their patient's name, which the visit's or course's chat carries.
     provider ? client.rpc("chat_threads", {}) : Promise.resolve({ data: [] }),
   ]);
+  const openRequests = provider ? await loadOpenRequests(client) : { rows: [], pausedUntil: null };
   const threads = (Array.isArray(th.data) ? th.data : []) as ChatThread[];
   const personFor = (x: Booking) =>
     provider
@@ -95,6 +97,15 @@ export async function BookingsSection({ account, query }: SectionProps) {
           </Link>
         ))}
       </div>
+      {provider && (
+        <ProfessionalOpenRequests
+          rows={openRequests.rows}
+          pausedUntil={openRequests.pausedUntil}
+          timezone={tz}
+          currency={config?.currency ?? "PKR"}
+          back="/dashboard/bookings"
+        />
+      )}
       {requests.length > 0 && (
         <Panel
           title={t("dash.requests")}
@@ -116,6 +127,7 @@ export async function BookingsSection({ account, query }: SectionProps) {
                 request={request}
                 timezone={tz}
                 back="/dashboard/bookings"
+                offer={privateOffer(openRequests.rows, request.id)}
               />
             ))}
           </div>

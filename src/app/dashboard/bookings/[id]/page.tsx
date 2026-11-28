@@ -36,6 +36,8 @@ import { getI18n } from "@/i18n/server";
 import { preferenceText, professionalText } from "@/i18n/labels";
 import { money } from "@/lib/utils";
 import { CancelVisitSheet, OpenRequestPanel } from "@/modules/requests/panels";
+import { loadOpenRequests, privateOffer } from "@/modules/requests/professional";
+import { OpenRequestCard } from "@/components/open-request-card";
 import { requestPhase } from "@/modules/requests/status";
 import { requestTime } from "@/modules/home/when";
 
@@ -70,12 +72,15 @@ export default async function Visit({
   if (error || !data) {
     // A professional reads an open request only through the safe request view.
     if (profile.role !== "provider") notFound();
-    const [{ data: open }, { data: zone }] = await Promise.all([
+    const [{ data: open }, { data: zone }, openRequests] = await Promise.all([
       client.rpc("provider_requests", { p_booking: id }),
-      client.from("settings").select("timezone").single(),
+      client.from("settings").select("timezone,currency").single(),
+      loadOpenRequests(client),
     ]);
     const request = (Array.isArray(open) ? open : [])[0] as
       ProviderRequest | undefined;
+    // An open request (migration 032) the professional may offer on: the same safe view, no address.
+    const openRow = openRequests.rows.find((r) => r.booking_id === id && !r.private_request);
     // Course visits are decided as a whole on the course page.
     if (request?.course_id) redirect("/dashboard/courses/" + request.course_id);
     return (
@@ -99,6 +104,22 @@ export default async function Visit({
               request={request}
               timezone={zone?.timezone ?? "Asia/Karachi"}
               back={"/dashboard/bookings/" + id}
+              offer={privateOffer(openRequests.rows, id)}
+            />
+          </>
+        ) : openRow && !openRequests.pausedUntil ? (
+          <>
+            <PageHeading
+              eyebrow={t("visit.requestCode", { code: id.slice(0, 8).toUpperCase() })}
+              title={t("openreq.title")}
+              description={t("openreq.intro")}
+            />
+            <OpenRequestCard
+              row={openRow}
+              timezone={zone?.timezone ?? "Asia/Karachi"}
+              currency={zone?.currency ?? "PKR"}
+              back={"/dashboard/bookings/" + id}
+              minutesLeft={Math.max(0, Math.ceil((Date.parse(openRow.open_until) - requestTime()) / 60000))}
             />
           </>
         ) : (
@@ -800,6 +821,15 @@ export default async function Visit({
           )}
           {(provider || admin) && b.status === "Confirmed" && (
             <Panel title={t("visit.availabilityChange")}>
+              {provider && accepted && !b.course_id ? (
+                <CancelVisitSheet
+                  booking={b}
+                  role="provider"
+                  config={c.data}
+                  back={back}
+                  summary={t("cancel.proSummary")}
+                />
+              ) : (
               <details>
                 <summary>{t("visit.requestReassign")}</summary>
                 <ActionForm
@@ -822,6 +852,7 @@ export default async function Visit({
                   </small>
                 </ActionForm>
               </details>
+              )}
             </Panel>
           )}
           {(patient || (provider && b.accepted_at)) && (
