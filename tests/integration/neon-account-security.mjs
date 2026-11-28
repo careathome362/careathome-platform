@@ -143,6 +143,11 @@ try {
   );
   await assert.rejects(() => accept(invite, recipient), /already used/);
   pass("accepted invitations cannot be replayed");
+  // At most three administrators may be active (migration 018): the promoted test account steps down
+  // so the invitations below fit next to the demo administrator and this suite's administrator.
+  await owner.query("update public.profiles set active=false where id=$1", [
+    recipient,
+  ]);
   const revoked = await createLink(adminStrong, "admin");
   await deliver(revoked);
   await restricted.query("select private.account_link_revoke($1,$2)", [

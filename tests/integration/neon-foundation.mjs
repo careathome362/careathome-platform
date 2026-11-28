@@ -186,17 +186,43 @@ try {
     "select public.save_provider('Synthetic nurse','Synthetic test qualification',3,'Recovery',array['Lahore'],'Synthetic profile only','+923001234567',$1)",
     [[service]],
   );
-  const objectPath = `${provider.id}/${randomUUID()}.pdf`;
-  // Metadata-only fixture for database rules; this does not claim an S3 upload pass.
-  await owner.query(
-    "insert into storage.objects(bucket_id,name,owner_id,metadata) values('credentials',$1,$2,'{\"synthetic_metadata_only\":true}')",
-    [objectPath, provider.id],
-  );
-  await query(
-    provider,
-    "select public.register_credential($1,current_date+365,'Synthetic database fixture')",
-    [objectPath],
-  );
+  // Migration 026: approval needs the full checklist (CNIC front and back, police certificate, PNMC
+  // licence) accepted and the registration checked. Metadata-only files: this is not an S3 upload pass.
+  const digits = (n) => String(Math.floor(Math.random() * 10 ** n)).padStart(n, "0");
+  await query(provider, "select public.save_registration($1,$2)", [
+    `${digits(5)}-${digits(7)}-${digits(1)}`,
+    `PNMC-SYNTHETIC-${suffix}`,
+  ]);
+  const open = (
+    await query(provider, "select kind from public.verification_checklist($1)", [
+      provider.id,
+    ])
+  ).rows.map((r) => r.kind);
+  for (const kind of open) {
+    const objectPath = `${provider.id}/${randomUUID()}.pdf`;
+    await owner.query(
+      "insert into storage.objects(bucket_id,name,owner_id,metadata) values('credentials',$1,$2,'{\"synthetic_metadata_only\":true}')",
+      [objectPath, provider.id],
+    );
+    const document = (
+      await query(
+        provider,
+        "select public.register_document($1,$2,$3,$4,'Synthetic database fixture') as id",
+        [
+          objectPath,
+          kind,
+          kind === "police_certificate" ? null : "2030-01-01",
+          kind === "police_certificate" ? new Date().toISOString().slice(0, 10) : null,
+        ],
+      )
+    ).rows[0].id;
+    await query(admin, "select public.review_document($1,true,null)", [document]);
+  }
+  for (const item of ["number", "cnic"])
+    await query(admin, "select public.check_registration($1,$2,true)", [
+      provider.id,
+      item,
+    ]);
   await query(
     admin,
     "select public.verify_provider($1,'Verified','Synthetic test approval')",

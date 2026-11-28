@@ -1,5 +1,12 @@
 # Current progress
 
+## Pre-handover fixes — November 28 (branch, not deployed)
+
+- Lighter chat refresh (about 70–85% fewer server calls from open chats) and a 30-minute new-version check.
+- Security fix: migration 030 stops the old payment-simulation call from revealing another patient's payment.
+- The four Neon integration suites match the new rules again and pass on `release-test`.
+- Release plan: one combined release on the client's accounts after the account move (back up, migrate 030, merge). Details: [TEST_RESULTS.md](TEST_RESULTS.md).
+
 ## Released — November 27 (live, b25b0bc)
 
 - Live database (`development`) backed up to the Neon branch `backup-before-release`, then migrations 018–029 applied in 12 seconds. Pull request #6 merged; the live site reported `b25b0bc` about a minute later.

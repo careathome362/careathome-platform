@@ -1,5 +1,13 @@
 # Test evidence
 
+## Pre-handover fixes — November 28 (branch, not deployed)
+
+- Chat refresh (`chat-poll.test.ts`, 5 tests): checks slow from 5 to 10, 20 and 30 seconds while a chat is quiet; messages already shown are ignored. In Chrome against the `release-test` copy, an idle open chat made 42 server calls in 125 seconds before the change (each check returned the newest message again and also called "mark as read") and 14 after, slowing from about every 6 to about every 12 seconds. `chat.spec.ts` passed (a reply still appears without reloading).
+- Security: the old `simulate_payment` call returned an already-paid visit's payment id before checking the caller. Migration 030 refuses everyone but the visit's patient. PGlite `payments.test.ts` 10 passed, including the new check (it failed before the fix). Applied to `release-test` only.
+- Neon integration suites updated to the 018–029 rules and run against `release-test`: `test:gateway` 22, `test:account-security` 17, `test:integration` 18 and `test:workflows` 67 checks passed. Without storage keys the fixtures keep document metadata only (`test:storage` covers files).
+- Full run 327 passed (327); typecheck and zero-warning lint passed.
+- Not run: the live site (nothing released), `test:storage` (needs the Vercel storage keys).
+
 ## Live release check — November 27 (b25b0bc)
 
 - `/api/app-version` reported `b25b0bc` about 60 seconds after the merge. `/`, `/services`, `/providers`, `/help`, `/privacy`, `/auth`, `/auth?mode=register`, `/api/health` and the web manifest returned 200; `/api/cron/daily` without the secret returned 401.

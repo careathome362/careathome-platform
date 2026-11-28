@@ -67,7 +67,7 @@ try {
     [service],
   );
   await c.query(
-    "insert into public.bookings(id,patient_id,provider_id,service_id,starts_at,ends_at,busy_until,address,area,status,price_minor,currency,request_key) values($1,$2,$3,$4,now()+interval '30 days',now()+interval '30 days 1 hour',now()+interval '30 days 2 hours','Synthetic test address','Test area','Confirmed',350000,'PKR',$5)",
+    "insert into public.bookings(id,patient_id,provider_id,service_id,starts_at,ends_at,busy_until,address,area,status,price_minor,currency,request_key,accepted_at) values($1,$2,$3,$4,now()+interval '30 days',now()+interval '30 days 1 hour',now()+interval '30 days 2 hours','Synthetic test address','Test area','Confirmed',350000,'PKR',$5,now())",
     [booking, patient, provider, service, randomUUID()],
   );
   await rejected(
@@ -222,10 +222,11 @@ try {
     "Confirmed",
   );
   checks++;
+  // The old simulation outcome is refused (since 028 it accepts only 'Paid' or 'Failed').
   await rejected(
     "select public.simulate_payment($1,'success')",
     [booking],
-    /cannot be simulated/,
+    /cannot be simulated|Not permitted/,
   );
   for (const [role, column, expected] of [
     ["authenticated", "id", true],
