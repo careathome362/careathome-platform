@@ -35,6 +35,9 @@ import { initials, localInput } from "@/lib/format";
 import { getI18n } from "@/i18n/server";
 import { preferenceText, professionalText } from "@/i18n/labels";
 import { money } from "@/lib/utils";
+import { CancelVisitSheet, OpenRequestPanel } from "@/modules/requests/panels";
+import { requestPhase } from "@/modules/requests/status";
+import { requestTime } from "@/modules/home/when";
 
 import type {
   Booking,
@@ -45,6 +48,7 @@ import type {
   VisitCheck,
   Provider,
   ProviderRequest,
+  OfferRow,
 } from "@/modules/care/types";
 export default async function Visit({
   params,
@@ -239,6 +243,16 @@ export default async function Visit({
     ((Array.isArray(patientThreads) ? patientThreads : []) as ChatThread[]).find(
       (x) => x.thread_id === b.id || x.thread_id === b.course_id,
     )?.counterpart ?? t("today.yourPatient");
+  // Open requests (migration 032): time left and the offers so far, for the patient and administrators.
+  const phase = requestPhase(
+    { status: b.status, provider_id: b.provider_id, open_until: b.open_until ?? null },
+    requestTime(),
+  );
+  const offerRows =
+    phase === "offers" && (patient || admin)
+      ? (await client.rpc("offers_for", { p_booking: id })).data
+      : [];
+  const offers = (Array.isArray(offerRows) ? offerRows : []) as OfferRow[];
   return (
     <>
       <Link href="/dashboard/bookings" className="text-link mb-4">
@@ -260,7 +274,9 @@ export default async function Visit({
       />
       <Panel className="status-card mb-5">
         <p className="status-line">
-          {overdue
+          {phase
+            ? t(phase === "offers" ? "req.guideOffers" : "req.guideNoDeal")
+            : overdue
             ? t("visit.overdue")
             : provider && ["Requested", "Confirmed", "In Progress", "Completed", "Cancelled"].includes(b.status)
               ? t(("guidePro:" + b.status) as MessageKey)
@@ -278,6 +294,16 @@ export default async function Visit({
         {showSos && <SosButton booking={id} timezone={tz} />}
         <span className="ref-code">{t("visit.reference", { code: id.slice(0, 8).toUpperCase() })}</span>
       </Panel>
+      {phase && (patient || admin) && (
+        <OpenRequestPanel
+          booking={b}
+          offers={offers}
+          standard={b.standard_price_minor ?? s.data?.price_minor ?? b.price_minor}
+          config={c.data}
+          role={patient ? "patient" : "admin"}
+          back={back}
+        />
+      )}
       <div className="detail-grid">
         <div className="stack">
           <Panel title={t("visit.details")}>
@@ -703,6 +729,8 @@ export default async function Visit({
           )}
           {!terminal && b.status !== "In Progress" && (patient || admin) && (
             <Panel title={t("visit.plans")}>
+              {/* An open request is changed by re-posting or cancelling it, not by moving the time. */}
+              {!phase && (
               <details>
                 <summary>{t("visit.reschedule")}</summary>
                 <ActionForm
@@ -734,6 +762,16 @@ export default async function Visit({
                   </small>
                 </ActionForm>
               </details>
+              )}
+              {patient && !b.course_id ? (
+                <CancelVisitSheet
+                  booking={b}
+                  role="patient"
+                  config={c.data}
+                  back={back}
+                  summary={phase ? t("cancel.request") : t("visit.cancel")}
+                />
+              ) : (
               <details className="mt-5">
                 <summary>{t("visit.cancel")}</summary>
                 <ActionForm
@@ -757,6 +795,7 @@ export default async function Visit({
                   </small>
                 </ActionForm>
               </details>
+              )}
             </Panel>
           )}
           {(provider || admin) && b.status === "Confirmed" && (

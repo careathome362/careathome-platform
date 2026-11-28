@@ -1,6 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { definitions } from "../../src/modules/care/action-definitions";
 import { openRequestSchema, openRequestError } from "../../src/modules/requests/validation";
+import { safeError } from "../../src/modules/care/action-errors";
+
+describe("messages people may see after an open request or cancellation action", () => {
+  it("shows the database's own words for every expected refusal", () => {
+    for (const message of [
+      "This request is no longer open",
+      "This professional is no longer free. Choose another offer",
+      "Price outside the allowed range",
+      "Visit too soon for offers",
+      "Too many offer changes. Try again later",
+      "Keep the note under 200 characters",
+      "No live offer to withdraw",
+      "This request is still open",
+      "Choose a reason",
+      "Add a short note about the reason",
+      "Keep the note under 300 characters",
+      "This visit has already started",
+      "Cancel course visits from the care course page",
+      "This professional is not paused",
+    ])
+      expect(safeError(message), message).toBe(message);
+  });
+});
 
 const booking = "3f1c2b4a-5d6e-4f70-8a9b-0c1d2e3f4a5b";
 const offer = "7a6b5c4d-3e2f-4a1b-9c8d-7e6f5a4b3c2d";

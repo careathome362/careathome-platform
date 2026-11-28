@@ -35,6 +35,45 @@ export type Booking = {
   gender_preference: "Female" | "Male" | null;
   visit_lat: number | null;
   visit_lng: number | null;
+  // Open requests (migration 032): the window, the price the patient posted and the standard price.
+  open_until?: string | null;
+  patient_price_minor?: number | null;
+  standard_price_minor?: number | null;
+  late_cancellation?: boolean;
+};
+/** A live offer on the patient's open request (offers_for). */
+export type OfferRow = {
+  offer_id: string;
+  provider_id: string;
+  public_name: string | null;
+  gender: "Female" | "Male" | null;
+  experience_years: number | null;
+  rating: number | null;
+  completed: number;
+  cancellation_rate: number;
+  price_minor: number;
+  note: string | null;
+  accepted_patient_price: boolean;
+  created_at: string;
+};
+/** An open or private request a professional may offer on (open_requests_for_me); no address. */
+export type OpenRequestRow = {
+  booking_id: string;
+  service_name: string;
+  area: string;
+  starts_at: string;
+  duration_minutes: number;
+  patient_first_name: string;
+  patient_price_minor: number;
+  standard_price_minor: number;
+  band_min_minor: number;
+  band_max_minor: number;
+  urgent: boolean;
+  open_until: string;
+  gender_preference: "Female" | "Male" | null;
+  private_request: boolean;
+  my_offer_minor: number | null;
+  my_offer_note: string | null;
 };
 /** An open request as the chosen professional sees it before accepting (no street address). */
 export type ProviderRequest = {

@@ -70,6 +70,17 @@ describe("database-written English shown in Urdu", () => {
       "New verification checklist: upload your CNIC, police certificate and licence documents to keep receiving new visits",
       "Open your workspace for the latest visit information.", "Open the chat to reply.",
       "Professional unavailable", "This CNIC is already registered to another professional",
+      // Open requests, offers and cancellations (migrations 032-033).
+      "New request near you: Home nursing visit, Mon 7 Dec, 11:00 AM",
+      "Urgent request near you: Home nursing visit, Sat 28 Nov, 04:00 PM",
+      "Open your workspace to accept the price or offer your own.",
+      "New offer: Rs 4,000 from Sara Ahmed", "The patient chose another offer", "The patient cancelled this request",
+      "Your professional cancelled. Your request is open for offers again",
+      "Your professional cancelled. Your care team is finding someone",
+      "Late cancellation fee for your visit: Rs 700", "Refund for your cancelled visit: Rs 2,800",
+      "New requests are paused until 05 Dec after late cancellations", "New requests are open to you again",
+      "This request is no longer open", "This professional is no longer free. Choose another offer",
+      "Price outside the allowed range", "Visit too soon for offers", "This visit has already started",
     ];
     for (const title of titles) expect(urdu.text(title), title).not.toBe(title);
   });

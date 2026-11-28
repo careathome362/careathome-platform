@@ -24,7 +24,9 @@ export default async function NewBooking({
     client.from("patient_profiles").select("*").eq("id", profile.id).single(),
     client
       .from("settings")
-      .select("timezone,cancellation_cutoff_hours,decision_lead_hours")
+      .select(
+        "timezone,cancellation_cutoff_hours,decision_lead_hours,min_notice_minutes,price_band_min_percent,price_band_max_percent,open_request_minutes,patient_free_cancel_hours",
+      )
       .single(),
     client.rpc("my_emergency_contacts", {}),
   ]);
@@ -52,6 +54,11 @@ export default async function NewBooking({
           timezone={config.data.timezone}
           cancellationHours={config.data.cancellation_cutoff_hours}
           minimumNoticeHours={Number(config.data.decision_lead_hours) + 1}
+          openNoticeHours={Number(config.data.min_notice_minutes ?? 120) / 60}
+          bandMinPercent={Number(config.data.price_band_min_percent ?? 70)}
+          bandMaxPercent={Number(config.data.price_band_max_percent ?? 150)}
+          openWindowMinutes={Number(config.data.open_request_minutes ?? 60)}
+          freeCancelHours={Number(config.data.patient_free_cancel_hours ?? 6)}
           homePinned={patient.data?.home_lat != null}
           hasEmergencyContact={Array.isArray(contacts.data) && contacts.data.length > 0}
         />
