@@ -66,7 +66,8 @@ describe("booking requests with a chosen professional", () => {
     const row = await booking(await request({ start, provider }));
     expect(row.status).toBe("Requested");
     expect(row.provider_id).toBe(provider);
-    const expected = Math.min(hoursFromNow(24).getTime(), start.getTime() - 12 * 3600000);
+    // Migration 032: a private request is open for up to an hour (or until an hour before the visit).
+    const expected = Math.min(hoursFromNow(1).getTime(), start.getTime() - 3600000);
     expect(Math.abs(new Date(row.respond_by!).getTime() - expected)).toBeLessThan(60000);
   });
 
@@ -86,10 +87,11 @@ describe("booking requests with a chosen professional", () => {
     expect(rows.rows).toHaveLength(0);
   });
 
-  it("visit inside the notice period is refused", async () => {
-    await expect(request({ start: hoursFromNow(10), provider })).rejects.toThrow(
-      "Visit too soon for a decision",
+  it("a private request needs 2 hours' notice (urgent visits later today work)", async () => {
+    await expect(request({ start: hoursFromNow(1.5), provider })).rejects.toThrow(
+      "Visit too soon for offers",
     );
+    expect((await booking(await request({ start: hoursFromNow(10), provider }))).status).toBe("Requested");
   });
 
   it("a care-team request inside the notice period is refused too", async () => {
