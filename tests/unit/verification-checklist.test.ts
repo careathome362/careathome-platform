@@ -89,6 +89,13 @@ describe("the daily job", () => {
     const failing = vi.fn().mockRejectedValue(new Error("database down"));
     expect(await runDailyJob(`Bearer ${secret}`, secret, failing)).toEqual({ status: 500, body: { error: "Daily job failed" } });
   });
+  it("reports every count when the job does several things", async () => {
+    const run = vi.fn().mockResolvedValue({ reminders: 1, visitReminders: 4, tidied: 0, sent: 6 });
+    expect(await runDailyJob(`Bearer ${secret}`, secret, run)).toEqual({
+      status: 200,
+      body: { reminders: 1, visitReminders: 4, tidied: 0, sent: 6 },
+    });
+  });
 });
 
 describe("verification actions", () => {

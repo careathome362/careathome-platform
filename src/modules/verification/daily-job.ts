@@ -11,14 +11,15 @@ export function cronAuthorized(header: string | null, secret: string): boolean {
 export async function runDailyJob(
   header: string | null,
   secret: string | undefined,
-  run: () => Promise<number>,
+  run: () => Promise<number | Record<string, number>>,
 ): Promise<{ status: number; body: Record<string, unknown> }> {
   if (!secret || secret.length < 16)
     return { status: 503, body: { error: "Daily job not configured" } };
   if (!cronAuthorized(header, secret))
     return { status: 401, body: { error: "Not permitted" } };
   try {
-    return { status: 200, body: { reminders: await run() } };
+    const result = await run();
+    return { status: 200, body: typeof result === "number" ? { reminders: result } : result };
   } catch {
     return { status: 500, body: { error: "Daily job failed" } };
   }

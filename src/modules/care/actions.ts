@@ -10,6 +10,7 @@ import { safeError } from "./action-errors";
 import { declineReason } from "@/modules/bookings/decline";
 import { securitySession } from "@/modules/accounts/security";
 import { consumeOtp, securityNotice } from "@/modules/accounts/otp";
+import { scheduleEmailDelivery } from "@/modules/notifications/schedule";
 function back(form: FormData, fallback: string) {
   const path = String(form.get("return_to") ?? "");
   return /^\/dashboard\/((bookings|courses|concerns|providers)\/[a-f0-9-]{36}|[a-z]+)$/.test(path)
@@ -116,6 +117,7 @@ export async function careAction(form: FormData) {
     redirect(
       destination + "?error=" + encodeURIComponent(safeError(error.message)),
     );
+  scheduleEmailDelivery();
   if (op === "settings" || op === "account")
     await securityNotice(
       user.email,
