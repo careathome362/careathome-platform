@@ -48,6 +48,20 @@ export const otpPurposes = {
     "p_commission",
   ],
   account: ["p_user", "p_active"],
+  // The open-request and cancellation policy (migration 033), bound to the exact numbers.
+  "request-policy": [
+    "p_open_request_minutes",
+    "p_min_notice_minutes",
+    "p_open_request_lead_minutes",
+    "p_price_band_min_percent",
+    "p_price_band_max_percent",
+    "p_patient_free_cancel_hours",
+    "p_late_cancel_fee_percent",
+    "p_provider_strike_hours",
+    "p_strike_limit",
+    "p_strike_window_days",
+    "p_pause_days",
+  ],
   "close-account": [],
 } as const;
 export type OtpPurpose = keyof typeof otpPurposes;

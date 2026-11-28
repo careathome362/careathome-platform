@@ -210,4 +210,13 @@ describe("rules for everyone", () => {
     await expect(save(sara, 20)).rejects.toThrow("Not permitted");
     await save(admin, 20);
   });
+
+  it("protects policy changes with an emailed code, like other administrator settings", async () => {
+    const hash = "a".repeat(64);
+    const issued = await db.query<{ r: string }>(
+      "select private.issue_email_challenge($1,$2,'policy-admin@careathome.test','request-policy',$3,$3,$3) as r",
+      [randomUUID(), admin, hash],
+    );
+    expect(issued.rows[0].r).toBe("created");
+  });
 });

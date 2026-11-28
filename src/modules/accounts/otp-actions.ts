@@ -100,7 +100,7 @@ export async function sendSecurityOtp(
               String(
                 form.get("current_password") ?? form.get("password") ?? "",
               ),
-              ["admin", "settings", "account"].includes(purpose),
+              ["admin", "settings", "account", "request-policy"].includes(purpose),
             );
       email = session.user.email;
       actor = session.user.id;

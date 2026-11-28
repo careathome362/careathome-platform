@@ -84,7 +84,7 @@ export async function careAction(form: FormData) {
           parsed.error.issues[0]?.message ?? "Check the form.",
         ),
     );
-  if (op === "settings" || op === "account") {
+  if (op === "settings" || op === "account" || op === "request-policy") {
     let denied = false;
     try {
       const session = await securitySession(
