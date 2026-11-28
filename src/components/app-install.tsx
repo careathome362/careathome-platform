@@ -120,7 +120,8 @@ export function AppInstall() {
       }
       registration?.update().catch(() => {});
     }
-    const interval = setInterval(checkVersion, 5 * 60000);
+    // Every 30 minutes as a backstop; returning to the app or coming back online also checks.
+    const interval = setInterval(checkVersion, 30 * 60000);
     document.addEventListener("visibilitychange", checkVersion);
     window.addEventListener("online", checkVersion);
     void checkVersion();
