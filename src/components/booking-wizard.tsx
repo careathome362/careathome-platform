@@ -5,6 +5,9 @@ import { ArrowLeft, ArrowRight, MapPin, ShieldCheck, Star } from "lucide-react";
 import { distanceLabel, readPosition, type Position } from "@/modules/safety/location";
 import { requestBooking } from "@/modules/bookings/actions";
 import { requestCourse } from "@/modules/courses/actions";
+import { postOpenRequest } from "@/modules/requests/actions";
+import { clampToBand, priceBand } from "@/modules/requests/price";
+import { PriceStepper } from "./price-stepper";
 import { useI18n } from "@/i18n/client";
 import { genderOptions, preferenceText, weekdayText } from "@/i18n/labels";
 import {
@@ -20,6 +23,8 @@ import {
 import { SubmitButton } from "./submit-button";
 import { money } from "@/lib/utils";
 import type { Service } from "@/modules/care/types";
+import { OFFERS, keptChoice } from "@/modules/bookings/choice";
+/** The "get offers from professionals near you" choice (an open request, migration 032). */
 export function BookingWizard({
   services,
   requestKey,
@@ -32,6 +37,11 @@ export function BookingWizard({
   minimumNoticeHours,
   homePinned = false,
   hasEmergencyContact = true,
+  openNoticeHours = 2,
+  bandMinPercent = 70,
+  bandMaxPercent = 150,
+  openWindowMinutes = 60,
+  freeCancelHours = 6,
 }: {
   services: Service[];
   requestKey: string;
@@ -44,6 +54,12 @@ export function BookingWizard({
   minimumNoticeHours: number;
   homePinned?: boolean;
   hasEmergencyContact?: boolean;
+  /** Open and private requests (migration 032); care-team requests and courses keep minimumNoticeHours. */
+  openNoticeHours?: number;
+  bandMinPercent?: number;
+  bandMaxPercent?: number;
+  openWindowMinutes?: number;
+  freeCancelHours?: number;
 }) {
     const { t, text, rich, locale } = useI18n();
   const [single, singleAction, singlePending] = useActionState(
@@ -54,13 +70,24 @@ export function BookingWizard({
     requestCourse,
     {},
   );
+  const [open, openAction, openPending] = useActionState(postOpenRequest, {});
   const [mode, setMode] = useState<"single" | "course">("single");
   const [visits, setVisits] = useState(4);
   const [weekdays, setWeekdays] = useState<number[]>([]);
   const [courseDates, setCourseDates] = useState<string[]>([]);
-  const result = mode === "course" ? course : single;
-  const action = mode === "course" ? courseAction : singleAction;
-  const pending = singlePending || coursePending;
+  const [chosen, setChosenState] = useState(preferred ? "" : OFFERS);
+  // Once the person picks, a refresh of the free professionals keeps their pick while it is still possible.
+  const picked = useRef(false);
+  function setChosen(value: string) {
+    picked.current = true;
+    setChosenState(value);
+  }
+  const offers = mode === "single" && chosen === OFFERS;
+  const result = mode === "course" ? course : offers ? open : single;
+  const action = mode === "course" ? courseAction : offers ? openAction : singleAction;
+  const pending = singlePending || coursePending || openPending;
+  const [price, setPrice] = useState<number | null>(null);
+  const [teamNotice, setTeamNotice] = useState<string | null>(null);
   const [timeError, setTimeError] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const errorSummary = useRef<HTMLDivElement>(null);
@@ -78,7 +105,6 @@ export function BookingWizard({
   const [professionals, setProfessionals] = useState<
     AvailableProfessional[] | null
   >(null);
-  const [chosen, setChosen] = useState("");
   const [gender, setGender] = useState<GenderPreference>("");
   const [pin, setPin] = useState<Position | null>(null);
   const [pinning, setPinning] = useState(false);
@@ -92,6 +118,8 @@ export function BookingWizard({
     else setPinError(t("wiz.locationFailed"));
   }
   const item = services.find((s) => s.id === service);
+  const band = item ? priceBand(item.price_minor, bandMinPercent, bandMaxPercent) : null;
+  const yourPrice = item && band ? clampToBand(price ?? item.price_minor, band) : null;
   const chosenName = professionals?.find((p) => p.id === chosen)?.public_name;
   /** Shows a fresh list, keeping the current or preferred professional only if they are on it. */
   function showProfessionals(request: Promise<AvailableProfessional[]>) {
@@ -99,17 +127,11 @@ export function BookingWizard({
     request
       .then((list) => {
         setProfessionals(list);
-        setChosen((current) =>
-          list.some((p) => p.id === current)
-            ? current
-            : preferred && list.some((p) => p.id === preferred)
-              ? preferred
-              : "",
-        );
+        setChosenState((current) => keptChoice(list, current, { mode, preferred, picked: picked.current }));
       })
       .catch(() => {
         setProfessionals([]);
-        setChosen("");
+        setChosenState((current) => keptChoice([], current, { mode, preferred, picked: picked.current }));
       });
   }
   function loadProfessionals(wanted: GenderPreference = gender) {
@@ -161,11 +183,11 @@ export function BookingWizard({
       hour: "2-digit",
       minute: "2-digit",
     }).format(new Date(iso));
-  function noticeError(value: string): string | null {
+  function noticeError(value: string, hours = mode === "course" ? minimumNoticeHours : openNoticeHours): string | null {
     const instant = visitInstant(value, timezone);
     return instant &&
-      instant.getTime() < Date.now() + minimumNoticeHours * 3600000
-      ? t("db.msg.notice", { hours: minimumNoticeHours })
+      instant.getTime() < Date.now() + hours * 3600000
+      ? t("db.msg.notice", { hours })
       : null;
   }
   function goTo(next: number) {
@@ -231,7 +253,10 @@ export function BookingWizard({
                   name="service"
                   value={s.id}
                   checked={service === s.id}
-                  onChange={() => setService(s.id)}
+                  onChange={() => {
+                    setService(s.id);
+                    setPrice(null);
+                  }}
                 />
                 <div>
                   <strong>{s.name}</strong>
@@ -409,7 +434,7 @@ export function BookingWizard({
                 </small>
               </div>
               <small id="visit-time-hint">
-                                {t("wiz.timeHint", { hours: minimumNoticeHours })}
+                                {t("wiz.timeHint", { hours: mode === "course" ? minimumNoticeHours : openNoticeHours })}
               </small>
             </div>
           </div>
@@ -443,6 +468,39 @@ export function BookingWizard({
                   {t("wiz.finding")}
                 </p>
               )}
+              {mode === "single" && (
+                <label className="choice-card recommended">
+                  <input
+                    type="radio"
+                    name="provider"
+                    value={OFFERS}
+                    checked={chosen === OFFERS}
+                    onChange={() => {
+                      setChosen(OFFERS);
+                      setTeamNotice(null);
+                    }}
+                  />
+                  <div>
+                    <strong>{t("wiz.offers")}</strong>
+                    <p>{t("wiz.offersText", { minutes: openWindowMinutes })}</p>
+                  </div>
+                </label>
+              )}
+              {offers && item && band && (
+                <div className="price-step">
+                  <p className="text-xs font-semibold">{t("wiz.yourPrice")}</p>
+                  <PriceStepper
+                    key={service}
+                    name="price"
+                    standard={item.price_minor}
+                    band={band}
+                    currency={item.currency}
+                    initial={price}
+                    onChange={setPrice}
+                  />
+                  <small>{t("wiz.priceHint")}</small>
+                </div>
+              )}
               <label className="choice-card">
                 <input
                   type="radio"
@@ -456,6 +514,11 @@ export function BookingWizard({
                   <p>
                     {t("wiz.teamChooseText")}
                   </p>
+                  {teamNotice && chosen === "" && (
+                    <small className="field-error" role="alert">
+                      {teamNotice}
+                    </small>
+                  )}
                 </div>
               </label>
               {professionals?.map((p) => (
@@ -549,16 +612,18 @@ export function BookingWizard({
                 <div>
                                     <dt>{t("wiz.professional")}</dt>
                   <dd>
-                                        {chosenName ?? t("wiz.teamWillChoose")}
+                                        {offers ? t("wiz.offersFrom") : (chosenName ?? t("wiz.teamWillChoose"))}
                     {preferenceText(t, gender) && (
                       <small className="block">{preferenceText(t, gender)}</small>
                     )}
                   </dd>
                 </div>
                 <div>
-                  <dt>{mode === "course" ? t("wiz.coursePrice") : t("wiz.visitPrice")}</dt>
+                  <dt>{mode === "course" ? t("wiz.coursePrice") : offers ? t("wiz.yourPrice") : t("wiz.visitPrice")}</dt>
                   <dd>
-                    {item &&
+                    {item && offers && yourPrice !== null
+                      ? t("wiz.yourPriceSummary", { price: money(yourPrice, item.currency), standard: money(item.price_minor, item.currency) })
+                      : item &&
                       (mode === "course"
                         ? t("wiz.perVisit", { total: money(item.price_minor * courseDates.length, item.currency), each: money(item.price_minor, item.currency) })
                         : money(item.price_minor, item.currency))}
@@ -577,7 +642,7 @@ export function BookingWizard({
                 </p>
               )}
               <p className="muted mt-4">
-                                {t("wiz.cancelRule", { hours: cancellationHours })}
+                                {mode === "course" ? t("wiz.cancelRule", { hours: cancellationHours }) : t("wiz.cancelRuleNew", { hours: freeCancelHours })}
               </p>
               <p className="notice">
                 <ShieldCheck size={16} className="inline me-2" />
@@ -585,7 +650,9 @@ export function BookingWizard({
                   ? chosenName
                     ? t("wiz.courseByPro", { name: chosenName })
                     : t("wiz.courseByTeam")
-                  : chosenName
+                  : offers
+                    ? t("wiz.visitByOffers", { minutes: openWindowMinutes })
+                    : chosenName
                     ? t("wiz.visitByPro", { name: chosenName })
                     : t("wiz.visitByTeam")}{" "}
                 {t("wiz.noPayment")}
@@ -636,6 +703,11 @@ export function BookingWizard({
                       }
                     } else loadProfessionals();
                   }
+                  if (step === 3 && mode === "single" && chosen === "") {
+                    const error = noticeError(start, minimumNoticeHours);
+                    setTeamNotice(error);
+                    if (error) return;
+                  }
                   goTo(step + 1);
                 }}
               >
@@ -645,7 +717,9 @@ export function BookingWizard({
               <SubmitButton>
                 {mode === "course"
                   ? t("wiz.sendCourse")
-                  : t("wiz.sendVisit")}
+                  : offers
+                    ? t("wiz.postRequest", { minutes: openWindowMinutes })
+                    : t("wiz.sendVisit")}
               </SubmitButton>
             )}
           </div>

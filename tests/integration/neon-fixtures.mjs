@@ -55,6 +55,10 @@ export const close = async () => {
     );
   await Promise.all([owner.end(), app.end(), identities.end()]);
 };
+/** Runs SQL as a user, for database functions the app does not expose to browsers (e.g. scheduled jobs). */
+export async function queryAs(id, sql, values = [], assurance = "aal2") {
+  return withDatabaseIdentity(app, { userId: id, assurance }, (c) => c.query(sql, values));
+}
 export async function deniedRecordEdit(id, record) {
   try {
     await withDatabaseIdentity(app, { userId: id, assurance: "aal1" }, (c) =>
@@ -76,10 +80,15 @@ export function clientFor(id) {
     : createHttpExecutor(applicationDatabaseConfig(process.env), identity);
   return {
     ...createDataClient(execute),
-    storage: localReview ? metadataOnlyStorage(execute, id) : privateStorage(execute, id),
+    storage: localReview || !process.env.AWS_ENDPOINT_URL_S3
+      ? metadataOnlyStorage(execute, id)
+      : privateStorage(execute, id),
   };
 }
-/** Local review mode has no S3 bucket: synthetic documents keep their database record but no file. */
+/**
+ * Local review mode, or a machine without the storage keys (they live in Vercel): synthetic documents
+ * keep their database record but no file. File storage itself is covered by `npm run test:storage`.
+ */
 function metadataOnlyStorage(execute, userId) {
   return {
     from: (bucket) => ({
@@ -89,6 +98,20 @@ function metadataOnlyStorage(execute, userId) {
           [bucket, path, userId, { mimetype: options.contentType, size: bytes.length }],
         );
         return { data: { path }, error: null };
+      },
+      // The same database permission check as the real storage (row security on storage.objects);
+      // there are no bytes to return, so a permitted download is an empty file.
+      async download(path) {
+        const failure = { data: null, error: { message: "Private document operation failed." } };
+        try {
+          const permitted = await execute(
+            "select metadata from storage.objects where bucket_id=$1 and name=$2",
+            [bucket, path],
+          );
+          return permitted.rows.length ? { data: new Blob([]), error: null } : failure;
+        } catch {
+          return failure;
+        }
       },
     }),
   };

@@ -25,6 +25,19 @@ describe("Neon application query boundary", () => {
     for (const name of ["accept_booking", "decline_booking", "choose_provider", "provider_requests"])
       expect((await client.rpc(name)).error).toBeNull();
   });
+  it("exposes open requests, offers and the cancellation policy to the app", async () => {
+    const execute = vi.fn().mockResolvedValue({ rows: [] });
+    const client = createDataClient(execute);
+    expect(() => client.from("booking_offers")).not.toThrow();
+    for (const name of ["post_open_request", "make_offer", "withdraw_offer", "choose_offer", "repost_request", "hand_to_care_team", "cancel_visit", "my_pause", "lift_pause", "save_request_policy"])
+      expect((await client.rpc(name)).error).toBeNull();
+    for (const name of ["open_requests_for_me", "offers_for", "reliability_board"]) {
+      await client.rpc(name, {});
+      expect(execute.mock.lastCall?.[0]).toBe(`SELECT * FROM public."${name}"()`);
+    }
+    // Scheduled jobs stay out of the browser's reach.
+    expect((await client.rpc("tidy_open_requests")).error).toBeTruthy();
+  });
   it("returns every row from set-returning functions", async () => {
     const rows = [{ id: "a" }, { id: "b" }];
     const execute = vi.fn().mockResolvedValue({ rows });

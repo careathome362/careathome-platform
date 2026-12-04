@@ -26,6 +26,7 @@ import {
   Download,
   MoreHorizontal,
   BanknoteArrowUp,
+  Activity,
 } from "lucide-react";
 import { Brand } from "./site-chrome";
 import { useI18n } from "@/i18n/client";
@@ -64,6 +65,12 @@ const links = [
     path: "concerns",
     label: "nav.concerns",
     icon: ShieldAlert,
+    roles: ["admin"],
+  },
+  {
+    path: "requests",
+    label: "nav.requests",
+    icon: Activity,
     roles: ["admin"],
   },
   {

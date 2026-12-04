@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, CalendarDays, Clock3, MapPin, Navigation, ShieldAlert } from "lucide-react";
 import { Badge, PageHeading, Panel } from "@/components/care-ui";
 import { ProviderRequestCard } from "@/components/provider-request-card";
+import { loadOpenRequests, privateOffer, ProfessionalOpenRequests } from "@/modules/requests/professional";
 import { CourseRequestCard } from "@/components/course-request-card";
 import { getI18n } from "@/i18n/server";
 import { initials } from "@/lib/format";
@@ -30,7 +31,7 @@ export async function ProviderToday({ account }: { account: SectionProps["accoun
     client.from("settings").select("timezone,currency").single(),
   ]);
   const tz = settings.data?.timezone ?? "Asia/Karachi";
-  const methods = await signInMethods();
+  const [methods, openRequests] = await Promise.all([signInMethods(), loadOpenRequests(client)]);
   const currency = settings.data?.currency ?? "PKR";
   const now = requestTime();
   const bookings = (b.data ?? []) as Booking[];
@@ -71,6 +72,16 @@ export async function ProviderToday({ account }: { account: SectionProps["accoun
       <PasskeyOffer fresh={methods.fresh} hasPasskey={methods.passkeys.length > 0} />
       <div className="home-grid">
         <div>
+          {verified && (
+            <ProfessionalOpenRequests
+              rows={openRequests.rows}
+              pausedUntil={openRequests.pausedUntil}
+              timezone={tz}
+              currency={currency}
+              back="/dashboard"
+              limit={3}
+            />
+          )}
           {requests.length > 0 && (
             <Panel title={t("today.requests", { count: requests.length })} description={t("dash.requestsText")}>
               <div className="request-list">
@@ -78,7 +89,7 @@ export async function ProviderToday({ account }: { account: SectionProps["accoun
                   <CourseRequestCard key={group.courseId} courseId={group.courseId} requests={group.requests} timezone={tz} back="/dashboard" />
                 ))}
                 {grouped.singles.slice(0, 3).map((request) => (
-                  <ProviderRequestCard key={request.id} request={request} timezone={tz} back="/dashboard" />
+                  <ProviderRequestCard key={request.id} request={request} timezone={tz} back="/dashboard" offer={privateOffer(openRequests.rows, request.id)} />
                 ))}
               </div>
               {requests.length > 3 && (

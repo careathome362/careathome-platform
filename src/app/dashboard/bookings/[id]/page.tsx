@@ -1,6 +1,7 @@
 import { bookingStatusGuidance } from "@/modules/bookings/validation";
 import { CheckoutPanel } from "@/modules/payments/panel";
 import { VisitPayment } from "@/modules/payments/visit-payment";
+import { currentPayment } from "@/modules/payments/current";
 import { VisitProgress } from "@/components/visit-progress";
 import type { MessageKey } from "@/i18n/messages/en";
 import { whenText } from "@/modules/home/parts";
@@ -35,6 +36,11 @@ import { initials, localInput } from "@/lib/format";
 import { getI18n } from "@/i18n/server";
 import { preferenceText, professionalText } from "@/i18n/labels";
 import { money } from "@/lib/utils";
+import { CancelVisitSheet, CounterOfferPanel, OpenRequestPanel } from "@/modules/requests/panels";
+import { loadOpenRequests, privateOffer } from "@/modules/requests/professional";
+import { OpenRequestCard } from "@/components/open-request-card";
+import { privateRequestOpen, requestPhase } from "@/modules/requests/status";
+import { requestTime } from "@/modules/home/when";
 
 import type {
   Booking,
@@ -45,6 +51,7 @@ import type {
   VisitCheck,
   Provider,
   ProviderRequest,
+  OfferRow,
 } from "@/modules/care/types";
 export default async function Visit({
   params,
@@ -66,12 +73,15 @@ export default async function Visit({
   if (error || !data) {
     // A professional reads an open request only through the safe request view.
     if (profile.role !== "provider") notFound();
-    const [{ data: open }, { data: zone }] = await Promise.all([
+    const [{ data: open }, { data: zone }, openRequests] = await Promise.all([
       client.rpc("provider_requests", { p_booking: id }),
-      client.from("settings").select("timezone").single(),
+      client.from("settings").select("timezone,currency").single(),
+      loadOpenRequests(client),
     ]);
     const request = (Array.isArray(open) ? open : [])[0] as
       ProviderRequest | undefined;
+    // An open request (migration 032) the professional may offer on: the same safe view, no address.
+    const openRow = openRequests.rows.find((r) => r.booking_id === id && !r.private_request);
     // Course visits are decided as a whole on the course page.
     if (request?.course_id) redirect("/dashboard/courses/" + request.course_id);
     return (
@@ -95,6 +105,22 @@ export default async function Visit({
               request={request}
               timezone={zone?.timezone ?? "Asia/Karachi"}
               back={"/dashboard/bookings/" + id}
+              offer={privateOffer(openRequests.rows, id)}
+            />
+          </>
+        ) : openRow && !openRequests.pausedUntil ? (
+          <>
+            <PageHeading
+              eyebrow={t("visit.requestCode", { code: id.slice(0, 8).toUpperCase() })}
+              title={t("openreq.title")}
+              description={t("openreq.intro")}
+            />
+            <OpenRequestCard
+              row={openRow}
+              timezone={zone?.timezone ?? "Asia/Karachi"}
+              currency={zone?.currency ?? "PKR"}
+              back={"/dashboard/bookings/" + id}
+              minutesLeft={Math.max(0, Math.ceil((Date.parse(openRow.open_until) - requestTime()) / 60000))}
             />
           </>
         ) : (
@@ -152,7 +178,8 @@ export default async function Visit({
         .eq("booking_id", id)
         .maybeSingle(),
       client.from("record_amendments").select("*").order("created_at"),
-      client.from("payments").select("*").eq("booking_id", id).maybeSingle(),
+      // Every payment of the visit: after a professional cancelled, a refunded one can sit before the current one.
+      client.from("payments").select("*").eq("booking_id", id).order("created_at"),
       client.from("reviews").select("id").eq("booking_id", id).maybeSingle(),
       wantsCandidates
         ? client.rpc("discover_providers", {
@@ -239,6 +266,22 @@ export default async function Visit({
     ((Array.isArray(patientThreads) ? patientThreads : []) as ChatThread[]).find(
       (x) => x.thread_id === b.id || x.thread_id === b.course_id,
     )?.counterpart ?? t("today.yourPatient");
+  // Open requests (migration 032): time left and the offers so far, for the patient and administrators.
+  const phase = requestPhase(
+    { status: b.status, provider_id: b.provider_id, open_until: b.open_until ?? null },
+    requestTime(),
+  );
+  // A private request whose professional may still answer can carry their own price (a counter-offer).
+  const counterOpen = !phase && privateRequestOpen(b, requestTime());
+  const offerRows =
+    (phase === "offers" || counterOpen) && (patient || admin)
+      ? (await client.rpc("offers_for", { p_booking: id })).data
+      : [];
+  const offers = (Array.isArray(offerRows) ? offerRows : []) as OfferRow[];
+  const payment = currentPayment(
+    (Array.isArray(pay.data) ? pay.data : []) as ({ status: string; created_at: string; refunded_at: string | null } & Record<string, unknown>)[],
+    b.accepted_at,
+  );
   return (
     <>
       <Link href="/dashboard/bookings" className="text-link mb-4">
@@ -260,7 +303,9 @@ export default async function Visit({
       />
       <Panel className="status-card mb-5">
         <p className="status-line">
-          {overdue
+          {phase
+            ? t(phase === "offers" ? "req.guideOffers" : "req.guideNoDeal")
+            : overdue
             ? t("visit.overdue")
             : provider && ["Requested", "Confirmed", "In Progress", "Completed", "Cancelled"].includes(b.status)
               ? t(("guidePro:" + b.status) as MessageKey)
@@ -278,6 +323,19 @@ export default async function Visit({
         {showSos && <SosButton booking={id} timezone={tz} />}
         <span className="ref-code">{t("visit.reference", { code: id.slice(0, 8).toUpperCase() })}</span>
       </Panel>
+      {phase && (patient || admin) && (
+        <OpenRequestPanel
+          booking={b}
+          offers={offers}
+          standard={b.standard_price_minor ?? s.data?.price_minor ?? b.price_minor}
+          config={c.data}
+          role={patient ? "patient" : "admin"}
+          back={back}
+        />
+      )}
+      {counterOpen && (patient || admin) && (
+        <CounterOfferPanel booking={b} offers={offers} role={patient ? "patient" : "admin"} back={back} />
+      )}
       <div className="detail-grid">
         <div className="stack">
           <Panel title={t("visit.details")}>
@@ -344,7 +402,7 @@ export default async function Visit({
               <div>
                 <dt>{t("visit.payment")}</dt>
                 <dd>
-                  <Badge status={pay.data?.status ?? "Not simulated"} />
+                  <Badge status={payment?.status ?? "Not simulated"} />
                 </dd>
               </div>
             </dl>
@@ -663,13 +721,13 @@ export default async function Visit({
               booking={id}
               payable={
                 ["Confirmed", "In Progress", "Completed"].includes(b.status) &&
-                !["Paid", "Refunded"].includes(pay.data?.status ?? "")
+                !["Paid", "Refunded"].includes(payment?.status ?? "")
               }
             />
           )}
           <VisitPayment
             visit={b}
-            payment={(pay.data ?? null) as Parameters<typeof VisitPayment>[0]["payment"]}
+            payment={payment as Parameters<typeof VisitPayment>[0]["payment"]}
             role={profile.role}
             back={back}
           />
@@ -703,6 +761,8 @@ export default async function Visit({
           )}
           {!terminal && b.status !== "In Progress" && (patient || admin) && (
             <Panel title={t("visit.plans")}>
+              {/* An open request is changed by re-posting or cancelling it, not by moving the time. */}
+              {!phase && (
               <details>
                 <summary>{t("visit.reschedule")}</summary>
                 <ActionForm
@@ -734,6 +794,16 @@ export default async function Visit({
                   </small>
                 </ActionForm>
               </details>
+              )}
+              {patient && !b.course_id ? (
+                <CancelVisitSheet
+                  booking={b}
+                  role="patient"
+                  config={c.data}
+                  back={back}
+                  summary={phase ? t("cancel.request") : t("visit.cancel")}
+                />
+              ) : (
               <details className="mt-5">
                 <summary>{t("visit.cancel")}</summary>
                 <ActionForm
@@ -757,10 +827,20 @@ export default async function Visit({
                   </small>
                 </ActionForm>
               </details>
+              )}
             </Panel>
           )}
           {(provider || admin) && b.status === "Confirmed" && (
             <Panel title={t("visit.availabilityChange")}>
+              {provider && accepted && !b.course_id ? (
+                <CancelVisitSheet
+                  booking={b}
+                  role="provider"
+                  config={c.data}
+                  back={back}
+                  summary={t("cancel.proSummary")}
+                />
+              ) : (
               <details>
                 <summary>{t("visit.requestReassign")}</summary>
                 <ActionForm
@@ -783,6 +863,7 @@ export default async function Visit({
                   </small>
                 </ActionForm>
               </details>
+              )}
             </Panel>
           )}
           {(patient || (provider && b.accepted_at)) && (

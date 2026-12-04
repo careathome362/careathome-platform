@@ -9,7 +9,7 @@ const pages: Record<string, string[]> = {
   public: ["/", "/services", "/providers", "/help", "/privacy", "/auth", "/auth?mode=register"],
   patient: ["/dashboard", "/dashboard/bookings", "/dashboard/new", "/dashboard/courses", "/dashboard/messages", "/dashboard/records", "/dashboard/reports", "/dashboard/payments", "/dashboard/reviews", "/dashboard/support", "/dashboard/notifications", "/dashboard/profile", "/dashboard/settings"],
   provider: ["/dashboard", "/dashboard/bookings", "/dashboard/schedule", "/dashboard/earnings", "/dashboard/courses", "/dashboard/messages", "/dashboard/records", "/dashboard/profile", "/dashboard/settings"],
-  admin: ["/dashboard", "/dashboard/bookings", "/dashboard/providers", "/dashboard/users", "/dashboard/services", "/dashboard/payments", "/dashboard/payouts", "/dashboard/concerns", "/dashboard/audit", "/dashboard/settings"],
+  admin: ["/dashboard", "/dashboard/bookings", "/dashboard/providers", "/dashboard/users", "/dashboard/services", "/dashboard/payments", "/dashboard/payouts", "/dashboard/concerns", "/dashboard/audit", "/dashboard/requests", "/dashboard/settings"],
 };
 
 /** Elements that run past the right or left edge of the screen (fixed layers and hidden content excluded). */

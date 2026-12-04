@@ -1,19 +1,35 @@
 import { authenticationPool } from "@/lib/database/auth-server";
+import { sendAccountMail } from "@/modules/accounts/email";
+import { deliverQueuedEmails } from "@/modules/notifications/deliver";
 import { runDailyJob } from "@/modules/verification/daily-job";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Daily at 08:00 Karachi time (vercel.json): document expiry reminders. */
+/**
+ * Daily at 08:00 Karachi time (vercel.json): document expiry reminders, "Upcoming home visit" reminders
+ * for the next 24 hours, tidying lapsed open requests, then any notification emails still queued.
+ */
 export async function GET(request: Request) {
   const result = await runDailyJob(
     request.headers.get("authorization"),
     process.env.CRON_SECRET,
     async () => {
-      const { rows } = await authenticationPool().query(
-        "select private.verification_reminders() as sent",
+      const pool = authenticationPool();
+      const count = async (sql: string) => Number((await pool.query(sql)).rows[0]?.n ?? 0);
+      const reminders = await count("select private.verification_reminders() as n");
+      const visitReminders = await count("select public.enqueue_reminders() as n");
+      // Open requests arrive with migration 032; until then there is nothing to tidy.
+      const tidyReady = (
+        await pool.query("select to_regprocedure('private.tidy_open_requests()') is not null as ok")
+      ).rows[0]?.ok;
+      const tidied = tidyReady ? await count("select private.tidy_open_requests() as n") : 0;
+      const { sent } = await deliverQueuedEmails(
+        pool,
+        (mail) => sendAccountMail(pool, mail),
+        process.env.APP_ORIGIN ?? "",
       );
-      return Number(rows[0]?.sent ?? 0);
+      return { reminders, visitReminders, tidied, sent };
     },
   );
   return Response.json(result.body, {

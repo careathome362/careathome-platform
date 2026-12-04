@@ -56,7 +56,8 @@ export type BookingStatus = (typeof states)[number];
 const transitions: Record<BookingStatus, readonly BookingStatus[]> = {
   Requested: ["Confirmed", "Pending Assignment", "Cancelled"],
   "Pending Assignment": ["Requested", "Cancelled"],
-  Confirmed: ["In Progress", "Reassignment Required", "Cancelled"],
+  // A professional's cancellation re-opens the request (migration 033).
+  Confirmed: ["In Progress", "Reassignment Required", "Cancelled", "Requested"],
   "In Progress": ["Completed"],
   Completed: [],
   Cancelled: [],

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { concernCategories } from "../concerns/categories";
 import { accuracyField, latitudeField, longitudeField } from "../safety/location";
+import { patientReasons, providerReasons } from "../requests/validation";
 const uuid = z.uuid(),
   nullableUuid = z.preprocess(
     (v) => (v === "" || v === undefined ? null : v),
@@ -345,5 +346,62 @@ export const definitions: Record<
     schema: z.object({ p_report: uuid, p_body: text(3, 2000) }),
     rpc: "add_concern_note",
     tab: "concerns",
+  },
+  // Open requests, offers and the cancellation policy (migrations 032-033). Prices in minor units.
+  offer: {
+    schema: z.object({ p_booking: uuid, p_price: number(10000, 100000000), p_note: text(0, 200) }),
+    rpc: "make_offer",
+    tab: "bookings",
+  },
+  "withdraw-offer": {
+    schema: z.object({ p_booking: uuid }),
+    rpc: "withdraw_offer",
+    tab: "bookings",
+  },
+  "choose-offer": {
+    schema: z.object({ p_offer: uuid }),
+    rpc: "choose_offer",
+    tab: "bookings",
+  },
+  repost: {
+    schema: z.object({ p_booking: uuid, p_price: number(10000, 100000000) }),
+    rpc: "repost_request",
+    tab: "bookings",
+  },
+  "care-team": {
+    schema: z.object({ p_booking: uuid }),
+    rpc: "hand_to_care_team",
+    tab: "bookings",
+  },
+  "cancel-visit": {
+    schema: z.object({
+      p_booking: uuid,
+      p_reason_code: z.enum([...new Set([...patientReasons, ...providerReasons])] as [string, ...string[]]),
+      p_note: text(0, 300),
+    }),
+    rpc: "cancel_visit",
+    tab: "bookings",
+  },
+  "lift-pause": {
+    schema: z.object({ p_provider: uuid, p_reason: text(3, 300) }),
+    rpc: "lift_pause",
+    tab: "requests",
+  },
+  "request-policy": {
+    schema: z.object({
+      p_open_request_minutes: number(10, 240),
+      p_min_notice_minutes: number(30, 2880),
+      p_open_request_lead_minutes: number(15, 720),
+      p_price_band_min_percent: number(10, 100),
+      p_price_band_max_percent: number(100, 400),
+      p_patient_free_cancel_hours: number(0, 72),
+      p_late_cancel_fee_percent: number(0, 100),
+      p_provider_strike_hours: number(0, 72),
+      p_strike_limit: number(1, 20),
+      p_strike_window_days: number(1, 365),
+      p_pause_days: number(1, 90),
+    }),
+    rpc: "save_request_policy",
+    tab: "settings",
   },
 };

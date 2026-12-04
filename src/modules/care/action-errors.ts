@@ -2,6 +2,21 @@
 export function safeError(raw: string): string {
   const allowed = [
     "Not permitted",
+    // Open requests, offers and cancellations (migrations 032-033).
+    "This request is no longer open",
+    "This professional is no longer free. Choose another offer",
+    "Price outside the allowed range",
+    "Visit too soon for offers",
+    "Too many offer changes. Try again later",
+    "Keep the note under 200 characters",
+    "No live offer to withdraw",
+    "This request is still open",
+    "Choose a reason",
+    "Add a short note about the reason",
+    "Keep the note under 300 characters",
+    "This visit has already started",
+    "Cancel course visits from the care course page",
+    "This professional is not paused",
     "Administrator verification required",
     "Provider is ineligible or unavailable for this visit",
     "Visit can start within 30 minutes of its scheduled time",

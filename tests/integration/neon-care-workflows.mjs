@@ -3,6 +3,7 @@ import { randomUUID, randomBytes, createHash } from "node:crypto";
 import {
   owner,
   deniedRecordEdit,
+  queryAs,
   clientFor,
   createAccount,
   seedServices,
@@ -97,6 +98,53 @@ try {
     }),
     "patient cannot verify providers",
   );
+  // Migration 026: approval needs the full checklist accepted and the registration checked.
+  const digits = (n) => String(Math.floor(Math.random() * 10 ** n)).padStart(n, "0");
+  ok(
+    await provider.client.rpc("save_registration", {
+      p_cnic: `${digits(5)}-${digits(7)}-${digits(1)}`,
+      p_number: "PNMC-SYNTHETIC-" + tag,
+    }),
+  );
+  const issuedToday = new Date().toISOString().slice(0, 10);
+  const nextYear = new Date(start + 365 * 86400000).toISOString().slice(0, 10);
+  for (const item of ok(
+    await provider.client.rpc("verification_checklist", { p_provider: provider.id }),
+  )) {
+    const document = provider.id + "/" + randomUUID() + ".pdf";
+    ok(
+      await provider.client.storage
+        .from("credentials")
+        .upload(document, Buffer.from("%PDF-1.4\nSynthetic document only\n%%EOF"), {
+          contentType: "application/pdf",
+        }),
+    );
+    const police = item.kind === "police_certificate";
+    const id = ok(
+      await provider.client.rpc("register_document", {
+        p_path: document,
+        p_kind: item.kind,
+        p_expiry: police ? null : nextYear,
+        p_issued: police ? issuedToday : null,
+        p_label: "Synthetic document",
+      }),
+    );
+    ok(
+      await admin.client.rpc("review_document", {
+        p_credential: id,
+        p_accept: true,
+        p_note: null,
+      }),
+    );
+  }
+  for (const item of ["number", "cnic"])
+    ok(
+      await admin.client.rpc("check_registration", {
+        p_provider: provider.id,
+        p_item: item,
+        p_checked: true,
+      }),
+    );
   ok(
     await admin.client.rpc("verify_provider", {
       p_provider: provider.id,
@@ -316,7 +364,8 @@ try {
     "update public.bookings set respond_by=now()-interval '1 minute' where id=$1",
     [lapsed],
   );
-  assert.ok(ok(await admin.client.rpc("expire_overdue_requests")) >= 1);
+  // A scheduled job, not a browser call: the app does not expose it to clients (see the 019 design).
+  assert.ok((await queryAs(admin.id, "select public.expire_overdue_requests() as n")).rows[0].n >= 1);
   assert.equal(
     ok(await patient.client.from("bookings").select("status").eq("id", lapsed).single())
       .status,
@@ -427,10 +476,10 @@ try {
     "cross-patient payment denied",
   );
   denied(
-    await patient.client.rpc("refund_payment", { p_payment: payment }),
+    await patient.client.rpc("refund_payment", { p_payment: payment, p_note: "Synthetic refund" }),
     "patient refund denied",
   );
-  ok(await admin.client.rpc("refund_payment", { p_payment: payment }));
+  ok(await admin.client.rpc("refund_payment", { p_payment: payment, p_note: "Synthetic refund" }));
   assert.equal(
     ok(
       await patient.client

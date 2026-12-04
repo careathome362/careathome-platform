@@ -143,6 +143,11 @@ try {
   );
   await assert.rejects(() => accept(invite, recipient), /already used/);
   pass("accepted invitations cannot be replayed");
+  // At most three administrators may be active (migration 018): the promoted test account steps down
+  // so the invitations below fit next to the demo administrator and this suite's administrator.
+  await owner.query("update public.profiles set active=false where id=$1", [
+    recipient,
+  ]);
   const revoked = await createLink(adminStrong, "admin");
   await deliver(revoked);
   await restricted.query("select private.account_link_revoke($1,$2)", [
@@ -300,6 +305,11 @@ try {
     );
     await owner.query(
       'delete from public.identity_sessions where "userId"=any($1::uuid[])',
+      [ids],
+    );
+    // Pending invitations count toward the three-administrator limit for 24 hours: retire this run's.
+    await owner.query(
+      "update private.account_links set revoked_at=now() where actor=any($1::uuid[]) and consumed_at is null and revoked_at is null",
       [ids],
     );
   }

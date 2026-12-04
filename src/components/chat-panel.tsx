@@ -7,6 +7,7 @@ import {
   sendChatMessage,
 } from "@/modules/chat/actions";
 import { looksLikePhoneNumber } from "@/modules/chat/phone";
+import { chatPollDelay, unseen } from "@/modules/chat/poll";
 import { useI18n } from "@/i18n/client";
 import type { ChatMessage } from "@/modules/care/types";
 
@@ -22,7 +23,10 @@ function merge(current: ChatMessage[], fresh: ChatMessage[]): ChatMessage[] {
   );
 }
 
-/** Chat for one visit or care course. Polls for new messages every 5 seconds while the page is visible. */
+/**
+ * Chat for one visit or care course. While the page is visible it checks for new messages every 5 seconds
+ * during a conversation and more slowly while it is quiet (see chatPollDelay); hidden pages do not check.
+ */
 export function ChatPanel({
   thread,
   readOnly,
@@ -41,9 +45,14 @@ export function ChatPanel({
   const [reconnecting, setReconnecting] = useState(false);
   const latest = useRef<string | undefined>(initial.at(-1)?.created_at);
   const list = useRef<HTMLDivElement>(null);
+  // Checks in a row that found nothing, and a way to return to the quick rhythm when someone is active.
+  const quiet = useRef(0);
+  const wake = useRef<() => void>(() => undefined);
+  const known = useRef<ReadonlySet<string>>(new Set(initial.map((m) => m.id)));
 
   useEffect(() => {
     latest.current = messages.at(-1)?.created_at;
+    known.current = new Set(messages.map((m) => m.id));
     list.current?.scrollTo({ top: list.current.scrollHeight });
   }, [messages, outgoing]);
 
@@ -51,28 +60,48 @@ export function ChatPanel({
     markChatRead(thread).catch(() => undefined);
     if (readOnly) return;
     let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    function schedule() {
+      clearTimeout(timer);
+      if (active && document.visibilityState === "visible")
+        timer = setTimeout(poll, chatPollDelay(quiet.current));
+    }
     async function poll() {
-      if (document.visibilityState !== "visible") return;
+      if (!active || document.visibilityState !== "visible") return;
       try {
-        const fresh = await loadChatMessages(thread, latest.current);
+        const fresh = unseen(await loadChatMessages(thread, latest.current), known.current);
         if (!active) return;
         setReconnecting(false);
         if (fresh.length) {
+          quiet.current = 0;
           setMessages((current) => merge(current, fresh));
           markChatRead(thread).catch(() => undefined);
-        }
+        } else quiet.current += 1;
       } catch {
-        if (active) setReconnecting(true);
+        if (!active) return;
+        quiet.current += 1; // back off while the connection is down too
+        setReconnecting(true);
       }
+      schedule();
     }
-    const timer = setInterval(poll, 5000);
+    // Someone is active: return to quick checks (reschedules only when currently slow).
+    wake.current = () => {
+      const slow = chatPollDelay(quiet.current) > chatPollDelay(0);
+      quiet.current = 0;
+      if (slow) schedule();
+    };
     const onVisible = () => {
-      if (document.visibilityState === "visible") void poll();
+      if (document.visibilityState === "visible") {
+        quiet.current = 0;
+        void poll();
+      } else clearTimeout(timer);
     };
     document.addEventListener("visibilitychange", onVisible);
+    schedule();
     return () => {
       active = false;
-      clearInterval(timer);
+      clearTimeout(timer);
+      wake.current = () => undefined;
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [thread, readOnly]);
@@ -94,6 +123,7 @@ export function ChatPanel({
     );
     setOutgoing((list) => list.filter((x) => x.key !== key));
     setMessages((current) => merge(current, fresh));
+    wake.current(); // a reply is likely soon
   }
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -165,7 +195,10 @@ export function ChatPanel({
           <textarea
             id={"chat-" + thread}
             value={draft}
-            onChange={(e) => setDraft(e.target.value)}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              wake.current();
+            }}
             maxLength={2000}
             rows={2}
             dir="auto"

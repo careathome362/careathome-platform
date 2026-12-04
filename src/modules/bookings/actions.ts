@@ -10,6 +10,7 @@ import {
   type BookingFormState,
 } from "./validation";
 import { genderMismatch } from "./gender";
+import { scheduleEmailDelivery } from "@/modules/notifications/schedule";
 export async function requestBooking(
   _previous: BookingFormState,
   form: FormData,
@@ -65,6 +66,7 @@ export async function requestBooking(
       error:
         "We could not save your request. Your details are still here. Check that the service is available and try again, or contact your care team.",
     };
+  scheduleEmailDelivery();
   revalidatePath("/dashboard", "layout");
   const message = v.provider
     ? "Request sent. We'll let you know as soon as the professional responds."
@@ -84,6 +86,7 @@ export async function cancelBooking(form: FormData) {
     p_booking: parsed.data.booking,
     p_reason: parsed.data.reason,
   });
+  if (!error) scheduleEmailDelivery();
   revalidatePath("/dashboard");
   redirect(
     "/dashboard?message=" +

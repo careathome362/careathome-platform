@@ -71,7 +71,7 @@ export async function EarningsSection({ account }: SectionProps) {
                   <div className="security-row">
                     <strong>
                       <bdi>{money(x.net_minor, currency)}</bdi>
-                      {x.kind === "reversal" ? " · " + t("earn.refunded") : ""}
+                      {x.kind === "reversal" ? " · " + t("earn.refunded") : x.kind === "cancellation_fee" ? " · " + t("earn.cancellationFee") : ""}
                     </strong>
                     <small>{dateTime(x.created_at, tz)}</small>
                   </div>

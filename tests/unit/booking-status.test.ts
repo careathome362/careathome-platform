@@ -48,6 +48,16 @@ describe("overdue requests", () => {
   });
 });
 
+describe("open request labels", () => {
+  it("shows Getting offers while the window is open, then No deal yet", () => {
+    const now = Date.parse("2026-11-20T10:00:00Z");
+    const request = { status: "Requested", provider_id: null, accepted_at: null, respond_by: null };
+    expect(bookingDisplayLabel({ ...request, open_until: "2026-11-20T10:30:00Z" }, now)).toBe("Getting offers");
+    expect(bookingDisplayLabel({ ...request, open_until: "2026-11-20T09:30:00Z" }, now)).toBe("No deal yet");
+    expect(bookingDisplayLabel({ ...request, open_until: null }, now)).toBe("Pending review");
+  });
+});
+
 describe("future visits", () => {
   it("is true only for a start time after now", () => {
     const now = Date.parse("2026-11-20T10:00:00Z");

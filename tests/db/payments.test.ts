@@ -182,6 +182,17 @@ describe("compatibility", () => {
     expect((await payment(id)).status).toBe("Paid");
     expect((await entries(id)).length).toBe(1);
   });
+  it("the old simulation call tells no one but the visit's patient about its payment", async () => {
+    const id = await visit();
+    const paid = (await call(ayesha, "select public.simulate_payment($1,'Paid') as id", [id])).rows[0].id;
+    // A retry by the patient returns the same payment.
+    expect((await call(ayesha, "select public.simulate_payment($1,'Paid') as id", [id])).rows[0].id).toBe(paid);
+    // Another patient, the professional and an administrator learn nothing, paid or not.
+    for (const user of [bilal, sara, admin])
+      await expect(call(user, "select public.simulate_payment($1,'Paid')", [id])).rejects.toThrow("Not permitted");
+    const unpaid = await visit();
+    await expect(call(bilal, "select public.simulate_payment($1,'Paid')", [unpaid])).rejects.toThrow("Not permitted");
+  });
   it("a Safepay card confirmation records the payment and the earning", async () => {
     const id = await visit();
     await db.query(
