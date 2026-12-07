@@ -7,7 +7,7 @@ const url = new URL(
   process.env.DATABASE_MIGRATION_URL ?? "postgresql://invalid",
 );
 if (
-  url.hostname !== "ep-long-sunset-b3s9l8hr.c-4.ap-southeast-1.aws.neon.tech" ||
+  url.hostname !== "ep-damp-dew-bi1ll1oi.c-5.ap-southeast-1.aws.neon.tech" ||
   url.pathname !== "/careathome"
 )
   throw new Error("Unexpected authentication-test target");

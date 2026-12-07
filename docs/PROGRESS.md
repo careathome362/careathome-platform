@@ -1,5 +1,15 @@
 # Current progress
 
+## Moved to the client's accounts (careathome362) — December 4–7 (live)
+
+- Code: GitHub `careathome362/careathome-platform`, `master` at `b08b3e5` (pre-handover fixes and open requests merged). Migrations 030–035 were first applied to the old database after a backup branch.
+- Database: the old project could not be transferred, so it was copied (pg_dump/pg_restore, PostgreSQL 18) into a new Neon project on careathome362 (`plain-mountain-78618814`, branch `production`, endpoint `ep-damp-dew-bi1ll1oi`, database `careathome`). All 61 tables and 176 functions matched; runtime roles got new passwords. `database/neon-target.json` and the operational scripts now approve only this host.
+- Website: new Vercel project `careathome-platform` (team careathome1), Git-linked to `master`, live at https://careathome-platform-rouge.vercel.app. The old project's settings were unreadable ("Sensitive"), so `BETTER_AUTH_SECRET`, `CRON_SECRET` and `OPS_HEALTH_TOKEN` are new: everyone signs in again, and older encrypted demo-inbox entries cannot be read.
+- Email: Gmail sending from careathome362@gmail.com (App password); a real sign-up code was received.
+- Storage: Neon Object Storage, private bucket `credentials` on the new branch; upload/read/delete checked. Earlier synthetic document files were not copied (their records remain).
+- Administrator: careathome362@gmail.com is an active administrator (with the demo administrator).
+- Still open: switch off the old project on the personal Vercel and, later, the personal Neon project; a custom domain; payments merchant accounts; Google sign-in keys.
+
 ## Open requests with price offers — November 28 (branch, not deployed)
 
 Branch `feat/open-requests` (on `feat/pre-handover-fixes`), migrations 031–035, applied to the `release-test` copy only. Owner-approved design: [docs/design/2026-11-28-open-requests.md](design/2026-11-28-open-requests.md); plan: [docs/design/2026-11-28-open-requests-plan.md](design/2026-11-28-open-requests-plan.md). Test evidence: [TEST_RESULTS.md](TEST_RESULTS.md).

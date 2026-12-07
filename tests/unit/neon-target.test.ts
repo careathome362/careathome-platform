@@ -23,9 +23,9 @@ describe("approved CareAtHome database targets", () => {
       "Refusing to use an unapproved CareAtHome database target.",
     );
   });
-  it("keeps the original development host approved", () => {
-    expect(readTarget().approvedHosts).toContain(
-      "ep-long-sunset-b3s9l8hr.c-4.ap-southeast-1.aws.neon.tech",
-    );
+  it("approves the client-account (careathome362) database host only", () => {
+    expect(readTarget().approvedHosts).toEqual([
+      "ep-damp-dew-bi1ll1oi.c-5.ap-southeast-1.aws.neon.tech",
+    ]);
   });
 });
