@@ -3,7 +3,7 @@ import { createCipheriv, randomBytes } from "node:crypto";
 const url = new URL(process.env.WORKER_DATABASE_URL ?? "postgresql://invalid");
 if (
   url.hostname !==
-    "ep-long-sunset-b3s9l8hr-pooler.c-4.ap-southeast-1.aws.neon.tech" ||
+    "ep-damp-dew-bi1ll1oi-pooler.c-5.ap-southeast-1.aws.neon.tech" ||
   url.pathname !== "/careathome" ||
   url.username !== "careathome_worker"
 )

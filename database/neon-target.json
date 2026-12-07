@@ -1,12 +1,12 @@
 {
   "purpose": "synthetic-development-only",
-  "projectName": "careathome-development",
-  "projectId": "fancy-brook-14378314",
-  "branchName": "development",
-  "branchId": "br-nameless-glitter-b395hmhx",
+  "projectName": "careathome",
+  "projectId": "plain-mountain-78618814",
+  "branchName": "production",
+  "branchId": "br-long-tooth-big7ch9k",
   "region": "aws-ap-southeast-1",
   "database": "careathome",
-  "approvedHosts": ["ep-long-sunset-b3s9l8hr.c-4.ap-southeast-1.aws.neon.tech", "ep-little-dust-b3g91ehs.c-4.ap-southeast-1.aws.neon.tech"],
+  "approvedHosts": ["ep-damp-dew-bi1ll1oi.c-5.ap-southeast-1.aws.neon.tech"],
   "applicationRole": "careathome_app",
   "credentialBucket": "credentials",
   "credentialBucketAccess": "private"
