@@ -92,6 +92,15 @@ try {
         [name, hash],
       );
       console.log("Applied " + name);
+      // PostgreSQL cannot use a new enum value in the transaction that added it, so commit such a
+      // migration (with its ledger row) before the next one runs.
+      if (/alter\s+type\s+[\w."]+\s+add\s+value/i.test(canonicalSql)) {
+        await client.query("COMMIT");
+        await client.query("BEGIN");
+        await client.query("SELECT pg_advisory_xact_lock(7400152026)");
+        await client.query("SET LOCAL search_path=public,extensions");
+        console.log("Committed " + name + " (new enum values).");
+      }
     }
     await client.query("COMMIT");
     console.log("Development migrations committed.");
