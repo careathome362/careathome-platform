@@ -1,6 +1,7 @@
 import { authenticationPool } from "@/lib/database/auth-server";
 import { sendAccountMail } from "@/modules/accounts/email";
-import { deliverQueuedEmails } from "@/modules/notifications/deliver";
+import { deliverQueuedEmails, deliverQueuedPushes } from "@/modules/notifications/deliver";
+import { pushConfigured, sendWebPush } from "@/modules/notifications/web-push";
 import { runDailyJob } from "@/modules/verification/daily-job";
 
 export const runtime = "nodejs";
@@ -29,7 +30,8 @@ export async function GET(request: Request) {
         (mail) => sendAccountMail(pool, mail),
         process.env.APP_ORIGIN ?? "",
       );
-      return { reminders, visitReminders, tidied, sent };
+      const pushed = pushConfigured() ? (await deliverQueuedPushes(pool, sendWebPush)).sent : 0;
+      return { reminders, visitReminders, tidied, sent, pushed };
     },
   );
   return Response.json(result.body, {

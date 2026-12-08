@@ -47,3 +47,48 @@ export async function deliverQueuedEmails(
   }
   return { sent, failed };
 }
+
+export type OutgoingPush = {
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+  /** Title and link only: no care details on a lock screen. */
+  payload: { title: string; body: string; url: string };
+};
+type QueuedPush = {
+  id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  title: string;
+  booking_id: string | null;
+};
+/** What a push send reports: delivered, failed (retry later), or the device is gone (forget it). */
+export type PushOutcome = "sent" | "failed" | "gone";
+
+/** Sends one batch of queued push notifications (SRS FR-076). One bad device never stops the others. */
+export async function deliverQueuedPushes(
+  pool: Pick<Pool, "query">,
+  send: (push: OutgoingPush) => Promise<PushOutcome>,
+): Promise<{ sent: number; failed: number; gone: number }> {
+  const { rows } = await pool.query<QueuedPush>("select * from public.claim_pushes()");
+  const totals = { sent: 0, failed: 0, gone: 0 };
+  for (const p of rows) {
+    let outcome: PushOutcome;
+    try {
+      outcome = await send({
+        endpoint: p.endpoint,
+        keys: { p256dh: p.p256dh, auth: p.auth },
+        payload: {
+          title: p.title.slice(0, 120),
+          body: "Open CareAtHome to see the details.",
+          url: p.booking_id ? "/dashboard/bookings/" + p.booking_id : "/dashboard/notifications",
+        },
+      });
+    } catch {
+      outcome = "failed";
+    }
+    await pool.query("select public.finish_push($1,$2,$3)", [p.id, outcome === "sent", outcome === "gone"]);
+    totals[outcome]++;
+  }
+  return totals;
+}
