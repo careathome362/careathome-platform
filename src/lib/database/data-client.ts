@@ -134,11 +134,11 @@ const functions = new Set([
   "reply_support",
   "create_report",
   "review_report",
-  "save_push_subscription",
-  "remove_push_subscription",
   "share_report",
   "revoke_share",
   "read_shared_report",
+  "save_push_subscription",
+  "remove_push_subscription",
   "discover_providers",
   "eligible_providers",
 ]);
