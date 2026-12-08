@@ -40,7 +40,7 @@ export function AccountMenu({
 }: {
   name: string;
   email: string;
-  role: "patient" | "provider" | "admin";
+  role: "patient" | "provider" | "admin" | "doctor" | "owner";
   image: string | null;
 }) {
   const { t } = useI18n();
@@ -98,7 +98,7 @@ export function AccountMenu({
             </Link>
           </div>
           <div className="account-items">
-            {role !== "admin" && (
+            {(role === "patient" || role === "provider") && (
               <Link href="/dashboard/profile" onClick={() => setOpen(false)}>
                 <UserRound size={19} aria-hidden="true" /> {t("nav.profile")}
               </Link>

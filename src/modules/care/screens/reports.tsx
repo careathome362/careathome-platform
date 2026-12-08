@@ -22,7 +22,7 @@ export async function ReportsSection({ account, query }: SectionProps) {
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";
 
-  const [r, s, a, records] = await Promise.all([
+  const [r, s, a, records, d] = await Promise.all([
     client
       .from("reports")
       .select("*")
@@ -32,6 +32,9 @@ export async function ReportsSection({ account, query }: SectionProps) {
       .select("id,report_id,expires_at,revoked_at,created_at"),
     client.from("report_access").select("id,share_id,accessed_at"),
     client.from("session_records").select("patient_id,booking_id"),
+    client
+      .from("report_doctor_shares")
+      .select("id,report_id,expires_at,revoked_at,opened_at,created_at"),
   ]);
   const reports = (r.data ?? []) as Report[];
   const selected = reports.find((r) => r.id === query.report) ?? reports[0];
@@ -94,6 +97,61 @@ export async function ReportsSection({ account, query }: SectionProps) {
                               summary={t("reports.revoke")}
                               warning={t("reports.revokeWarning")}
                               op="revoke"
+                              fields={{ p_share: x.id }}
+                              label={t("reports.revokeYes")}
+                              variant="outline"
+                            />
+                          )}
+                        </div>
+                      ))}
+                  </div>
+                </Panel>
+              )}
+              {patient && selected.reviewed_at && (
+                <Panel id="doctor" title={t("reports.doctorTitle")} description={t("reports.doctorIntro")}>
+                  <ActionForm op="share_doctor" fields={{ p_report: selected.id }} label={t("reports.doctorShare")}>
+                    <div className="form-row">
+                      <label>
+                        {t("reports.doctorEmail")}
+                        <input name="p_email" type="email" maxLength={254} autoComplete="off" required />
+                      </label>
+                      <label>
+                        {t("reports.doctorDays")}
+                        <select name="p_days" defaultValue="7">
+                          {[1, 3, 7, 14, 30].map((n) => (
+                            <option key={n} value={n}>
+                              {t("reports.doctorDaysValue", { count: n })}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                  </ActionForm>
+                  <div className="stack mt-6">
+                    {d.data
+                      ?.filter((x) => x.report_id === selected.id)
+                      .map((x) => (
+                        <div key={x.id} className="surface">
+                          <Badge
+                            status={
+                              x.revoked_at
+                                ? "Revoked"
+                                : new Date(x.expires_at) < new Date()
+                                  ? "Expired"
+                                  : "Active"
+                            }
+                          />
+                          <p className="muted text-xs mt-3">
+                            {t("reports.doctorStatus", {
+                              time: dateTime(x.expires_at, tz),
+                              opened: x.opened_at ? dateTime(x.opened_at, tz) : t("reports.doctorNotOpened"),
+                            })}
+                          </p>
+                          {!x.revoked_at && (
+                            <ConfirmAction
+                              summary={t("reports.revoke")}
+                              warning={t("reports.doctorRevokeWarning")}
+                              op="revoke_doctor_share"
                               fields={{ p_share: x.id }}
                               label={t("reports.revokeYes")}
                               variant="outline"

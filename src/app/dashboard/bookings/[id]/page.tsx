@@ -65,6 +65,8 @@ export default async function Visit({
   if (!z.uuid().safeParse(id).success) notFound();
   const q = await searchParams;
     const { client, profile } = await requireAccount();
+  // Doctors and platform owners have no visit access (SRS 2.3).
+  if (profile.role === "doctor" || profile.role === "owner") notFound();
   const { t, rich, text, dateTime } = await getI18n(profile.role);
   const { data, error } = await client
     .from("bookings")

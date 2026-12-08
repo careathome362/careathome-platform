@@ -18,6 +18,8 @@ import { ConcernsSection } from "./concerns";
 import { EarningsSection } from "./earnings";
 import { PayoutsSection } from "./payouts";
 import { RequestsSection } from "./requests";
+import { SharedSection } from "./shared";
+import { BusinessSection } from "./business";
 import type { ReactNode } from "react";
 import type { SectionProps } from "./types";
 // Navigation visibility is supplementary; database RLS remains authoritative.
@@ -47,17 +49,20 @@ export const dashboardSections: Record<
   reviews: { roles: ["patient", "provider", "admin"], render: ReviewsSection },
   support: { roles: ["patient", "provider", "admin"], render: SupportSection },
   notifications: {
-    roles: ["patient", "provider", "admin"],
+    roles: ["patient", "provider", "admin", "doctor", "owner"],
     render: NotificationsSection,
   },
   profile: { roles: ["patient", "provider"], render: ProfileSection },
   schedule: { roles: ["provider"], render: ScheduleSection },
   settings: {
-    roles: ["patient", "provider", "admin"],
+    roles: ["patient", "provider", "admin", "doctor", "owner"],
     render: SettingsSection,
   },
   providers: { roles: ["admin"], render: ProvidersSection },
   users: { roles: ["admin"], render: UsersSection },
   services: { roles: ["admin"], render: ServicesSection },
   audit: { roles: ["admin"], render: AuditSection },
+  // Optional SRS roles: doctors read shared reports; owners see business totals.
+  shared: { roles: ["doctor"], render: SharedSection },
+  business: { roles: ["owner", "admin"], render: BusinessSection },
 };

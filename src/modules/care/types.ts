@@ -1,7 +1,7 @@
 export type Profile = {
   id: string;
   name: string;
-  role: "patient" | "provider" | "admin";
+  role: "patient" | "provider" | "admin" | "doctor" | "owner";
   active: boolean;
   language?: "en" | "ur";
 };

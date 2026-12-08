@@ -86,7 +86,7 @@ export async function careAction(form: FormData) {
           parsed.error.issues[0]?.message ?? "Check the form.",
         ),
     );
-  if (op === "settings" || op === "account" || op === "request-policy") {
+  if (op === "settings" || op === "account" || op === "account-role" || op === "request-policy") {
     let denied = false;
     try {
       const session = await securitySession(
@@ -120,7 +120,7 @@ export async function careAction(form: FormData) {
       destination + "?error=" + encodeURIComponent(safeError(error.message)),
     );
   scheduleEmailDelivery();
-  if (op === "settings" || op === "account")
+  if (op === "settings" || op === "account" || op === "account-role")
     await securityNotice(
       user.email,
       "Administrator security settings or account access were changed.",

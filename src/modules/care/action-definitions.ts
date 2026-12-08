@@ -267,6 +267,22 @@ export const definitions: Record<
     rpc: "revoke_share",
     tab: "reports",
   },
+  // Optional SRS roles (migration 039): a patient shares a reviewed report with a doctor's account.
+  share_doctor: {
+    schema: z.object({ p_report: uuid, p_email: z.email().max(254), p_days: number(1, 30) }),
+    rpc: "share_report_with_doctor",
+    tab: "reports",
+  },
+  revoke_doctor_share: {
+    schema: z.object({ p_share: uuid }),
+    rpc: "revoke_doctor_share",
+    tab: "reports",
+  },
+  "account-role": {
+    schema: z.object({ p_user: uuid, p_role: z.enum(["patient", "doctor", "owner"]) }),
+    rpc: "set_account_role",
+    tab: "users",
+  },
   read: {
     schema: z.object({ p_id: uuid }),
     rpc: "mark_notification_read",

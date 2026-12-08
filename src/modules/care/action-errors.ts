@@ -2,6 +2,14 @@
 export function safeError(raw: string): string {
   const allowed = [
     "Not permitted",
+    // Doctor and platform-owner roles (migration 039).
+    "Cannot modify this account",
+    "Choose patient, doctor or owner",
+    "This account already has care history, so its role cannot change",
+    "Review your own report before sharing",
+    "Expiry must be within 30 days",
+    "No doctor account uses that email address",
+    "Share not found",
     // Open requests, offers and cancellations (migrations 032-033).
     "This request is no longer open",
     "This professional is no longer free. Choose another offer",

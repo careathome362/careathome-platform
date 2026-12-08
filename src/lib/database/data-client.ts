@@ -43,6 +43,7 @@ const tables = new Set([
   "support_replies",
   "reports",
   "report_shares",
+  "report_doctor_shares",
   "report_access",
 ]);
 const functions = new Set([
@@ -138,6 +139,12 @@ const functions = new Set([
   "share_report",
   "revoke_share",
   "read_shared_report",
+  "set_account_role",
+  "share_report_with_doctor",
+  "revoke_doctor_share",
+  "doctor_reports",
+  "doctor_report",
+  "owner_summary",
   "save_push_subscription",
   "remove_push_subscription",
   "discover_providers",
@@ -281,6 +288,7 @@ class ReadQuery implements PromiseLike<Result<QueryResultRow[]>> {
 
 // Functions that return rows; everything else returns a single value.
 const setReturningFunctions = new Set([
+  "doctor_reports",
   "eligible_providers",
   "discover_providers",
   "provider_requests",

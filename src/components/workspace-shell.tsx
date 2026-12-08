@@ -41,7 +41,7 @@ const links = [
     path: "",
     label: "nav.overview",
     icon: LayoutDashboard,
-    roles: ["patient", "provider", "admin"],
+    roles: ["patient", "provider", "admin", "doctor", "owner"],
   },
   {
     path: "bookings",
@@ -138,7 +138,7 @@ const links = [
     path: "notifications",
     label: "nav.notifications",
     icon: Bell,
-    roles: ["patient", "provider", "admin"],
+    roles: ["patient", "provider", "admin", "doctor", "owner"],
   },
   {
     path: "profile",
@@ -150,8 +150,10 @@ const links = [
     path: "settings",
     label: "nav.settings",
     icon: Settings,
-    roles: ["patient", "provider", "admin"],
+    roles: ["patient", "provider", "admin", "doctor", "owner"],
   },
+  { path: "shared", label: "nav.shared", icon: FileHeart, roles: ["doctor"] },
+  { path: "business", label: "nav.business", icon: Activity, roles: ["owner", "admin"] },
   {
     path: "audit",
     label: "nav.audit",
@@ -168,6 +170,8 @@ const tabs: Record<Profile["role"], string[]> = {
   patient: ["", "bookings", "messages"],
   provider: ["", "bookings", "earnings"],
   admin: ["", "bookings", "providers"],
+  doctor: ["", "shared", "notifications"],
+  owner: ["", "business", "notifications"],
 };
 export function WorkspaceShell({
   profile,

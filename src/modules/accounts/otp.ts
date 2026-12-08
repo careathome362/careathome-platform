@@ -48,6 +48,8 @@ export const otpPurposes = {
     "p_commission",
   ],
   account: ["p_user", "p_active"],
+  // Making a fresh account a doctor or platform owner (migration 039).
+  "account-role": ["p_user", "p_role"],
   // The open-request and cancellation policy (migration 033), bound to the exact numbers.
   "request-policy": [
     "p_open_request_minutes",

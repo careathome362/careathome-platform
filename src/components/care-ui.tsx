@@ -153,7 +153,7 @@ export function ActionForm({
         <input key={key} type="hidden" name={key} value={value} />
       ))}
       {children}
-      {(op === "settings" || op === "account" || op === "request-policy") && (
+      {(op === "settings" || op === "account" || op === "account-role" || op === "request-policy") && (
         <>
           <PasswordField />
           <EmailOtp purpose={op} />

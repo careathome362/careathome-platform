@@ -36,7 +36,7 @@ export const requireAccount = cache(async function requireAccount() {
     profile: profile as {
       id: string;
       name: string;
-      role: "patient" | "provider" | "admin";
+      role: "patient" | "provider" | "admin" | "doctor" | "owner";
       active: boolean;
       language: "en" | "ur";
     },
