@@ -2,17 +2,24 @@ import "server-only";
 import { after } from "next/server";
 import { authenticationPool } from "@/lib/database/auth-server";
 import { sendAccountMail } from "@/modules/accounts/email";
-import { deliverQueuedEmails } from "./deliver";
+import { deliverQueuedEmails, deliverQueuedPushes } from "./deliver";
+import { pushConfigured, sendWebPush } from "./web-push";
 
-/** Sends any queued notification emails just after the current response, so nobody waits for email. */
+/** Sends any queued notification emails and pushes just after the current response, so nobody waits. */
 export function scheduleEmailDelivery(): void {
   after(async () => {
+    const pool = authenticationPool();
     try {
-      const pool = authenticationPool();
       await deliverQueuedEmails(pool, (mail) => sendAccountMail(pool, mail), process.env.APP_ORIGIN ?? "");
     } catch {
       // Logged without content; the daily job retries anything left in the queue.
       console.error("Notification email delivery failed.");
+    }
+    if (!pushConfigured()) return;
+    try {
+      await deliverQueuedPushes(pool, sendWebPush);
+    } catch {
+      console.error("Push notification delivery failed.");
     }
   });
 }

@@ -10,6 +10,7 @@ import {
 } from "@/components/account-security";
 import type { SectionProps } from "./types";
 import { SignInSecurity } from "@/components/sign-in-security";
+import { PushToggle } from "@/components/push-toggle";
 
 export async function SettingsSection({ account }: SectionProps) {
   const { client, profile } = account;
@@ -31,6 +32,9 @@ export async function SettingsSection({ account }: SectionProps) {
         <AccountEmailPanel email={account.user.email} />
         <AccountSessionsPanel />
         {profile.role !== "admin" && <CloseAccountPanel />}
+        <Panel title={t("push.title")}>
+          <PushToggle publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || null} />
+        </Panel>
         <Panel title={t("settings.appearance")}>
           <AppearancePreferences />
         </Panel>

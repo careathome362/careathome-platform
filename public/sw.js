@@ -1,5 +1,5 @@
 /* Cache only the public offline screen and its icon, never care data or forms. */
-const CACHE = "careathome-offline-v4";
+const CACHE = "careathome-offline-v5";
 const PUBLIC_FILES = ["/offline.html", "/icons/app-192.png"];
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -47,4 +47,33 @@ self.addEventListener("fetch", (event) => {
       ),
     );
   }
+});
+
+/* Phone notifications (SRS FR-076): show the title only, and open the visit or notifications page. */
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {};
+  }
+  const url = typeof data.url === "string" && data.url.startsWith("/dashboard") ? data.url : "/dashboard/notifications";
+  event.waitUntil(
+    self.registration.showNotification(String(data.title || "CareAtHome"), {
+      body: String(data.body || "Open CareAtHome to see the details."),
+      icon: "/icons/app-192.png",
+      badge: "/icons/app-192.png",
+      data: { url },
+    }),
+  );
+});
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || "/dashboard/notifications", self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((w) => w.url.startsWith(self.location.origin));
+      return open ? open.navigate(url).then((w) => (w || open).focus()) : self.clients.openWindow(url);
+    }),
+  );
 });
