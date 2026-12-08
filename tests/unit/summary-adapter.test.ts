@@ -17,3 +17,14 @@ describe("summary configuration boundary", () => {
     );
   });
 });
+describe("the optional AI adapter", () => {
+  it("is used only when switched on with a key", () => {
+    expect(getSummaryAdapter({ CARE_SUMMARY_ADAPTER: "claude", ANTHROPIC_API_KEY: "test" } as unknown as NodeJS.ProcessEnv)).toMatchObject({
+      name: "claude",
+      externalDataTransfer: true,
+    });
+    expect(() => getSummaryAdapter({ CARE_SUMMARY_ADAPTER: "claude" } as unknown as NodeJS.ProcessEnv)).toThrow(
+      "original care records are unchanged",
+    );
+  });
+});

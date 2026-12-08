@@ -15,7 +15,8 @@ function recordHtml(r: RecordEntry) {
   return `<section><p class="label">${escapeHtml(r.visit_at)} · ${escapeHtml(r.author_name)}</p><h3>Provider observations</h3><p>${escapeHtml(r.observations)}</p><h3>Patient-reported experience</h3><p>${escapeHtml(r.patient_report || "Not recorded")}</p><h3>Session notes</h3><p>${escapeHtml(r.notes || "Not recorded")}</p>${r.mobility_minutes !== null ? `<p>Mobility activity: ${escapeHtml(r.mobility_minutes)} minutes</p>` : ""}${r.amendments?.map((a) => `<aside><h3>Amendment · ${escapeHtml(a.author_name)} · ${escapeHtml(a.created_at)}</h3><p>${escapeHtml(a.content)}</p><p>Reason: ${escapeHtml(a.reason)}</p></aside>`).join("") ?? ""}</section>`;
 }
 export function reportHtml(r: Report) {
-  return `<h1>${escapeHtml(r.title)}</h1><p>${escapeHtml(r.period_start)} — ${escapeHtml(r.period_end)}</p><aside>${escapeHtml(r.summary)}</aside><p>Reviewed source records · Confidential care information</p>${r.source_records.map(recordHtml).join("")}<p class="label">Generated locally · ${escapeHtml(r.adapter)} · All source timestamps are UTC.</p>`;
+  const ai = r.adapter.startsWith("ai:");
+  return `<h1>${escapeHtml(r.title)}</h1><p>${escapeHtml(r.period_start)} — ${escapeHtml(r.period_end)}</p>${ai ? `<p class="label">AI-written summary (${escapeHtml(r.adapter.slice(3))}). It can contain mistakes; check it against the records below. Not a diagnosis, prescription or prediction.</p>` : ""}<aside>${escapeHtml(r.summary)}</aside><p>Reviewed source records · Confidential care information</p>${r.source_records.map(recordHtml).join("")}<p class="label">${ai ? "Summary written by an AI service" : "Generated locally"} · ${escapeHtml(r.adapter)} · All source timestamps are UTC.</p>`;
 }
 let active = 0;
 export async function createPdf(body: string) {

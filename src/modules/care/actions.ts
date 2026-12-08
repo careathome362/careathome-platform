@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { randomBytes, createHash } from "node:crypto";
 import { requireAccount } from "@/modules/accounts/session";
 import { getSummaryAdapter } from "@/modules/reports/adapter";
+import { AI_ADAPTER, aiSummaryEnabled, writeAiSummary } from "@/modules/reports/ai-summary";
+import type { RecordEntry } from "./types";
 import { definitions } from "./action-definitions";
 import { safeError } from "./action-errors";
 import { declineReason } from "@/modules/bookings/decline";
@@ -123,12 +125,30 @@ export async function careAction(form: FormData) {
       user.email,
       "Administrator security settings or account access were changed.",
     );
-  if (op === "report")
-    redirect(
-      "/dashboard/reports?report=" +
-        data +
-        "&message=Report%20created.%20Review%20the%20source%20records%20before%20exporting.",
-    );
+  if (op === "report") {
+    let note = "Report created. Review the source records before exporting.";
+    // Optional AI summary (FR-056): on any failure the labelled template summary and the records stay (FR-063).
+    if (aiSummaryEnabled() && typeof data === "string") {
+      const [{ data: made }, { data: zone }] = await Promise.all([
+        client.from("reports").select("source_records,period_start,period_end").eq("id", data).single(),
+        client.from("settings").select("timezone").single(),
+      ]);
+      const ai = made
+        ? await writeAiSummary(
+            (made.source_records ?? []) as RecordEntry[],
+            { from: String(made.period_start), to: String(made.period_end) },
+            zone?.timezone ?? "Asia/Karachi",
+          )
+        : ({ ok: false, reason: "missing" } as const);
+      const saved = ai.ok
+        ? !(await client.rpc("set_ai_summary", { p_report: data, p_summary: ai.text, p_model: AI_ADAPTER })).error
+        : false;
+      note = saved
+        ? "Report created with an AI-written summary. Check it against the source records before exporting."
+        : "The AI summary could not be written, so the standard summary is shown. Your records are unchanged.";
+    }
+    redirect("/dashboard/reports?report=" + data + "&message=" + encodeURIComponent(note));
+  }
   redirect(
     destination +
       "?message=" +
