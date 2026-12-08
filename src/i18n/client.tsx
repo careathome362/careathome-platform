@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useEffect, useMemo } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { makeI18n, type I18n, type Messages } from "./translate";
 import type { Language } from "./languages";
@@ -51,8 +51,12 @@ export function DbText({ text }: { text: string | null | undefined }) {
 export function LanguageSync({ target }: { target: Language }) {
   const { lang } = useI18n();
   const router = useRouter();
+  // One attempt per target: if the browser refuses the language cookie, syncing again would refresh forever.
+  const tried = useRef<Language | null>(null);
   useEffect(() => {
-    if (lang !== target) setLanguage(target).then(() => router.refresh());
+    if (lang === target || tried.current === target) return;
+    tried.current = target;
+    setLanguage(target).then(() => router.refresh());
   }, [lang, target, router]);
   return null;
 }
