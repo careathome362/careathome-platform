@@ -41,6 +41,7 @@ import { loadOpenRequests, privateOffer } from "@/modules/requests/professional"
 import { OpenRequestCard } from "@/components/open-request-card";
 import { privateRequestOpen, requestPhase } from "@/modules/requests/status";
 import { requestTime } from "@/modules/home/when";
+import { assignmentNote, dayIn, rankProfessionals } from "@/modules/bookings/suggest";
 
 import type {
   Booking,
@@ -234,6 +235,41 @@ export default async function Visit({
     provider = profile.role === "provider";
   const terminal = ["Completed", "Cancelled"].includes(b.status),
     back = "/dashboard/bookings/" + id;
+  // FR-048: rank the eligible professionals for the administrator's offer; they may still choose anyone listed.
+  const offering =
+    admin &&
+    !b.course_id &&
+    (["Pending Assignment", "Reassignment Required"].includes(b.status) || overdue) &&
+    candidates.length > 0;
+  const suggestions = offering
+    ? await (async () => {
+        const ids = new Set(candidates.map((x) => x.id));
+        const day = dayIn(b.starts_at, tz);
+        const from = new Date(Date.parse(b.starts_at) - 36 * 3600000).toISOString();
+        const to = new Date(Date.parse(b.starts_at) + 36 * 3600000).toISOString();
+        const [past, busy] = await Promise.all([
+          client
+            .from("bookings")
+            .select("provider_id")
+            .eq("patient_id", b.patient_id)
+            .eq("status", "Completed"),
+          client
+            .from("bookings")
+            .select("provider_id,starts_at,status")
+            .gte("starts_at", from)
+            .lte("starts_at", to),
+        ]);
+        const visitsThatDay = new Map<string, number>();
+        for (const v of (busy.data ?? []) as { provider_id: string | null; starts_at: string; status: string }[])
+          if (v.provider_id && ids.has(v.provider_id) && ["Confirmed", "In Progress"].includes(v.status) && dayIn(v.starts_at, tz) === day)
+            visitsThatDay.set(v.provider_id, (visitsThatDay.get(v.provider_id) ?? 0) + 1);
+        return rankProfessionals(candidates, {
+          preferredProviderId: b.preferred_provider_id,
+          previousCarers: new Set(((past.data ?? []) as { provider_id: string | null }[]).flatMap((x) => (x.provider_id ? [x.provider_id] : []))),
+          visitsThatDay,
+        });
+      })()
+    : [];
   // Visit safety: checks by role, the SOS button in its window, and contacts for administrators after an SOS.
   const accepted = provider && b.provider_id === profile.id && !!b.accepted_at;
   const [checkRows, sosRows] = await Promise.all([
@@ -619,6 +655,30 @@ export default async function Visit({
                     ))}
                   </div>
                 )}
+                {suggestions.length > 0 && (
+                  <div className="mb-5" data-testid="suggested-professionals">
+                    <p className="text-xs font-semibold">Suggested professionals</p>
+                    <ol className="row-list">
+                      {suggestions.slice(0, 3).map((s, i) => (
+                        <li key={s.id}>
+                          <div className="row-main">
+                            <strong>
+                              {i === 0 ? "Top suggestion: " : ""}
+                              {s.name} · {s.score}/100
+                            </strong>
+                            <span>{s.reasons.map((r) => r.detail).join(" · ")}</span>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                    <small className="muted">
+                      A rule-based score, not AI: patient preference, earlier care for this patient, rating,
+                      experience, checked documents and that day&apos;s workload. Only eligible, free
+                      professionals are listed. You may choose anyone; your choice and the top suggestion are
+                      kept in the assignment history.
+                    </small>
+                  </div>
+                )}
                 {candidates.length ? (
                   <ActionForm
                     op="assign"
@@ -628,10 +688,14 @@ export default async function Visit({
                   >
                     <label>
                       {t("visit.available")}
-                      <select name="p_provider" required>
-                        {candidates.map((p) => (
+                      <select name="p_provider" required defaultValue={suggestions[0]?.id}>
+                        {(suggestions.length
+                          ? suggestions.map((s) => ({ id: s.id, public_name: s.name, score: s.score as number | null }))
+                          : candidates.map((p) => ({ id: p.id, public_name: p.public_name, score: null as number | null }))
+                        ).map((p) => (
                           <option key={p.id} value={p.id}>
                             {p.public_name}
+                            {p.score !== null ? ` · ${p.score}/100` : ""}
                             {p.id === b.preferred_provider_id
                               ? " · Patient preference"
                               : ""}
@@ -643,7 +707,7 @@ export default async function Visit({
                       Assignment note
                       <input
                         name="p_reason"
-                        defaultValue="Eligibility and availability reviewed"
+                        defaultValue={assignmentNote(suggestions[0])}
                         minLength={3}
                         maxLength={500}
                         required
