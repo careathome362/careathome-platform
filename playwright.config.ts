@@ -17,6 +17,14 @@ export default defineConfig({
         channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
       },
     },
+    // NFR-011: the same journeys in the Firefox and Safari (WebKit) engines, with PLAYWRIGHT_ALL_BROWSERS=1.
+    ...(process.env.PLAYWRIGHT_ALL_BROWSERS === "1"
+      ? [
+          { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+          { name: "webkit", use: { ...devices["Desktop Safari"] } },
+          { name: "mobile-safari", use: { ...devices["iPhone 13"] } },
+        ]
+      : []),
   ],
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined

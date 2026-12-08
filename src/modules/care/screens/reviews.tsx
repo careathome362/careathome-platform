@@ -38,6 +38,7 @@ export async function ReviewsSection({ account }: SectionProps) {
               <div className="flex justify-between gap-4">
                 <span
                   className="flex gap-1 text-amber-600"
+                  role="img"
                   aria-label={t("reviews.stars", { rating: r.rating })}
                 >
                   {Array.from({ length: r.rating }, (_, i) => (
