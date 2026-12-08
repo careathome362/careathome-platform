@@ -1,5 +1,26 @@
 # Current progress
 
+## Remaining SRS work, including optional items — December 9 (live)
+
+Released to master (`release/srs-complete`) and the live site. Migrations 036–039 applied to the live database
+after a verified backup (`C:\Users\hasee\Documents\careathome-backups`, restore-tested). Decisions only the
+client can make are in [CLIENT_DECISIONS.md](CLIENT_DECISIONS.md).
+
+- **Suggested professionals (FR-048, FR-049, BR-009):** the administrator's offer panel ranks eligible professionals
+  out of 100 (patient preference, continuity, rating, experience, documents, workload) and shows why.
+- **AI-written summaries (FR-056 – FR-058, FR-063):** Claude writes the summary from de-identified visit notes,
+  clearly labelled on screen and in the PDF; on any failure the template summary stays. Off until
+  `CARE_SUMMARY_ADAPTER=claude` and `ANTHROPIC_API_KEY` are set.
+- **Phone notifications (FR-076):** web push with a per-device switch in Settings; payload has the title only.
+  Keys are set in Vercel. SMS is not built (needs a paid provider).
+- **Doctor and platform owner (SRS 2.3, UC-09, UC-17, FR-080):** administrators change a fresh account's role
+  (password and email code); patients share reviewed reports with a doctor for up to 30 days and can revoke;
+  owners see totals only.
+- **Checks:** 422 unit and database tests, typecheck, lint, production build; WCAG 2 AA scans of every main screen
+  for every role in light and dark; Chrome 15/15 browser journeys on a local PostgreSQL 18 copy; WebKit 8/15
+  (see the matrix). Fixed: faint count in the selected visit filter, star rating role, a possible endless
+  refresh when a browser refuses the language cookie, and the migration runner for new enum values.
+
 ## Moved to the client's accounts (careathome362) — December 4–7 (live)
 
 - Code: GitHub `careathome362/careathome-platform`, `master` at `b08b3e5` (pre-handover fixes and open requests merged). Migrations 030–035 were first applied to the old database after a backup branch.

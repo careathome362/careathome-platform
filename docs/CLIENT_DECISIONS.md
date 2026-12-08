@@ -46,6 +46,9 @@ small, separate change.
 
 ## 5. Acceptance still needs people
 
-Automated checks now cover all roles in Chrome, Firefox, the Safari engine and an iPhone-sized screen, plus WCAG
-2 AA scans of every main screen. Still needed: the client's acceptance walk-through (SRS section 9), a test with
-a real screen reader, and Urdu wording reviewed by a native speaker.
+Automated checks now cover every role in Chrome (all 15 journeys pass) and WCAG 2 AA scans of every main screen
+in light and dark (all pass). In the Safari engine on Windows, 8 of 15 journeys pass; the rest stop at the test
+tool's sign-in-code step or freeze in Playwright's Windows build of WebKit, so they need a check on a real iPhone
+or Mac. Firefox would not start on the test laptop. Still needed: the client's acceptance walk-through (SRS
+section 9), a real iPhone/Mac and Firefox check, a test with a real screen reader, and Urdu wording reviewed by a
+native speaker.
