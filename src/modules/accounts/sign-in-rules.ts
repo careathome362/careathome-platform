@@ -41,11 +41,24 @@ export function isVerifiedSignInPath(path: string): boolean {
 
 /**
  * Whether a Google account may join an existing CareAtHome account with the same email. Unconfirmed
- * accounts are not linked (someone may have registered another person's address); administrators never.
+ * accounts are not linked (someone may have registered another person's address). Administrators may
+ * connect Google for their photo only: verifiedSignInBlock still refuses every Google sign-in for them.
  */
-export function linkDecision(user: { emailVerified: boolean; role: string }): "link" | "confirm-first" | "refuse-admin" {
-  if (user.role === "admin") return "refuse-admin";
+export function linkDecision(user: { emailVerified: boolean; role: string }): "link" | "confirm-first" {
   return user.emailVerified ? "link" : "confirm-first";
+}
+
+/**
+ * The photo to show from a Google ID token: its https picture, or null when Google sends none (the app
+ * then shows initials). The token has already been checked by the sign-in library.
+ */
+export function googlePicture(idToken: string | null | undefined): string | null {
+  try {
+    const payload = JSON.parse(Buffer.from(String(idToken).split(".")[1], "base64url").toString("utf8"));
+    return typeof payload.picture === "string" && payload.picture.startsWith("https://") ? payload.picture : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Google may be disconnected only when the account can still sign in with a password. */

@@ -22,11 +22,9 @@ export async function SettingsSection({ account }: SectionProps) {
         title={t("settings.title")}
         description={t("settings.intro")}
       />
-      {profile.role !== "admin" && (
-        <div className="mb-6">
-          <SignInSecurity role={profile.role} />
-        </div>
-      )}
+      <div className="mb-6">
+        <SignInSecurity role={profile.role} />
+      </div>
       <div className="grid-2">
         <AccountEmailPanel email={account.user.email} />
         <AccountSessionsPanel />

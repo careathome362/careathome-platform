@@ -46,12 +46,32 @@ describe("which sign-ins skip the email code", () => {
 });
 
 describe("linking Google to an existing account", () => {
-  it("links only confirmed patient and professional accounts", () => {
+  it("links only confirmed accounts; administrators may connect (for the photo) but never sign in with Google", async () => {
     expect(linkDecision({ emailVerified: true, role: "patient" })).toBe("link");
     expect(linkDecision({ emailVerified: true, role: "provider" })).toBe("link");
     expect(linkDecision({ emailVerified: false, role: "patient" })).toBe("confirm-first");
-    expect(linkDecision({ emailVerified: true, role: "admin" })).toBe("refuse-admin");
-    expect(linkDecision({ emailVerified: false, role: "admin" })).toBe("refuse-admin");
+    expect(linkDecision({ emailVerified: true, role: "admin" })).toBe("link");
+    expect(linkDecision({ emailVerified: false, role: "admin" })).toBe("confirm-first");
+    const { verifiedSignInBlock } = await import("../../src/modules/accounts/sign-in-rules");
+    expect(verifiedSignInBlock({ path: "/callback/google", role: "admin", twoFactorEnabled: false })).toBe("admin");
+  });
+});
+
+describe("the Google photo", () => {
+  const token = (payload: object) =>
+    ["e30", Buffer.from(JSON.stringify(payload)).toString("base64url"), "sig"].join(".");
+  it("uses the https picture from the ID token", async () => {
+    const { googlePicture } = await import("../../src/modules/accounts/sign-in-rules");
+    expect(googlePicture(token({ picture: "https://lh3.googleusercontent.com/a/photo" }))).toBe(
+      "https://lh3.googleusercontent.com/a/photo",
+    );
+  });
+  it("gives initials (null) when Google sends no picture, a non-https one, or a broken token", async () => {
+    const { googlePicture } = await import("../../src/modules/accounts/sign-in-rules");
+    expect(googlePicture(token({ email: "a@b.c" }))).toBeNull();
+    expect(googlePicture(token({ picture: "http://example.com/p.jpg" }))).toBeNull();
+    expect(googlePicture("not-a-token")).toBeNull();
+    expect(googlePicture(null)).toBeNull();
   });
 });
 

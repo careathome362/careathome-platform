@@ -2,7 +2,13 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { authenticationHeaders, authenticationPool, getAuth, verifiedSession } from "@/lib/database/auth-server";
+import {
+  applyGooglePhoto,
+  authenticationHeaders,
+  authenticationPool,
+  getAuth,
+  verifiedSession,
+} from "@/lib/database/auth-server";
 import { googleConfigured } from "@/lib/database/auth-options";
 import { sendAccountMail } from "./email";
 import { mayDisconnectGoogle } from "./sign-in-rules";
@@ -11,17 +17,23 @@ function back(key: "message" | "error", text: string): never {
   redirect("/dashboard/settings?" + key + "=" + encodeURIComponent(text) + "#sign-in");
 }
 
-/** Patients and professionals only; administrators keep password, email code and authenticator. */
-async function member() {
+/** Any signed-in person who passed every check, with their role. */
+async function signedIn() {
   const session = await verifiedSession();
   if (!session) redirect("/auth");
   const role = await authenticationPool().query("select role from public.profiles where id=$1", [session.user.id]);
-  if (role.rows[0]?.role === "admin") back("error", "Administrators sign in with their password and authenticator.");
+  return { session, admin: role.rows[0]?.role === "admin" };
+}
+
+/** Patients and professionals only; administrators keep password, email code and authenticator. */
+async function member() {
+  const { session, admin } = await signedIn();
+  if (admin) back("error", "Administrators sign in with their password and authenticator.");
   return session;
 }
 
-export async function connectGoogle() {
-  await member();
+/** Sends the person to Google; on return the account hooks store the token and show its photo. */
+async function goToGoogle(done: string) {
   if (!googleConfigured()) back("error", "Google sign-in is not available yet.");
   let url: string | undefined;
   try {
@@ -29,7 +41,7 @@ export async function connectGoogle() {
       headers: await authenticationHeaders(),
       body: {
         provider: "google",
-        callbackURL: "/dashboard/settings?message=" + encodeURIComponent("Google is connected. You can now sign in with Google.") + "#sign-in",
+        callbackURL: "/dashboard/settings?message=" + encodeURIComponent(done) + "#sign-in",
         errorCallbackURL: "/dashboard/settings",
       },
     });
@@ -41,8 +53,22 @@ export async function connectGoogle() {
   redirect(url);
 }
 
+/** Everyone may connect Google; for administrators it only brings their photo (they never sign in with it). */
+export async function connectGoogle() {
+  const { admin } = await signedIn();
+  await goToGoogle(
+    admin ? "Google is connected. Your Google photo now shows on your account." : "Google is connected. You can now sign in with Google.",
+  );
+}
+
+/** Asks Google again, so a photo added or changed in the Google account shows here too. */
+export async function refreshGooglePhoto() {
+  await signedIn();
+  await goToGoogle("Your photo is up to date with your Google account.");
+}
+
 export async function disconnectGoogle() {
-  await member();
+  await signedIn();
   const auth = getAuth();
   const headers = await authenticationHeaders();
   const accounts = (await auth.api.listUserAccounts({ headers })) as { id: string; providerId: string; accountId: string }[];
@@ -76,14 +102,16 @@ export async function removePasskey(form: FormData) {
 }
 
 export async function setPhotoHidden(form: FormData) {
-  const session = await member();
+  const { session } = await signedIn();
   const hidden = form.get("hidden") === "on";
   await authenticationPool().query(
     'update public.identity_users set "photoHidden"=$2, image=case when $2 then null else image end, "updatedAt"=now() where id=$1',
     [session.user.id, hidden],
   );
+  // Showing the photo again uses the Google photo already on file, without another trip to Google.
+  if (!hidden) await applyGooglePhoto(authenticationPool(), session.user.id);
   revalidatePath("/dashboard", "layout");
-  back("message", hidden ? "Your initials will show instead of your photo." : "Your Google photo will show after your next Google sign-in.");
+  back("message", hidden ? "Your initials will show instead of your photo." : "Your Google photo will show when Google is connected.");
 }
 
 /** Called by the browser after a passkey is saved: emails the account owner a notice. */

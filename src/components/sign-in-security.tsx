@@ -3,16 +3,26 @@ import { Fingerprint, KeyRound } from "lucide-react";
 import { Panel } from "@/components/care-ui";
 import { getI18n } from "@/i18n/server";
 import { signInMethods } from "@/modules/accounts/sign-in-methods";
-import { connectGoogle, disconnectGoogle, removePasskey, setPhotoHidden } from "@/modules/accounts/sign-in-actions";
+import {
+  connectGoogle,
+  disconnectGoogle,
+  refreshGooglePhoto,
+  removePasskey,
+  setPhotoHidden,
+} from "@/modules/accounts/sign-in-actions";
 import { GoogleMark } from "./social-sign-in";
 import { AddPasskeyButton } from "./passkey-offer";
 
-/** Settings → Sign-in and security: Google, fingerprint or face, password and photo (patients and professionals). */
+/**
+ * Settings → Sign-in and security: Google, fingerprint or face, password and photo. Administrators see only
+ * Google (for their photo) and the photo choice; their sign-in stays password, email code and authenticator.
+ */
 export async function SignInSecurity({ role }: { role: string }) {
   const { t, dateTime } = await getI18n(role);
   const m = await signInMethods();
+  const admin = role === "admin";
   return (
-    <Panel id="sign-in" title={t("security.title")} description={t("security.intro")}>
+    <Panel id="sign-in" title={t("security.title")} description={admin ? t("security.adminGoogle") : t("security.intro")}>
       <div className="row-list">
         {m.googleAvailable && (
           <div>
@@ -24,9 +34,16 @@ export async function SignInSecurity({ role }: { role: string }) {
             </div>
             <div className="row-end">
               {m.google ? (
-                <form action={disconnectGoogle}>
-                  <button className="light-link">{t("security.disconnect")}</button>
-                </form>
+                <>
+                  {!m.photoHidden && (
+                    <form action={refreshGooglePhoto}>
+                      <button className="light-link">{t("security.refreshPhoto")}</button>
+                    </form>
+                  )}
+                  <form action={disconnectGoogle}>
+                    <button className="light-link">{t("security.disconnect")}</button>
+                  </form>
+                </>
               ) : (
                 <form action={connectGoogle}>
                   <button className="light-link">{t("security.connect")}</button>
@@ -35,44 +52,44 @@ export async function SignInSecurity({ role }: { role: string }) {
             </div>
           </div>
         )}
-        <div>
-          <div className="row-main">
-            <strong className="flex items-center gap-2">
-              <Fingerprint size={20} aria-hidden="true" /> {t("security.passkeys")}
-            </strong>
-            <span>{m.passkeys.length ? t("security.passkeysCount", { count: m.passkeys.length }) : t("security.passkeysNone")}</span>
-          </div>
-        </div>
-        {m.passkeys.map((p) => (
-          <div key={p.id}>
-            <div className="row-main">
-              <strong>{p.label || t("security.passkeyDefault")}</strong>
-              <span>{t("security.added", { date: dateTime(p.createdAt) })}</span>
+        {!admin && (
+          <>
+            <div>
+              <div className="row-main">
+                <strong className="flex items-center gap-2">
+                  <Fingerprint size={20} aria-hidden="true" /> {t("security.passkeys")}
+                </strong>
+                <span>
+                  {m.passkeys.length ? t("security.passkeysCount", { count: m.passkeys.length }) : t("security.passkeysNone")}
+                </span>
+              </div>
             </div>
-            <form action={removePasskey} className="row-end">
-              <input type="hidden" name="id" value={p.id} />
-              <button className="light-link">{t("security.remove")}</button>
-            </form>
-          </div>
-        ))}
-        <div>
-          {m.fresh ? (
-            <AddPasskeyButton />
-          ) : (
-            <p className="muted">{t("security.passkeyFresh")}</p>
-          )}
-        </div>
-        <div>
-          <div className="row-main">
-            <strong className="flex items-center gap-2">
-              <KeyRound size={20} aria-hidden="true" /> {t("auth.password")}
-            </strong>
-            <span>{m.hasPassword ? t("security.passwordSet") : t("security.passwordNone")}</span>
-          </div>
-          <Link className="light-link" href={m.hasPassword ? "/auth/password" : "/auth/recovery"}>
-            {m.hasPassword ? t("settings.changePassword") : t("security.setPassword")}
-          </Link>
-        </div>
+            {m.passkeys.map((p) => (
+              <div key={p.id}>
+                <div className="row-main">
+                  <strong>{p.label || t("security.passkeyDefault")}</strong>
+                  <span>{t("security.added", { date: dateTime(p.createdAt) })}</span>
+                </div>
+                <form action={removePasskey} className="row-end">
+                  <input type="hidden" name="id" value={p.id} />
+                  <button className="light-link">{t("security.remove")}</button>
+                </form>
+              </div>
+            ))}
+            <div>{m.fresh ? <AddPasskeyButton /> : <p className="muted">{t("security.passkeyFresh")}</p>}</div>
+            <div>
+              <div className="row-main">
+                <strong className="flex items-center gap-2">
+                  <KeyRound size={20} aria-hidden="true" /> {t("auth.password")}
+                </strong>
+                <span>{m.hasPassword ? t("security.passwordSet") : t("security.passwordNone")}</span>
+              </div>
+              <Link className="light-link" href={m.hasPassword ? "/auth/password" : "/auth/recovery"}>
+                {m.hasPassword ? t("settings.changePassword") : t("security.setPassword")}
+              </Link>
+            </div>
+          </>
+        )}
         <form action={setPhotoHidden} className="form-stack">
           <label className="check-label">
             <input type="checkbox" name="hidden" defaultChecked={m.photoHidden} />

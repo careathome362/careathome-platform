@@ -8,8 +8,9 @@ import { sendAccountMail } from "@/modules/accounts/email";
 import { authenticationOptions } from "./auth-options";
 import { applicationDatabaseConfig } from "./config";
 import { otpDigest } from "@/modules/accounts/otp-crypto";
-import { APIError } from "better-auth/api";
+import { APIError, getSessionFromCtx } from "better-auth/api";
 import {
+  googlePicture,
   isVerifiedSignInPath,
   linkDecision,
   mayCreateFromGoogle,
@@ -27,14 +28,23 @@ function cookieValue(headers: Headers | undefined, name: string) {
     .find((v) => v.startsWith(name + "="))
     ?.slice(name.length + 1);
 }
-/** The Google photo from the account's latest ID token (already checked by the sign-in library). */
-function pictureFrom(idToken: string | null | undefined) {
-  try {
-    const payload = JSON.parse(Buffer.from(String(idToken).split(".")[1], "base64url").toString("utf8"));
-    return typeof payload.picture === "string" && payload.picture.startsWith("https://") ? payload.picture : null;
-  } catch {
-    return null;
-  }
+/**
+ * Show the photo from the account's latest Google ID token (or initials when Google sends none), unless the
+ * person chose initials. Runs after every Google sign-in, connect and reconnect ("Refresh photo").
+ */
+export async function applyGooglePhoto(connection: Pool, userId: string) {
+  const google = await connection.query(
+    `select a."idToken", u."photoHidden" from public.identity_users u
+     left join public.identity_accounts a on a."userId"=u.id and a."providerId"='google'
+     where u.id=$1 order by a."updatedAt" desc nulls last limit 1`,
+    [userId],
+  );
+  const row = google.rows[0];
+  if (!row || row.photoHidden || !row.idToken) return;
+  await connection.query('update public.identity_users set image=$2,"updatedAt"=now() where id=$1', [
+    userId,
+    googlePicture(row.idToken),
+  ]);
 }
 
 let pool: Pool | undefined;
@@ -105,30 +115,35 @@ function makeAuth() {
       },
       account: {
         create: {
-          before: async (account) => {
+          before: async (account, context) => {
             if (account.providerId !== "google") return;
             const result = await connection.query(
               'select u."emailVerified", p.role from public.identity_users u join public.profiles p on p.id=u.id where u.id=$1',
               [account.userId],
             );
-            const decision = linkDecision({
-              emailVerified: result.rows[0]?.emailVerified === true,
-              role: result.rows[0]?.role ?? "admin",
-            });
-            if (decision === "refuse-admin")
-              throw new APIError("FORBIDDEN", {
-                code: "ADMIN_USE_PASSWORD",
-                message: "Administrators sign in with their password and authenticator.",
-              });
+            if (!result.rows[0])
+              throw new APIError("FORBIDDEN", { code: "ADMIN_USE_PASSWORD", message: "Google couldn't be connected." });
+            // Administrators may connect Google (for their photo) only from their own signed-in Settings page,
+            // never through a Google sign-in attempt; Google sign-in itself stays refused for them below.
+            if (result.rows[0].role === "admin") {
+              const own = context ? await getSessionFromCtx(context).catch(() => null) : null;
+              if (!own || own.user.id !== account.userId)
+                throw new APIError("FORBIDDEN", {
+                  code: "ADMIN_USE_PASSWORD",
+                  message: "Administrators sign in with their password and authenticator.",
+                });
+            }
+            const decision = linkDecision({ emailVerified: result.rows[0].emailVerified === true, role: result.rows[0].role });
             if (decision === "confirm-first")
               throw new APIError("FORBIDDEN", {
                 code: "CONFIRM_EMAIL_FIRST",
                 message: "Sign in with your password first to confirm your email, then connect Google.",
               });
           },
-          // Tell the owner when Google is added to an account that already existed.
+          // Show the Google photo straight away, and tell the owner when Google is added to an existing account.
           after: async (account) => {
             if (account.providerId !== "google") return;
+            await applyGooglePhoto(connection, account.userId).catch(() => undefined);
             try {
               const user = await connection.query(
                 'select email, "createdAt" from public.identity_users where id=$1',
@@ -144,6 +159,13 @@ function makeAuth() {
             } catch {
               // The sign-in itself has succeeded; a missed notice must not undo it.
             }
+          },
+        },
+        // Reconnecting Google ("Refresh photo") and Google sign-ins store a fresh ID token: show its photo.
+        update: {
+          after: async (account) => {
+            if (account.providerId !== "google" || !account.userId) return;
+            await applyGooglePhoto(connection, account.userId).catch(() => undefined);
           },
         },
       },
@@ -174,18 +196,7 @@ function makeAuth() {
                   code: "USE_AUTHENTICATOR",
                   message: "Your account uses an authenticator app. Sign in with your password and code.",
                 });
-              if (signInPath === "/callback/google" && !result.rows[0].photoHidden) {
-                const google = await connection.query(
-                  'select "idToken" from public.identity_accounts where "userId"=$1 and "providerId"=\'google\' order by "updatedAt" desc limit 1',
-                  [session.userId],
-                );
-                const picture = pictureFrom(google.rows[0]?.idToken);
-                if (picture)
-                  await connection.query('update public.identity_users set image=$2,"updatedAt"=now() where id=$1', [
-                    session.userId,
-                    picture,
-                  ]);
-              }
+              if (signInPath === "/callback/google") await applyGooglePhoto(connection, session.userId);
               return {
                 data: { ...session, emailOtpVerified: true, otpPolicyRequired: true, mfaVerified: false },
               };
