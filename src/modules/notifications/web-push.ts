@@ -1,5 +1,5 @@
 import "server-only";
-import webpush from "web-push";
+import { sendNotification } from "web-push";
 import type { OutgoingPush, PushOutcome } from "./deliver";
 
 /** Push is on only when the VAPID keys are configured (NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY). */
@@ -9,7 +9,7 @@ export function pushConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
 
 export async function sendWebPush(push: OutgoingPush): Promise<PushOutcome> {
   try {
-    await webpush.sendNotification(
+    await sendNotification(
       { endpoint: push.endpoint, keys: push.keys },
       JSON.stringify(push.payload),
       {
