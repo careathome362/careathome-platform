@@ -134,6 +134,7 @@ const functions = new Set([
   "reply_support",
   "create_report",
   "review_report",
+  "set_ai_summary",
   "share_report",
   "revoke_share",
   "read_shared_report",
