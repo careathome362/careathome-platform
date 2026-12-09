@@ -430,7 +430,7 @@ export const ur: Record<MessageKey, string> = {
 
   // Account action messages
   "db.msg.notConfigured": "ایپلیکیشن کی سروسز ابھی ترتیب نہیں دی گئیں۔",
-  "db.msg.registrationFailed": "رجسٹریشن مکمل نہیں ہو سکی۔ اپنی تفصیلات چیک کریں یا بعد میں دوبارہ کوشش کریں۔",
+  "db.msg.registrationFailed": "رجسٹریشن مکمل نہیں ہو سکی۔ اگر اس ای میل سے پہلے ہی CareAtHome اکاؤنٹ موجود ہے تو سائن ان کریں یا کوئی دوسری ای میل استعمال کریں۔",
   "db.msg.validCredentials": "درست ای میل پتہ اور پاس ورڈ درج کریں۔",
   "db.msg.signInFailed": "ان تفصیلات سے سائن اِن نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
   "db.msg.sixDigit": "چھ ہندسوں کا کوڈ درج کریں۔",

@@ -38,7 +38,7 @@ export async function authenticate(form: FormData) {
     }
     if (failed)
       message(
-        "Registration could not be completed. Check your details or try again later.",
+        "Registration could not be completed. If this email already has a CareAtHome account, sign in instead or use a different email.",
         "register",
       );
     redirect("/auth/email-code");

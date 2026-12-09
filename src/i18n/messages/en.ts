@@ -435,7 +435,7 @@ export const en = {
 
   // Account action messages
   "db.msg.notConfigured": "Application services are not configured yet.",
-  "db.msg.registrationFailed": "Registration could not be completed. Check your details or try again later.",
+  "db.msg.registrationFailed": "Registration could not be completed. If this email already has a CareAtHome account, sign in instead or use a different email.",
   "db.msg.validCredentials": "Enter a valid email address and password.",
   "db.msg.signInFailed": "Unable to sign in with those details. Please try again.",
   "db.msg.sixDigit": "Enter a six-digit code.",
