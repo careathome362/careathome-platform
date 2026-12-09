@@ -1399,3 +1399,17 @@ small {
   color: var(--danger-text);
   font-weight: 600;
 }
+
+/* "Join as a nurse" in the public header (supervisor review, December 9). */
+.header .nav-join {
+  font-weight: 650;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.join-section .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}

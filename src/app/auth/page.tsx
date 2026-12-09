@@ -23,7 +23,7 @@ const googleErrors: Record<string, MessageKey> = {
 export default async function Auth({
   searchParams,
 }: {
-  searchParams: Promise<{ mode?: string; message?: string; error?: string }>;
+  searchParams: Promise<{ mode?: string; message?: string; error?: string; as?: string }>;
 }) {
   const p = await searchParams;
   if (p.mode === "recover") redirect("/auth/recovery");
@@ -31,6 +31,8 @@ export default async function Auth({
   const mode =
     p.mode === "register" ? "register" : p.mode === "recover" ? "recover" : "login";
   const google = configured() && googleConfigured();
+  // "Register as a nurse / physiotherapist" links open the form with the professional choice already made.
+  const profession = p.as === "nurse" || p.as === "physiotherapist" ? p.as : null;
   return (
     <main className="auth-wrap">
       <section className="auth-intro">
@@ -51,14 +53,20 @@ export default async function Auth({
         <p className="eyebrow">{t("auth.welcome")}</p>
         <h2>
           {mode === "register"
-            ? t("home.start")
+            ? profession === "nurse"
+              ? t("join.titleNurse")
+              : profession
+                ? t("join.titlePhysio")
+                : t("home.start")
             : mode === "recover"
               ? t("auth.recoverTitle")
               : t("auth.loginTitle")}
         </h2>
         <p className="muted">
           {mode === "register"
-            ? t("auth.registerText")
+            ? profession
+              ? t("join.registerText")
+              : t("auth.registerText")
             : mode === "recover"
               ? t("auth.recoverText")
               : t("auth.loginText")}
@@ -96,19 +104,19 @@ export default async function Auth({
               <fieldset className="role-choice">
                 <legend>{t("signin.whoFor")}</legend>
                 <label className="choice-card">
-                  <input type="radio" name="role" value="patient" defaultChecked />
+                  <input type="radio" name="role" value="patient" defaultChecked={!profession} />
                   <strong>{t("signin.forPatient")}</strong>
                   <small>{t("signin.forPatientText")}</small>
                 </label>
                 <label className="choice-card">
-                  <input type="radio" name="role" value="provider" />
+                  <input type="radio" name="role" value="provider" defaultChecked={!!profession} />
                   <strong>{t("signin.forPro")}</strong>
                   <small>{t("signin.forProText")}</small>
                 </label>
               </fieldset>
               <label>
                 {t("signin.profession")}
-                <select name="profession">
+                <select name="profession" defaultValue={profession ?? "nurse"}>
                   <option value="nurse">{t("pro.nurse")}</option>
                   <option value="physiotherapist">{t("pro.physio")}</option>
                 </select>
@@ -180,6 +188,7 @@ export default async function Auth({
             {mode === "login" ? t("help.createLink") : t("auth.backToSignIn")}
           </Link>
           {mode === "login" && <Link href="/auth?mode=recover">{t("auth.forgot")}</Link>}
+          {mode === "login" && <Link href="/auth?mode=register&as=nurse">{t("join.loginLink")}</Link>}
         </div>
       </section>
     </main>

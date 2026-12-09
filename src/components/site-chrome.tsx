@@ -34,6 +34,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           <nav aria-label={t("chrome.mainNav")}>
             <Link href="/services">{t("chrome.services")}</Link>
             <Link href="/providers">{t("chrome.find")}</Link>
+            <Link href="/auth?mode=register&as=nurse" className="nav-join">
+              {t("chrome.join")}
+            </Link>
             <Link href="/#how-it-works" className="desktop-link">
               {t("chrome.how")}
             </Link>
@@ -55,6 +58,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           <p>{t("chrome.tagline")}</p>
           <nav aria-label={t("chrome.footer")} className="text-xs">
             <Link href="/help">{t("chrome.help")}</Link>
+            {" · "}
+            <Link href="/auth?mode=register&as=nurse">{t("chrome.join")}</Link>
             {" · "}
             <Link href="/privacy">{t("chrome.privacy")}</Link>
           </nav>

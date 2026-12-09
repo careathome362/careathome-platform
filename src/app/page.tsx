@@ -205,6 +205,44 @@ export default async function Home() {
           ))}
         </div>
       </section>
+      {/* Nurses and physiotherapists register here (SRS FR-002, FR-012 – FR-015). */}
+      <section className="how-section join-section" id="join">
+        <div>
+          <p className="eyebrow">{t("join.eyebrow")}</p>
+          <h2>
+            {t("join.line1")}
+            <br />
+            {t("join.line2")}
+          </h2>
+          <div className="actions">
+            <Link href="/auth?mode=register&as=nurse" className="primary-link">
+              {t("join.nurse")} <ArrowUpRight size={18} className="flip-rtl" />
+            </Link>
+            <Link href="/auth?mode=register&as=physiotherapist" className="secondary-link">
+              {t("join.physio")} <ArrowRight size={17} className="flip-rtl" />
+            </Link>
+          </div>
+        </div>
+        <div className="journey-steps">
+          {(
+            [
+              ["01", t("join.step1Title"), t("join.step1Text")],
+              ["02", t("join.step2Title"), t("join.step2Text")],
+              ["03", t("join.step3Title"), t("join.step3Text")],
+              ["04", t("join.step4Title"), t("join.step4Text")],
+            ] as const
+          ).map(([n, title, text]) => (
+            <div key={n}>
+              <span>{n}</span>
+              <div>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+              <Check size={18} />
+            </div>
+          ))}
+        </div>
+      </section>
       <section className="home-cta">
         <div>
           <p className="eyebrow">{t("home.ctaEyebrow")}</p>
