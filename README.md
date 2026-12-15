@@ -23,6 +23,8 @@ See the [review guide](docs/REVIEW_GUIDE.md) for account access and a walkthroug
 - [Android test build and device checks](docs/ANDROID_TEST_GUIDE.md)
 - [Actual test results](docs/TEST_RESULTS.md)
 - [Requirement matrix](docs/REQUIREMENTS_MATRIX.md)
+- [SRS open issues and items for approval](docs/SRS_DECISIONS.md)
+- [Database backups](docs/BACKUP.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Design system](docs/DESIGN_SYSTEM.md)
 - [Desktop preview](docs/screenshots/home-1440.png)
