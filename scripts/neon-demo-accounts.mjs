@@ -65,7 +65,7 @@ try {
     renameSync(".env.demo.next", ".env.demo");
     for (const role of demoRoles)
       if (!ids[role])
-        await createAccount(role + "@careathome.test", next[role], names[role], role);
+        await createAccount(role + "@careathome.test", next[role], names[role], role, true);
     console.log(
       "Demo passwords replaced; each account now has its own password in ignored .env.demo. Existing sessions and remembered devices were signed out.",
     );
@@ -75,7 +75,7 @@ try {
       writeFileSync(".env.demo", formatDemoManifest(passwords), { flag: "wx" });
     for (const role of demoRoles)
       if (!ids[role])
-        await createAccount(role + "@careathome.test", passwords[role], names[role], role);
+        await createAccount(role + "@careathome.test", passwords[role], names[role], role, true);
     console.log(
       manifest?.shared
         ? "Synthetic accounts ready. They still share one older password; run again with --rotate to give each its own."

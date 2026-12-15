@@ -116,7 +116,8 @@ function metadataOnlyStorage(execute, userId) {
     }),
   };
 }
-export async function createAccount(email, password, name, role) {
+/** Pass keep=true for the long-lived demo administrator, which must stay active after the script ends. */
+export async function createAccount(email, password, name, role, keep = false) {
   const { user } = await auth.api.signUpEmail({
     body: {
       email,
@@ -127,7 +128,7 @@ export async function createAccount(email, password, name, role) {
     },
   });
   if (role === "admin") {
-    syntheticAdmins.push(user.id);
+    if (!keep) syntheticAdmins.push(user.id);
     await owner.query("update public.profiles set role='admin' where id=$1", [
       user.id,
     ]);
