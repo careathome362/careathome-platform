@@ -1,0 +1,54 @@
+name: Daily database backup
+# SRS NFR-016. Takes a full pg_dump of the live database every day, encrypts it, and keeps it as a
+# workflow artifact for 30 days. Off until the repository variable BACKUP_ENABLED is "true" and both
+# secrets exist:
+#   BACKUP_DATABASE_URL  a direct (non-pooler) Neon connection string for a role that can read every table
+#   BACKUP_PASSPHRASE    a long random passphrase kept somewhere safe outside GitHub
+# The dump is encrypted before upload because anyone who can see the repository's Actions can download
+# artifacts. Restore steps: docs/BACKUP.md.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 21 * * *" # 02:30 Pakistan time
+permissions:
+  contents: read
+concurrency:
+  group: database-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    if: github.event_name == 'workflow_dispatch' || vars.BACKUP_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Install PostgreSQL 18 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-18
+      - name: Dump and encrypt
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BACKUP_DATABASE_URL}" ] || [ -z "${BACKUP_PASSPHRASE}" ]; then
+            echo "::error::Set the BACKUP_DATABASE_URL and BACKUP_PASSPHRASE secrets first."; exit 1
+          fi
+          stamp=$(date -u +%Y-%m-%dT%H%MZ)
+          /usr/lib/postgresql/18/bin/pg_dump --format=custom --no-owner --no-privileges \
+            --dbname="${BACKUP_DATABASE_URL}" --file=careathome.dump
+          /usr/lib/postgresql/18/bin/pg_restore --list careathome.dump > /dev/null # proves the dump is readable
+          gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase-fd 3 \
+            --output "careathome-${stamp}.dump.gpg" careathome.dump 3<<< "${BACKUP_PASSPHRASE}"
+          rm careathome.dump
+          echo "BACKUP_FILE=careathome-${stamp}.dump.gpg" >> "$GITHUB_ENV"
+          ls -l careathome-*.dump.gpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BACKUP_FILE }}
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 30
+          if-no-files-found: error

@@ -1,5 +1,14 @@
 # Current progress
 
+## SRS alignment evidence — December 15 (branch `feat/srs-alignment`, not deployed)
+
+- **Tests for requirements that had code but no recorded test:** `tests/db/srs-evidence.test.ts` (33 database checks) and `tests/unit/srs-evidence.test.ts` (8 checks) cover FR-003, 011, 017, 019, 020, 021, 025, 026, 028, 029, 030, 032, 046, 047, 058, 060, 062, 063, 077, 078, 079, 081 and NFR-002, 005, 006, 008, 017. All pass. No application code changed.
+- **SRS §10.2:** re-application after rejection and reinstatement after suspension already worked; now tested.
+- **Backups (NFR-016):** encrypted daily backup workflow, off until the owner adds two secrets and a variable (`docs/BACKUP.md`).
+- **Approval record:** `docs/SRS_DECISIONS.md` answers the SRS open issues OI-01 to OI-12 and lists the differences from the SRS for the supervisor. The owner chose to keep the extra features and ask for approval.
+- **Requirement matrix:** header repaired, and statuses updated only for checks that ran.
+- Still open: the Section 11 acceptance walkthrough with the client and supervisor, Firefox and real-iPhone checks, a load test against the live site (`npm run test:capacity`), SMS (optional), and switching on the AI summary once a key and consent exist.
+
 ## Remaining SRS work, including optional items — December 9 (live)
 
 Released to master (`release/srs-complete`) and the live site. Migrations 036–039 applied to the live database
