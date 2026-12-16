@@ -55,7 +55,8 @@ export async function ReviewsSection({ account }: SectionProps) {
                 href={"/dashboard/bookings/" + r.booking_id}
                 className="text-link mt-4"
               >
-                                {t("reviews.related")} <ArrowUpRight size={14} className="flip-rtl" />
+                {t("reviews.related")}{" "}
+                <ArrowUpRight size={14} className="flip-rtl" />
               </Link>
               {admin && (
                 <details className="mt-5">

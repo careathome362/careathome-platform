@@ -30,7 +30,11 @@ export function CourseRequestCard({
         <Badge status="Requested" label="Pending" />
       </div>
       <p className="muted text-xs">
-                {t("req.courseMeta", { count: requests.length, minutes: first.duration_minutes, total: money(total, first.currency) })}
+        {t("req.courseMeta", {
+          count: requests.length,
+          minutes: first.duration_minutes,
+          total: money(total, first.currency),
+        })}
       </p>
       <div className="visit-meta">
         <span>
@@ -39,7 +43,7 @@ export function CourseRequestCard({
         </span>
         <span>
           <UserRound size={14} />
-                    {t("req.patient", { label: first.patient_label })}
+          {t("req.patient", { label: first.patient_label })}
         </span>
       </div>
       <ul className="course-dates">
@@ -48,7 +52,7 @@ export function CourseRequestCard({
         ))}
       </ul>
       <p className="notice">
-                {t("req.courseRespond", { time: dateTime(first.respond_by, timezone) })}
+        {t("req.courseRespond", { time: dateTime(first.respond_by, timezone) })}
       </p>
       <div className="request-actions">
         <ActionForm

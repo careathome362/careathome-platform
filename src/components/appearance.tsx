@@ -23,7 +23,11 @@ export function AppearancePreferences() {
   const [message, setMessage] = useState("");
   const { t } = useI18n();
   function update(nextTheme = theme, nextLarge = large) {
-    setMessage(saveAppearance(nextTheme, nextLarge) ? t("look.saved") : t("look.notSaved"));
+    setMessage(
+      saveAppearance(nextTheme, nextLarge)
+        ? t("look.saved")
+        : t("look.notSaved"),
+    );
   }
   return (
     <div className="appearance-preferences">

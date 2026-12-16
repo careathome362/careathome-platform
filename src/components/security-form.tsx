@@ -39,7 +39,9 @@ export function PasswordField({
         <button
           type="button"
           className="icon-button"
-          aria-label={t(visible ? "sec.hide" : "sec.show", { label: label.toLowerCase() })}
+          aria-label={t(visible ? "sec.hide" : "sec.show", {
+            label: label.toLowerCase(),
+          })}
           aria-pressed={visible}
           onClick={() => setVisible(!visible)}
         >
@@ -97,11 +99,23 @@ export function SecurityForm({
 export function ChangePasswordForm() {
   const { t } = useI18n();
   return (
-    <SecurityForm action={changeOwnPassword} label={t("sec.changePassword")} otp="password">
+    <SecurityForm
+      action={changeOwnPassword}
+      label={t("sec.changePassword")}
+      otp="password"
+    >
       <p className="hint">{t("sec.passwordHint")}</p>
       <PasswordField />
-      <PasswordField name="new_password" label={t("sec.newPassword")} newPassword />
-      <PasswordField name="confirm_password" label={t("sec.confirmPassword")} newPassword />
+      <PasswordField
+        name="new_password"
+        label={t("sec.newPassword")}
+        newPassword
+      />
+      <PasswordField
+        name="confirm_password"
+        label={t("sec.confirmPassword")}
+        newPassword
+      />
     </SecurityForm>
   );
 }

@@ -8,7 +8,11 @@ import { z } from "zod";
 import { visitInstant } from "@/modules/bookings/validation";
 import { SafetyNotice } from "@/components/safety-notice";
 import { getI18n } from "@/i18n/server";
-import { checkedBadgeText, genderOptions, professionalText } from "@/i18n/labels";
+import {
+  checkedBadgeText,
+  genderOptions,
+  professionalText,
+} from "@/i18n/labels";
 import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -69,7 +73,9 @@ export default async function Providers({
             ? Math.round(Number(values.price) * 100)
             : null,
           p_min_rating: values.rating ? Number(values.rating) : null,
-          p_min_experience: values.experience ? Number(values.experience) : null,
+          p_min_experience: values.experience
+            ? Number(values.experience)
+            : null,
           p_gender: values.gender || null,
           p_start: start?.toISOString() ?? null,
         })
@@ -114,61 +120,75 @@ export default async function Providers({
               ))}
             </select>
           </label>
-          <details className="more-filters" open={Boolean(p.profession || p.specialisation || p.start || p.price || p.rating || p.experience)}>
+          <details
+            className="more-filters"
+            open={Boolean(
+              p.profession ||
+              p.specialisation ||
+              p.start ||
+              p.price ||
+              p.rating ||
+              p.experience,
+            )}
+          >
             <summary>{t("find.more")}</summary>
             <div className="more-filters-grid">
-          <label>
-            {t("find.profession")}
-            <select name="profession" defaultValue={p.profession ?? ""}>
-              <option value="">{t("find.allPros")}</option>
-              <option value="nurse">{t("find.nursing")}</option>
-              <option value="physiotherapist">{t("common.physio")}</option>
-            </select>
-          </label>
-          <label>
-            {t("find.specialisation")}
-            <input
-              name="specialisation"
-              defaultValue={p.specialisation}
-              placeholder={t("find.specialisationExample")}
-              maxLength={200}
-            />
-          </label>
-          <label>
-            {t("find.availableAt", { timezone: settings?.timezone })}
-            <input name="start" type="datetime-local" defaultValue={p.start} />
-          </label>
-          <label>
-            {t("find.maxPrice", { currency: settings?.currency ?? "PKR" })}
-            <input
-              name="price"
-              type="number"
-              min={0}
-              step="0.01"
-              max={1000000}
-              defaultValue={p.price}
-              placeholder={t("find.anyPrice")}
-            />
-          </label>
-          <label>
-            {t("find.minRating")}
-            <select name="rating" defaultValue={p.rating ?? ""}>
-              <option value="">{t("find.anyRating")}</option>
-              <option value="4">{t("find.stars", { stars: 4 })}</option>
-              <option value="3">{t("find.stars", { stars: 3 })}</option>
-            </select>
-          </label>
-          <label>
-            {t("find.experience")}
-            <select name="experience" defaultValue={p.experience ?? ""}>
-              <option value="">{t("find.anyExperience")}</option>
-              {[2, 5, 10].map((years) => (
-                <option key={years} value={years}>
-                  {t("find.years", { years })}
-                </option>
-              ))}
-            </select>
-          </label>
+              <label>
+                {t("find.profession")}
+                <select name="profession" defaultValue={p.profession ?? ""}>
+                  <option value="">{t("find.allPros")}</option>
+                  <option value="nurse">{t("find.nursing")}</option>
+                  <option value="physiotherapist">{t("common.physio")}</option>
+                </select>
+              </label>
+              <label>
+                {t("find.specialisation")}
+                <input
+                  name="specialisation"
+                  defaultValue={p.specialisation}
+                  placeholder={t("find.specialisationExample")}
+                  maxLength={200}
+                />
+              </label>
+              <label>
+                {t("find.availableAt", { timezone: settings?.timezone })}
+                <input
+                  name="start"
+                  type="datetime-local"
+                  defaultValue={p.start}
+                />
+              </label>
+              <label>
+                {t("find.maxPrice", { currency: settings?.currency ?? "PKR" })}
+                <input
+                  name="price"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  max={1000000}
+                  defaultValue={p.price}
+                  placeholder={t("find.anyPrice")}
+                />
+              </label>
+              <label>
+                {t("find.minRating")}
+                <select name="rating" defaultValue={p.rating ?? ""}>
+                  <option value="">{t("find.anyRating")}</option>
+                  <option value="4">{t("find.stars", { stars: 4 })}</option>
+                  <option value="3">{t("find.stars", { stars: 3 })}</option>
+                </select>
+              </label>
+              <label>
+                {t("find.experience")}
+                <select name="experience" defaultValue={p.experience ?? ""}>
+                  <option value="">{t("find.anyExperience")}</option>
+                  {[2, 5, 10].map((years) => (
+                    <option key={years} value={years}>
+                      {t("find.years", { years })}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
           </details>
           <button className="primary-link">
@@ -186,7 +206,9 @@ export default async function Providers({
       )}
       {!invalid && !error && !unavailable && (
         <p className="muted mt-6" role="status">
-          {t(data?.length === 1 ? "find.countOne" : "find.countMany", { count: data?.length ?? 0 })}
+          {t(data?.length === 1 ? "find.countOne" : "find.countMany", {
+            count: data?.length ?? 0,
+          })}
         </p>
       )}
       {error || unavailable ? (
@@ -235,10 +257,15 @@ export default async function Providers({
                 <span className="flex items-center gap-1">
                   <Star size={13} />
                   {p.rating
-                    ? t(Number(p.review_count) === 1 ? "pro.ratingOne" : "pro.ratingMany", {
-                        rating: Number(p.rating).toFixed(1),
-                        count: Number(p.review_count),
-                      })
+                    ? t(
+                        Number(p.review_count) === 1
+                          ? "pro.ratingOne"
+                          : "pro.ratingMany",
+                        {
+                          rating: Number(p.rating).toFixed(1),
+                          count: Number(p.review_count),
+                        },
+                      )
                     : t("pro.noReviews")}
                 </span>
               </div>
@@ -266,7 +293,8 @@ export default async function Providers({
                     "")
                 }
               >
-                {t("find.request")} <ArrowUpRight size={16} className="flip-rtl" />
+                {t("find.request")}{" "}
+                <ArrowUpRight size={16} className="flip-rtl" />
               </Link>
             </article>
           ))}

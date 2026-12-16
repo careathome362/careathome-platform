@@ -20,7 +20,10 @@ export function I18nProvider({
   english?: Messages;
   children: React.ReactNode;
 }) {
-  const value = useMemo(() => makeI18n(lang, messages, english ?? messages), [lang, messages, english]);
+  const value = useMemo(
+    () => makeI18n(lang, messages, english ?? messages),
+    [lang, messages, english],
+  );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
@@ -30,13 +33,29 @@ export function useI18n(): I18n {
 }
 
 /** Renders text by key in server components without passing the helper around. */
-export function T({ k, params }: { k: Parameters<I18n["t"]>[0]; params?: Parameters<I18n["t"]>[1] }) {
+export function T({
+  k,
+  params,
+}: {
+  k: Parameters<I18n["t"]>[0];
+  params?: Parameters<I18n["t"]>[1];
+}) {
   return useI18n().t(k, params);
 }
 /** A date and time in the current language and the service's time zone. */
-export function When({ value, timeZone, short = false }: { value: string | Date; timeZone?: string; short?: boolean }) {
+export function When({
+  value,
+  timeZone,
+  short = false,
+}: {
+  value: string | Date;
+  timeZone?: string;
+  short?: boolean;
+}) {
   const i18n = useI18n();
-  return short ? i18n.shortDate(value, timeZone) : i18n.dateTime(value, timeZone);
+  return short
+    ? i18n.shortDate(value, timeZone)
+    : i18n.dateTime(value, timeZone);
 }
 /** A stored status name (e.g. "Confirmed") in the current language. */
 export function StatusText({ status }: { status: string }) {

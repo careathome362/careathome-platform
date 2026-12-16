@@ -57,7 +57,8 @@ export async function PaymentsSection({ account }: SectionProps) {
                       <bdi>{money(p.amount_minor, p.currency)}</bdi>
                       <small>
                         {t(("method:" + p.method) as MessageKey)}
-                        {p.environment === "demo" || p.method === "Local simulation"
+                        {p.environment === "demo" ||
+                        p.method === "Local simulation"
                           ? " · " + t("pay.demoTag")
                           : ""}
                       </small>

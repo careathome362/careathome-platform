@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useActionState, useState } from "react";
 import { useI18n } from "@/i18n/client";
 import Image from "next/image";
@@ -33,9 +33,7 @@ export function MfaPanel({ enabled = false }: { enabled?: boolean }) {
       )}
       {state.backupCodes && (
         <div className="notice">
-          <p>
-            {t("mfa.saveCodes")}
-          </p>
+          <p>{t("mfa.saveCodes")}</p>
           <code>{state.backupCodes.join(" · ")}</code>
         </div>
       )}
@@ -95,9 +93,7 @@ export function MfaMaintenance() {
     <details className="security-item">
       <summary>{t("mfa.changes")}</summary>
       <form action={action} className="form-stack">
-        <p className="hint">
-          {t("mfa.verifyFirst")}
-        </p>
+        <p className="hint">{t("mfa.verifyFirst")}</p>
         <label>
           {t("mfa.action")}
           <select
@@ -108,9 +104,7 @@ export function MfaMaintenance() {
             }
           >
             <option value="backup">{t("mfa.replace")}</option>
-            <option value="disable">
-              {t("mfa.disable")}
-            </option>
+            <option value="disable">{t("mfa.disable")}</option>
           </select>
         </label>
         <PasswordField />
@@ -130,9 +124,7 @@ export function MfaMaintenance() {
         )}
         {state.backupCodes && (
           <div className="notice">
-            <p>
-              {t("mfa.savePrivately")}
-            </p>
+            <p>{t("mfa.savePrivately")}</p>
             <code>{state.backupCodes.join(" · ")}</code>
           </div>
         )}

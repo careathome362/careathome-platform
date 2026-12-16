@@ -10,7 +10,9 @@ import { signupRoleCookie, signupRoleCookieName } from "./sign-in-rules";
 const signUp = z.object({
   role: z.enum(["patient", "provider"]),
   profession: z.enum(["nurse", "physiotherapist"]).optional(),
-  privacy_notice: z.literal("on", { message: "Agree to the privacy notice to create an account." }),
+  privacy_notice: z.literal("on", {
+    message: "Agree to the privacy notice to create an account.",
+  }),
 });
 
 function back(mode: "login" | "register", text: string): never {
@@ -23,16 +25,28 @@ function back(mode: "login" | "register", text: string): never {
  */
 export async function startGoogle(form: FormData) {
   const mode = form.get("mode") === "register" ? "register" : "login";
-  if (!configured() || !googleConfigured()) back(mode, "Google sign-in is not available yet. Use your email instead.");
+  if (!configured() || !googleConfigured())
+    back(mode, "Google sign-in is not available yet. Use your email instead.");
   if (mode === "register") {
     const parsed = signUp.safeParse(Object.fromEntries(form));
     if (!parsed.success) back("register", parsed.error.issues[0].message);
     const { role, profession } = parsed.data;
-    if (role === "provider" && !profession) back("register", "Choose nurse or physiotherapist.");
+    if (role === "provider" && !profession)
+      back("register", "Choose nurse or physiotherapist.");
     (await cookies()).set(
       signupRoleCookieName,
-      signupRoleCookie(role, role === "provider" ? profession! : null, process.env.BETTER_AUTH_SECRET!),
-      { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 600 },
+      signupRoleCookie(
+        role,
+        role === "provider" ? profession! : null,
+        process.env.BETTER_AUTH_SECRET!,
+      ),
+      {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        maxAge: 600,
+      },
     );
   }
   let url: string | undefined;
@@ -43,7 +57,8 @@ export async function startGoogle(form: FormData) {
         provider: "google",
         callbackURL: "/dashboard",
         newUserCallbackURL: "/dashboard?welcome=1",
-        errorCallbackURL: "/auth" + (mode === "register" ? "?mode=register" : ""),
+        errorCallbackURL:
+          "/auth" + (mode === "register" ? "?mode=register" : ""),
         requestSignUp: mode === "register",
       },
     });
@@ -51,6 +66,7 @@ export async function startGoogle(form: FormData) {
   } catch {
     url = undefined;
   }
-  if (!url) back(mode, "Google sign-in didn't start. Try again or use your email.");
+  if (!url)
+    back(mode, "Google sign-in didn't start. Try again or use your email.");
   redirect(url);
 }

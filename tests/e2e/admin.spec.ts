@@ -15,15 +15,22 @@ test.afterEach(async () => {
   const url = new URL(process.env.DATABASE_MIGRATION_URL!);
   assertApprovedTarget(url);
   url.search = "";
-  const pool = new Pool({ connectionString: url.toString(), ssl: { rejectUnauthorized: true } });
+  const pool = new Pool({
+    connectionString: url.toString(),
+    ssl: { rejectUnauthorized: true },
+  });
   try {
-    await pool.query("update public.profiles set active=false where id=$1", [testAdministrator]);
+    await pool.query("update public.profiles set active=false where id=$1", [
+      testAdministrator,
+    ]);
   } finally {
     await pool.end();
   }
 });
 
-test("administrator sees a persisted request in the offer queue", async ({ page }) => {
+test("administrator sees a persisted request in the offer queue", async ({
+  page,
+}) => {
   process.loadEnvFile(".env.neon");
   const url = new URL(process.env.DATABASE_MIGRATION_URL!);
   assertApprovedTarget(url);
@@ -81,8 +88,12 @@ test("administrator sees a persisted request in the offer queue", async ({ page 
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await finishSyntheticSignIn(page);
   // The administrator home: greeting, then what needs attention.
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Hello, Browser.");
-  await expect(page.getByRole("heading", { name: "Needs attention" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Hello, Browser.",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Needs attention" }),
+  ).toBeVisible();
   await page.goto("/dashboard/bookings/" + booking);
   await expect(
     page.getByText("Finding a professional", { exact: true }).first(),

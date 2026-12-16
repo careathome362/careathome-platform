@@ -21,7 +21,6 @@ import {
   startsInFuture,
 } from "@/modules/bookings/status";
 
-
 import type {
   Booking,
   ChatMessage,
@@ -40,7 +39,7 @@ export default async function CoursePage({
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const q = await searchParams;
-    const { client, profile } = await requireAccount();
+  const { client, profile } = await requireAccount();
   // Doctors and platform owners have no visit access (SRS 2.3).
   if (profile.role === "doctor" || profile.role === "owner") notFound();
   const { t, text, dateTime } = await getI18n(profile.role);
@@ -62,12 +61,12 @@ export default async function CoursePage({
       </Link>
       {q.message && (
         <p className="notice" role="status">
-                    {text(q.message)}
+          {text(q.message)}
         </p>
       )}
       {q.error && (
         <p className="notice error" role="alert">
-                    {text(q.error)}
+          {text(q.error)}
         </p>
       )}
     </>
@@ -176,10 +175,10 @@ export default async function CoursePage({
         eyebrow={t("course.eyebrow")}
         title={course.service_name}
         description={[
-                    weekdayText(t, course.weekdays),
+          weekdayText(t, course.weekdays),
           t("progress.from", { time: dateTime(course.first_start, tz) }),
           tz,
-                    preferenceText(t, visits[0]?.gender_preference),
+          preferenceText(t, visits[0]?.gender_preference),
         ]
           .filter(Boolean)
           .join(" · ")}
@@ -199,7 +198,7 @@ export default async function CoursePage({
                 <i />
                 <div>
                   <strong>
-                                        {t("course.visitOf", { n: i + 1, count: visits.length })}
+                    {t("course.visitOf", { n: i + 1, count: visits.length })}
                   </strong>
                   <p>{dateTime(v.starts_at, tz)}</p>
                   <Badge status={v.status} label={bookingDisplayLabel(v)} />
@@ -242,14 +241,10 @@ export default async function CoursePage({
                       ))}
                     </select>
                   </label>
-                  <small>
-                    {t("course.mustAccept")}
-                  </small>
+                  <small>{t("course.mustAccept")}</small>
                 </ActionForm>
               ) : (
-                <p className="notice">
-                  {t("course.noneFree")}
-                </p>
+                <p className="notice">{t("course.noneFree")}</p>
               )}
             </Panel>
           )}
@@ -330,7 +325,9 @@ export default async function CoursePage({
                 warning={
                   admin
                     ? t("course.cancelAll")
-                    : t("course.cancelWindow", { hours: config?.cancellation_cutoff_hours ?? 24 })
+                    : t("course.cancelWindow", {
+                        hours: config?.cancellation_cutoff_hours ?? 24,
+                      })
                 }
                 op="cancel_course"
                 fields={{ p_course: id }}

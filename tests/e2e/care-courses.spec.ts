@@ -39,10 +39,14 @@ test("a patient books a care course and the professional accepts it as a whole",
   await page.getByLabel(/Sara Ahmed/).check();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   // The review step's summary row (the form's own "Course schedule" group is also on the page).
-  await expect(page.getByRole("term").filter({ hasText: "Course schedule" })).toBeVisible();
+  await expect(
+    page.getByRole("term").filter({ hasText: "Course schedule" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Send course request" }).click();
   await expect(page.getByRole("status")).toContainText("Course request sent");
-  await expect(page.getByText("Pending", { exact: true }).first()).toBeVisible();
+  await expect(
+    page.getByText("Pending", { exact: true }).first(),
+  ).toBeVisible();
   const courseUrl = page.url().split("?")[0];
   const visitHref = await page
     .locator('a[href^="/dashboard/bookings/"]')
@@ -58,12 +62,18 @@ test("a patient books a care course and the professional accepts it as a whole",
     pro.getByRole("heading", { name: "A care course request for you" }),
   ).toBeVisible();
   await pro.getByRole("button", { name: "Accept course" }).click();
-  await expect(pro.getByText("Not Started", { exact: true }).first()).toBeVisible();
+  await expect(
+    pro.getByText("Not Started", { exact: true }).first(),
+  ).toBeVisible();
   await providerContext.close();
 
   await page.goto(courseUrl);
-  await expect(page.getByText("Not Started", { exact: true }).first()).toBeVisible();
+  await expect(
+    page.getByText("Not Started", { exact: true }).first(),
+  ).toBeVisible();
   await expect(page.getByText("0 of 2 done")).toBeVisible();
   await page.goto("/dashboard/notifications");
-  await expect(page.getByText("Your care course is confirmed").first()).toBeVisible();
+  await expect(
+    page.getByText("Your care course is confirmed").first(),
+  ).toBeVisible();
 });

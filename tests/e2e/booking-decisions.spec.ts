@@ -35,7 +35,9 @@ async function requestWithProfessional(page: Page): Promise<string> {
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("button", { name: "Send visit request" }).click();
   await expect(page.getByRole("status")).toContainText("Request sent");
-  await expect(page.getByText("Pending", { exact: true }).first()).toBeVisible();
+  await expect(
+    page.getByText("Pending", { exact: true }).first(),
+  ).toBeVisible();
   return page.url().split("/dashboard/bookings/")[1].split("?")[0];
 }
 
@@ -50,23 +52,38 @@ test("a chosen professional accepts, declines, and cannot act on a cancelled req
   const cancelled = await requestWithProfessional(page);
   await page.getByText("Cancel this visit", { exact: true }).click();
   // Single visits use the cancellation policy: a reason from the list (migration 033).
-  await page.locator(".cancel-sheet").getByLabel("Reason").selectOption("plans_changed");
-  await page.getByRole("button", { name: "Cancel request", exact: true }).click();
-  await expect(page.getByText("Cancelled", { exact: true }).first()).toBeVisible();
+  await page
+    .locator(".cancel-sheet")
+    .getByLabel("Reason")
+    .selectOption("plans_changed");
+  await page
+    .getByRole("button", { name: "Cancel request", exact: true })
+    .click();
+  await expect(
+    page.getByText("Cancelled", { exact: true }).first(),
+  ).toBeVisible();
 
   const providerContext = await browser.newContext();
   const pro = await providerContext.newPage();
   await signIn(pro, "provider");
   await pro.goto("/dashboard/bookings");
-  await expect(pro.getByRole("heading", { name: "Requests for you" })).toBeVisible();
+  await expect(
+    pro.getByRole("heading", { name: "Requests for you" }),
+  ).toBeVisible();
 
   await pro.goto("/dashboard/bookings/" + accepted);
-  await expect(pro.getByRole("heading", { name: "A visit request for you" })).toBeVisible();
+  await expect(
+    pro.getByRole("heading", { name: "A visit request for you" }),
+  ).toBeVisible();
   await expect(pro.getByText("Synthetic decision test address")).toHaveCount(0);
   await pro.getByRole("button", { name: "Accept visit" }).click();
-  await expect(pro.getByText("Confirmed", { exact: true }).first()).toBeVisible();
+  await expect(
+    pro.getByText("Confirmed", { exact: true }).first(),
+  ).toBeVisible();
   // After acceptance the address shows in the visit details and on the patient card.
-  await expect(pro.getByText("Synthetic decision test address").first()).toBeVisible();
+  await expect(
+    pro.getByText("Synthetic decision test address").first(),
+  ).toBeVisible();
 
   await pro.goto("/dashboard/bookings/" + declined);
   await pro.getByText("Decline…", { exact: true }).click();
@@ -80,7 +97,9 @@ test("a chosen professional accepts, declines, and cannot act on a cancelled req
   await providerContext.close();
 
   await page.goto("/dashboard/bookings/" + accepted);
-  await expect(page.getByText("Confirmed", { exact: true }).first()).toBeVisible();
+  await expect(
+    page.getByText("Confirmed", { exact: true }).first(),
+  ).toBeVisible();
   await page.goto("/dashboard/bookings/" + declined);
   await expect(
     page.getByText("Finding a professional", { exact: true }).first(),
@@ -90,5 +109,7 @@ test("a chosen professional accepts, declines, and cannot act on a cancelled req
   ).toBeVisible();
   await page.goto("/dashboard/notifications");
   await expect(page.getByText("Your visit is confirmed").first()).toBeVisible();
-  await expect(page.getByText(/couldn't take this visit/).first()).toBeVisible();
+  await expect(
+    page.getByText(/couldn't take this visit/).first(),
+  ).toBeVisible();
 });

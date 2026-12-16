@@ -6,10 +6,54 @@ test.use({ trace: "off" });
 
 const widths = [375, 768, 1280];
 const pages: Record<string, string[]> = {
-  public: ["/", "/services", "/providers", "/help", "/privacy", "/auth", "/auth?mode=register"],
-  patient: ["/dashboard", "/dashboard/bookings", "/dashboard/new", "/dashboard/courses", "/dashboard/messages", "/dashboard/records", "/dashboard/reports", "/dashboard/payments", "/dashboard/reviews", "/dashboard/support", "/dashboard/notifications", "/dashboard/profile", "/dashboard/settings"],
-  provider: ["/dashboard", "/dashboard/bookings", "/dashboard/schedule", "/dashboard/earnings", "/dashboard/courses", "/dashboard/messages", "/dashboard/records", "/dashboard/profile", "/dashboard/settings"],
-  admin: ["/dashboard", "/dashboard/bookings", "/dashboard/providers", "/dashboard/users", "/dashboard/services", "/dashboard/payments", "/dashboard/payouts", "/dashboard/concerns", "/dashboard/audit", "/dashboard/requests", "/dashboard/settings"],
+  public: [
+    "/",
+    "/services",
+    "/providers",
+    "/help",
+    "/privacy",
+    "/auth",
+    "/auth?mode=register",
+  ],
+  patient: [
+    "/dashboard",
+    "/dashboard/bookings",
+    "/dashboard/new",
+    "/dashboard/courses",
+    "/dashboard/messages",
+    "/dashboard/records",
+    "/dashboard/reports",
+    "/dashboard/payments",
+    "/dashboard/reviews",
+    "/dashboard/support",
+    "/dashboard/notifications",
+    "/dashboard/profile",
+    "/dashboard/settings",
+  ],
+  provider: [
+    "/dashboard",
+    "/dashboard/bookings",
+    "/dashboard/schedule",
+    "/dashboard/earnings",
+    "/dashboard/courses",
+    "/dashboard/messages",
+    "/dashboard/records",
+    "/dashboard/profile",
+    "/dashboard/settings",
+  ],
+  admin: [
+    "/dashboard",
+    "/dashboard/bookings",
+    "/dashboard/providers",
+    "/dashboard/users",
+    "/dashboard/services",
+    "/dashboard/payments",
+    "/dashboard/payouts",
+    "/dashboard/concerns",
+    "/dashboard/audit",
+    "/dashboard/requests",
+    "/dashboard/settings",
+  ],
 };
 
 /** Elements that run past the right or left edge of the screen (fixed layers and hidden content excluded). */
@@ -19,20 +63,40 @@ async function overflow(page: Page) {
     const out: string[] = [];
     for (const el of Array.from(document.querySelectorAll("body *"))) {
       const style = getComputedStyle(el);
-      if (style.position === "fixed" || style.visibility === "hidden" || style.display === "none") continue;
+      if (
+        style.position === "fixed" ||
+        style.visibility === "hidden" ||
+        style.display === "none"
+      )
+        continue;
       // Containers that scroll sideways on purpose (tables, filter chips) and the off-screen menu are excluded.
-      if (el.closest("dialog:not([open]), [hidden], .table-scroll, .filter-row, .sidebar")) continue;
+      if (
+        el.closest(
+          "dialog:not([open]), [hidden], .table-scroll, .filter-row, .sidebar",
+        )
+      )
+        continue;
       const box = el.getBoundingClientRect();
       if (box.width === 0 || box.height === 0) continue;
       if (box.right > width + 1 || box.left < -1)
-        out.push(`${el.tagName.toLowerCase()}.${String((el as HTMLElement).className).split(" ")[0]} (${Math.round(box.left)}–${Math.round(box.right)})`);
+        out.push(
+          `${el.tagName.toLowerCase()}.${String((el as HTMLElement).className).split(" ")[0]} (${Math.round(box.left)}–${Math.round(box.right)})`,
+        );
       if (out.length >= 5) break;
     }
-    return { scroll: document.documentElement.scrollWidth > window.innerWidth + 1, out };
+    return {
+      scroll: document.documentElement.scrollWidth > window.innerWidth + 1,
+      out,
+    };
   });
 }
 
-async function check(page: Page, role: string, lang: string, extra: string[] = []) {
+async function check(
+  page: Page,
+  role: string,
+  lang: string,
+  extra: string[] = [],
+) {
   const dir = process.env.LAYOUT_SCREENSHOTS ?? "test-results/layout";
   mkdirSync(dir, { recursive: true });
   for (const width of widths) {
@@ -40,11 +104,16 @@ async function check(page: Page, role: string, lang: string, extra: string[] = [
     for (const path of [...pages[role], ...extra]) {
       await page.goto(path);
       // Phones show the sign-in card (an h2) without the large intro title, so any visible heading will do.
-      await expect(page.locator("h1:visible, h2:visible").first()).toBeVisible({ timeout: 60000 });
+      await expect(page.locator("h1:visible, h2:visible").first()).toBeVisible({
+        timeout: 60000,
+      });
       const result = await overflow(page);
       const name = `${role}-${lang}-${width}-${path.replace(/[/?=]+/g, "_") || "home"}`;
-      if (width !== 768) await page.screenshot({ path: `${dir}/${name}.png`, fullPage: true });
-      expect.soft(result, `${name}: sideways scrolling or content off the screen`).toEqual({ scroll: false, out: [] });
+      if (width !== 768)
+        await page.screenshot({ path: `${dir}/${name}.png`, fullPage: true });
+      expect
+        .soft(result, `${name}: sideways scrolling or content off the screen`)
+        .toEqual({ scroll: false, out: [] });
     }
   }
 }
@@ -62,7 +131,9 @@ async function language(page: Page, to: "ur" | "en") {
   await page.goto("/dashboard/settings");
   const now = await page.locator("html").getAttribute("lang");
   if (now === to) return;
-  await page.getByRole("button", { name: /^Account menu for |اکاؤنٹ مینو/ }).click();
+  await page
+    .getByRole("button", { name: /^Account menu for |اکاؤنٹ مینو/ })
+    .click();
   await page.locator(".account-panel .language-switch").click();
   await expect(page.locator("html")).toHaveAttribute("lang", to);
 }
@@ -81,7 +152,10 @@ for (const role of ["patient", "provider", "admin"] as const)
     test.setTimeout(900000);
     await signIn(page, role);
     await page.goto("/dashboard/bookings");
-    const visit = await page.locator('a[href^="/dashboard/bookings/"]').first().getAttribute("href");
+    const visit = await page
+      .locator('a[href^="/dashboard/bookings/"]')
+      .first()
+      .getAttribute("href");
     const extra = visit ? [visit] : [];
     await check(page, role, "en", extra);
     if (role !== "admin") {

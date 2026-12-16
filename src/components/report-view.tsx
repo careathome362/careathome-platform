@@ -35,7 +35,8 @@ export function ReportView({ report }: { report: Report }) {
         <RecordView key={r.id ?? i} record={r} />
       ))}
       <small>
-        {ai ? "Summary written by an AI service" : "Generated locally"} · {report.adapter} · Confidential care information
+        {ai ? "Summary written by an AI service" : "Generated locally"} ·{" "}
+        {report.adapter} · Confidential care information
       </small>
     </article>
   );

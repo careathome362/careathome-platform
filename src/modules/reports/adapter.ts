@@ -12,8 +12,13 @@ export const localTemplateAdapter: SummaryAdapter = {
   name: "local-template-v1",
   externalDataTransfer: false,
 };
-export const claudeAdapter: SummaryAdapter = { name: "claude", externalDataTransfer: true };
-export function getSummaryAdapter(env: NodeJS.ProcessEnv = process.env): SummaryAdapter {
+export const claudeAdapter: SummaryAdapter = {
+  name: "claude",
+  externalDataTransfer: true,
+};
+export function getSummaryAdapter(
+  env: NodeJS.ProcessEnv = process.env,
+): SummaryAdapter {
   const configured = env.CARE_SUMMARY_ADAPTER ?? "local-template-v1";
   if (configured === "local-template-v1") return localTemplateAdapter;
   if (configured === "claude" && env.ANTHROPIC_API_KEY) return claudeAdapter;

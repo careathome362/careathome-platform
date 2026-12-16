@@ -12,7 +12,9 @@ type ReceiptInput = {
   refundedAt: string | null;
 };
 
-const methodNames: Record<string, string> = { "Local simulation": "Simulation" };
+const methodNames: Record<string, string> = {
+  "Local simulation": "Simulation",
+};
 
 /** The labelled lines of a visit receipt, in order. */
 export function receiptLines(r: ReceiptInput): [string, string][] {
@@ -21,9 +23,18 @@ export function receiptLines(r: ReceiptInput): [string, string][] {
     ["Date paid", r.paidAt],
     ["Service", r.service],
     ["Professional", r.professional],
-    ["Method", (methodNames[r.method] ?? r.method) + (r.environment === "offline" ? " (paid to the professional)" : "")],
+    [
+      "Method",
+      (methodNames[r.method] ?? r.method) +
+        (r.environment === "offline" ? " (paid to the professional)" : ""),
+    ],
     ["Amount", r.amount],
-    ["Commission", r.commissionPercent > 0 ? `${r.commissionPercent}% (${r.commission})` : "none"],
+    [
+      "Commission",
+      r.commissionPercent > 0
+        ? `${r.commissionPercent}% (${r.commission})`
+        : "none",
+    ],
     ["Status", r.status],
   ];
   if (r.refundedAt) lines.push(["Refunded", r.refundedAt]);

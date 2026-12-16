@@ -57,7 +57,7 @@ export function ProviderRequestCard({
         <Badge status="Requested" label="Pending" />
       </div>
       <p className="muted text-xs">
-                {t("common.minutes", { minutes: request.duration_minutes })} ·{" "}
+        {t("common.minutes", { minutes: request.duration_minutes })} ·{" "}
         <bdi>{money(request.price_minor, request.currency)}</bdi>
       </p>
       <div className="visit-meta">
@@ -71,11 +71,11 @@ export function ProviderRequestCard({
         </span>
         <span>
           <UserRound size={14} />
-                    {t("req.patient", { label: request.patient_label })}
+          {t("req.patient", { label: request.patient_label })}
         </span>
       </div>
       <p className="notice">
-                {t("req.respondBy", { time: dateTime(request.respond_by, timezone) })}
+        {t("req.respondBy", { time: dateTime(request.respond_by, timezone) })}
       </p>
       <div className="request-actions">
         <ActionForm

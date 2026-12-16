@@ -28,11 +28,28 @@ export function OfferForm({
   return (
     <details>
       <summary>{t("openreq.offerOwn")}</summary>
-      <ActionForm op="offer" fields={{ p_booking: booking }} back={back} label={t("openreq.send")}>
-        <PriceStepper name="p_price" standard={standard} band={band} currency={currency} initial={initial} />
+      <ActionForm
+        op="offer"
+        fields={{ p_booking: booking }}
+        back={back}
+        label={t("openreq.send")}
+      >
+        <PriceStepper
+          name="p_price"
+          standard={standard}
+          band={band}
+          currency={currency}
+          initial={initial}
+        />
         <label>
           {t("openreq.note")}
-          <textarea name="p_note" maxLength={200} rows={2} placeholder={t("openreq.notePlaceholder")} dir="auto" />
+          <textarea
+            name="p_note"
+            maxLength={200}
+            rows={2}
+            placeholder={t("openreq.notePlaceholder")}
+            dir="auto"
+          />
         </label>
       </ActionForm>
     </details>
@@ -74,7 +91,8 @@ export function OpenRequestCard({
       <div className="visit-meta">
         <span>
           <Clock3 size={14} />
-          {dateTime(row.starts_at, timezone)} · {t("common.minutes", { minutes: row.duration_minutes })}
+          {dateTime(row.starts_at, timezone)} ·{" "}
+          {t("common.minutes", { minutes: row.duration_minutes })}
         </span>
         <span>
           <MapPin size={14} />
@@ -86,12 +104,24 @@ export function OpenRequestCard({
         </span>
       </div>
       <p className="offer-facts">
-        <strong>{t("openreq.patientPrice", { price: money(row.patient_price_minor, currency) })}</strong>
-        <span>{t("openreq.standard", { price: money(row.standard_price_minor, currency) })}</span>
+        <strong>
+          {t("openreq.patientPrice", {
+            price: money(row.patient_price_minor, currency),
+          })}
+        </strong>
+        <span>
+          {t("openreq.standard", {
+            price: money(row.standard_price_minor, currency),
+          })}
+        </span>
       </p>
       {row.my_offer_minor != null && (
         <div className="security-row">
-          <span className="badge-soft">{t("openreq.yourOffer", { price: money(row.my_offer_minor, currency) })}</span>
+          <span className="badge-soft">
+            {t("openreq.yourOffer", {
+              price: money(row.my_offer_minor, currency),
+            })}
+          </span>
           <ActionForm
             op="withdraw-offer"
             fields={{ p_booking: row.booking_id }}
@@ -105,9 +135,15 @@ export function OpenRequestCard({
         {row.my_offer_minor !== row.patient_price_minor && (
           <ActionForm
             op="offer"
-            fields={{ p_booking: row.booking_id, p_price: String(row.patient_price_minor), p_note: "" }}
+            fields={{
+              p_booking: row.booking_id,
+              p_price: String(row.patient_price_minor),
+              p_note: "",
+            }}
             back={back}
-            label={t("openreq.accept", { price: money(row.patient_price_minor, currency) })}
+            label={t("openreq.accept", {
+              price: money(row.patient_price_minor, currency),
+            })}
           />
         )}
         <OfferForm

@@ -16,7 +16,8 @@ export async function sendWebPush(push: OutgoingPush): Promise<PushOutcome> {
         TTL: 24 * 3600,
         urgency: "normal",
         vapidDetails: {
-          subject: "mailto:" + (process.env.GMAIL_USER || "careathome362@gmail.com"),
+          subject:
+            "mailto:" + (process.env.GMAIL_USER || "careathome362@gmail.com"),
           publicKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
           privateKey: process.env.VAPID_PRIVATE_KEY!,
         },

@@ -12,7 +12,8 @@ export const positionWaitMs = 10000;
  */
 export function readPosition(
   timeoutMs = positionWaitMs,
-  geo: Pick<Geolocation, "getCurrentPosition"> | undefined = globalThis.navigator?.geolocation,
+  geo: Pick<Geolocation, "getCurrentPosition"> | undefined = globalThis
+    .navigator?.geolocation,
 ): Promise<Position | null> {
   if (!geo) return Promise.resolve(null);
   return new Promise((resolve) => {
@@ -30,7 +31,9 @@ export function readPosition(
           finish({
             lat: p.coords.latitude,
             lng: p.coords.longitude,
-            accuracy: Number.isFinite(p.coords.accuracy) ? p.coords.accuracy : null,
+            accuracy: Number.isFinite(p.coords.accuracy)
+              ? p.coords.accuracy
+              : null,
           }),
         () => finish(null),
         { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 60000 },

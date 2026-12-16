@@ -17,7 +17,13 @@ type Payment = {
   currency: string;
   receipt_number: string | null;
 } | null;
-type Visit = { id: string; status: string; price_minor: number; currency: string; accepted_at: string | null };
+type Visit = {
+  id: string;
+  status: string;
+  price_minor: number;
+  currency: string;
+  accepted_at: string | null;
+};
 
 const payable = ["Confirmed", "In Progress", "Completed"];
 
@@ -41,14 +47,20 @@ export async function VisitPayment({
     return (
       <Panel id="pay" title={t("visitPay.title")}>
         <p role="status">
-          {t(payment.status === "Paid" ? "visitPay.paid" : "visitPay.refunded", {
-            amount: money(payment.amount_minor, payment.currency),
-            method: method(payment.method),
-          })}
+          {t(
+            payment.status === "Paid" ? "visitPay.paid" : "visitPay.refunded",
+            {
+              amount: money(payment.amount_minor, payment.currency),
+              method: method(payment.method),
+            },
+          )}
           {payment.environment === "demo" && <> · {t("visitPay.demoTag")}</>}
         </p>
         {payment.receipt_number && (
-          <a className="text-link mt-2" href={"/api/payments/" + payment.id + "/receipt"}>
+          <a
+            className="text-link mt-2"
+            href={"/api/payments/" + payment.id + "/receipt"}
+          >
             {t("visitPay.receipt", { number: payment.receipt_number })}
           </a>
         )}
@@ -59,7 +71,12 @@ export async function VisitPayment({
     return (
       <Panel title={t("visitPay.title")}>
         {["In Progress", "Completed"].includes(visit.status) ? (
-          <ActionForm op="cash" fields={{ p_booking: visit.id }} back={back} label={t("visitPay.recordCash", { amount: price })}>
+          <ActionForm
+            op="cash"
+            fields={{ p_booking: visit.id }}
+            back={back}
+            label={t("visitPay.recordCash", { amount: price })}
+          >
             <small>{t("visitPay.cashNote")}</small>
           </ActionForm>
         ) : (
@@ -68,14 +85,24 @@ export async function VisitPayment({
       </Panel>
     );
   }
-  const pendingDemo = payment?.status === "Pending" && payment.environment === "demo";
+  const pendingDemo =
+    payment?.status === "Pending" && payment.environment === "demo";
   const methods = demoMethods(paymentMode());
   return (
-    <Panel id="pay" title={t("visitPay.payTitle")} description={t("visitPay.amount", { amount: price })}>
-      {payment?.status === "Failed" && <p className="notice">{t("visitPay.failed")}</p>}
+    <Panel
+      id="pay"
+      title={t("visitPay.payTitle")}
+      description={t("visitPay.amount", { amount: price })}
+    >
+      {payment?.status === "Failed" && (
+        <p className="notice">{t("visitPay.failed")}</p>
+      )}
       {pendingDemo && (
         <p className="notice">
-          <Link className="text-link" href={"/dashboard/payments/demo/" + payment.id}>
+          <Link
+            className="text-link"
+            href={"/dashboard/payments/demo/" + payment.id}
+          >
             {t("visitPay.continue", { method: method(payment.method) })}
           </Link>
         </p>
@@ -86,7 +113,13 @@ export async function VisitPayment({
           <legend>{t("visitPay.choose")}</legend>
           {methods.map((m, i) => (
             <label key={m} className="check-label">
-              <input type="radio" name="method" value={m} defaultChecked={i === 0} required />
+              <input
+                type="radio"
+                name="method"
+                value={m}
+                defaultChecked={i === 0}
+                required
+              />
               {method(m)}
             </label>
           ))}

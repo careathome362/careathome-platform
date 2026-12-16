@@ -28,7 +28,12 @@ export function AppInstall() {
 
   // Never on the first screen: offer installing on public pages from the second page view on.
   useEffect(() => {
-    if (offered.current || path.startsWith("/dashboard") || path.startsWith("/auth")) return;
+    if (
+      offered.current ||
+      path.startsWith("/dashboard") ||
+      path.startsWith("/auth")
+    )
+      return;
     let views = 0;
     let dismissed = 0;
     try {
@@ -42,7 +47,8 @@ export function AppInstall() {
     } catch {
       /* Storage may be unavailable in private browsing. */
     }
-    if (views < 2 || (dismissed && Date.now() - dismissed < 7 * 86400000)) return;
+    if (views < 2 || (dismissed && Date.now() - dismissed < 7 * 86400000))
+      return;
     const timer = setTimeout(() => {
       offered.current = true;
       setVisible(true);
@@ -208,17 +214,28 @@ export function AppInstall() {
             </button>
           ) : ios ? (
             <ol>
-              <li>{rich("install.ios1", { safari: <strong>Safari</strong> })}</li>
               <li>
-                {rich("install.ios2", { share: <strong>Share</strong>, add: <strong>Add to Home Screen</strong> })}
+                {rich("install.ios1", { safari: <strong>Safari</strong> })}
               </li>
               <li>
-                {rich("install.ios3", { webapp: <strong>Open as Web App</strong>, addButton: <strong>Add</strong> })}
+                {rich("install.ios2", {
+                  share: <strong>Share</strong>,
+                  add: <strong>Add to Home Screen</strong>,
+                })}
+              </li>
+              <li>
+                {rich("install.ios3", {
+                  webapp: <strong>Open as Web App</strong>,
+                  addButton: <strong>Add</strong>,
+                })}
               </li>
             </ol>
           ) : (
             <p>
-              {rich("install.android", { install: <strong>Install app</strong>, home: <strong>Add to Home screen</strong> })}
+              {rich("install.android", {
+                install: <strong>Install app</strong>,
+                home: <strong>Add to Home screen</strong>,
+              })}
             </p>
           )}
           <small>{t("install.internet")}</small>
@@ -231,7 +248,8 @@ export function AppInstall() {
       {newVersion && (
         <aside className="app-update" aria-label={t("install.updateLabel")}>
           <p role="status">
-            <strong>{t("install.updateTitle")}</strong> {t("install.updateText")}
+            <strong>{t("install.updateTitle")}</strong>{" "}
+            {t("install.updateText")}
           </p>
           <button
             type="button"

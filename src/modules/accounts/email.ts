@@ -26,7 +26,13 @@ export function canDeliverAccountEmail(email: string) {
 }
 export async function sendAccountMail(
   pool: Pool,
-  mail: { to: string; subject: string; text: string; url?: string; lang?: Language },
+  mail: {
+    to: string;
+    subject: string;
+    text: string;
+    url?: string;
+    lang?: Language;
+  },
 ) {
   const { t, dir } = i18nFor(mail.lang ?? "en");
   // Reserved synthetic recipients never leave the encrypted test inbox.
@@ -63,8 +69,11 @@ export async function sendAccountMail(
   if (accountEmailMode() === "development")
     throw new Error("Email delivery is not configured for real addresses");
   if (accountEmailMode() === "gmail") {
-    const budget = await pool.query("select private.reserve_gmail_delivery() as allowed");
-    if(!budget.rows[0]?.allowed) throw new Error("Email delivery failed. Try again later");
+    const budget = await pool.query(
+      "select private.reserve_gmail_delivery() as allowed",
+    );
+    if (!budget.rows[0]?.allowed)
+      throw new Error("Email delivery failed. Try again later");
     const transport = nodemailer.createTransport({
       host: "smtp.gmail.com",
       port: 465,

@@ -17,7 +17,10 @@ type RequestState = {
 };
 
 /** A professional's request that passed its respond-by time without an answer. */
-export function isOverdueRequest(booking: RequestState, now = Date.now()): boolean {
+export function isOverdueRequest(
+  booking: RequestState,
+  now = Date.now(),
+): boolean {
   return (
     booking.status === "Requested" &&
     !booking.accepted_at &&
@@ -27,8 +30,14 @@ export function isOverdueRequest(booking: RequestState, now = Date.now()): boole
 }
 
 /** The badge text for a booking, including the derived "No reply" and open-request states. */
-export function bookingDisplayLabel(booking: RequestState, now = Date.now()): string {
-  const phase = requestPhase({ ...booking, open_until: booking.open_until ?? null }, now);
+export function bookingDisplayLabel(
+  booking: RequestState,
+  now = Date.now(),
+): string {
+  const phase = requestPhase(
+    { ...booking, open_until: booking.open_until ?? null },
+    now,
+  );
   if (phase) return phase === "offers" ? "Getting offers" : "No deal yet";
   return isOverdueRequest(booking, now)
     ? "No reply"

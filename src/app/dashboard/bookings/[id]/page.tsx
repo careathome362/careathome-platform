@@ -36,12 +36,23 @@ import { initials, localInput } from "@/lib/format";
 import { getI18n } from "@/i18n/server";
 import { preferenceText, professionalText } from "@/i18n/labels";
 import { money } from "@/lib/utils";
-import { CancelVisitSheet, CounterOfferPanel, OpenRequestPanel } from "@/modules/requests/panels";
-import { loadOpenRequests, privateOffer } from "@/modules/requests/professional";
+import {
+  CancelVisitSheet,
+  CounterOfferPanel,
+  OpenRequestPanel,
+} from "@/modules/requests/panels";
+import {
+  loadOpenRequests,
+  privateOffer,
+} from "@/modules/requests/professional";
 import { OpenRequestCard } from "@/components/open-request-card";
 import { privateRequestOpen, requestPhase } from "@/modules/requests/status";
 import { requestTime } from "@/modules/home/when";
-import { assignmentNote, dayIn, rankProfessionals } from "@/modules/bookings/suggest";
+import {
+  assignmentNote,
+  dayIn,
+  rankProfessionals,
+} from "@/modules/bookings/suggest";
 
 import type {
   Booking,
@@ -64,7 +75,7 @@ export default async function Visit({
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const q = await searchParams;
-    const { client, profile } = await requireAccount();
+  const { client, profile } = await requireAccount();
   // Doctors and platform owners have no visit access (SRS 2.3).
   if (profile.role === "doctor" || profile.role === "owner") notFound();
   const { t, rich, text, dateTime } = await getI18n(profile.role);
@@ -84,7 +95,9 @@ export default async function Visit({
     const request = (Array.isArray(open) ? open : [])[0] as
       ProviderRequest | undefined;
     // An open request (migration 032) the professional may offer on: the same safe view, no address.
-    const openRow = openRequests.rows.find((r) => r.booking_id === id && !r.private_request);
+    const openRow = openRequests.rows.find(
+      (r) => r.booking_id === id && !r.private_request,
+    );
     // Course visits are decided as a whole on the course page.
     if (request?.course_id) redirect("/dashboard/courses/" + request.course_id);
     return (
@@ -100,7 +113,9 @@ export default async function Visit({
         {request ? (
           <>
             <PageHeading
-              eyebrow={t("visit.requestCode", { code: id.slice(0, 8).toUpperCase() })}
+              eyebrow={t("visit.requestCode", {
+                code: id.slice(0, 8).toUpperCase(),
+              })}
               title={t("visit.requestForYou")}
               description={t("dash.requestsText")}
             />
@@ -114,7 +129,9 @@ export default async function Visit({
         ) : openRow && !openRequests.pausedUntil ? (
           <>
             <PageHeading
-              eyebrow={t("visit.requestCode", { code: id.slice(0, 8).toUpperCase() })}
+              eyebrow={t("visit.requestCode", {
+                code: id.slice(0, 8).toUpperCase(),
+              })}
               title={t("openreq.title")}
               description={t("openreq.intro")}
             />
@@ -123,13 +140,20 @@ export default async function Visit({
               timezone={zone?.timezone ?? "Asia/Karachi"}
               currency={zone?.currency ?? "PKR"}
               back={"/dashboard/bookings/" + id}
-              minutesLeft={Math.max(0, Math.ceil((Date.parse(openRow.open_until) - requestTime()) / 60000))}
+              minutesLeft={Math.max(
+                0,
+                Math.ceil(
+                  (Date.parse(openRow.open_until) - requestTime()) / 60000,
+                ),
+              )}
             />
           </>
         ) : (
           <>
             <PageHeading
-              eyebrow={t("visit.visitCode", { code: id.slice(0, 8).toUpperCase() })}
+              eyebrow={t("visit.visitCode", {
+                code: id.slice(0, 8).toUpperCase(),
+              })}
               title={t("visit.closedTitle")}
               description={t("visit.closedText")}
             />
@@ -182,7 +206,11 @@ export default async function Visit({
         .maybeSingle(),
       client.from("record_amendments").select("*").order("created_at"),
       // Every payment of the visit: after a professional cancelled, a refunded one can sit before the current one.
-      client.from("payments").select("*").eq("booking_id", id).order("created_at"),
+      client
+        .from("payments")
+        .select("*")
+        .eq("booking_id", id)
+        .order("created_at"),
       client.from("reviews").select("id").eq("booking_id", id).maybeSingle(),
       wantsCandidates
         ? client.rpc("discover_providers", {
@@ -230,7 +258,7 @@ export default async function Visit({
   const nameOf = (providerId: string) =>
     (names.data as { id: string; public_name: string }[] | null)?.find(
       (x) => x.id === providerId,
-        )?.public_name ?? t("who:A professional");
+    )?.public_name ?? t("who:A professional");
   const tz = c.data?.timezone ?? "Asia/Karachi";
   const admin = profile.role === "admin",
     patient = profile.role === "patient",
@@ -241,14 +269,19 @@ export default async function Visit({
   const offering =
     admin &&
     !b.course_id &&
-    (["Pending Assignment", "Reassignment Required"].includes(b.status) || overdue) &&
+    (["Pending Assignment", "Reassignment Required"].includes(b.status) ||
+      overdue) &&
     candidates.length > 0;
   const suggestions = offering
     ? await (async () => {
         const ids = new Set(candidates.map((x) => x.id));
         const day = dayIn(b.starts_at, tz);
-        const from = new Date(Date.parse(b.starts_at) - 36 * 3600000).toISOString();
-        const to = new Date(Date.parse(b.starts_at) + 36 * 3600000).toISOString();
+        const from = new Date(
+          Date.parse(b.starts_at) - 36 * 3600000,
+        ).toISOString();
+        const to = new Date(
+          Date.parse(b.starts_at) + 36 * 3600000,
+        ).toISOString();
         const [past, busy] = await Promise.all([
           client
             .from("bookings")
@@ -262,12 +295,28 @@ export default async function Visit({
             .lte("starts_at", to),
         ]);
         const visitsThatDay = new Map<string, number>();
-        for (const v of (busy.data ?? []) as { provider_id: string | null; starts_at: string; status: string }[])
-          if (v.provider_id && ids.has(v.provider_id) && ["Confirmed", "In Progress"].includes(v.status) && dayIn(v.starts_at, tz) === day)
-            visitsThatDay.set(v.provider_id, (visitsThatDay.get(v.provider_id) ?? 0) + 1);
+        for (const v of (busy.data ?? []) as {
+          provider_id: string | null;
+          starts_at: string;
+          status: string;
+        }[])
+          if (
+            v.provider_id &&
+            ids.has(v.provider_id) &&
+            ["Confirmed", "In Progress"].includes(v.status) &&
+            dayIn(v.starts_at, tz) === day
+          )
+            visitsThatDay.set(
+              v.provider_id,
+              (visitsThatDay.get(v.provider_id) ?? 0) + 1,
+            );
         return rankProfessionals(candidates, {
           preferredProviderId: b.preferred_provider_id,
-          previousCarers: new Set(((past.data ?? []) as { provider_id: string | null }[]).flatMap((x) => (x.provider_id ? [x.provider_id] : []))),
+          previousCarers: new Set(
+            ((past.data ?? []) as { provider_id: string | null }[]).flatMap(
+              (x) => (x.provider_id ? [x.provider_id] : []),
+            ),
+          ),
           visitsThatDay,
         });
       })()
@@ -286,13 +335,19 @@ export default async function Visit({
           .eq("sos", true)
       : Promise.resolve({ data: [] }),
   ]);
-  const checks = (Array.isArray(checkRows.data) ? checkRows.data : []) as VisitCheck[];
-  const sosReports = (Array.isArray(sosRows.data) ? sosRows.data : []) as { id: string }[];
+  const checks = (
+    Array.isArray(checkRows.data) ? checkRows.data : []
+  ) as VisitCheck[];
+  const sosReports = (Array.isArray(sosRows.data) ? sosRows.data : []) as {
+    id: string;
+  }[];
   const contactRows =
     admin && sosReports.length
       ? (await client.rpc("emergency_contacts_for", { p_booking: id })).data
       : [];
-  const contacts = (Array.isArray(contactRows) ? contactRows : []) as EmergencyContact[];
+  const contacts = (
+    Array.isArray(contactRows) ? contactRows : []
+  ) as EmergencyContact[];
   const showSos = (patient || accepted) && sosWindowOpen(b);
   // The professional sees their patient's name, which the visit's (or course's) chat carries.
   const patientThreads = accepted
@@ -301,12 +356,17 @@ export default async function Visit({
       : (await client.rpc("chat_threads", {})).data
     : [];
   const patientName =
-    ((Array.isArray(patientThreads) ? patientThreads : []) as ChatThread[]).find(
-      (x) => x.thread_id === b.id || x.thread_id === b.course_id,
-    )?.counterpart ?? t("today.yourPatient");
+    (
+      (Array.isArray(patientThreads) ? patientThreads : []) as ChatThread[]
+    ).find((x) => x.thread_id === b.id || x.thread_id === b.course_id)
+      ?.counterpart ?? t("today.yourPatient");
   // Open requests (migration 032): time left and the offers so far, for the patient and administrators.
   const phase = requestPhase(
-    { status: b.status, provider_id: b.provider_id, open_until: b.open_until ?? null },
+    {
+      status: b.status,
+      provider_id: b.provider_id,
+      open_until: b.open_until ?? null,
+    },
     requestTime(),
   );
   // A private request whose professional may still answer can carry their own price (a counter-offer).
@@ -317,7 +377,11 @@ export default async function Visit({
       : [];
   const offers = (Array.isArray(offerRows) ? offerRows : []) as OfferRow[];
   const payment = currentPayment(
-    (Array.isArray(pay.data) ? pay.data : []) as ({ status: string; created_at: string; refunded_at: string | null } & Record<string, unknown>)[],
+    (Array.isArray(pay.data) ? pay.data : []) as ({
+      status: string;
+      created_at: string;
+      refunded_at: string | null;
+    } & Record<string, unknown>)[],
     b.accepted_at,
   );
   return (
@@ -336,7 +400,11 @@ export default async function Visit({
       ) : null}
       <PageHeading
         title={s.data?.name ?? t("visit.homeVisit")}
-        description={(await whenText(profile.role, b.starts_at, b.ends_at, tz)) + " · " + b.area}
+        description={
+          (await whenText(profile.role, b.starts_at, b.ends_at, tz)) +
+          " · " +
+          b.area
+        }
         action={<Badge status={b.status} label={bookingDisplayLabel(b)} />}
       />
       <Panel className="status-card mb-5">
@@ -344,35 +412,54 @@ export default async function Visit({
           {phase
             ? t(phase === "offers" ? "req.guideOffers" : "req.guideNoDeal")
             : overdue
-            ? t("visit.overdue")
-            : provider && ["Requested", "Confirmed", "In Progress", "Completed", "Cancelled"].includes(b.status)
-              ? t(("guidePro:" + b.status) as MessageKey)
-              : text(bookingStatusGuidance(b.status))}
+              ? t("visit.overdue")
+              : provider &&
+                  [
+                    "Requested",
+                    "Confirmed",
+                    "In Progress",
+                    "Completed",
+                    "Cancelled",
+                  ].includes(b.status)
+                ? t(("guidePro:" + b.status) as MessageKey)
+                : text(bookingStatusGuidance(b.status))}
         </p>
         <VisitProgress status={b.status} role={profile.role} />
         {b.course_id && (
           <p className="muted">
             {t("visit.ofCourse", { position, count: siblings.length })}{" "}
-            <Link className="text-link" href={"/dashboard/courses/" + b.course_id}>
+            <Link
+              className="text-link"
+              href={"/dashboard/courses/" + b.course_id}
+            >
               {t("visit.openCourse")}
             </Link>
           </p>
         )}
         {showSos && <SosButton booking={id} timezone={tz} />}
-        <span className="ref-code">{t("visit.reference", { code: id.slice(0, 8).toUpperCase() })}</span>
+        <span className="ref-code">
+          {t("visit.reference", { code: id.slice(0, 8).toUpperCase() })}
+        </span>
       </Panel>
       {phase && (patient || admin) && (
         <OpenRequestPanel
           booking={b}
           offers={offers}
-          standard={b.standard_price_minor ?? s.data?.price_minor ?? b.price_minor}
+          standard={
+            b.standard_price_minor ?? s.data?.price_minor ?? b.price_minor
+          }
           config={c.data}
           role={patient ? "patient" : "admin"}
           back={back}
         />
       )}
       {counterOpen && (patient || admin) && (
-        <CounterOfferPanel booking={b} offers={offers} role={patient ? "patient" : "admin"} back={back} />
+        <CounterOfferPanel
+          booking={b}
+          offers={offers}
+          role={patient ? "patient" : "admin"}
+          back={back}
+        />
       )}
       <div className="detail-grid">
         <div className="stack">
@@ -395,7 +482,12 @@ export default async function Visit({
                   {(accepted || admin) && (
                     <>
                       <br />
-                      <a className="text-link" href={directionsUrl(b.address, b.area)} target="_blank" rel="noopener noreferrer">
+                      <a
+                        className="text-link"
+                        href={directionsUrl(b.address, b.area)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
                         {t("today.directions")}
                       </a>
                     </>
@@ -409,10 +501,13 @@ export default async function Visit({
                     {b.visit_lat !== null ? (
                       t("visit.pinned")
                     ) : (
-                                            <>
+                      <>
                         {rich("visit.notPinned", {
                           link: (
-                            <Link className="text-link" href="/dashboard/profile">
+                            <Link
+                              className="text-link"
+                              href="/dashboard/profile"
+                            >
                               {t("visit.saveHome")}
                             </Link>
                           ),
@@ -422,7 +517,7 @@ export default async function Visit({
                   </dd>
                 </div>
               )}
-                            {preferenceText(t, b.gender_preference) && (
+              {preferenceText(t, b.gender_preference) && (
                 <div>
                   <dt>Professional</dt>
                   <dd>{preferenceText(t, b.gender_preference)}</dd>
@@ -432,9 +527,7 @@ export default async function Visit({
                 <dt>{t("visit.price")}</dt>
                 <dd>
                   {money(b.price_minor, b.currency)}
-                  <small className="block">
-                    {t("visit.priceKept")}
-                  </small>
+                  <small className="block">{t("visit.priceKept")}</small>
                 </dd>
               </div>
               <div>
@@ -457,14 +550,19 @@ export default async function Visit({
               <ul className="call-list">
                 {contacts.map((c) => (
                   <li key={c.slot}>
-                    <a className="call-button" href={"tel:" + c.phone.replace(/[^+0-9]/g, "")}>
+                    <a
+                      className="call-button"
+                      href={"tel:" + c.phone.replace(/[^+0-9]/g, "")}
+                    >
                       {c.name}
                       {c.relationship ? ` (${c.relationship})` : ""} · {c.phone}
                     </a>
                   </li>
                 ))}
               </ul>
-              <small className="muted">Viewing these is recorded in the audit log.</small>
+              <small className="muted">
+                Viewing these is recorded in the audit log.
+              </small>
             </Panel>
           )}
           {accepted && (
@@ -474,7 +572,9 @@ export default async function Visit({
                 <div>
                   <strong>{patientName}</strong>
                   <span>
-                    <bdi>{b.address}, {b.area}</bdi>
+                    <bdi>
+                      {b.address}, {b.area}
+                    </bdi>
                   </span>
                 </div>
               </div>
@@ -490,18 +590,15 @@ export default async function Visit({
           )}
           {p.data && !provider && (
             <Panel
-              title={
-                b.accepted_at
-                  ? t("visit.yourPro")
-                  : t("visit.chosenPro")
-              }
+              title={b.accepted_at ? t("visit.yourPro") : t("visit.chosenPro")}
             >
               <div className="provider-head">
                 <Avatar name={p.data.public_name} size="large" />
                 <div>
                   <h3>{p.data.public_name}</h3>
                   <p className="muted text-xs">
-                    {professionalText(t, null, p.data.profession)} · {p.data.specialisation}
+                    {professionalText(t, null, p.data.profession)} ·{" "}
+                    {p.data.specialisation}
                   </p>
                   <Badge status={p.data.verification} />
                 </div>
@@ -513,7 +610,9 @@ export default async function Visit({
               id="chat"
               title={
                 profile.role === "patient"
-                  ? t("visit.chatWith", { name: p.data?.public_name ?? t("who:your professional") })
+                  ? t("visit.chatWith", {
+                      name: p.data?.public_name ?? t("who:your professional"),
+                    })
                   : t("visit.chatPatient")
               }
             >
@@ -556,15 +655,20 @@ export default async function Visit({
                     status={x.new_status}
                     label={bookingStatusLabel(x.new_status, !!x.new_provider)}
                   />
-                                    <p>{text(x.reason)}</p>
+                  <p>{text(x.reason)}</p>
                   {x.old_start && (
                     <p>
-                                            {t("visit.rescheduled", { from: dateTime(x.old_start, tz), to: dateTime(x.new_start, tz) })}
+                      {t("visit.rescheduled", {
+                        from: dateTime(x.old_start, tz),
+                        to: dateTime(x.new_start, tz),
+                      })}
                     </p>
                   )}
                   <small>
                     {dateTime(x.created_at, tz)} ·{" "}
-                    {x.actor === profile.id ? t("visit.you") : t("visit.careTeam")}
+                    {x.actor === profile.id
+                      ? t("visit.you")
+                      : t("visit.careTeam")}
                   </small>
                 </div>
               </div>
@@ -578,12 +682,16 @@ export default async function Visit({
             b.provider_id &&
             !overdue && (
               <Panel
-                title={
-                                    t("visit.waitingFor", { name: p.data?.public_name ?? t("who:your professional") })
-                }
+                title={t("visit.waitingFor", {
+                  name: p.data?.public_name ?? t("who:your professional"),
+                })}
               >
                 <p className="muted text-xs">
-                                    {t("visit.decideUntil", { time: b.respond_by ? dateTime(b.respond_by, tz) : t("visit.shortly") })}
+                  {t("visit.decideUntil", {
+                    time: b.respond_by
+                      ? dateTime(b.respond_by, tz)
+                      : t("visit.shortly"),
+                  })}
                 </p>
               </Panel>
             )}
@@ -606,14 +714,10 @@ export default async function Visit({
                       ))}
                     </select>
                   </label>
-                  <small>
-                    {t("visit.mustAccept")}
-                  </small>
+                  <small>{t("visit.mustAccept")}</small>
                 </ActionForm>
               ) : (
-                <p className="notice">
-                  {t("visit.noneFree")}
-                </p>
+                <p className="notice">{t("visit.noneFree")}</p>
               )}
             </Panel>
           )}
@@ -659,7 +763,9 @@ export default async function Visit({
                 )}
                 {suggestions.length > 0 && (
                   <div className="mb-5" data-testid="suggested-professionals">
-                    <p className="text-xs font-semibold">Suggested professionals</p>
+                    <p className="text-xs font-semibold">
+                      Suggested professionals
+                    </p>
                     <ol className="row-list">
                       {suggestions.slice(0, 3).map((s, i) => (
                         <li key={s.id}>
@@ -668,16 +774,20 @@ export default async function Visit({
                               {i === 0 ? "Top suggestion: " : ""}
                               {s.name} · {s.score}/100
                             </strong>
-                            <span>{s.reasons.map((r) => r.detail).join(" · ")}</span>
+                            <span>
+                              {s.reasons.map((r) => r.detail).join(" · ")}
+                            </span>
                           </div>
                         </li>
                       ))}
                     </ol>
                     <small className="muted">
-                      A rule-based score, not AI: patient preference, earlier care for this patient, rating,
-                      experience, checked documents and that day&apos;s workload. Only eligible, free
-                      professionals are listed. You may choose anyone; your choice and the top suggestion are
-                      kept in the assignment history.
+                      A rule-based score, not AI: patient preference, earlier
+                      care for this patient, rating, experience, checked
+                      documents and that day&apos;s workload. Only eligible,
+                      free professionals are listed. You may choose anyone; your
+                      choice and the top suggestion are kept in the assignment
+                      history.
                     </small>
                   </div>
                 )}
@@ -690,10 +800,22 @@ export default async function Visit({
                   >
                     <label>
                       {t("visit.available")}
-                      <select name="p_provider" required defaultValue={suggestions[0]?.id}>
+                      <select
+                        name="p_provider"
+                        required
+                        defaultValue={suggestions[0]?.id}
+                      >
                         {(suggestions.length
-                          ? suggestions.map((s) => ({ id: s.id, public_name: s.name, score: s.score as number | null }))
-                          : candidates.map((p) => ({ id: p.id, public_name: p.public_name, score: null as number | null }))
+                          ? suggestions.map((s) => ({
+                              id: s.id,
+                              public_name: s.name,
+                              score: s.score as number | null,
+                            }))
+                          : candidates.map((p) => ({
+                              id: p.id,
+                              public_name: p.public_name,
+                              score: null as number | null,
+                            }))
                         ).map((p) => (
                           <option key={p.id} value={p.id}>
                             {p.public_name}
@@ -732,9 +854,7 @@ export default async function Visit({
             )}
           {provider && b.status === "Confirmed" && (
             <Panel title={t("visit.ready")}>
-              <p className="muted text-xs mb-4">
-                {t("visit.startWindow")}
-              </p>
+              <p className="muted text-xs mb-4">{t("visit.startWindow")}</p>
               <LocatedActionForm
                 op="start"
                 fields={{ p_booking: id }}
@@ -775,9 +895,7 @@ export default async function Visit({
                   {t("visit.mobility")}
                   <input name="p_mobility" type="number" min={0} max={1440} />
                 </label>
-                <small>
-                  {t("visit.recordNote")}
-                </small>
+                <small>{t("visit.recordNote")}</small>
               </LocatedActionForm>
             </Panel>
           )}
@@ -819,9 +937,7 @@ export default async function Visit({
                   {t("visit.experience")}
                   <textarea name="p_comment" maxLength={2000} />
                 </label>
-                <small>
-                  {t("visit.reviewNote")}
-                </small>
+                <small>{t("visit.reviewNote")}</small>
               </ActionForm>
             </Panel>
           )}
@@ -829,37 +945,39 @@ export default async function Visit({
             <Panel title={t("visit.plans")}>
               {/* An open request is changed by re-posting or cancelling it, not by moving the time. */}
               {!phase && (
-              <details>
-                <summary>{t("visit.reschedule")}</summary>
-                <ActionForm
-                  op="reschedule"
-                  fields={{ p_booking: id }}
-                  back={back}
-                  label={t("visit.saveTime")}
-                >
-                  <label>
-                                        {t("visit.newTime", { timezone: tz })}
-                    <input
-                      name="p_start"
-                      type="datetime-local"
-                      defaultValue={localInput(b.starts_at, tz)}
-                      required
-                    />
-                  </label>
-                  <label>
-                    {t("common.reason")}
-                    <input
-                      name="p_reason"
-                      minLength={3}
-                      maxLength={500}
-                      required
-                    />
-                  </label>
-                  <small>
-                                        {t("visit.rescheduleNote", { hours: c.data?.cancellation_cutoff_hours })}
-                  </small>
-                </ActionForm>
-              </details>
+                <details>
+                  <summary>{t("visit.reschedule")}</summary>
+                  <ActionForm
+                    op="reschedule"
+                    fields={{ p_booking: id }}
+                    back={back}
+                    label={t("visit.saveTime")}
+                  >
+                    <label>
+                      {t("visit.newTime", { timezone: tz })}
+                      <input
+                        name="p_start"
+                        type="datetime-local"
+                        defaultValue={localInput(b.starts_at, tz)}
+                        required
+                      />
+                    </label>
+                    <label>
+                      {t("common.reason")}
+                      <input
+                        name="p_reason"
+                        minLength={3}
+                        maxLength={500}
+                        required
+                      />
+                    </label>
+                    <small>
+                      {t("visit.rescheduleNote", {
+                        hours: c.data?.cancellation_cutoff_hours,
+                      })}
+                    </small>
+                  </ActionForm>
+                </details>
               )}
               {patient && !b.course_id ? (
                 <CancelVisitSheet
@@ -870,29 +988,31 @@ export default async function Visit({
                   summary={phase ? t("cancel.request") : t("visit.cancel")}
                 />
               ) : (
-              <details className="mt-5">
-                <summary>{t("visit.cancel")}</summary>
-                <ActionForm
-                  op="cancel"
-                  fields={{ p_booking: id }}
-                  back={back}
-                  label={t("visit.confirmCancel")}
-                  variant="outline"
-                >
-                  <label>
-                    {t("visit.cancelReason")}
-                    <textarea
-                      name="p_reason"
-                      minLength={3}
-                      maxLength={500}
-                      required
-                    />
-                  </label>
-                  <small>
-                                        {t("visit.cancelNote", { hours: c.data?.cancellation_cutoff_hours })}
-                  </small>
-                </ActionForm>
-              </details>
+                <details className="mt-5">
+                  <summary>{t("visit.cancel")}</summary>
+                  <ActionForm
+                    op="cancel"
+                    fields={{ p_booking: id }}
+                    back={back}
+                    label={t("visit.confirmCancel")}
+                    variant="outline"
+                  >
+                    <label>
+                      {t("visit.cancelReason")}
+                      <textarea
+                        name="p_reason"
+                        minLength={3}
+                        maxLength={500}
+                        required
+                      />
+                    </label>
+                    <small>
+                      {t("visit.cancelNote", {
+                        hours: c.data?.cancellation_cutoff_hours,
+                      })}
+                    </small>
+                  </ActionForm>
+                </details>
               )}
             </Panel>
           )}
@@ -907,28 +1027,26 @@ export default async function Visit({
                   summary={t("cancel.proSummary")}
                 />
               ) : (
-              <details>
-                <summary>{t("visit.requestReassign")}</summary>
-                <ActionForm
-                  op="reassign"
-                  fields={{ p_booking: id }}
-                  back={back}
-                  label={t("visit.moveReassign")}
-                >
-                  <label>
-                    {t("common.reason")}
-                    <textarea
-                      name="p_reason"
-                      minLength={3}
-                      maxLength={500}
-                      required
-                    />
-                  </label>
-                  <small>
-                    {t("visit.reassignNote")}
-                  </small>
-                </ActionForm>
-              </details>
+                <details>
+                  <summary>{t("visit.requestReassign")}</summary>
+                  <ActionForm
+                    op="reassign"
+                    fields={{ p_booking: id }}
+                    back={back}
+                    label={t("visit.moveReassign")}
+                  >
+                    <label>
+                      {t("common.reason")}
+                      <textarea
+                        name="p_reason"
+                        minLength={3}
+                        maxLength={500}
+                        required
+                      />
+                    </label>
+                    <small>{t("visit.reassignNote")}</small>
+                  </ActionForm>
+                </details>
               )}
             </Panel>
           )}
@@ -947,9 +1065,7 @@ export default async function Visit({
             </Panel>
           )}
           <Panel title={t("visit.help")}>
-            <p className="muted text-xs mb-4">
-              {t("visit.helpText")}
-            </p>
+            <p className="muted text-xs mb-4">{t("visit.helpText")}</p>
             <Link
               className="text-link"
               href={"/dashboard/support?booking=" + id}

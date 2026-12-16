@@ -1,6 +1,21 @@
 /* Urdu: Nastaliq script, taller lines, mirrored layout. Spacing elsewhere already uses start/end. */
 html:lang(ur) body,
-html:lang(ur) :is(h1, h2, h3, h4, h5, h6, button, input, select, textarea, summary, .brand, .eyebrow) {
+html:lang(ur)
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    .brand,
+    .eyebrow
+  ) {
   font-family: "Noto Nastaliq Urdu", "Inter Variable", sans-serif;
 }
 html:lang(ur) body {

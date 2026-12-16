@@ -11,7 +11,7 @@ export default async function Section({
 }) {
   const { section } = await params;
   const query = await searchParams;
-    const account = await requireAccount();
+  const account = await requireAccount();
   const { text } = await getI18n(account.profile.role);
   const definition = Object.hasOwn(dashboardSections, section)
     ? dashboardSections[section]
@@ -22,12 +22,12 @@ export default async function Section({
     <>
       {query.message && (
         <p className="notice" role="status">
-                    {text(query.message)}
+          {text(query.message)}
         </p>
       )}
       {query.error && (
         <p className="notice error" role="alert">
-                    {text(query.error)}
+          {text(query.error)}
         </p>
       )}
       <Screen account={account} query={query} />

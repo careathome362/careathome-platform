@@ -31,7 +31,8 @@ const karachiDay = (d: Date) => {
   const local = new Date(d.getTime() + 5 * 3600000);
   return local.getUTCDay() === 0 ? 7 : local.getUTCDay();
 };
-const karachiHour = (d: Date) => new Date(d.getTime() + 5 * 3600000).getUTCHours();
+const karachiHour = (d: Date) =>
+  new Date(d.getTime() + 5 * 3600000).getUTCHours();
 
 describe("care course schedule", () => {
   it("weekly dates on chosen weekdays at the same local time", async () => {
@@ -60,17 +61,23 @@ describe("care course schedule", () => {
   it("refuses 0 or 4 weekdays and out-of-range days", async () => {
     const first = karachi(1, 10);
     for (const days of [[], [1, 2, 3, 4], [1, 8]])
-      await expect(schedule(first, days, 4)).rejects.toThrow("Choose 1 to 3 weekdays");
+      await expect(schedule(first, days, 4)).rejects.toThrow(
+        "Choose 1 to 3 weekdays",
+      );
   });
 
   it("refuses 1 or 13 visits", async () => {
     const first = karachi(1, 10);
     for (const visits of [1, 13])
-      await expect(schedule(first, [1], visits)).rejects.toThrow("Choose 2 to 12 visits");
+      await expect(schedule(first, [1], visits)).rejects.toThrow(
+        "Choose 2 to 12 visits",
+      );
   });
 
   it("refuses a schedule ending beyond 180 days", async () => {
     const first = karachi(1, 10, 170);
-    await expect(schedule(first, [1], 4)).rejects.toThrow("Choose a course within 180 days");
+    await expect(schedule(first, [1], 4)).rejects.toThrow(
+      "Choose a course within 180 days",
+    );
   });
 });

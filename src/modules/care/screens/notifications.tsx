@@ -23,27 +23,26 @@ export async function NotificationsSection({ account }: SectionProps) {
     .order("created_at", { ascending: false });
   return (
     <>
-      <PageHeading
-        title={t("notes.title")}
-        description={t("notes.intro")}
-      />
+      <PageHeading title={t("notes.title")} description={t("notes.intro")} />
       <Panel>
         {data?.length ? (
           data.map((n) => (
             <article className="activity-item" key={n.id}>
               <i />
               <div className="flex-1">
-                                <strong>{text(n.title)}</strong>
+                <strong>{text(n.title)}</strong>
                 {!genericBodies.has(n.body) && <p>{text(n.body)}</p>}
                 <small>
-                  {dateTime(n.created_at, tz)} · {n.read_at ? t("notes.read") : t("notes.unread")}
+                  {dateTime(n.created_at, tz)} ·{" "}
+                  {n.read_at ? t("notes.read") : t("notes.unread")}
                 </small>
                 {n.booking_id && (
                   <Link
                     href={"/dashboard/bookings/" + n.booking_id}
                     className="text-link mt-3"
                   >
-                    {t("card.view")} <ArrowUpRight size={14} className="flip-rtl" />
+                    {t("card.view")}{" "}
+                    <ArrowUpRight size={14} className="flip-rtl" />
                   </Link>
                 )}
                 {n.course_id && (
@@ -51,7 +50,8 @@ export async function NotificationsSection({ account }: SectionProps) {
                     href={"/dashboard/courses/" + n.course_id}
                     className="text-link mt-3"
                   >
-                    {t("notes.viewCourse")} <ArrowUpRight size={14} className="flip-rtl" />
+                    {t("notes.viewCourse")}{" "}
+                    <ArrowUpRight size={14} className="flip-rtl" />
                   </Link>
                 )}
               </div>

@@ -23,16 +23,26 @@ const googleErrors: Record<string, MessageKey> = {
 export default async function Auth({
   searchParams,
 }: {
-  searchParams: Promise<{ mode?: string; message?: string; error?: string; as?: string }>;
+  searchParams: Promise<{
+    mode?: string;
+    message?: string;
+    error?: string;
+    as?: string;
+  }>;
 }) {
   const p = await searchParams;
   if (p.mode === "recover") redirect("/auth/recovery");
   const { t, rich, text } = await getI18n();
   const mode =
-    p.mode === "register" ? "register" : p.mode === "recover" ? "recover" : "login";
+    p.mode === "register"
+      ? "register"
+      : p.mode === "recover"
+        ? "recover"
+        : "login";
   const google = configured() && googleConfigured();
   // "Register as a nurse / physiotherapist" links open the form with the professional choice already made.
-  const profession = p.as === "nurse" || p.as === "physiotherapist" ? p.as : null;
+  const profession =
+    p.as === "nurse" || p.as === "physiotherapist" ? p.as : null;
   return (
     <main className="auth-wrap">
       <section className="auth-intro">
@@ -96,7 +106,9 @@ export default async function Auth({
             <PasskeySignIn />
           </div>
         )}
-        {mode === "login" && google && <p className="or-divider">{t("signin.orEmail")}</p>}
+        {mode === "login" && google && (
+          <p className="or-divider">{t("signin.orEmail")}</p>
+        )}
         <form action={authenticate}>
           <input type="hidden" name="mode" value={mode} />
           {mode === "register" && (
@@ -104,12 +116,22 @@ export default async function Auth({
               <fieldset className="role-choice">
                 <legend>{t("signin.whoFor")}</legend>
                 <label className="choice-card">
-                  <input type="radio" name="role" value="patient" defaultChecked={!profession} />
+                  <input
+                    type="radio"
+                    name="role"
+                    value="patient"
+                    defaultChecked={!profession}
+                  />
                   <strong>{t("signin.forPatient")}</strong>
                   <small>{t("signin.forPatientText")}</small>
                 </label>
                 <label className="choice-card">
-                  <input type="radio" name="role" value="provider" defaultChecked={!!profession} />
+                  <input
+                    type="radio"
+                    name="role"
+                    value="provider"
+                    defaultChecked={!!profession}
+                  />
                   <strong>{t("signin.forPro")}</strong>
                   <small>{t("signin.forProText")}</small>
                 </label>
@@ -127,7 +149,11 @@ export default async function Auth({
                 <span>
                   {rich("auth.privacyConsent", {
                     privacy: (
-                      <Link href="/privacy" className="text-link" target="_blank">
+                      <Link
+                        href="/privacy"
+                        className="text-link"
+                        target="_blank"
+                      >
                         {t("help.privacyLink")}
                       </Link>
                     ),
@@ -136,7 +162,11 @@ export default async function Auth({
               </label>
               {google && (
                 <>
-                  <button className="social-button" formAction={startGoogle} formNoValidate>
+                  <button
+                    className="social-button"
+                    formAction={startGoogle}
+                    formNoValidate
+                  >
                     <GoogleMark />
                     {t("signin.google")}
                   </button>
@@ -145,7 +175,13 @@ export default async function Auth({
               )}
               <label>
                 {t("auth.fullName")}
-                <input name="name" autoComplete="name" minLength={2} maxLength={100} required />
+                <input
+                  name="name"
+                  autoComplete="name"
+                  minLength={2}
+                  maxLength={100}
+                  required
+                />
               </label>
             </>
           )}
@@ -167,7 +203,9 @@ export default async function Auth({
                 aria-label={t("auth.password")}
                 name="password"
                 type="password"
-                autoComplete={mode === "register" ? "new-password" : "current-password"}
+                autoComplete={
+                  mode === "register" ? "new-password" : "current-password"
+                }
                 minLength={mode === "register" ? 12 : 1}
                 maxLength={128}
                 required
@@ -187,8 +225,14 @@ export default async function Auth({
           <Link href={mode === "login" ? "/auth?mode=register" : "/auth"}>
             {mode === "login" ? t("help.createLink") : t("auth.backToSignIn")}
           </Link>
-          {mode === "login" && <Link href="/auth?mode=recover">{t("auth.forgot")}</Link>}
-          {mode === "login" && <Link href="/auth?mode=register&as=nurse">{t("join.loginLink")}</Link>}
+          {mode === "login" && (
+            <Link href="/auth?mode=recover">{t("auth.forgot")}</Link>
+          )}
+          {mode === "login" && (
+            <Link href="/auth?mode=register&as=nurse">
+              {t("join.loginLink")}
+            </Link>
+          )}
         </div>
       </section>
     </main>

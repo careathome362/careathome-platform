@@ -34,8 +34,12 @@ export async function AuditSection({ account }: SectionProps) {
                 <tr key={x.id}>
                   <td data-label={"When"}>{dateTime(x.created_at, tz)}</td>
                   <td data-label={"Action"}>{x.action.replaceAll("_", " ")}</td>
-                  <td data-label={"Actor"}>{x.actor?.slice(0, 8) ?? "System"}</td>
-                  <td data-label={"Related record"}>{x.target?.slice(0, 8) ?? "—"}</td>
+                  <td data-label={"Actor"}>
+                    {x.actor?.slice(0, 8) ?? "System"}
+                  </td>
+                  <td data-label={"Related record"}>
+                    {x.target?.slice(0, 8) ?? "—"}
+                  </td>
                 </tr>
               ))}
             </tbody>

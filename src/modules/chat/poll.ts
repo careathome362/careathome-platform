@@ -14,6 +14,9 @@ export function chatPollDelay(quietChecks: number): number {
  * The fetched messages not already shown. "Messages after the last one" can return that last message
  * again: the database keeps microseconds but times reach the browser rounded to milliseconds.
  */
-export function unseen<T extends { id: string }>(fresh: T[], known: ReadonlySet<string>): T[] {
+export function unseen<T extends { id: string }>(
+  fresh: T[],
+  known: ReadonlySet<string>,
+): T[] {
   return fresh.filter((m) => !known.has(m.id));
 }

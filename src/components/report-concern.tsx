@@ -10,13 +10,13 @@ export function ReportConcern({
   course,
   thread,
   back,
-    label,
+  label,
 }: {
   booking?: string;
   course?: string;
   thread?: string;
   back: string;
-    label?: string;
+  label?: string;
 }) {
   const { t } = useI18n();
   return (
@@ -57,9 +57,7 @@ export function ReportConcern({
             required
           />
         </label>
-        <p className="hint">
-          {t("concern.note")}
-        </p>
+        <p className="hint">{t("concern.note")}</p>
       </ActionForm>
     </details>
   );

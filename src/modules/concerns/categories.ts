@@ -8,4 +8,9 @@ export const concernCategories = [
   "Other",
 ] as const;
 
-export const concernStatuses = ["Open", "In review", "Resolved", "Dismissed"] as const;
+export const concernStatuses = [
+  "Open",
+  "In review",
+  "Resolved",
+  "Dismissed",
+] as const;

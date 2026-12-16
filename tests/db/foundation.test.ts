@@ -33,7 +33,13 @@ describe("database foundation on in-memory Postgres", () => {
     const id = await asUser(db, patient, async (tx) => {
       const result = await tx.query<{ id: string }>(
         "select public.request_booking($1,$2,$3,$4,$5) as id",
-        [service, hoursFromNow(48).toISOString(), "Synthetic address 1", "Peshawar", randomUUID()],
+        [
+          service,
+          hoursFromNow(48).toISOString(),
+          "Synthetic address 1",
+          "Peshawar",
+          randomUUID(),
+        ],
       );
       return result.rows[0].id;
     });

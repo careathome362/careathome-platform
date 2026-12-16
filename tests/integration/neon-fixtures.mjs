@@ -57,7 +57,9 @@ export const close = async () => {
 };
 /** Runs SQL as a user, for database functions the app does not expose to browsers (e.g. scheduled jobs). */
 export async function queryAs(id, sql, values = [], assurance = "aal2") {
-  return withDatabaseIdentity(app, { userId: id, assurance }, (c) => c.query(sql, values));
+  return withDatabaseIdentity(app, { userId: id, assurance }, (c) =>
+    c.query(sql, values),
+  );
 }
 export async function deniedRecordEdit(id, record) {
   try {
@@ -76,13 +78,15 @@ export function clientFor(id) {
   const identity = id ? { userId: id, assurance: "aal1" } : null;
   // Local review mode reuses the app pool with the same per-query identity rules.
   const execute = localReview
-    ? (sql, values) => withDatabaseIdentity(app, identity, (c) => c.query(sql, values))
+    ? (sql, values) =>
+        withDatabaseIdentity(app, identity, (c) => c.query(sql, values))
     : createHttpExecutor(applicationDatabaseConfig(process.env), identity);
   return {
     ...createDataClient(execute),
-    storage: localReview || !process.env.AWS_ENDPOINT_URL_S3
-      ? metadataOnlyStorage(execute, id)
-      : privateStorage(execute, id),
+    storage:
+      localReview || !process.env.AWS_ENDPOINT_URL_S3
+        ? metadataOnlyStorage(execute, id)
+        : privateStorage(execute, id),
   };
 }
 /**
@@ -95,20 +99,30 @@ function metadataOnlyStorage(execute, userId) {
       async upload(path, bytes, options) {
         await execute(
           "insert into storage.objects(bucket_id,name,owner_id,metadata) values($1,$2,$3,$4)",
-          [bucket, path, userId, { mimetype: options.contentType, size: bytes.length }],
+          [
+            bucket,
+            path,
+            userId,
+            { mimetype: options.contentType, size: bytes.length },
+          ],
         );
         return { data: { path }, error: null };
       },
       // The same database permission check as the real storage (row security on storage.objects);
       // there are no bytes to return, so a permitted download is an empty file.
       async download(path) {
-        const failure = { data: null, error: { message: "Private document operation failed." } };
+        const failure = {
+          data: null,
+          error: { message: "Private document operation failed." },
+        };
         try {
           const permitted = await execute(
             "select metadata from storage.objects where bucket_id=$1 and name=$2",
             [bucket, path],
           );
-          return permitted.rows.length ? { data: new Blob([]), error: null } : failure;
+          return permitted.rows.length
+            ? { data: new Blob([]), error: null }
+            : failure;
         } catch {
           return failure;
         }

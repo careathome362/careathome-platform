@@ -10,6 +10,8 @@
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "i18n:export": "node --experimental-strip-types scripts/i18n-export.mjs",
     "test": "vitest run",

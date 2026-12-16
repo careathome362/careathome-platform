@@ -19,7 +19,10 @@ export async function runDailyJob(
     return { status: 401, body: { error: "Not permitted" } };
   try {
     const result = await run();
-    return { status: 200, body: typeof result === "number" ? { reminders: result } : result };
+    return {
+      status: 200,
+      body: typeof result === "number" ? { reminders: result } : result,
+    };
   } catch {
     return { status: 500, body: { error: "Daily job failed" } };
   }

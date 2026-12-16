@@ -24,7 +24,7 @@ export function LocatedActionForm({
   back?: string;
   note?: string;
 }) {
-    const { t } = useI18n();
+  const { t } = useI18n();
   const located = useRef(false);
   const busy = useRef(false);
   const lat = useRef<HTMLInputElement>(null);
@@ -44,10 +44,13 @@ export function LocatedActionForm({
         setChecking(true);
         const form = event.currentTarget;
         readPosition().then((position) => {
-          if (lat.current) lat.current.value = position ? String(position.lat) : "";
-          if (lng.current) lng.current.value = position ? String(position.lng) : "";
+          if (lat.current)
+            lat.current.value = position ? String(position.lat) : "";
+          if (lng.current)
+            lng.current.value = position ? String(position.lng) : "";
           if (accuracy.current)
-            accuracy.current.value = position?.accuracy != null ? String(position.accuracy) : "";
+            accuracy.current.value =
+              position?.accuracy != null ? String(position.accuracy) : "";
           setChecking(false);
           busy.current = false;
           located.current = true;

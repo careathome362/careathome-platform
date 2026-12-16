@@ -1,11 +1,15 @@
-﻿"use server";
+"use server";
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { randomBytes, createHash } from "node:crypto";
 import { requireAccount } from "@/modules/accounts/session";
 import { getSummaryAdapter } from "@/modules/reports/adapter";
-import { AI_ADAPTER, aiSummaryEnabled, writeAiSummary } from "@/modules/reports/ai-summary";
+import {
+  AI_ADAPTER,
+  aiSummaryEnabled,
+  writeAiSummary,
+} from "@/modules/reports/ai-summary";
 import type { RecordEntry } from "./types";
 import { definitions } from "./action-definitions";
 import { safeError } from "./action-errors";
@@ -15,7 +19,9 @@ import { consumeOtp, securityNotice } from "@/modules/accounts/otp";
 import { scheduleEmailDelivery } from "@/modules/notifications/schedule";
 function back(form: FormData, fallback: string) {
   const path = String(form.get("return_to") ?? "");
-  return /^\/dashboard\/((bookings|courses|concerns|providers)\/[a-f0-9-]{36}|[a-z]+)$/.test(path)
+  return /^\/dashboard\/((bookings|courses|concerns|providers)\/[a-f0-9-]{36}|[a-z]+)$/.test(
+    path,
+  )
     ? path
     : "/dashboard/" + fallback;
 }
@@ -86,7 +92,12 @@ export async function careAction(form: FormData) {
           parsed.error.issues[0]?.message ?? "Check the form.",
         ),
     );
-  if (op === "settings" || op === "account" || op === "account-role" || op === "request-policy") {
+  if (
+    op === "settings" ||
+    op === "account" ||
+    op === "account-role" ||
+    op === "request-policy"
+  ) {
     let denied = false;
     try {
       const session = await securitySession(
@@ -130,7 +141,11 @@ export async function careAction(form: FormData) {
     // Optional AI summary (FR-056): on any failure the labelled template summary and the records stay (FR-063).
     if (aiSummaryEnabled() && typeof data === "string") {
       const [{ data: made }, { data: zone }] = await Promise.all([
-        client.from("reports").select("source_records,period_start,period_end").eq("id", data).single(),
+        client
+          .from("reports")
+          .select("source_records,period_start,period_end")
+          .eq("id", data)
+          .single(),
         client.from("settings").select("timezone").single(),
       ]);
       const ai = made
@@ -141,13 +156,24 @@ export async function careAction(form: FormData) {
           )
         : ({ ok: false, reason: "missing" } as const);
       const saved = ai.ok
-        ? !(await client.rpc("set_ai_summary", { p_report: data, p_summary: ai.text, p_model: AI_ADAPTER })).error
+        ? !(
+            await client.rpc("set_ai_summary", {
+              p_report: data,
+              p_summary: ai.text,
+              p_model: AI_ADAPTER,
+            })
+          ).error
         : false;
       note = saved
         ? "Report created with an AI-written summary. Check it against the source records before exporting."
         : "The AI summary could not be written, so the standard summary is shown. Your records are unchanged.";
     }
-    redirect("/dashboard/reports?report=" + data + "&message=" + encodeURIComponent(note));
+    redirect(
+      "/dashboard/reports?report=" +
+        data +
+        "&message=" +
+        encodeURIComponent(note),
+    );
   }
   redirect(
     destination +

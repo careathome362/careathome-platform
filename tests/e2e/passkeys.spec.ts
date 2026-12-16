@@ -6,26 +6,38 @@ test.use({ trace: "off" });
 async function signIn(page: Page) {
   await page.goto("/auth");
   await page.getByLabel("Email address").fill("provider@careathome.test");
-  await page.getByLabel("Password", { exact: true }).fill(demoPassword("provider"));
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill(demoPassword("provider"));
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await finishSyntheticSignIn(page);
   await expect(page).toHaveURL(/dashboard/, { timeout: 90000 });
 }
 
-test("a sign-in that has not passed the email code cannot add a fingerprint", async ({ page }) => {
+test("a sign-in that has not passed the email code cannot add a fingerprint", async ({
+  page,
+}) => {
   test.setTimeout(180000);
   await page.goto("/auth");
   await page.getByLabel("Email address").fill("provider@careathome.test");
-  await page.getByLabel("Password", { exact: true }).fill(demoPassword("provider"));
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill(demoPassword("provider"));
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/auth\/email-code/, { timeout: 90000 });
   // Password only: the session exists but the email code is still missing.
-  const options = await page.request.get("/api/auth/passkey/generate-register-options");
+  const options = await page.request.get(
+    "/api/auth/passkey/generate-register-options",
+  );
   expect(options.status()).toBe(403);
-  expect(await options.text()).toContain("Finish signing in with your email code first.");
+  expect(await options.text()).toContain(
+    "Finish signing in with your email code first.",
+  );
 });
 
-test("a professional adds a fingerprint sign-in and uses it without an email code", async ({ page }) => {
+test("a professional adds a fingerprint sign-in and uses it without an email code", async ({
+  page,
+}) => {
   test.setTimeout(240000);
   // A virtual authenticator stands in for the phone's fingerprint sensor.
   const cdp = await page.context().newCDPSession(page);
@@ -43,14 +55,20 @@ test("a professional adds a fingerprint sign-in and uses it without an email cod
   await signIn(page);
   await page.goto("/dashboard/settings#sign-in");
   const panel = page.locator("#sign-in");
-  await panel.getByRole("button", { name: "Add fingerprint or face sign-in" }).click();
-  await expect(panel).toContainText("1 saved on your devices", { timeout: 30000 });
+  await panel
+    .getByRole("button", { name: "Add fingerprint or face sign-in" })
+    .click();
+  await expect(panel).toContainText("1 saved on your devices", {
+    timeout: 30000,
+  });
 
   await page.getByRole("button", { name: /^Account menu for / }).click();
   await page.getByRole("button", { name: "Sign out" }).last().click();
   await expect(page).toHaveURL(/\/auth/);
   await page.goto("/auth");
-  await page.getByRole("button", { name: "Sign in with fingerprint or face" }).click();
+  await page
+    .getByRole("button", { name: "Sign in with fingerprint or face" })
+    .click();
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 60000 });
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Hello");
 

@@ -68,11 +68,6 @@ export async function logout() {
   await getAuth().api.signOut({ headers: await headers() });
   redirect("/auth");
 }
-export async function changePassword(form: FormData) {
-  // Retired link-reset action cannot bypass OTP recovery.
-  void form;
-  redirect("/auth/recovery");
-}
 export async function verifyLogin(form: FormData) {
   const code = z
     .string()

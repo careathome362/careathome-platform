@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -153,7 +153,12 @@ const links = [
     roles: ["patient", "provider", "admin", "doctor", "owner"],
   },
   { path: "shared", label: "nav.shared", icon: FileHeart, roles: ["doctor"] },
-  { path: "business", label: "nav.business", icon: Activity, roles: ["owner", "admin"] },
+  {
+    path: "business",
+    label: "nav.business",
+    icon: Activity,
+    roles: ["owner", "admin"],
+  },
   {
     path: "audit",
     label: "nav.audit",
@@ -163,7 +168,11 @@ const links = [
 ];
 /** The first page's name follows the role: patients and administrators start at Home, professionals at Today. */
 function labelFor(path: string, role: Profile["role"], fallback: string) {
-  return path === "" ? (role === "provider" ? "nav.today" : "nav.home") : fallback;
+  return path === ""
+    ? role === "provider"
+      ? "nav.today"
+      : "nav.home"
+    : fallback;
 }
 /** Three role-specific tabs on phones; More opens the full menu. */
 const tabs: Record<Profile["role"], string[]> = {
@@ -237,7 +246,11 @@ export function WorkspaceShell({
   const isCurrent = (p: string) =>
     p ? path.startsWith("/dashboard/" + p) : path === "/dashboard";
   const title = t(
-    labelFor(active?.path ?? (path === "/dashboard/new" ? "bookings" : ""), profile.role, active?.label ?? "nav.bookings") as MessageKey,
+    labelFor(
+      active?.path ?? (path === "/dashboard/new" ? "bookings" : ""),
+      profile.role,
+      active?.label ?? "nav.bookings",
+    ) as MessageKey,
   );
   return (
     <div className="workspace">
@@ -281,7 +294,9 @@ export function WorkspaceShell({
                 href={"/dashboard" + (l.path ? "/" + l.path : "")}
               >
                 <l.icon size={19} />
-                <span>{t(labelFor(l.path, profile.role, l.label) as MessageKey)}</span>
+                <span>
+                  {t(labelFor(l.path, profile.role, l.label) as MessageKey)}
+                </span>
                 {l.path === "notifications" && unread > 0 && <b>{unread}</b>}
               </Link>
             ))}
@@ -327,7 +342,12 @@ export function WorkspaceShell({
               <Bell size={20} />
               {unread > 0 && <i />}
             </Link>
-            <AccountMenu name={profile.name} email={account.email} role={profile.role} image={account.image} />
+            <AccountMenu
+              name={profile.name}
+              email={account.email}
+              role={profile.role}
+              image={account.image}
+            />
           </div>
         </header>
         <main id="content" tabIndex={-1} className="workspace-content">
@@ -350,7 +370,17 @@ export function WorkspaceShell({
                 aria-current={isCurrent(p) ? "page" : undefined}
               >
                 <l.icon size={22} />
-                {t(labelFor(p, profile.role, p === "bookings" ? "nav.visits" : p === "providers" ? "nav.pros" : l.label) as MessageKey)}
+                {t(
+                  labelFor(
+                    p,
+                    profile.role,
+                    p === "bookings"
+                      ? "nav.visits"
+                      : p === "providers"
+                        ? "nav.pros"
+                        : l.label,
+                  ) as MessageKey,
+                )}
               </Link>
             );
           })}
@@ -363,7 +393,9 @@ export function WorkspaceShell({
           >
             <MoreHorizontal size={22} />
             {t("shell.more")}
-            {unread > 0 && <b aria-hidden="true">{unread > 9 ? "9+" : unread}</b>}
+            {unread > 0 && (
+              <b aria-hidden="true">{unread > 9 ? "9+" : unread}</b>
+            )}
           </button>
         </nav>
       </div>

@@ -8,7 +8,13 @@ import type { MessageKey } from "@/i18n/messages/en";
 type Notification = { id: string; title: string; created_at: string };
 
 /** "Today, 7:00 PM" style label for a visit, in the reader's language. */
-export async function whenText(role: string, startsAt: string, endsAt: string, timeZone: string, now = requestTime()) {
+export async function whenText(
+  role: string,
+  startsAt: string,
+  endsAt: string,
+  timeZone: string,
+  now = requestTime(),
+) {
   const { t, locale } = await getI18n(role);
   const w = whenLabel(startsAt, endsAt, now, timeZone, locale);
   return t(w.key as MessageKey, w.params);
@@ -42,7 +48,8 @@ export async function LatestUpdates({
         <p className="muted">{t("dash.caughtUp")}</p>
       )}
       <Link href="/dashboard/notifications" className="text-link mt-4">
-        {t("dash.allNotifications")} <ArrowUpRight size={15} className="flip-rtl" />
+        {t("dash.allNotifications")}{" "}
+        <ArrowUpRight size={15} className="flip-rtl" />
       </Link>
     </Panel>
   );

@@ -32,7 +32,11 @@ export async function GET(
   ]);
   const [{ data: service }, { data: pro }] = await Promise.all([
     b
-      ? client.from("services").select("name").eq("id", b.service_id).maybeSingle()
+      ? client
+          .from("services")
+          .select("name")
+          .eq("id", b.service_id)
+          .maybeSingle()
       : Promise.resolve({ data: null }),
     b?.provider_id
       ? client

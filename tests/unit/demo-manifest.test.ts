@@ -23,7 +23,9 @@ describe("synthetic demo account manifest", () => {
     expect(parsed.passwords.patient).toBe("synthetic-shared-1234");
   });
   it("refuses missing or short passwords", () => {
-    expect(() => parseDemoManifest("")).toThrow("Invalid synthetic account manifest");
+    expect(() => parseDemoManifest("")).toThrow(
+      "Invalid synthetic account manifest",
+    );
     expect(() =>
       parseDemoManifest(
         "DEMO_PATIENT_PASSWORD=short\nDEMO_PROVIDER_PASSWORD=synthetic-provider-1\nDEMO_ADMIN_PASSWORD=synthetic-admin-123",

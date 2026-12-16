@@ -5,7 +5,7 @@ import { createShare } from "@/modules/care/actions";
 import { SubmitButton } from "@/components/submit-button";
 export function ShareForm({ report }: { report: string }) {
   const [state, action] = useActionState(createShare, {});
-    const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState(false);
   const { t, text } = useI18n();
   return (
     <form action={action} className="form-stack">
@@ -18,13 +18,11 @@ export function ShareForm({ report }: { report: string }) {
           <option value="30">{t("share.month")}</option>
         </select>
       </label>
-      <p className="hint">
-        {t("share.hint")}
-      </p>
+      <p className="hint">{t("share.hint")}</p>
       <SubmitButton>{t("share.create")}</SubmitButton>
       {state.error && (
         <p role="alert" className="feedback error">
-                    {text(state.error)}
+          {text(state.error)}
         </p>
       )}
       {state.url && (

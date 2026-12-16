@@ -3,7 +3,11 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAccount } from "@/modules/accounts/session";
 import { scheduleEmailDelivery } from "@/modules/notifications/schedule";
-import { visitInstant, visitTimeError, type BookingFormState } from "../bookings/validation";
+import {
+  visitInstant,
+  visitTimeError,
+  type BookingFormState,
+} from "../bookings/validation";
 import { priceBand } from "./price";
 import { openRequestError, openRequestSchema } from "./validation";
 
@@ -17,17 +21,25 @@ export async function postOpenRequest(
     redirect("/dashboard?message=Only%20patients%20can%20request%20visits.");
   const parsed = openRequestSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success)
-    return { error: "Check the service, date, area, address and price before posting your request." };
+    return {
+      error:
+        "Check the service, date, area, address and price before posting your request.",
+    };
   const v = parsed.data;
   const [{ data: settings }, { data: service }] = await Promise.all([
     client
       .from("settings")
-      .select("timezone,min_notice_minutes,price_band_min_percent,price_band_max_percent")
+      .select(
+        "timezone,min_notice_minutes,price_band_min_percent,price_band_max_percent",
+      )
       .single(),
     client.from("services").select("price_minor").eq("id", v.service).single(),
   ]);
   if (!settings || !service)
-    return { error: "We could not check the visit settings. Your details are still here; please try again." };
+    return {
+      error:
+        "We could not check the visit settings. Your details are still here; please try again.",
+    };
   const timeError = visitTimeError(v.start, settings.timezone);
   if (timeError) return { error: timeError };
   const { data: id, error } = await client.rpc("post_open_request", {
@@ -46,7 +58,13 @@ export async function postOpenRequest(
       Number(settings.price_band_min_percent),
       Number(settings.price_band_max_percent),
     );
-    return { error: openRequestError(error?.message ?? "", band, Number(settings.min_notice_minutes)) };
+    return {
+      error: openRequestError(
+        error?.message ?? "",
+        band,
+        Number(settings.min_notice_minutes),
+      ),
+    };
   }
   scheduleEmailDelivery();
   revalidatePath("/dashboard", "layout");
@@ -54,6 +72,8 @@ export async function postOpenRequest(
     "/dashboard/bookings/" +
       id +
       "?message=" +
-      encodeURIComponent("Request posted. Offers usually arrive within minutes."),
+      encodeURIComponent(
+        "Request posted. Offers usually arrive within minutes.",
+      ),
   );
 }

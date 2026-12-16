@@ -33,28 +33,31 @@ export default async function ConcernPage({
   const report = row as ConcernReport | null;
   if (!report) notFound();
   const tz = config?.timezone ?? "Asia/Karachi";
-  const [{ data: reporter }, transcript, threadCourse, contactRows] = await Promise.all([
-    client
-      .from("profiles")
-      .select("name,role")
-      .eq("id", report.reporter)
-      .maybeSingle(),
-    report.thread_id
-      ? client.rpc("reported_chat", { p_report: id })
-      : Promise.resolve({ data: [] }),
-    report.thread_id
-      ? client
-          .from("care_courses")
-          .select("id")
-          .eq("id", report.thread_id)
-          .maybeSingle()
-      : Promise.resolve({ data: null }),
-    // Contacts are shown for SOS alerts only; reading them is audited.
-    report.sos && report.booking_id
-      ? client.rpc("emergency_contacts_for", { p_booking: report.booking_id })
-      : Promise.resolve({ data: [] }),
-  ]);
-  const contacts = (Array.isArray(contactRows.data) ? contactRows.data : []) as EmergencyContact[];
+  const [{ data: reporter }, transcript, threadCourse, contactRows] =
+    await Promise.all([
+      client
+        .from("profiles")
+        .select("name,role")
+        .eq("id", report.reporter)
+        .maybeSingle(),
+      report.thread_id
+        ? client.rpc("reported_chat", { p_report: id })
+        : Promise.resolve({ data: [] }),
+      report.thread_id
+        ? client
+            .from("care_courses")
+            .select("id")
+            .eq("id", report.thread_id)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
+      // Contacts are shown for SOS alerts only; reading them is audited.
+      report.sos && report.booking_id
+        ? client.rpc("emergency_contacts_for", { p_booking: report.booking_id })
+        : Promise.resolve({ data: [] }),
+    ]);
+  const contacts = (
+    Array.isArray(contactRows.data) ? contactRows.data : []
+  ) as EmergencyContact[];
   const notes = (noteRows ?? []) as {
     id: string;
     body: string;
@@ -109,7 +112,13 @@ export default async function ConcernPage({
         </p>
       )}
       <PageHeading
-        eyebrow={report.sos ? "SOS ALERT" : report.urgent ? "URGENT SAFETY CONCERN" : "CONCERN"}
+        eyebrow={
+          report.sos
+            ? "SOS ALERT"
+            : report.urgent
+              ? "URGENT SAFETY CONCERN"
+              : "CONCERN"
+        }
         title={report.category}
         description={`Reported ${dateTime(report.created_at, tz)} by ${reporter?.name ?? "a user"} (${reporter?.role ?? "unknown role"})`}
         action={<Badge status={report.status} />}
@@ -123,7 +132,12 @@ export default async function ConcernPage({
             {report.sos && (
               <p className="muted text-xs mt-2">
                 {report.lat !== null && report.lng !== null ? (
-                  <a className="text-link" href={mapLink(report.lat, report.lng)} target="_blank" rel="noopener noreferrer">
+                  <a
+                    className="text-link"
+                    href={mapLink(report.lat, report.lng)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     Open the sender&apos;s position in a map
                   </a>
                 ) : (
@@ -138,20 +152,29 @@ export default async function ConcernPage({
             )}
           </Panel>
           {report.sos && (
-            <Panel title="Patient's emergency contacts" description="Viewing these is recorded in the audit log.">
+            <Panel
+              title="Patient's emergency contacts"
+              description="Viewing these is recorded in the audit log."
+            >
               {contacts.length ? (
                 <ul className="call-list">
                   {contacts.map((c) => (
                     <li key={c.slot}>
-                      <a className="call-button" href={"tel:" + c.phone.replace(/[^+0-9]/g, "")}>
+                      <a
+                        className="call-button"
+                        href={"tel:" + c.phone.replace(/[^+0-9]/g, "")}
+                      >
                         {c.name}
-                        {c.relationship ? ` (${c.relationship})` : ""} · {c.phone}
+                        {c.relationship ? ` (${c.relationship})` : ""} ·{" "}
+                        {c.phone}
                       </a>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="muted">The patient has not added emergency contacts.</p>
+                <p className="muted">
+                  The patient has not added emergency contacts.
+                </p>
               )}
             </Panel>
           )}

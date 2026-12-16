@@ -17,9 +17,7 @@ async function ok(result) {
 }
 /** One accepted 4-visit care course with its first visit completed, unless the patient already has a course. */
 async function seedCourse(patient, provider) {
-  const courses = await ok(
-    await patient.client.rpc("course_overview", {}),
-  );
+  const courses = await ok(await patient.client.rpc("course_overview", {}));
   if (Array.isArray(courses) && courses.length) return;
   // A weekday two weeks ahead at 11:00 Karachi time (UTC+5).
   const day = new Date(Date.now() + 14 * 86400000 + 5 * 3600000);
@@ -56,7 +54,12 @@ async function seedCourse(patient, provider) {
       visits[0].id,
     ],
   );
-  await ok(await provider.client.rpc("start_visit", { p_booking: visits[0].id, ...demoSpot }));
+  await ok(
+    await provider.client.rpc("start_visit", {
+      p_booking: visits[0].id,
+      ...demoSpot,
+    }),
+  );
   await ok(
     await provider.client.rpc("complete_visit", {
       ...demoSpot,
@@ -68,7 +71,9 @@ async function seedCourse(patient, provider) {
       p_mobility: 10,
     }),
   );
-  console.log("Seeded a synthetic 4-visit care course with one visit completed.");
+  console.log(
+    "Seeded a synthetic 4-visit care course with one visit completed.",
+  );
 }
 async function login(role) {
   const data = await auth.api.signInEmail({
@@ -88,12 +93,20 @@ const syntheticPdf = Buffer.from(
  */
 async function seedVerification(provider, admin) {
   const items = await ok(
-    await provider.client.rpc("verification_checklist", { p_provider: provider.id }),
+    await provider.client.rpc("verification_checklist", {
+      p_provider: provider.id,
+    }),
   );
-  const open = items.filter((i) => !["Accepted", "Expiring soon"].includes(i.status));
-  const registration = await ok(await provider.client.rpc("my_registration", {}));
+  const open = items.filter(
+    (i) => !["Accepted", "Expiring soon"].includes(i.status),
+  );
+  const registration = await ok(
+    await provider.client.rpc("my_registration", {}),
+  );
   const checked =
-    registration.length && registration[0].number_checked && registration[0].cnic_checked;
+    registration.length &&
+    registration[0].number_checked &&
+    registration[0].cnic_checked;
   if (!open.length && checked) return;
   if (!registration.length)
     await ok(
@@ -102,7 +115,8 @@ async function seedVerification(provider, admin) {
         p_number: "PNMC-SYNTHETIC-001",
       }),
     );
-  const day = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+  const day = (days) =>
+    new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
   for (const item of open) {
     const path = provider.id + "/" + randomUUID() + ".pdf";
     await ok(
@@ -114,13 +128,21 @@ async function seedVerification(provider, admin) {
       await provider.client.rpc("register_document", {
         p_path: path,
         p_kind: item.kind,
-        p_expiry: ["pnmc_licence", "cnic_front", "cnic_back"].includes(item.kind) ? day(730) : null,
+        p_expiry: ["pnmc_licence", "cnic_front", "cnic_back"].includes(
+          item.kind,
+        )
+          ? day(730)
+          : null,
         p_issued: item.kind === "police_certificate" ? day(-30) : null,
         p_label: "Synthetic document · Demo only",
       }),
     );
     await ok(
-      await admin.client.rpc("review_document", { p_credential: id, p_accept: true, p_note: null }),
+      await admin.client.rpc("review_document", {
+        p_credential: id,
+        p_accept: true,
+        p_note: null,
+      }),
     );
   }
   for (const item of ["number", "cnic"])
@@ -131,7 +153,9 @@ async function seedVerification(provider, admin) {
         p_checked: true,
       }),
     );
-  console.log("Gave the demo professional a complete synthetic verification checklist.");
+  console.log(
+    "Gave the demo professional a complete synthetic verification checklist.",
+  );
 }
 /** A confirmed visit starting in about 20 minutes, so check-in and SOS can be shown live; skipped while one exists. */
 async function seedVisitSoon(patient, provider) {
@@ -161,7 +185,9 @@ async function seedVisitSoon(patient, provider) {
       id,
     ],
   );
-  console.log("Seeded a confirmed visit starting in 20 minutes for the check-in and SOS demo.");
+  console.log(
+    "Seeded a confirmed visit starting in 20 minutes for the check-in and SOS demo.",
+  );
 }
 try {
   const patient = await login("patient"),
@@ -273,7 +299,12 @@ try {
           id,
         ],
       );
-      await ok(await provider.client.rpc("start_visit", { p_booking: id, ...demoSpot }));
+      await ok(
+        await provider.client.rpc("start_visit", {
+          p_booking: id,
+          ...demoSpot,
+        }),
+      );
       await ok(
         await provider.client.rpc("complete_visit", {
           ...demoSpot,

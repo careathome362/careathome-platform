@@ -6,7 +6,9 @@ import { PGlite, type Transaction } from "@electric-sql/pglite";
 import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
 
-const folder = fileURLToPath(new URL("../../database/migrations/", import.meta.url));
+const folder = fileURLToPath(
+  new URL("../../database/migrations/", import.meta.url),
+);
 const migrations = readdirSync(folder)
   .filter((name) => /^\d{3}_[a-z_]+\.sql$/.test(name))
   .sort();
@@ -21,7 +23,9 @@ async function apply(db: PGlite, names: string[]) {
   }
 }
 
-export async function freshDatabase(options: { through?: string } = {}): Promise<PGlite> {
+export async function freshDatabase(
+  options: { through?: string } = {},
+): Promise<PGlite> {
   const db = new PGlite({ extensions: { pgcrypto, btree_gist } });
   await db.exec("set search_path=public,extensions");
   await apply(
@@ -31,8 +35,14 @@ export async function freshDatabase(options: { through?: string } = {}): Promise
   return db;
 }
 
-export async function applyMigrations(db: PGlite, options: { after: string }): Promise<void> {
-  await apply(db, migrations.filter((name) => name > options.after));
+export async function applyMigrations(
+  db: PGlite,
+  options: { after: string },
+): Promise<void> {
+  await apply(
+    db,
+    migrations.filter((name) => name > options.after),
+  );
 }
 
 /** Runs as a signed-in user (or anonymous visitor) the way the application's database identity does. */
@@ -42,7 +52,9 @@ export async function asUser<T>(
   run: (tx: Transaction) => Promise<T>,
 ): Promise<T> {
   return db.transaction(async (tx) => {
-    await tx.exec(userId ? "set local role authenticated" : "set local role anon");
+    await tx.exec(
+      userId ? "set local role authenticated" : "set local role anon",
+    );
     await tx.query("select set_config('request.jwt.claims',$1,true)", [
       userId ? JSON.stringify({ sub: userId, aal: "aal1" }) : "",
     ]);
@@ -81,7 +93,13 @@ export async function seedService(db: PGlite): Promise<string> {
 
 export async function verifiedProvider(
   db: PGlite,
-  opts: { name: string; area: string; serviceId: string; availableFrom: Date; availableTo: Date },
+  opts: {
+    name: string;
+    area: string;
+    serviceId: string;
+    availableFrom: Date;
+    availableTo: Date;
+  },
 ): Promise<string> {
   const id = await createAccount(db, "provider", opts.name);
   await db.query(
@@ -90,10 +108,10 @@ export async function verifiedProvider(
      verification='Verified' where id=$1`,
     [id, opts.name, opts.area],
   );
-  await db.query("insert into public.provider_services(provider_id,service_id) values($1,$2)", [
-    id,
-    opts.serviceId,
-  ]);
+  await db.query(
+    "insert into public.provider_services(provider_id,service_id) values($1,$2)",
+    [id, opts.serviceId],
+  );
   await db.query(
     `insert into public.credentials(provider_id,object_path,expires_on,reviewed_at)
      values($1,$2,current_date+365,now())`,
@@ -120,7 +138,13 @@ export async function completeChecklist(
   const kinds =
     profession === "nurse"
       ? ["cnic_front", "cnic_back", "police_certificate", "pnmc_licence"]
-      : ["cnic_front", "cnic_back", "police_certificate", "degree", "ahpc_certificate"];
+      : [
+          "cnic_front",
+          "cnic_back",
+          "police_certificate",
+          "degree",
+          "ahpc_certificate",
+        ];
   for (const kind of kinds)
     await db.query(
       `insert into public.credentials(provider_id,object_path,kind,label,review_status,reviewed_at,issued_on,expires_on)
@@ -133,7 +157,12 @@ export async function completeChecklist(
   await db.query(
     `insert into public.provider_registration(provider_id,cnic,council,registration_number,number_checked_at,cnic_checked_at)
      values($1,$2,$3,$4,now(),now())`,
-    [provider, `${digits.slice(0, 5)}-${digits.slice(5, 12)}-${digits.slice(12)}`, profession === "nurse" ? "PNMC" : "AHPC", "SYN-" + provider.slice(0, 8)],
+    [
+      provider,
+      `${digits.slice(0, 5)}-${digits.slice(5, 12)}-${digits.slice(12)}`,
+      profession === "nurse" ? "PNMC" : "AHPC",
+      "SYN-" + provider.slice(0, 8),
+    ],
   );
 }
 
@@ -148,7 +177,9 @@ export function karachiOn(isoWeekday: number, hour: number, minDays = 3): Date {
     const local = new Date(d.getTime() + 5 * 3600000);
     const dow = local.getUTCDay() === 0 ? 7 : local.getUTCDay();
     if (dow === isoWeekday)
-      return new Date(`${local.toISOString().slice(0, 10)}T${String(hour).padStart(2, "0")}:00:00+05:00`);
+      return new Date(
+        `${local.toISOString().slice(0, 10)}T${String(hour).padStart(2, "0")}:00:00+05:00`,
+      );
     d.setTime(d.getTime() + 86400000);
   }
   throw new Error("unreachable");

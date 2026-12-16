@@ -47,15 +47,19 @@ export async function RecordsSection({ account }: SectionProps) {
             className="chart-bars"
             role="img"
             aria-label={points
-              .map(
-                (r) =>
-                                    t("records.chartItem", { date: shortDate(r.visit_at, tz), minutes: r.mobility_minutes ?? 0 }),
+              .map((r) =>
+                t("records.chartItem", {
+                  date: shortDate(r.visit_at, tz),
+                  minutes: r.mobility_minutes ?? 0,
+                }),
               )
               .join("; ")}
           >
             {points.map((r) => (
               <div key={r.id}>
-                <span>{t("find.min", { minutes: r.mobility_minutes ?? 0 })}</span>
+                <span>
+                  {t("find.min", { minutes: r.mobility_minutes ?? 0 })}
+                </span>
                 <i
                   style={{
                     height:
@@ -107,9 +111,7 @@ export async function RecordsSection({ account }: SectionProps) {
                         required
                       />
                     </label>
-                    <small>
-                      {t("records.amendNote")}
-                    </small>
+                    <small>{t("records.amendNote")}</small>
                   </ActionForm>
                 </details>
               )}

@@ -12,14 +12,19 @@ import {
   closeOwnAccount,
 } from "@/modules/accounts/security-actions";
 
-
 export async function AccountEmailPanel({ email }: { email: string }) {
-    const links = await accountLinks("email");
+  const links = await accountLinks("email");
   const { t, rich, dateTime } = await getI18n();
   return (
     <Panel title={t("acct.emailTitle")}>
       <p className="security-current">
-                {rich("acct.currentEmail", { email: <strong><bdi>{email}</bdi></strong> })}
+        {rich("acct.currentEmail", {
+          email: (
+            <strong>
+              <bdi>{email}</bdi>
+            </strong>
+          ),
+        })}
       </p>
       <DeliveryNotice />
       <SecurityForm
@@ -38,9 +43,7 @@ export async function AccountEmailPanel({ email }: { email: string }) {
           />
         </label>
         <PasswordField />
-        <p className="hint">
-          {t("acct.emailHint")}
-        </p>
+        <p className="hint">{t("acct.emailHint")}</p>
       </SecurityForm>
       <div className="security-list">
         {links
@@ -48,9 +51,19 @@ export async function AccountEmailPanel({ email }: { email: string }) {
           .map((link) => (
             <div className="security-item" key={link.id}>
               <p>
-                                {rich("acct.awaiting", { email: <strong><bdi>{link.email}</bdi></strong> })}
+                {rich("acct.awaiting", {
+                  email: (
+                    <strong>
+                      <bdi>{link.email}</bdi>
+                    </strong>
+                  ),
+                })}
               </p>
-                            <p className="hint">{t("acct.expires", { time: dateTime(link.expires_at.toISOString()) })}</p>
+              <p className="hint">
+                {t("acct.expires", {
+                  time: dateTime(link.expires_at.toISOString()),
+                })}
+              </p>
               <details>
                 <summary>{t("acct.cancelChange")}</summary>
                 <SecurityForm
@@ -70,15 +83,15 @@ export async function AccountEmailPanel({ email }: { email: string }) {
 }
 export async function DeliveryNotice() {
   const { t } = await getI18n();
-  return accountEmailMode() === "development" ? <p className="notice">{t("sec.deliveryNotice")}</p> : null;
+  return accountEmailMode() === "development" ? (
+    <p className="notice">{t("sec.deliveryNotice")}</p>
+  ) : null;
 }
 export async function CloseAccountPanel() {
   const { t } = await getI18n();
   return (
     <Panel title={t("acct.closeTitle")}>
-      <p className="hint">
-        {t("acct.closeHint")}
-      </p>
+      <p className="hint">{t("acct.closeHint")}</p>
       <details className="security-item">
         <summary>{t("acct.reviewClose")}</summary>
         <SecurityForm
@@ -104,8 +117,7 @@ export async function AdministratorInvitations() {
       <p className="security-current">
         Use a new, dedicated email address. Invitations expire after 24 hours
         and can be revoked before acceptance. CareAtHome allows at most three
-        active administrators, and pending invitations count toward that
-        limit.
+        active administrators, and pending invitations count toward that limit.
       </p>
       <p className="hint">
         Confirm your password and verify two-step security in{" "}
@@ -186,13 +198,11 @@ function browserLabel(agent: string) {
   return `${browser} · ${device}`;
 }
 export async function AccountSessionsPanel() {
-    const sessions = await accountSessions();
+  const sessions = await accountSessions();
   const { t, dateTime } = await getI18n();
   return (
     <Panel title={t("acct.sessionsTitle")}>
-      <p className="hint">
-        {t("acct.sessionsHint")}
-      </p>
+      <p className="hint">{t("acct.sessionsHint")}</p>
       <div className="security-list">
         {sessions.map((session) => (
           <article className="security-item" key={session.id}>
@@ -201,7 +211,9 @@ export async function AccountSessionsPanel() {
               {session.is_current && <Badge status="This session" />}
             </div>
             <p className="hint">
-                            {t("acct.renewed", { time: dateTime(session.updated_at.toISOString()) })}
+              {t("acct.renewed", {
+                time: dateTime(session.updated_at.toISOString()),
+              })}
             </p>
             {!session.is_current && (
               <details>

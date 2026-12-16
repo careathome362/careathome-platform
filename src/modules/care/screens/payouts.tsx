@@ -16,7 +16,10 @@ type Balance = {
 export async function PayoutsSection({ account }: SectionProps) {
   const { client } = account;
   const [{ data: config }, { data, error }] = await Promise.all([
-    client.from("settings").select("timezone,currency,commission_percent").single(),
+    client
+      .from("settings")
+      .select("timezone,currency,commission_percent")
+      .single(),
     client.rpc("payout_balances", {}),
   ]);
   const tz = config?.timezone ?? "Asia/Karachi";
@@ -24,10 +27,21 @@ export async function PayoutsSection({ account }: SectionProps) {
   const balances = (Array.isArray(data) ? data : []) as Balance[];
   const owed = balances.filter((b) => Number(b.owed_minor) > 0);
   const accounts = await Promise.all(
-    owed.filter((b) => b.has_account).map(async (b) => {
-      const r = await client.rpc("payout_account_for", { p_provider: b.provider_id });
-      return [b.provider_id, (Array.isArray(r.data) ? r.data[0] : null) as { method: string; account_title: string; account_number: string } | null] as const;
-    }),
+    owed
+      .filter((b) => b.has_account)
+      .map(async (b) => {
+        const r = await client.rpc("payout_account_for", {
+          p_provider: b.provider_id,
+        });
+        return [
+          b.provider_id,
+          (Array.isArray(r.data) ? r.data[0] : null) as {
+            method: string;
+            account_title: string;
+            account_number: string;
+          } | null,
+        ] as const;
+      }),
   );
   const accountOf = new Map(accounts);
   return (
@@ -36,9 +50,14 @@ export async function PayoutsSection({ account }: SectionProps) {
         title="Payouts"
         description={`Commission: ${Number(config?.commission_percent ?? 0)}% of each new visit. Record each payout after sending it by bank or wallet.`}
       />
-      <Panel title="Waiting to be paid out" description="Viewing payout accounts is recorded in the audit log.">
+      <Panel
+        title="Waiting to be paid out"
+        description="Viewing payout accounts is recorded in the audit log."
+      >
         {error ? (
-          <p className="notice error">Balances could not be loaded. Please refresh.</p>
+          <p className="notice error">
+            Balances could not be loaded. Please refresh.
+          </p>
         ) : owed.length ? (
           <ul className="stack">
             {owed.map((b) => {
@@ -51,29 +70,48 @@ export async function PayoutsSection({ account }: SectionProps) {
                   </div>
                   <p className="muted text-xs">
                     {b.open_entries} open entries
-                    {b.last_payout_at ? ` · last payout ${dateTime(b.last_payout_at, tz)}` : " · no payouts yet"}
+                    {b.last_payout_at
+                      ? ` · last payout ${dateTime(b.last_payout_at, tz)}`
+                      : " · no payouts yet"}
                   </p>
                   {acct ? (
                     <>
                       <p className="text-sm">
-                        {acct.method} · {acct.account_title} · {acct.account_number}
+                        {acct.method} · {acct.account_title} ·{" "}
+                        {acct.account_number}
                       </p>
-                      <ActionForm op="payout" fields={{ p_provider: b.provider_id }} back="/dashboard/payouts" label="Record payout">
+                      <ActionForm
+                        op="payout"
+                        fields={{ p_provider: b.provider_id }}
+                        back="/dashboard/payouts"
+                        label="Record payout"
+                      >
                         <label>
                           Transfer reference
-                          <input name="p_reference" minLength={3} maxLength={100} required placeholder="e.g. bank transaction ID" />
+                          <input
+                            name="p_reference"
+                            minLength={3}
+                            maxLength={100}
+                            required
+                            placeholder="e.g. bank transaction ID"
+                          />
                         </label>
                       </ActionForm>
                     </>
                   ) : (
-                    <p className="notice">This professional has not added a payout account yet.</p>
+                    <p className="notice">
+                      This professional has not added a payout account yet.
+                    </p>
                   )}
                 </li>
               );
             })}
           </ul>
         ) : (
-          <Empty title="Nothing to pay out" description="Online payments for visits appear here until they are paid out." />
+          <Empty
+            title="Nothing to pay out"
+            description="Online payments for visits appear here until they are paid out."
+          />
         )}
       </Panel>
       {balances.some((b) => Number(b.owed_minor) < 0) && (
@@ -83,7 +121,8 @@ export async function PayoutsSection({ account }: SectionProps) {
               .filter((b) => Number(b.owed_minor) < 0)
               .map((b) => (
                 <li key={b.provider_id} className="security-item">
-                  {b.provider_name} · {money(-Number(b.owed_minor), currency)} (refunds after payout or commission on cash)
+                  {b.provider_name} · {money(-Number(b.owed_minor), currency)}{" "}
+                  (refunds after payout or commission on cash)
                 </li>
               ))}
           </ul>

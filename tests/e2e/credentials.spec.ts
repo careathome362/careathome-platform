@@ -34,10 +34,9 @@ test("provider uploads a full 5 MiB private credential and rejects disguised con
   await other
     .getByRole("button", { name: "Upload document", exact: true })
     .click();
-  await expect(page.getByRole("status")).toContainText(
-    "submitted for review",
-    { timeout: 120000 },
-  );
+  await expect(page.getByRole("status")).toContainText("submitted for review", {
+    timeout: 120000,
+  });
   const item = page.locator(".activity-item").filter({ hasText: label });
   await expect(item).toBeVisible();
   const downloadPromise = page.waitForEvent("download");

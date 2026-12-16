@@ -2,28 +2,54 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("playwright", () => ({ chromium: { launch: vi.fn() } }));
-vi.mock("@sparticuz/chromium", () => ({ default: { executablePath: vi.fn(), args: [] } }));
-import { registrationSchema, loginSchema } from "../../src/modules/accounts/validation";
+vi.mock("@sparticuz/chromium", () => ({
+  default: { executablePath: vi.fn(), args: [] },
+}));
+import {
+  registrationSchema,
+  loginSchema,
+} from "../../src/modules/accounts/validation";
 import { definitions } from "../../src/modules/care/action-definitions";
 import { reportHtml } from "../../src/lib/pdf";
 import type { Report } from "../../src/modules/care/types";
 
-const patient = { name: "Demo Patient", email: "patient@example.test", password: "SyntheticPass123!", role: "patient" };
+const patient = {
+  name: "Demo Patient",
+  email: "patient@example.test",
+  password: "SyntheticPass123!",
+  role: "patient",
+};
 
 describe("FR-003: email and phone formats are validated before reaching the database", () => {
   it("rejects malformed email addresses on registration and sign-in", () => {
-    for (const email of ["patient", "patient@", "@example.test", "a b@example.test"]) {
-      expect(registrationSchema.safeParse({ ...patient, email }).success).toBe(false);
-      expect(loginSchema.safeParse({ email, password: "x" }).success).toBe(false);
+    for (const email of [
+      "patient",
+      "patient@",
+      "@example.test",
+      "a b@example.test",
+    ]) {
+      expect(registrationSchema.safeParse({ ...patient, email }).success).toBe(
+        false,
+      );
+      expect(loginSchema.safeParse({ email, password: "x" }).success).toBe(
+        false,
+      );
     }
   });
   it("requires a name and a long enough password", () => {
-    expect(registrationSchema.safeParse({ ...patient, name: " " }).success).toBe(false);
-    expect(registrationSchema.safeParse({ ...patient, password: "short" }).success).toBe(false);
+    expect(
+      registrationSchema.safeParse({ ...patient, name: " " }).success,
+    ).toBe(false);
+    expect(
+      registrationSchema.safeParse({ ...patient, password: "short" }).success,
+    ).toBe(false);
   });
   it("checks the professional's phone number format", () => {
-    const phone = (definitions.provider.schema as unknown as { shape: { p_phone: { safeParse(v: unknown): { success: boolean } } } })
-      .shape.p_phone;
+    const phone = (
+      definitions.provider.schema as unknown as {
+        shape: { p_phone: { safeParse(v: unknown): { success: boolean } } };
+      }
+    ).shape.p_phone;
     expect(phone.safeParse("+92 300 1234567").success).toBe(true);
     expect(phone.safeParse("0300-1234567").success).toBe(true);
     expect(phone.safeParse("call me").success).toBe(false);
@@ -44,7 +70,11 @@ const report = (adapter: string): Report => ({
   created_at: "2026-12-09T00:00:00Z",
   source_records: [
     {
-      id: "s1", booking_id: "b1", patient_id: "p1", provider_id: "n1", service_id: "v1",
+      id: "s1",
+      booking_id: "b1",
+      patient_id: "p1",
+      provider_id: "n1",
+      service_id: "v1",
       visit_at: "2026-12-05T05:00:00Z",
       observations: "Walked 20 metres with a frame <script>alert(1)</script>",
       patient_report: "Less pain at night.",

@@ -112,21 +112,49 @@ try {
   const largePath = `${provider.id}/${randomUUID()}.pdf`;
   const largeBytes = Buffer.alloc(5 * 1024 * 1024, 32);
   largeBytes.write("%PDF-1.4\nSynthetic maximum-size credential\n");
-  const prepared = await storage.prepareUpload(largePath, "application/pdf", largeBytes.length);
+  const prepared = await storage.prepareUpload(
+    largePath,
+    "application/pdf",
+    largeBytes.length,
+  );
   assert.equal(prepared.error, null);
-  const put = await fetch(prepared.data.url, { method: "PUT", headers: { "Content-Type": "application/pdf", "If-None-Match": "*" }, body: largeBytes });
+  const put = await fetch(prepared.data.url, {
+    method: "PUT",
+    headers: { "Content-Type": "application/pdf", "If-None-Match": "*" },
+    body: largeBytes,
+  });
   assert.equal(put.status, 200, await put.text());
-  const overwrite = await fetch(prepared.data.url, { method: "PUT", headers: { "Content-Type": "application/pdf", "If-None-Match": "*" }, body: largeBytes });
+  const overwrite = await fetch(prepared.data.url, {
+    method: "PUT",
+    headers: { "Content-Type": "application/pdf", "If-None-Match": "*" },
+    body: largeBytes,
+  });
   assert.equal(overwrite.status, 412);
   const signed = await storage.downloadUrl(largePath);
   assert.equal(signed.error, null);
   const get = await fetch(signed.data.url);
   assert.equal(get.status, 200);
   assert.deepEqual(Buffer.from(await get.arrayBuffer()), largeBytes);
-  assert.ok((await privateStorage(execute(patient.id), patient.id).from("credentials").downloadUrl(largePath)).error);
-  assert.ok((await storage.prepareUpload(`${provider.id}/${randomUUID()}.pdf`, "application/pdf", largeBytes.length + 1)).error);
+  assert.ok(
+    (
+      await privateStorage(execute(patient.id), patient.id)
+        .from("credentials")
+        .downloadUrl(largePath)
+    ).error,
+  );
+  assert.ok(
+    (
+      await storage.prepareUpload(
+        `${provider.id}/${randomUUID()}.pdf`,
+        "application/pdf",
+        largeBytes.length + 1,
+      )
+    ).error,
+  );
   assert.equal((await storage.remove([largePath])).error, null);
-  console.log("PASS 5 MB direct signed upload/download, overwrite protection, private authorization and size limit");
+  console.log(
+    "PASS 5 MB direct signed upload/download, overwrite protection, private authorization and size limit",
+  );
 } finally {
   await app.end();
   await identity.end();

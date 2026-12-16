@@ -129,7 +129,8 @@ export async function SupportSection({ account, query }: SectionProps) {
               <div key={x.id} className="activity-item">
                 <i />
                 <div>
-                  <strong>{t(("cat:" + x.category) as MessageKey)}</strong> <Badge status={x.status} />
+                  <strong>{t(("cat:" + x.category) as MessageKey)}</strong>{" "}
+                  <Badge status={x.status} />
                   {x.outcome && (
                     <p dir="auto" className="concern-text">
                       {x.outcome}
@@ -143,7 +144,7 @@ export async function SupportSection({ account, query }: SectionProps) {
         )}
         <Panel title={t("support.start")}>
           <p className="muted text-xs mb-4">
-                        {rich("support.quick", {
+            {rich("support.quick", {
               link: (
                 <Link className="text-link" href="/help">
                   {t("privacy.helpLink")}
@@ -152,7 +153,7 @@ export async function SupportSection({ account, query }: SectionProps) {
             })}
           </p>
           <ActionForm op="support" label={t("support.send")}>
-                        <label>
+            <label>
               {t("reviews.related")}
               <select name="p_booking" defaultValue={query.booking ?? ""}>
                 <option value="">{t("support.general")}</option>

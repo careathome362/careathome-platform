@@ -1,0 +1,18 @@
+# Generated, vendored or hand-maintained files that Prettier should leave alone.
+.next/
+node_modules/
+coverage/
+test-results/
+playwright-report/
+.tools/
+tooling/
+package-lock.json
+next-env.d.ts
+
+# Documentation, Android wrapper, static assets, release records and SQL.
+*.md
+docs/
+mobile/
+public/
+release/
+database/
