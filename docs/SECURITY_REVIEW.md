@@ -1,5 +1,30 @@
 # Security reviews
 
+## December 16, 2026 — hands-on attack test (master `e31a2e7`)
+
+Scope: a local copy with PostgreSQL 16 and an S3-compatible bucket, synthetic accounts for every role (two patients, two nurses, a physiotherapist, the administrator, a doctor and an owner). Method: 44 database calls against another patient's visit, payment, record and report as each of six other accounts; every workspace page and private download as each non-admin role; password-only sessions; sign-up field injection; password guessing; cross-site form posts; SQL-like input in search; stored script in names and chat. A focused test, not a certified penetration test.
+
+### Found and fixed
+| # | Severity | Issue | Fix | Proof |
+|---|---|---|---|---|
+| 1 | Low | The sign-up endpoint accepted a photo address (`image`), so a new account could point its own avatar at any web address. | Sign-up refuses an `image` field; photos come only from a connected Google account. | `security-boundaries.spec.ts` |
+| 2 | Low | The care-course date preview passed browser input straight to the database and could show raw database error text. | Input is checked first; only the four schedule rules are shown. | code review; `npm test` |
+| — | Test | The concern test picked the wrong form when a visit also shows "Report this chat". | The test uses the visit's own form. | `concerns.spec.ts` |
+
+### Checked without findings
+- No account could see or change another account's bookings, payments, records, reports, chats, emergency contacts or verification data (new `tests/db/cross-account.test.ts`).
+- Admin, doctor and owner screens show "not available" to every other role; other people's visit and course pages show no details.
+- A password-only session (email code not entered) gets no private pages or files; restricted auth endpoints answer 403.
+- Server actions refuse posts from another website; cron, readiness and webhook refuse missing secrets.
+- Stored `<img onerror>` / `<svg onload>` in a name and a chat message rendered as plain text; PDFs and emails escape values.
+- Five wrong passwords a minute per email, then 429. Session cookie is HttpOnly and SameSite=Lax.
+
+### Known low risks, not changed
+- `?message=` and `?error=` in a link are shown on the page as text, so a crafted link could show a misleading notice (no script runs). Showing only known messages needs an i18n change.
+- Someone who keeps guessing a person's password blocks that person's sign-in for a minute at a time (the per-email limit).
+- Support requests, chat messages and upload slots have no per-hour cap.
+- The Content-Security-Policy still does not restrict script sources (noted on November 24).
+
 ## November 24, 2026 — whole-app review (branches up to `feat/easy-sign-in`)
 
 Scope: everything built since the October release — booking decisions, care courses, chat, concerns, gender choice, visit safety, verification, Urdu, payments ledger, the premium redesign, local review mode and the new sign-in (Google, passkeys, account menu). Method: read the new database functions (identity and role checks, grants), every new server action and API route, the auth configuration and its library's linking and two-factor code paths, HTML/PDF output, secrets in tracked files, and the production dependency audit. A focused engineering review, not a penetration test.

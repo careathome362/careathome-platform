@@ -21,26 +21,47 @@ test("a patient's safety concern reaches the top of the admin queue and gets an 
   await signIn(page, "patient");
   await page.goto("/dashboard/bookings");
   await page.locator('a[href^="/dashboard/bookings/"]').first().click();
-  await page.getByText("Report a concern", { exact: true }).click();
-  await page.getByLabel("What is it about?").selectOption("Safety concern");
-  await page.getByLabel("What happened?").fill(marker);
-  await page.getByRole("button", { name: "Send report" }).click();
+  // A visit with an open chat also shows "Report this chat"; use the visit's own form.
+  const visitReport = page.locator("details", {
+    has: page.getByText("Report a concern", { exact: true }),
+  });
+  await visitReport.getByText("Report a concern", { exact: true }).click();
+  await visitReport
+    .getByLabel("What is it about?")
+    .selectOption("Safety concern");
+  await visitReport.getByLabel("What happened?").fill(marker);
+  await visitReport.getByRole("button", { name: "Send report" }).click();
   await expect(page.getByRole("status")).toBeVisible();
 
   const adminContext = await browser.newContext();
   const admin = await adminContext.newPage();
   await signIn(admin, "admin");
   await admin.goto("/dashboard/concerns");
-  const first = admin.locator('a[href^="/dashboard/concerns/"]').first();
+  // SOS alerts from other tests may sit above it; nothing less urgent may.
+  const first = admin.locator('a[href^="/dashboard/concerns/"]', {
+    hasText: marker,
+  });
   await expect(first).toContainText("Urgent · Safety concern");
-  await expect(first).toContainText(marker);
+  const queue = await admin
+    .locator('a[href^="/dashboard/concerns/"]')
+    .allTextContents();
+  const position = queue.findIndex((text) => text.includes(marker));
+  expect(
+    queue.slice(0, position).every((text) => /^(SOS|Urgent) · /.test(text)),
+  ).toBe(true);
   await first.click();
   await admin.getByLabel("Status").selectOption("Resolved");
-  await admin.getByLabel(/Outcome for the reporter/).fill("We spoke to the professional and assigned another one.");
+  await admin
+    .getByLabel(/Outcome for the reporter/)
+    .fill("We spoke to the professional and assigned another one.");
   await admin.getByRole("button", { name: "Save" }).click();
-  await expect(admin.getByText("Resolved", { exact: true }).first()).toBeVisible();
+  await expect(
+    admin.getByText("Resolved", { exact: true }).first(),
+  ).toBeVisible();
   await adminContext.close();
 
   await page.goto("/dashboard/support");
-  await expect(page.getByText("We spoke to the professional and assigned another one.")).toBeVisible();
+  await expect(
+    page.getByText("We spoke to the professional and assigned another one."),
+  ).toBeVisible();
 });

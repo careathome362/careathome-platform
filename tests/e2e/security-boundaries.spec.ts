@@ -36,3 +36,17 @@ test("serves browser restrictions and keeps sessions uncached", async ({
   expect(session.status()).toBe(200);
   expect(session.headers()["cache-control"]).toContain("no-store");
 });
+
+test("refuses a photo address chosen at registration", async ({ request }) => {
+  // Security QA (December 16): photos come only from a connected Google account.
+  const response = await request.post("/api/auth/sign-up/email", {
+    data: {
+      email: `photo-probe-${Date.now()}@careathome.test`,
+      password: "Synthetic-photo-probe-1",
+      name: "Photo Probe",
+      accountType: "patient",
+      image: "https://untrusted.example/tracker.png",
+    },
+  });
+  expect(response.status()).toBe(400);
+});
