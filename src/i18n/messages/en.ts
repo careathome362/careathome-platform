@@ -1,13 +1,8 @@
 /**
- * English source lines. Every key must also exist in `ur.ts` with the same {placeholders}.
- * Prefixes: `db.` = English written by the database or actions, matched by wording when shown;
- * `status:` = stored status names; `kind:` = document names inside database text; `who:` = default
- * names the database uses.
+ * The app's wording. Prefixes: `status:` = stored status names as people see them; `who:` = default
+ * names used when a professional is not yet known.
  */
 export const en = {
-  // Language switch
-  "language.switch": "Read CareAtHome in Urdu",
-
   // Site chrome
   "chrome.skip": "Skip to content",
   "chrome.mainNav": "Main navigation",
@@ -78,105 +73,10 @@ export const en = {
   "status:Not simulated": "Not paid yet",
   "status:This session": "This session",
 
-  // Document names and default names inside database text
-  "kind:CNIC (front)": "CNIC (front)",
-  "kind:CNIC (back)": "CNIC (back)",
-  "kind:police certificate": "police certificate",
-  "kind:PNMC licence": "PNMC licence",
-  "kind:degree": "degree",
-  "kind:AHPC registration certificate": "AHPC registration certificate",
-  "kind:document": "document",
+  // Default names when a professional is not yet known
   "who:your professional": "your professional",
   "who:Your professional": "Your professional",
   "who:A professional": "A professional",
-
-  // Notifications written by the database (patients and professionals)
-  "db.reminder": "Upcoming home visit",
-  "db.visitUpdate": "Visit update: {status}",
-  "db.assignmentChanged": "Your visit assignment changed",
-  "db.newRequest": "New visit request: respond by {date}",
-  "db.requestSent": "Request sent to {name}",
-  "db.visitConfirmed": "Your visit is confirmed",
-  "db.visitConfirmedPro": "Visit confirmed",
-  "db.declinedVisit": "{name} couldn't take this visit",
-  "db.noReply": "No reply yet: your care team is finding a professional",
-  "db.requestExpired": "A visit request expired without a reply",
-  "db.newCourseRequest":
-    "New care course request: {visits} visits, respond by {date}",
-  "db.courseReceived":
-    "Care course request received: your care team will find a professional",
-  "db.courseSent": "Care course request sent to {name}",
-  "db.courseConfirmed": "Your care course is confirmed",
-  "db.courseConfirmedPro": "Care course confirmed",
-  "db.courseDeclined": "{name} couldn't take this care course",
-  "db.courseNoReply":
-    "No reply yet: your care team is finding a professional for your care course",
-  "db.courseExpired": "A care course request expired without a reply",
-  "db.courseCancelled": "Care course cancelled",
-  "db.courseReleased": "Your care course needs a new professional",
-  "db.newMessage": "New message from {name}",
-  "db.reportReceived": "We received your report",
-  "db.reportUpdate": "Update on your report: {status}",
-  "db.applicationUpdate": "Application update: {status}",
-  "db.sosSent": "SOS alert sent to the care team",
-  "db.newCopy": "Please upload a new copy of your {item}: {note}",
-  "db.expiresSoon":
-    "Your {item} expires on {date}. Upload a new one to keep receiving new visits.",
-  "db.expired":
-    "Your {item} has expired. Upload a new one to receive new visits again.",
-  "db.newChecklist":
-    "New verification checklist: upload your CNIC, police certificate and licence documents to keep receiving new visits",
-  "db.bodyVisit": "Open your workspace for the latest visit information.",
-  "db.bodyCourse":
-    "Open your workspace for the latest care course information.",
-  "db.bodyChat": "Open the chat to reply.",
-
-  // Errors the app shows from the database
-  "db.err.notPermitted": "Not permitted",
-  "db.err.providerIneligible":
-    "Provider is ineligible or unavailable for this visit",
-  "db.err.startWindow":
-    "Visit can start within 30 minutes of its scheduled time",
-  "db.err.newTimeUnavailable": "Provider unavailable at the new time",
-  "db.err.cutoff": "Cancellation cutoff reached. Contact support.",
-  "db.err.reassignBeforeTimeOff":
-    "Reassign confirmed visits before adding time off",
-  "db.err.reassignFirst": "Reassign or cancel associated visits first",
-  "db.err.professionalUnavailable": "Professional unavailable",
-  "db.err.tooSoon": "Visit too soon for a decision",
-  "db.err.requestClosed": "Request is no longer open",
-  "db.err.noLongerAvailable": "You are no longer available for this visit",
-  "db.err.alreadyDeclined": "This professional already declined this visit",
-  "db.err.reasonRequired": "Reason is required",
-  "db.err.weekdays": "Choose 1 to 3 weekdays",
-  "db.err.visits": "Choose 2 to 12 visits",
-  "db.err.startDay": "Start on one of the chosen weekdays",
-  "db.err.courseWindow": "Choose a course within 180 days",
-  "db.err.useCourseActions": "Use the course actions for this visit",
-  "db.err.rescheduleCourse":
-    "Reschedule course visits after the professional accepts",
-  "db.err.concernText":
-    "Choose a category and describe the concern in 10 to 2,000 characters",
-  "db.err.concernLimit": "You can report at most 5 concerns a day",
-  "db.err.concernScope":
-    "You can only report visits, courses or chats you are part of",
-  "db.err.gender": "This professional does not match the requested gender",
-  "db.err.genderChoice":
-    "Choose a female or male professional, or no preference",
-  "db.err.location": "Location must be a valid position",
-  "db.err.sosWindow":
-    "SOS is available from 1 hour before to 2 hours after the visit",
-  "db.err.contactLimit": "Add up to 2 emergency contacts",
-  "db.err.contactDetails": "Check the emergency contact details",
-  "db.err.documentType": "Choose the document type",
-  "db.err.expiryDate": "Enter the expiry date printed on the document",
-  "db.err.policeDate":
-    "A police certificate must be issued within the last 12 months",
-  "db.err.cnic": "Enter a 13-digit CNIC number",
-  "db.err.registration": "Enter your council registration number",
-  "db.err.cnicTaken": "This CNIC is already registered to another professional",
-  "db.err.generic":
-    "Unable to save. Check the fields, your access, and the current visit status. An overlapping time or duplicate entry may already exist.",
 
   // Home page
   "home.eyebrow": "PERSONAL CARE. IN YOUR OWN SPACE.",
@@ -507,53 +407,6 @@ export const en = {
   "email.action.email": "email change",
   "email.action.other": "account security",
 
-  // Account action messages
-  "db.msg.notConfigured": "Application services are not configured yet.",
-  "db.msg.registrationFailed":
-    "Registration could not be completed. If this email already has a CareAtHome account, sign in instead or use a different email.",
-  "db.msg.validCredentials": "Enter a valid email address and password.",
-  "db.msg.signInFailed":
-    "Unable to sign in with those details. Please try again.",
-  "db.msg.sixDigit": "Enter a six-digit code.",
-  "db.msg.recoveryCode": "Enter a recovery code.",
-  "db.msg.recoveryRejected": "Recovery code was not accepted.",
-  "db.msg.codeRejected": "The code was not accepted. Try again.",
-  "db.msg.passwordLength": "Use at least 12 characters.",
-  "db.msg.selectProfession": "Select your profession.",
-  "db.msg.signInAgain": "Sign in again to continue.",
-  "db.msg.verificationFailed":
-    "Unable to complete verification. Please try again.",
-  "db.msg.codeSent":
-    "Your sign-in code has been sent. Check your inbox and enter the code below. If needed, check Spam.",
-  "db.msg.emailVerified": "Your email was verified for a new sign-in.",
-  "db.msg.matchingPasswords": "Enter matching new passwords.",
-  "db.msg.badCode": "Code is incorrect, expired or already used.",
-  "db.msg.passwordReset":
-    "Your password was reset. Existing sessions and remembered devices were signed out. Authenticator protection remains enabled if previously configured.",
-  "db.msg.emailNotConfigured":
-    "Email sending is not configured. Contact your administrator.",
-  "db.msg.cooldown": "Wait 60 seconds before requesting another code.",
-  "db.msg.tooMany": "Too many requests. Please try again later.",
-  "db.msg.newPasswordLength": "Use 12 to 128 characters for your new password",
-  "db.msg.passwordsDiffer": "The new passwords do not match",
-  "db.msg.samePassword":
-    "Choose a password different from your current password",
-  "db.msg.passwordChanged":
-    "Your password changed. All previous sessions and remembered devices were signed out.",
-  "db.msg.passwordChangedSignIn":
-    "Password changed. Sign in with your new password. All previous sessions were signed out.",
-  "db.msg.confirmClose": "Confirm that you want to close your account.",
-  "db.msg.accountClosed":
-    "Your account was closed and sessions were signed out. Existing records remain subject to retention requirements.",
-  "db.msg.activeBookings":
-    "Resolve active bookings before closing your account",
-  "db.msg.validNewEmail": "Enter a valid new email address",
-  "db.msg.sessionsSignedOut": "Other selected sessions have been signed out.",
-  "db.msg.invalidSession": "Invalid session",
-  "db.msg.badLink": "Link is invalid, expired or already used",
-  "db.msg.emailChanged":
-    "Email verified and changed. Sign in with your new email address.",
-
   // Install banner
   "install.later": "You can install later using your browser menu.",
   "install.retry": "Use your browser menu to install, or try again later.",
@@ -872,42 +725,9 @@ export const en = {
     "Book at least {hours} hours ahead. A visit is confirmed only once a professional accepts it.",
 
   // Booking messages
-  "db.msg.timeInvalid": "Enter a valid date and time.",
-  "db.msg.timePast": "Choose a future date and time.",
-  "db.msg.timeFar": "Choose a visit within the next 180 days.",
-  "db.msg.notice":
+  "wizard.minNotice":
     "Choose a time at least {hours} hours from now so a professional has time to respond.",
-  "db.msg.checkSchedule": "Check the course schedule.",
-  "db.msg.checkBooking":
-    "Check the service, date, area and address before sending your request.",
-  "db.msg.settingsFailed":
-    "We could not check the visit settings. Your details are still here; please try again.",
-  "db.msg.genderMismatch":
-    "This professional doesn't match the gender you asked for. Choose another professional or let the care team choose.",
-  "db.msg.unavailable":
-    "This professional isn't available at that time. Choose another time or professional, or let the care team choose.",
-  "db.msg.tooSoon":
-    "This visit is too soon for a professional to respond. Choose a time at least {hours} hours from now.",
-  "db.msg.saveFailed":
-    "We could not save your request. Your details are still here. Check that the service is available and try again, or contact your care team.",
-  "db.msg.checkCourse":
-    "Check the service, number of visits, weekdays, area and address before sending your course request.",
-  "db.msg.courseUnavailable":
-    "This professional isn't free on every date of the course. Change the schedule, choose another professional, or let the care team choose.",
-  "db.msg.courseTooSoon":
-    "The first visit is too soon for a professional to respond. Choose a time at least {hours} hours from now.",
-  "db.msg.courseSaveFailed":
-    "We could not save your course request. Your details are still here. Try again, or contact your care team.",
-  "db.msg.requestSent":
-    "Request sent. We'll let you know as soon as the professional responds.",
-  "db.msg.requestSaved":
-    "Request saved. Your care team will find a professional for you.",
-  "db.msg.courseSent":
-    "Course request sent. We'll let you know as soon as the professional responds.",
-  "db.msg.courseSaved":
-    "Course request saved. Your care team will find a professional for you.",
-  "db.msg.patientsOnly": "Only patients can request visits.",
-  "db.msg.patientsOnlyCourse": "Only patients can request care courses.",
+  "wizard.checkSchedule": "Check the course schedule.",
 
   // Visit page
   "visit.allVisits": "← All visits",
@@ -1000,31 +820,6 @@ export const en = {
   "visit.contact": "Contact your care team →",
   "visit.another": "Request another visit →",
 
-  // Status guidance and visit history
-  "db.guide.requested":
-    "Your request is waiting for the professional to accept. You'll be notified as soon as they respond.",
-  "db.guide.pending":
-    "Your care team is finding a professional for this visit. It is not confirmed yet.",
-  "db.guide.confirmed":
-    "Your visit is confirmed. Check the time, address and assigned professional below before the visit.",
-  "db.guide.inProgress":
-    "Your professional has started the visit. The session record will be available after completion.",
-  "db.guide.completed":
-    "This visit is complete. You can view your care record and leave a review in your workspace.",
-  "db.guide.cancelled":
-    "This visit has been cancelled and will not take place. You can request a new visit if you still need care.",
-  "db.guide.reassignment":
-    "Your previous professional can no longer attend. Your care team is finding a replacement; the new professional must accept before the visit is confirmed.",
-  "db.guide.other": "Contact your care team for an update on this visit.",
-  "db.hist.chose": "Patient chose a professional",
-  "db.hist.teamChoose": "Patient asked the care team to choose",
-  "db.hist.started": "Provider started visit",
-  "db.hist.completed": "Provider completed visit and entered session record",
-  "db.hist.noReply": "No reply by deadline",
-  "db.hist.courseChose": "Course: patient chose a professional",
-  "db.hist.courseTeam": "Course: patient asked the care team to choose",
-  "db.hist.courseNoReply": "Course: no reply by deadline",
-
   // Visit components
   "chatp.empty":
     "No messages yet. Say hello and share anything that helps the visit go smoothly.",
@@ -1037,10 +832,6 @@ export const en = {
   "chatp.label": "Chat",
   "chatp.placeholder": "Write a message",
   "chatp.send": "Send",
-  "db.chat.unavailable": "Chat is not available here",
-  "db.chat.notYet": "Chat opens once the professional accepts",
-  "db.chat.closed": "This chat is closed",
-  "db.chat.length": "Write a message of up to 2,000 characters",
   "concern.report": "Report a concern",
   "concern.send": "Send report",
   "concern.about": "What is it about?",
@@ -1070,10 +861,6 @@ export const en = {
   "sos.call": "Call {name}",
   "sos.rescue": "Rescue 1122",
   "sos.police": "Police 15",
-  "db.sos.failed":
-    "We could not send the alert. Call Rescue 1122 or Police 15 now.",
-  "db.sos.window":
-    "SOS is available from 1 hour before to 2 hours after the visit. In an emergency, call Rescue 1122 or Police 15.",
   "home.saved": "Home location saved.",
   "home.removed": "Home location removed.",
   "home.notSaved": "Not saved yet.",
@@ -1083,12 +870,6 @@ export const en = {
   "home.use": "Use my current location",
   "common.remove": "Remove",
   "common.removing": "Removing…",
-  "db.home.readFailed":
-    "We couldn't read your location. Allow location for CareAtHome in your browser, then try again from home.",
-  "db.home.saveFailed":
-    "We could not save your home location. Please try again.",
-  "db.home.removeFailed":
-    "We could not remove your home location. Please try again.",
   "loc.checking": "Checking your location (up to 10 seconds)…",
   "checks.patientTitle": "Arrival and departure",
   "checks.checkedIn": "{name} checked in at {time}",
@@ -1420,17 +1201,6 @@ export const en = {
   "profile.awaitingReview": "Awaiting review",
   "profile.openDocument": "Open private document →",
   "profile.history": "Verification history",
-  "db.next.pending":
-    "Your application is with the care team for review. You'll be notified when a decision is recorded.",
-  "db.next.resubmit":
-    "The care team needs more from you. Read the note below, then upload a new document or update and save your profile to send it back for review.",
-  "db.next.verified":
-    "You're verified. Patients can find and request you once you add availability.",
-  "db.next.rejected":
-    "Your application was not approved. Read the note below; you can update and save your profile to apply again.",
-  "db.next.suspended":
-    "Your profile is suspended and hidden from patients. Contact the care team through Help & support.",
-  "db.next.other": "Contact the care team through Help & support.",
 
   // Professional workspace
   "sched.title": "Availability",
@@ -1517,29 +1287,6 @@ export const en = {
   "upload.failedRetry": "Upload failed. Please try again.",
   "upload.uploadingButton": "Uploading…",
   "upload.submit": "Upload document",
-  "db.upload.type": "Choose a PDF, JPEG or PNG up to 5 MB.",
-  "db.upload.start": "Unable to start the upload. Please try again.",
-  "db.upload.details": "Invalid credential details.",
-  "db.upload.future": "Choose a future expiry date.",
-  "db.upload.incomplete": "Document upload was incomplete. Please retry.",
-  "db.upload.mismatch":
-    "File content does not match a supported document type.",
-  "db.upload.register":
-    "Document could not be registered. Please refresh and check your documents before retrying.",
-
-  // Generic action messages
-  "db.msg.saved": "Changes saved successfully.",
-  "db.msg.reportCreated":
-    "Report created. Review the source records before exporting.",
-  "db.msg.checkForm": "Check the form.",
-  "db.msg.reasonRequired": "A cancellation reason is required.",
-  "db.msg.declineReason":
-    "Choose a reason for declining, and add a note when you pick Other.",
-
-  // Cancellation messages
-  "db.msg.cancelUnavailable":
-    "Cancellation unavailable. The visit may be terminal or within the 24-hour cutoff.",
-  "db.msg.cancelled": "Booking cancelled.",
 
   // Payments, earnings and payouts
   "nav.earnings": "Earnings",
@@ -1623,27 +1370,6 @@ export const en = {
   "pay.refundReason": "Reason for the refund",
   "pay.refundInSafepay": "Refund in the Safepay dashboard",
   "pay.action": "Action",
-  "db.paymentReceived": "Payment received · receipt {receipt}",
-  "db.paymentRecorded": "Payment recorded for your visit: {amount}",
-  "db.paymentRefunded": "Your payment was refunded · receipt {receipt}",
-  "db.paymentReversed": "A payment for your visit was refunded: {amount}",
-  "db.payoutSent": "Payout sent: {amount} · reference {reference}",
-  "db.err.payConfirmed": "Payment opens once the visit is confirmed",
-  "db.err.alreadyPaid": "This visit is already paid",
-  "db.err.cashAfterStart": "Record cash after the visit starts",
-  "db.err.noPayoutAccount": "The professional has not added a payout account",
-  "db.err.nothingOwed": "Nothing is owed to this professional",
-  "db.err.payoutDetails": "Check the payout account details",
-  "db.err.commission": "Choose a commission from 0 to 50%",
-  "db.err.cardRefund": "Refund card payments in the Safepay dashboard",
-  "db.err.payoutReference": "Enter the payout reference",
-  "db.msg.cashRecorded":
-    "Cash payment recorded. The patient's receipt is ready.",
-  "db.msg.payoutRecorded":
-    "Payout recorded. The professional has been notified.",
-  "db.msg.refunded": "Payment refunded. The patient has been notified.",
-  "db.msg.paid": "Payment received. Your receipt is ready.",
-  "db.msg.declined": "Payment declined. You can try again.",
 
   // Workspace frame
   "nav.home": "Home",
@@ -1775,7 +1501,6 @@ export const en = {
   "home.factPrices": "Clear prices, shown before you book",
   "home.factPriceFrom": "Home visits from {price}, shown before you book",
   "home.factGender": "Choose a female or male professional",
-  "home.factLanguage": "In Urdu and English",
   "home.stripPay": "Pay online or in cash, with a receipt",
   "home.fromPrice": "From {price} a visit",
 
@@ -1811,7 +1536,6 @@ export const en = {
   // Account menu
   "account.menuFor": "Account menu for {name}",
   "account.manage": "Manage your account",
-  "account.language": "Language",
   "account.display": "Display",
 
   // Sign-in and security
@@ -1847,31 +1571,6 @@ export const en = {
   "passkey.failed": "That didn't work. Try again.",
   "passkey.signInAgain":
     "Sign in again, then add your fingerprint or face within 10 minutes.",
-  "db.sec.googleConnected":
-    "Google is connected. You can now sign in with Google.",
-  "db.sec.googleFailed": "Google didn't connect. Try again.",
-  "db.sec.setPasswordFirst":
-    "Set a password first, so you can still sign in without Google.",
-  "db.sec.googleDisconnected": "Google is disconnected.",
-  "db.sec.disconnectFailed": "Google couldn't be disconnected. Try again.",
-  "db.sec.passkeyMissing": "That sign-in couldn't be found.",
-  "db.sec.passkeyRemoveFailed": "That sign-in couldn't be removed. Try again.",
-  "db.sec.passkeyRemoved":
-    "Fingerprint or face sign-in removed from this account.",
-  "db.sec.photoInitials": "Your initials will show instead of your photo.",
-  "db.sec.photoBack": "Your Google photo will show when Google is connected.",
-  "db.sec.adminGoogleConnected":
-    "Google is connected. Your Google photo now shows on your account.",
-  "db.sec.photoRefreshed": "Your photo is up to date with your Google account.",
-  "db.sec.googleUnavailable": "Google sign-in is not available yet.",
-  "db.sec.adminUsePassword":
-    "Administrators sign in with their password and authenticator.",
-  "db.sec.googleNotStarted":
-    "Google sign-in didn't start. Try again or use your email.",
-  "db.sec.googleNotAvailable":
-    "Google sign-in is not available yet. Use your email instead.",
-  "db.sec.agreePrivacy": "Agree to the privacy notice to create an account.",
-  "db.sec.chooseProfession": "Choose nurse or physiotherapist.",
 
   // Privacy: sign-in methods
   "privacy.collectGoogle":
@@ -1977,35 +1676,6 @@ export const en = {
   "openreq.paused":
     "New requests are paused until {date} after late cancellations. Your confirmed visits are not affected.",
   "earn.cancellationFee": "late cancellation fee",
-  "db.newRequestNear": "New request near you: {service}, {date}",
-  "db.urgentRequestNear": "Urgent request near you: {service}, {date}",
-  "db.requestBody":
-    "Open your workspace to accept the price or offer your own.",
-  "db.newOffer": "New offer: {amount} from {name}",
-  "db.choseAnother": "The patient chose another offer",
-  "db.patientCancelledRequest": "The patient cancelled this request",
-  "db.proCancelledReopened":
-    "Your professional cancelled. Your request is open for offers again",
-  "db.proCancelledTeam":
-    "Your professional cancelled. Your care team is finding someone",
-  "db.lateFee": "Late cancellation fee for your visit: {amount}",
-  "db.refundCancelled": "Refund for your cancelled visit: {amount}",
-  "db.paused": "New requests are paused until {date} after late cancellations",
-  "db.unpaused": "New requests are open to you again",
-  "db.noLongerOpen": "This request is no longer open",
-  "db.noLongerFree":
-    "This professional is no longer free. Choose another offer",
-  "db.priceRange": "Price outside the allowed range",
-  "db.tooSoonOffers": "Visit too soon for offers",
-  "db.tooManyChanges": "Too many offer changes. Try again later",
-  "db.offerNote": "Keep the note under 200 characters",
-  "db.noLiveOffer": "No live offer to withdraw",
-  "db.stillOpen": "This request is still open",
-  "db.chooseReason": "Choose a reason",
-  "db.addNote": "Add a short note about the reason",
-  "db.cancelNote": "Keep the note under 300 characters",
-  "db.started": "This visit has already started",
-  "db.courseCancel": "Cancel course visits from the care course page",
   "nav.requests": "Live requests",
 } as const;
 

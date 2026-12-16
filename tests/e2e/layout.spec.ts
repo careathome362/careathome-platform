@@ -91,12 +91,7 @@ async function overflow(page: Page) {
   });
 }
 
-async function check(
-  page: Page,
-  role: string,
-  lang: string,
-  extra: string[] = [],
-) {
+async function check(page: Page, role: string, extra: string[] = []) {
   const dir = process.env.LAYOUT_SCREENSHOTS ?? "test-results/layout";
   mkdirSync(dir, { recursive: true });
   for (const width of widths) {
@@ -108,7 +103,7 @@ async function check(
         timeout: 60000,
       });
       const result = await overflow(page);
-      const name = `${role}-${lang}-${width}-${path.replace(/[/?=]+/g, "_") || "home"}`;
+      const name = `${role}-${width}-${path.replace(/[/?=]+/g, "_") || "home"}`;
       if (width !== 768)
         await page.screenshot({ path: `${dir}/${name}.png`, fullPage: true });
       expect
@@ -127,24 +122,9 @@ async function signIn(page: Page, role: "patient" | "provider" | "admin") {
   await expect(page).toHaveURL(/dashboard/, { timeout: 90000 });
 }
 
-async function language(page: Page, to: "ur" | "en") {
-  await page.goto("/dashboard/settings");
-  const now = await page.locator("html").getAttribute("lang");
-  if (now === to) return;
-  await page
-    .getByRole("button", { name: /^Account menu for |اکاؤنٹ مینو/ })
-    .click();
-  await page.locator(".account-panel .language-switch").click();
-  await expect(page.locator("html")).toHaveAttribute("lang", to);
-}
-
-test("public pages fit every screen in English and Urdu", async ({ page }) => {
+test("public pages fit every screen", async ({ page }) => {
   test.setTimeout(600000);
-  await check(page, "public", "en");
-  await page.goto("/");
-  await page.getByRole("button", { name: "اردو" }).first().click();
-  await expect(page.locator("html")).toHaveAttribute("lang", "ur");
-  await check(page, "public", "ur");
+  await check(page, "public");
 });
 
 for (const role of ["patient", "provider", "admin"] as const)
@@ -157,13 +137,5 @@ for (const role of ["patient", "provider", "admin"] as const)
       .first()
       .getAttribute("href");
     const extra = visit ? [visit] : [];
-    await check(page, role, "en", extra);
-    if (role !== "admin") {
-      await language(page, "ur");
-      try {
-        await check(page, role, "ur", extra);
-      } finally {
-        await language(page, "en");
-      }
-    }
+    await check(page, role, extra);
   });

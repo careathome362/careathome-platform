@@ -14,7 +14,7 @@ import { PushToggle } from "@/components/push-toggle";
 
 export async function SettingsSection({ account }: SectionProps) {
   const { client, profile } = account;
-  const { t } = await getI18n(profile.role);
+  const { t } = await getI18n();
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";
   return (

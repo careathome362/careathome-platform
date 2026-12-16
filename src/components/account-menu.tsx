@@ -8,7 +8,6 @@ import type { MessageKey } from "@/i18n/messages/en";
 import { initials } from "@/lib/format";
 import { logout } from "@/modules/accounts/actions";
 import { AppearanceControl } from "./appearance";
-import { LanguageSwitch } from "./language-switch";
 
 /** The person's Google photo, or their initials when there is none (or it fails to load). */
 export function AccountPhoto({
@@ -128,12 +127,6 @@ export function AccountMenu({
               <Link href="/dashboard/profile" onClick={() => setOpen(false)}>
                 <UserRound size={19} aria-hidden="true" /> {t("nav.profile")}
               </Link>
-            )}
-            {role !== "admin" && (
-              <div className="account-row">
-                <span>{t("account.language")}</span>
-                <LanguageSwitch />
-              </div>
             )}
             <div className="account-row">
               <span>{t("account.display")}</span>

@@ -192,7 +192,7 @@ export default async function Providers({
             </div>
           </details>
           <button className="primary-link">
-            {t("find.submit")} <ArrowUpRight size={16} className="flip-rtl" />
+            {t("find.submit")} <ArrowUpRight size={16} />
           </button>
           <Link className="text-link" href="/providers">
             {t("find.clear")}
@@ -293,8 +293,7 @@ export default async function Providers({
                     "")
                 }
               >
-                {t("find.request")}{" "}
-                <ArrowUpRight size={16} className="flip-rtl" />
+                {t("find.request")} <ArrowUpRight size={16} />
               </Link>
             </article>
           ))}

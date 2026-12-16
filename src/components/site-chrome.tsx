@@ -3,12 +3,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HeartPulse, ArrowUpRight } from "lucide-react";
 import { AppearanceControl } from "./appearance";
-import { LanguageSwitch } from "./language-switch";
 import { useI18n } from "@/i18n/client";
 import { brand } from "@/lib/brand";
 export function Brand() {
   return (
-    <Link className="brand" href="/" dir="ltr">
+    <Link className="brand" href="/">
       <span className="brand-icon">
         <HeartPulse size={23} />
       </span>
@@ -29,7 +28,6 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         <header className="header">
           <Brand />
           <div className="public-appearance">
-            <LanguageSwitch />
             <AppearanceControl />
           </div>
           <nav aria-label={t("chrome.mainNav")}>
@@ -42,8 +40,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
               {t("chrome.how")}
             </Link>
             <Link className="nav-signin" href="/dashboard">
-              {t("chrome.space")}{" "}
-              <ArrowUpRight size={15} className="flip-rtl" />
+              {t("chrome.space")} <ArrowUpRight size={15} />
             </Link>
           </nav>
         </header>

@@ -18,14 +18,8 @@ export function progressStep(status: string): number {
   return 0;
 }
 
-export async function VisitProgress({
-  status,
-  role,
-}: {
-  status: string;
-  role: string;
-}) {
-  const { t } = await getI18n(role);
+export async function VisitProgress({ status }: { status: string }) {
+  const { t } = await getI18n();
   const step = progressStep(status);
   const items: {
     key: MessageKey;

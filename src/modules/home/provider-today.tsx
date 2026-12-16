@@ -38,7 +38,7 @@ export async function ProviderToday({
   account: SectionProps["account"];
 }) {
   const { client, profile } = account;
-  const { t, dateTime } = await getI18n(profile.role);
+  const { t, dateTime } = await getI18n();
   const [b, s, th, open, e, me, n, settings] = await Promise.all([
     client.from("bookings").select("*").order("starts_at"),
     client.from("services").select("id,name"),
@@ -109,7 +109,7 @@ export async function ProviderToday({
         >
           <ShieldAlert size={20} />
           <span>{t("today.verify")}</span>
-          <ArrowUpRight size={16} className="flip-rtl ms-auto" />
+          <ArrowUpRight size={16} className="ms-auto" />
         </Link>
       )}
       <PasskeyOffer
@@ -156,7 +156,7 @@ export async function ProviderToday({
               {requests.length > 3 && (
                 <Link className="text-link mt-4" href="/dashboard/bookings">
                   {t("dash.seeAll", { count: requests.length })}{" "}
-                  <ArrowUpRight size={15} className="flip-rtl" />
+                  <ArrowUpRight size={15} />
                 </Link>
               )}
             </Panel>
@@ -165,13 +165,7 @@ export async function ProviderToday({
             <section className="hero-visit" aria-labelledby="next-patient">
               <span className="when">
                 <Clock3 size={17} />{" "}
-                {await whenText(
-                  profile.role,
-                  next.starts_at,
-                  next.ends_at,
-                  tz,
-                  now,
-                )}
+                {await whenText(next.starts_at, next.ends_at, tz, now)}
               </span>
               <div className="person">
                 <span className="avatar">{initials(patientName(next))}</span>
@@ -227,13 +221,7 @@ export async function ProviderToday({
                     <Link key={v.id} href={`/dashboard/bookings/${v.id}`}>
                       <div className="row-main">
                         <strong>
-                          {await whenText(
-                            profile.role,
-                            v.starts_at,
-                            v.ends_at,
-                            tz,
-                            now,
-                          )}
+                          {await whenText(v.starts_at, v.ends_at, tz, now)}
                         </strong>
                         <span>
                           {patientName(v)} · {serviceName(v)} · {v.area}
@@ -247,8 +235,7 @@ export async function ProviderToday({
                 )}
               </div>
               <Link className="text-link mt-4" href="/dashboard/bookings">
-                {t("dash.allVisits")}{" "}
-                <ArrowUpRight size={15} className="flip-rtl" />
+                {t("dash.allVisits")} <ArrowUpRight size={15} />
               </Link>
             </Panel>
           )}
@@ -270,12 +257,10 @@ export async function ProviderToday({
               </div>
             </div>
             <Link className="text-link mt-4" href="/dashboard/earnings">
-              {t("today.seeEarnings")}{" "}
-              <ArrowUpRight size={15} className="flip-rtl" />
+              {t("today.seeEarnings")} <ArrowUpRight size={15} />
             </Link>
           </Panel>
           <LatestUpdates
-            role={profile.role}
             items={
               (n.data ?? []) as {
                 id: string;

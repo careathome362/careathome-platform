@@ -1,5 +1,12 @@
 # Current progress
 
+## Urdu removed — December 16 (branch `chore/remove-urdu`, not deployed)
+
+- The SRS does not ask for Urdu, so the app is now English only. Removed: the Urdu wording file, the اردو/English switch (public header, workspace top bar, account menu), right-to-left styles, the Noto Nastaliq Urdu font package, the language cookie and browser-language detection, Urdu security-code and notification emails, the translation export script and review sheet, and the Urdu tests and design notes.
+- The English wording stays in `src/i18n/messages/en.ts`, read by `t()`; the lines that only existed to translate database text into Urdu (236) are gone, and the wording is now bundled once instead of sent with every page.
+- Migration `041_remove_language.sql` drops `profiles.language`, `set_language()` and the language column of `claim_emails()`. Run `npm run db:migrate` after merging.
+- Older entries below mention Urdu as it was at the time.
+
 ## SRS alignment evidence — December 15 (branch `feat/srs-alignment`, not deployed)
 
 - **Tests for requirements that had code but no recorded test:** `tests/db/srs-evidence.test.ts` (33 database checks) and `tests/unit/srs-evidence.test.ts` (8 checks) cover FR-003, 011, 017, 019, 020, 021, 025, 026, 028, 029, 030, 032, 046, 047, 058, 060, 062, 063, 077, 078, 079, 081 and NFR-002, 005, 006, 008, 017. All pass. No application code changed.

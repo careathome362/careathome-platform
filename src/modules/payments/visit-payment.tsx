@@ -39,7 +39,7 @@ export async function VisitPayment({
   role: "patient" | "provider" | "admin";
   back: string;
 }) {
-  const { t } = await getI18n(role);
+  const { t } = await getI18n();
   const price = money(visit.price_minor, visit.currency);
   const method = (m: string) => t(("method:" + m) as MessageKey);
   if (role === "admin" || !payable.includes(visit.status)) return null;

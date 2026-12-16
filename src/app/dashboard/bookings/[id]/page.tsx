@@ -78,7 +78,7 @@ export default async function Visit({
   const { client, profile } = await requireAccount();
   // Doctors and platform owners have no visit access (SRS 2.3).
   if (profile.role === "doctor" || profile.role === "owner") notFound();
-  const { t, rich, text, dateTime } = await getI18n(profile.role);
+  const { t, rich, text, dateTime } = await getI18n();
   const { data, error } = await client
     .from("bookings")
     .select("*")
@@ -401,9 +401,7 @@ export default async function Visit({
       <PageHeading
         title={s.data?.name ?? t("visit.homeVisit")}
         description={
-          (await whenText(profile.role, b.starts_at, b.ends_at, tz)) +
-          " · " +
-          b.area
+          (await whenText(b.starts_at, b.ends_at, tz)) + " · " + b.area
         }
         action={<Badge status={b.status} label={bookingDisplayLabel(b)} />}
       />
@@ -424,7 +422,7 @@ export default async function Visit({
                 ? t(("guidePro:" + b.status) as MessageKey)
                 : text(bookingStatusGuidance(b.status))}
         </p>
-        <VisitProgress status={b.status} role={profile.role} />
+        <VisitProgress status={b.status} />
         {b.course_id && (
           <p className="muted">
             {t("visit.ofCourse", { position, count: siblings.length })}{" "}

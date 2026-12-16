@@ -17,7 +17,7 @@ decided on December 15 to **keep** those features and ask for approval, not to r
 | OI-07 | Which AI features | Recovery summary (off until an API key and consent), PDF report (on), rule-based assignment suggestions with reasons, which an administrator can override (FR-048, FR-049). | Consent wording if the AI summary is switched on |
 | OI-08 | Deployment location and credential checks | Pakistan. Administrators check CNIC, police certificate and PNMC licence (nurses) or degree and AHPC registration (physiotherapists) by hand, using the public register link. No automated registry integration (SRS 2.7). | Name the reviewer role |
 | OI-09 | Cancellation, rescheduling, refund, no-show | Patients cancel free until 6 hours before; later, 20% of an online payment goes to the professional. Professional late cancellations count as strikes (3 in 30 days pauses new requests for 7 days). Rescheduling is checked against availability. Refunds need a reason and are recorded. | Approval of the numbers |
-| OI-10 | Languages and currencies | English and Urdu (right to left); prices in PKR. Administrator screens are English only. | Native-speaker review of the Urdu |
+| OI-10 | Languages and currencies | English only, as in the SRS (Urdu was removed on 16 December 2026); prices in PKR. | None |
 | OI-11 | University template | Not known to the development team. | Supervisor |
 | OI-12 | Deadline and realistic scope | Every SRS requirement is built except SMS (a Could item). Acceptance criteria AC-01 to AC-14 still need the walkthrough. | Date for the acceptance walkthrough |
 
@@ -35,7 +35,7 @@ decided on December 15 to **keep** those features and ask for approval, not to r
 3. **Extra payment statuses** for the card gateway: Initializing, Partially refunded and Needs review, as well as
    the SRS's Pending, Paid, Failed and Refunded. Payment status stays separate from booking status (BR-005).
 4. **Features beyond the SRS:** visit chat, safety check-ins and SOS (alerts the care team and tells users to call
-   Rescue 1122, so it is not emergency dispatch), concerns, Urdu, dark mode, passkeys and Google sign-in,
+   Rescue 1122, so it is not emergency dispatch), concerns, dark mode, passkeys and Google sign-in,
    professional earnings and payouts with a commission setting (0% at launch), gender preference, suggested
    professionals, reliability board, installable app and Android build.
 

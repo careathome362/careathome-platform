@@ -12,7 +12,7 @@ import type { SectionProps } from "./types";
 
 export async function ReviewsSection({ account }: SectionProps) {
   const { client, profile } = account;
-  const { t, dateTime } = await getI18n(profile.role);
+  const { t, dateTime } = await getI18n();
   const admin = profile.role === "admin";
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";
@@ -55,8 +55,7 @@ export async function ReviewsSection({ account }: SectionProps) {
                 href={"/dashboard/bookings/" + r.booking_id}
                 className="text-link mt-4"
               >
-                {t("reviews.related")}{" "}
-                <ArrowUpRight size={14} className="flip-rtl" />
+                {t("reviews.related")} <ArrowUpRight size={14} />
               </Link>
               {admin && (
                 <details className="mt-5">

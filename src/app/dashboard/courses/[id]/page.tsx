@@ -42,7 +42,7 @@ export default async function CoursePage({
   const { client, profile } = await requireAccount();
   // Doctors and platform owners have no visit access (SRS 2.3).
   if (profile.role === "doctor" || profile.role === "owner") notFound();
-  const { t, text, dateTime } = await getI18n(profile.role);
+  const { t, text, dateTime } = await getI18n();
   const [{ data: config }, overview] = await Promise.all([
     client
       .from("settings")

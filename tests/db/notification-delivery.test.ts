@@ -72,18 +72,16 @@ describe("sending queued notification emails", () => {
     ).toEqual([]);
   });
 
-  it("lets the sign-in role claim new emails once, with the recipient's language and the visit", async () => {
+  it("lets the sign-in role claim new emails once, with the visit", async () => {
     const booking = await book(96);
     const claimed = (
       await asAuthRole<{
         id: string;
         email: string;
-        language: string;
         booking_id: string | null;
       }>("select * from public.claim_emails()")
     ).rows;
     expect(claimed.length).toBeGreaterThan(0);
-    expect(claimed.every((r) => r.language === "en")).toBe(true);
     expect(claimed.some((r) => r.booking_id === booking)).toBe(true);
     // Claimed rows are locked, so a second worker gets nothing.
     expect(

@@ -1101,9 +1101,6 @@ small {
   padding-top: 10px;
 }
 @media (max-width: 760px) {
-  .workspace .workspace-topbar > div > .language-switch {
-    display: none;
-  }
   .account-panel {
     position: fixed;
     top: 62px;

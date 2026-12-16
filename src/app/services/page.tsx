@@ -95,8 +95,7 @@ export default async function Services({
               </div>
               <Button asChild>
                 <Link href={"/dashboard/new?service=" + s.id}>
-                  {t("services.request")}{" "}
-                  <ArrowUpRight size={17} className="flip-rtl" />
+                  {t("services.request")} <ArrowUpRight size={17} />
                 </Link>
               </Button>
             </article>

@@ -35,22 +35,12 @@ test("the account photo opens a Google-style menu that leads to account settings
   await expect(page).toHaveURL(/\/dashboard\/settings$/);
 });
 
-test("the account menu fits a phone in Urdu", async ({ page }) => {
+test("the account menu fits a phone", async ({ page }) => {
   test.setTimeout(180000);
   await signIn(page);
   await page.setViewportSize({ width: 375, height: 812 });
   await page.getByRole("button", { name: /^Account menu for / }).click();
-  await page
-    .getByRole("region", { name: /^Account menu for / })
-    .getByRole("button", { name: /Urdu|اردو/ })
-    .click();
-  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("region", { name: /اکاؤنٹ مینو/ })).toHaveCount(
-    0,
-  );
-  await page.getByRole("button", { name: /اکاؤنٹ مینو/ }).click();
-  const menu = page.getByRole("region", { name: /اکاؤنٹ مینو/ });
+  const menu = page.getByRole("region", { name: /^Account menu for / });
   await expect(menu).toBeVisible();
   const box = (await menu.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);
@@ -60,7 +50,4 @@ test("the account menu fits a phone in Urdu", async ({ page }) => {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  // Leave the demo patient in English for the other suites.
-  await menu.getByRole("button", { name: /English|انگریزی/ }).click();
-  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
 });

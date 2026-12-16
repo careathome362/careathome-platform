@@ -8,7 +8,6 @@ import {
 } from "../../src/modules/payments/methods";
 import { receiptLines } from "../../src/modules/payments/receipt";
 import { currentPayment } from "../../src/modules/payments/current";
-import { i18nFor } from "../../src/i18n/dictionary";
 import { en, type MessageKey } from "../../src/i18n/messages/en";
 
 const now = Date.UTC(2026, 10, 23, 12);
@@ -104,7 +103,7 @@ describe("payment methods", () => {
     // Live payments never offer the demonstration checkout.
     expect(demoMethods("safepay_live")).toEqual([]);
   });
-  it("names every method and payout method in both languages", () => {
+  it("names every method and payout method", () => {
     for (const m of [
       ...onlineMethods,
       ...payoutMethods,
@@ -112,7 +111,6 @@ describe("payment methods", () => {
       "Local simulation",
     ]) {
       expect(en[("method:" + m) as MessageKey], m).toBeTruthy();
-      expect(i18nFor("ur").t(("method:" + m) as MessageKey), m).not.toBe(m);
     }
   });
 });
@@ -153,29 +151,6 @@ describe("receipts", () => {
     expect(lines.Method).toBe("Cash (paid to the professional)");
     expect(lines.Commission).toBe("10% (Rs 350)");
     expect(lines.Refunded).toBe("24 Nov 2026");
-  });
-});
-
-describe("payment notifications and messages in Urdu", () => {
-  const urdu = i18nFor("ur");
-  it("translates every payment notification and message", () => {
-    for (const line of [
-      "Payment received · receipt CAH-2026-000123",
-      "Payment recorded for your visit: Rs 3,500",
-      "Your payment was refunded · receipt CAH-2026-000123",
-      "A payment for your visit was refunded: Rs 3,500",
-      "Payout sent: Rs 3,500 · reference TRX-1234",
-      "Payment received. Your receipt is ready.",
-      "Payment declined. You can try again.",
-      "Cash payment recorded. The patient's receipt is ready.",
-      "This visit is already paid",
-      "Record cash after the visit starts",
-      "Payment opens once the visit is confirmed",
-    ])
-      expect(urdu.text(line), line).not.toBe(line);
-    expect(urdu.text("Payment received · receipt CAH-2026-000123")).toContain(
-      "CAH-2026-000123",
-    );
   });
 });
 

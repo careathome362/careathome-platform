@@ -29,8 +29,8 @@ type Payout = {
 
 /** SRS FR-055: what the professional has earned, what is waiting to be paid out, and where it goes. */
 export async function EarningsSection({ account }: SectionProps) {
-  const { client, profile } = account;
-  const { t, dateTime } = await getI18n(profile.role);
+  const { client } = account;
+  const { t, dateTime } = await getI18n();
   const [e, o, acct, s] = await Promise.all([
     client
       .from("earnings")

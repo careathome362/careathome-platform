@@ -250,7 +250,7 @@ export function BookingCard({
           <bdi>{money(booking.price_minor, booking.currency)}</bdi>
         </strong>
         <span>
-          <T k="card.view" /> <ArrowUpRight size={15} className="flip-rtl" />
+          <T k="card.view" /> <ArrowUpRight size={15} />
         </span>
       </div>
     </Link>

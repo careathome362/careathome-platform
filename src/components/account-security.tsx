@@ -110,7 +110,7 @@ export async function CloseAccountPanel() {
   );
 }
 export async function AdministratorInvitations() {
-  const { dateTime } = await getI18n("admin");
+  const { dateTime } = await getI18n();
   const links = await accountLinks("admin");
   return (
     <Panel title="Invite an administrator">

@@ -2,15 +2,14 @@
 
 The premium redesign (23 November 2026, [design](design/2026-11-23-premium-redesign.md)) is the
 standard for every screen. New screens reuse these pieces instead of inventing new ones, so the app
-stays consistent without redesigning later. Source: `src/styles/premium.css` (loaded last, before
-`rtl.css`); older stylesheets remain for pieces it does not restyle.
+stays consistent without redesigning later. Source: `src/styles/premium.css` (loaded last); older stylesheets remain for pieces it does not restyle.
 
 ## Principles
 - **What matters now comes first.** Every home leads with one card for the next thing to do: the
   patient's next visit, the professional's requests and next patient, the administrator's items
   needing action.
 - **Written for the reader's role.** A professional never sees "your care professional"; a patient
-  never sees operational wording. Patient and professional text is in English and Urdu.
+  never sees operational wording. The app is English only.
 - **Plain words.** Page titles are names ("Visits", "Payments"), with one helpful sentence below.
   No slogans as titles, no repeated filler, no invented numbers, reviews, phone numbers or claims.
 - **Easy for everyone.** Body 16 px, nothing below 13 px, inputs 16 px and 48 px tall, buttons and
@@ -53,9 +52,7 @@ stays consistent without redesigning later. Source: `src/styles/premium.css` (lo
 | Account | `AccountMenu`, `AccountPhoto` | Photo (or initials) button and Google-style account card |
 | Sign-in buttons | `.social-button`, `GoogleMark`, `PasskeySignIn` | Google and fingerprint first, then email |
 
-Names and English addresses inside Urdu text are wrapped in `<bdi>`.
-
 ## Checks for every changed screen
-Phone (375 – 390 px) and laptop (1280 px); English and Urdu (right to left); light and dark; no
+Phone (375 – 390 px) and laptop (1280 px); light and dark; no
 sideways scrolling; keyboard focus visible; loading, empty and error states present. The local
 review mode (`docs/LOCAL_RUNBOOK.md`) runs every role's screens on this computer.

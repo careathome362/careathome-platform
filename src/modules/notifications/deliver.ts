@@ -5,14 +5,12 @@ export type OutgoingMail = {
   subject: string;
   text: string;
   url?: string;
-  lang?: "en" | "ur";
 };
 type Queued = {
   id: string;
   email: string;
   title: string;
   body: string;
-  language: string | null;
   booking_id: string | null;
 };
 
@@ -42,7 +40,6 @@ export async function deliverQueuedEmails(
           (m.booking_id
             ? "/dashboard/bookings/" + m.booking_id
             : "/dashboard/notifications"),
-        lang: m.language === "ur" ? "ur" : "en",
       });
     } catch {
       ok = false;

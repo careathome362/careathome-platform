@@ -19,7 +19,7 @@ import type { SectionProps } from "./types";
 
 export async function BookingsSection({ account, query }: SectionProps) {
   const { client, profile } = account;
-  const { t, status } = await getI18n(profile.role);
+  const { t, status } = await getI18n();
   const patient = profile.role === "patient";
   const provider = profile.role === "provider";
   const { data: config } = await client.from("settings").select("*").single();

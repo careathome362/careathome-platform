@@ -7,7 +7,6 @@ type Row = {
   title: string;
   body: string;
   attempts: number;
-  language: string;
   booking_id: string | null;
 };
 
@@ -35,7 +34,6 @@ const row = (over: Partial<Row>): Row => ({
   title: "Visit confirmed",
   body: "Open your workspace for the latest information.",
   attempts: 1,
-  language: "en",
   booking_id: null,
   ...over,
 });
@@ -43,11 +41,10 @@ const row = (over: Partial<Row>): Row => ({
 describe("delivering queued notification emails", () => {
   it("sends each queued email with a link to its visit and marks it delivered", async () => {
     const { pool, finished } = fakePool([
-      row({ id: "a", booking_id: "b1", language: "ur" }),
+      row({ id: "a", booking_id: "b1" }),
       row({ id: "b", booking_id: null }),
     ]);
-    const sent: { to: string; subject: string; url?: string; lang?: string }[] =
-      [];
+    const sent: { to: string; subject: string; url?: string }[] = [];
     const result = await deliverQueuedEmails(
       pool as never,
       async (mail) => void sent.push(mail),
@@ -58,7 +55,6 @@ describe("delivering queued notification emails", () => {
       to: "ayesha@example.com",
       subject: "Visit confirmed",
       url: "https://app.example/dashboard/bookings/b1",
-      lang: "ur",
     });
     expect(sent[1].url).toBe("https://app.example/dashboard/notifications");
     expect(finished).toEqual([

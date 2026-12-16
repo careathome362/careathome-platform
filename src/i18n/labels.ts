@@ -33,7 +33,7 @@ export function preferenceText(
       : null;
 }
 
-/** ISO weekdays (1 = Monday) as "Mon & Thu" or "Mon, Tue & Fri" in the current language. */
+/** ISO weekdays (1 = Monday) as "Mon & Thu" or "Mon, Tue & Fri". */
 export function weekdayText(t: I18n["t"], days: number[]): string {
   const names = [...new Set(days)]
     .filter((d) => d >= 1 && d <= 7)
@@ -41,7 +41,7 @@ export function weekdayText(t: I18n["t"], days: number[]): string {
     .map((d) => t(`day.${d}` as Parameters<I18n["t"]>[0]));
   if (names.length <= 1) return names.join("");
   return t("day.and", {
-    first: names.slice(0, -1).join("، "),
+    first: names.slice(0, -1).join(", "),
     last: names[names.length - 1],
   });
 }

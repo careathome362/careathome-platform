@@ -14,7 +14,7 @@ export default async function Dashboard({
 }) {
   const query = await searchParams;
   const account = await requireAccount();
-  const { text } = await getI18n(account.profile.role);
+  const { text } = await getI18n();
   const role = account.profile.role;
   return (
     <>

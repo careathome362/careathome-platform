@@ -196,7 +196,7 @@ export function BookingWizard({
     setProfessionals(null);
     const preview = await coursePreview({ start, weekdays, visits });
     if (preview.error || preview.dates.length === 0)
-      return preview.error ?? t("db.msg.checkSchedule");
+      return preview.error ?? t("wizard.checkSchedule");
     setCourseDates(preview.dates);
     loadCourseProfessionals(preview.dates);
     return null;
@@ -216,7 +216,7 @@ export function BookingWizard({
   ): string | null {
     const instant = visitInstant(value, timezone);
     return instant && instant.getTime() < Date.now() + hours * 3600000
-      ? t("db.msg.notice", { hours })
+      ? t("wizard.minNotice", { hours })
       : null;
   }
   function goTo(next: number) {
@@ -707,7 +707,7 @@ export function BookingWizard({
                 className="secondary-link"
                 onClick={() => goTo(step - 1)}
               >
-                <ArrowLeft size={16} className="flip-rtl" />
+                <ArrowLeft size={16} />
                 {t("common.back")}
               </button>
             )}
@@ -752,8 +752,7 @@ export function BookingWizard({
                   goTo(step + 1);
                 }}
               >
-                {t("common.continue")}{" "}
-                <ArrowRight size={16} className="flip-rtl" />
+                {t("common.continue")} <ArrowRight size={16} />
               </button>
             ) : (
               <SubmitButton>

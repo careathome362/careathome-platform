@@ -29,8 +29,8 @@ type Summary = {
 
 /** The platform owner's business overview (SRS 2.3, UC-17, FR-080): totals only, no names or care records. */
 export async function BusinessSection({ account }: SectionProps) {
-  const { client, profile } = account;
-  const { t } = await getI18n(profile.role);
+  const { client } = account;
+  const { t } = await getI18n();
   const { data, error } = await client.rpc("owner_summary", {});
   const s = data as Summary | null;
   const rate = (part: number, whole: number) =>
