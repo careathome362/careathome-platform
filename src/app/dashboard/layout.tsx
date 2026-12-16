@@ -1,4 +1,4 @@
-﻿import { requireAccount } from "@/modules/accounts/session";
+import { requireAccount } from "@/modules/accounts/session";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { MfaPanel } from "@/components/mfa-panel";
 import Link from "next/link";

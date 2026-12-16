@@ -1,4 +1,4 @@
-﻿"use server";
+"use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -73,44 +73,6 @@ export async function requestBooking(
     : "Request saved. Your care team will find a professional for you.";
   redirect(
     "/dashboard/bookings/" + id + "?message=" + encodeURIComponent(message),
-  );
-}
-export async function cancelBooking(form: FormData) {
-  const { client } = await requireAccount();
-  const parsed = z
-    .object({ booking: z.uuid(), reason: z.string().trim().min(3).max(500) })
-    .safeParse(Object.fromEntries(form));
-  if (!parsed.success)
-    redirect("/dashboard?message=A%20cancellation%20reason%20is%20required.");
-  const { error } = await client.rpc("cancel_booking", {
-    p_booking: parsed.data.booking,
-    p_reason: parsed.data.reason,
-  });
-  if (!error) scheduleEmailDelivery();
-  revalidatePath("/dashboard");
-  redirect(
-    "/dashboard?message=" +
-      encodeURIComponent(
-        error
-          ? "Cancellation unavailable. The visit may be terminal or within the 24-hour cutoff."
-          : "Booking cancelled.",
-      ),
-  );
-}
-export async function queueBooking(form: FormData) {
-  const { client, profile } = await requireAccount();
-  if (profile.role !== "admin") redirect("/dashboard");
-  const id = z.uuid().safeParse(form.get("booking"));
-  if (!id.success) redirect("/dashboard");
-  const { error } = await client.rpc("queue_booking", { p_booking: id.data });
-  revalidatePath("/dashboard");
-  redirect(
-    "/dashboard?message=" +
-      encodeURIComponent(
-        error
-          ? "Unable to move request."
-          : "Request moved to the assignment queue.",
-      ),
   );
 }
 export async function updateProfile(form: FormData) {

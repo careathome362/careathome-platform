@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useActionState, useState } from "react";
 import { useI18n } from "@/i18n/client";
 import Image from "next/image";
