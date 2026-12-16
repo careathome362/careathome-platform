@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireAccount } from "@/modules/accounts/session";
 import { visitInstant } from "./validation";
 import { genderPreferenceSchema, type GenderPreference } from "./gender";
+import { scheduleMessages } from "@/modules/courses/schedule-messages";
 
 export type AvailableProfessional = {
   id: string;
@@ -25,20 +26,39 @@ export async function coursePreview(values: {
   weekdays: number[];
   visits: number;
 }): Promise<{ dates: string[]; error?: string }> {
+  // Server actions accept any JSON from the browser, so check the shape before it reaches the database.
+  const parsed = z
+    .object({
+      start: z.string().max(40),
+      weekdays: z.array(z.number().int().min(1).max(7)).min(1).max(7),
+      visits: z.number().int().min(1).max(50),
+    })
+    .safeParse(values);
+  if (!parsed.success)
+    return { dates: [], error: "Enter a valid date and time." };
   const { client, profile } = await requireAccount();
   if (profile.role !== "patient") return { dates: [] };
   const { data: settings } = await client
     .from("settings")
     .select("timezone")
     .single();
-  const start = settings ? visitInstant(values.start, settings.timezone) : null;
+  const start = settings
+    ? visitInstant(parsed.data.start, settings.timezone)
+    : null;
   if (!start) return { dates: [], error: "Enter a valid date and time." };
   const { data, error } = await client.rpc("course_schedule", {
     p_first_start: start.toISOString(),
-    p_weekdays: values.weekdays,
-    p_visits: values.visits,
+    p_weekdays: parsed.data.weekdays,
+    p_visits: parsed.data.visits,
   });
-  if (error) return { dates: [], error: error.message };
+  // Only the schedule rules are shown; any other database message stays private.
+  if (error)
+    return {
+      dates: [],
+      error: scheduleMessages.includes(error.message)
+        ? error.message
+        : "Check the course schedule.",
+    };
   return { dates: Array.isArray(data) ? data.map(String) : [] };
 }
 
@@ -91,7 +111,9 @@ export async function availableProfessionals(values: {
     .from("settings")
     .select("timezone")
     .single();
-  const start = settings ? visitInstant(parsed.data.start, settings.timezone) : null;
+  const start = settings
+    ? visitInstant(parsed.data.start, settings.timezone)
+    : null;
   if (!start) return [];
   const { data, error } = await client.rpc("discover_providers", {
     p_service: parsed.data.service,

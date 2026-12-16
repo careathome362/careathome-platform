@@ -9,13 +9,7 @@ import {
 } from "@/modules/bookings/validation";
 import { courseSchema } from "./validation";
 import { genderMismatch } from "@/modules/bookings/gender";
-
-const scheduleMessages = [
-  "Choose 1 to 3 weekdays",
-  "Choose 2 to 12 visits",
-  "Start on one of the chosen weekdays",
-  "Choose a course within 180 days",
-];
+import { scheduleMessages } from "./schedule-messages";
 
 /** Sends a whole care course: every visit is created together and decided together. */
 export async function requestCourse(
@@ -24,7 +18,9 @@ export async function requestCourse(
 ): Promise<BookingFormState> {
   const { client, profile } = await requireAccount();
   if (profile.role !== "patient")
-    redirect("/dashboard?message=Only%20patients%20can%20request%20care%20courses.");
+    redirect(
+      "/dashboard?message=Only%20patients%20can%20request%20care%20courses.",
+    );
   const parsed = courseSchema.safeParse({
     ...Object.fromEntries(form),
     weekdays: form.getAll("weekdays"),
@@ -84,5 +80,7 @@ export async function requestCourse(
   const message = v.provider
     ? "Course request sent. We'll let you know as soon as the professional responds."
     : "Course request saved. Your care team will find a professional for you.";
-  redirect("/dashboard/courses/" + id + "?message=" + encodeURIComponent(message));
+  redirect(
+    "/dashboard/courses/" + id + "?message=" + encodeURIComponent(message),
+  );
 }
