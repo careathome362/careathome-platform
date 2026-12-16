@@ -321,7 +321,8 @@ describe("FR-063 / NFR-008: report failures keep the source records", () => {
   });
 
   it("a successful report records its period and source records and must be reviewed by its owner", async () => {
-    const today = new Date().toISOString().slice(0, 10);
+    // Reports group visits by the clinic day in Asia/Karachi (UTC+5), not by the UTC date.
+    const today = new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10);
     const r = await call(patient, "select public.create_report($1,$2,$3) as id", [patient, "2026-01-01", today]);
     const id = r.rows[0].id as string;
     const report = (await db.query<{ period_start: Date; source_records: unknown[]; reviewed_at: Date | null }>(

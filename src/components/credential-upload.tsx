@@ -29,7 +29,8 @@ export function CredentialUpload({
   const { t, text } = useI18n();
   const kindName = (k: DocumentKind) => t(("doc:" + k) as MessageKey);
   const rule = dateRule(kind);
-  const today = new Date().toISOString().slice(0, 10);
+  // The clinic day in Pakistan, not the UTC date (which lags by a day from midnight to 5 AM).
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(new Date());
   return (
     <form
       className="form-stack"

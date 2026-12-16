@@ -72,7 +72,7 @@ export async function finishCredential(input: {
     await storage.remove([input.path]);
     return { error };
   };
-  if (parsed.data.expiry && parsed.data.expiry <= new Date().toISOString().slice(0, 10))
+  if (parsed.data.expiry && parsed.data.expiry <= new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(new Date()))
     return reject("Choose a future expiry date.");
   const file = await storage.download(input.path);
   if (!file.data)
