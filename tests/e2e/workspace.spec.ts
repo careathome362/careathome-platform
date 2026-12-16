@@ -1,5 +1,6 @@
 import { finishSyntheticSignIn } from "./otp-helpers";
 import { demoPassword } from "./demo-passwords";
+import { saveTheme } from "./theme-helpers";
 import { test, expect } from "@playwright/test";
 test.use({ trace: "off" });
 import { mkdirSync } from "node:fs";
@@ -64,7 +65,7 @@ for (const role of ["patient", "provider", "admin"])
     role + " workspace pages load and mobile navigation works",
     async ({ page }) => {
       test.setTimeout(300000);
-      await page.emulateMedia({ colorScheme: "dark" });
+      await saveTheme(page, "dark");
       await login(page, role);
       const sections =
         role === "patient"

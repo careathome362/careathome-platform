@@ -622,7 +622,7 @@ td small {
 summary {
   cursor: pointer;
   font-size: 12px;
-  color: #6a8159;
+  color: var(--brand-text);
 }
 details[open] > summary {
   margin-bottom: 15px;

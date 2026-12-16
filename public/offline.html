@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#101c19" />
+    <meta name="theme-color" content="#195c50" />
     <title>Connect to continue · CareAtHome</title>
     <script>
       (() => {
-        let theme = "dark",
+        let theme = "light",
           large = false;
         try {
           theme = localStorage.getItem("careathome-appearance");
@@ -18,9 +18,9 @@
             ? matchMedia("(prefers-color-scheme: dark)").matches
               ? "dark"
               : "light"
-            : theme === "light"
-              ? "light"
-              : "dark";
+            : theme === "dark"
+              ? "dark"
+              : "light";
         document.documentElement.dataset.largeText = String(large);
       })();
     </script>

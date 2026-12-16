@@ -2,6 +2,7 @@ import { finishSyntheticSignIn } from "./otp-helpers";
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { demoPassword } from "./demo-passwords";
+import { saveTheme } from "./theme-helpers";
 
 async function openAppearance(page: Page) {
   await page
@@ -24,14 +25,14 @@ test("appearance persists, synchronizes tabs and follows system without clearing
   page,
   context,
 }) => {
-  await page.emulateMedia({ colorScheme: "light" });
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/auth");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.getByLabel("Email address").fill("unfinished@example.test");
   const dialog = await openAppearance(page);
-  await dialog.getByRole("button", { name: "Light", exact: true }).click();
+  await dialog.getByRole("button", { name: "Dark", exact: true }).click();
   await dialog.getByLabel("Larger text").check();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("html")).toHaveAttribute("data-large-text", "true");
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
@@ -43,14 +44,14 @@ test("appearance persists, synchronizes tabs and follows system without clearing
   );
   const second = await context.newPage();
   await second.goto("/services");
-  await expect(second.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(second.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(second.locator("html")).toHaveAttribute(
     "data-large-text",
     "true",
   );
   await openAppearance(page);
-  await dialog.getByRole("button", { name: "Dark", exact: true }).click();
-  await expect(second.locator("html")).toHaveAttribute("data-theme", "dark");
+  await dialog.getByRole("button", { name: "Light", exact: true }).click();
+  await expect(second.locator("html")).toHaveAttribute("data-theme", "light");
   await dialog.getByRole("button", { name: "System", exact: true }).click();
   await page.emulateMedia({ colorScheme: "light" });
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -72,12 +73,12 @@ test("appearance remains usable when browser storage is blocked", async ({
       },
     });
   });
-  await page.emulateMedia({ colorScheme: "light" });
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/auth");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  const dialog = await openAppearance(page);
-  await dialog.getByRole("button", { name: "Light", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  const dialog = await openAppearance(page);
+  await dialog.getByRole("button", { name: "Dark", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(dialog.getByRole("status")).toContainText(
     "blocked saving preferences",
   );
@@ -87,7 +88,7 @@ test("dark public pages and appearance dialog are accessible at mobile and deskt
   page,
 }) => {
   test.setTimeout(240000);
-  await page.emulateMedia({ colorScheme: "dark" });
+  await saveTheme(page, "dark");
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const path of ["/", "/services", "/providers", "/auth"]) {
@@ -134,7 +135,7 @@ test("dark public pages and appearance dialog are accessible at mobile and deskt
 
 for (const role of ["patient", "provider", "admin"]) {
   test(`${role} dark workspace and reading settings`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: "dark" });
+    await saveTheme(page, "dark");
     await page.goto("/auth");
     const password = demoPassword(role);
     await page.getByLabel("Email address").fill(`${role}@careathome.test`);
