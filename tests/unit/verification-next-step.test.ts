@@ -21,14 +21,23 @@ describe("verification next steps shown to professionals (FR-013)", () => {
     );
   });
   it("falls back to a general message", () => {
-    expect(verificationNextStep("Unknown")).toBe("Contact the care team through Help & support.");
+    expect(verificationNextStep("Unknown")).toBe(
+      "Contact the care team through Help & support.",
+    );
   });
 });
 
 describe("verification decision action", () => {
   it("accepts the Resubmission Required decision with a note", () => {
-    const valid = { p_provider: "3f1c2b4a-5d6e-4f70-8a9b-0c1d2e3f4a5b", p_status: "Resubmission Required", p_reason: "Upload a current certificate" };
+    const valid = {
+      p_provider: "3f1c2b4a-5d6e-4f70-8a9b-0c1d2e3f4a5b",
+      p_status: "Resubmission Required",
+      p_reason: "Upload a current certificate",
+    };
     expect(definitions.verify.schema.safeParse(valid).success).toBe(true);
-    expect(definitions.verify.schema.safeParse({ ...valid, p_status: "Approved" }).success).toBe(false);
+    expect(
+      definitions.verify.schema.safeParse({ ...valid, p_status: "Approved" })
+        .success,
+    ).toBe(false);
   });
 });

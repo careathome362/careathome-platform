@@ -17,7 +17,12 @@ export async function loadOpenRequests(client: DataClient) {
   ]);
   return {
     rows: (Array.isArray(rows.data) ? rows.data : []) as OpenRequestRow[],
-    pausedUntil: typeof pause.data === "string" ? pause.data : pause.data ? String(pause.data) : null,
+    pausedUntil:
+      typeof pause.data === "string"
+        ? pause.data
+        : pause.data
+          ? String(pause.data)
+          : null,
   };
 }
 
@@ -25,7 +30,11 @@ export async function loadOpenRequests(client: DataClient) {
 export function privateOffer(rows: OpenRequestRow[], booking: string) {
   const r = rows.find((x) => x.booking_id === booking && x.private_request);
   return r
-    ? { band: { min: r.band_min_minor, max: r.band_max_minor }, standard: r.standard_price_minor, mine: r.my_offer_minor }
+    ? {
+        band: { min: r.band_min_minor, max: r.band_max_minor },
+        standard: r.standard_price_minor,
+        mine: r.my_offer_minor,
+      }
     : undefined;
 }
 
@@ -59,7 +68,11 @@ export async function ProfessionalOpenRequests({
   const shown = limit ? open.slice(0, limit) : open;
   const now = requestTime();
   return (
-    <Panel title={t("openreq.title")} description={t("openreq.intro")} className="mb-5">
+    <Panel
+      title={t("openreq.title")}
+      description={t("openreq.intro")}
+      className="mb-5"
+    >
       {shown.length ? (
         <div className="request-list">
           {shown.map((r) => (
@@ -69,7 +82,10 @@ export async function ProfessionalOpenRequests({
               timezone={timezone}
               currency={currency}
               back={back}
-              minutesLeft={Math.max(0, Math.ceil((Date.parse(r.open_until) - now) / 60000))}
+              minutesLeft={Math.max(
+                0,
+                Math.ceil((Date.parse(r.open_until) - now) / 60000),
+              )}
             />
           ))}
         </div>
@@ -78,7 +94,8 @@ export async function ProfessionalOpenRequests({
       )}
       {limit && open.length > limit && (
         <Link className="text-link mt-4" href={seeAllHref}>
-          {t("dash.seeAll", { count: open.length })} <ArrowUpRight size={15} className="flip-rtl" />
+          {t("dash.seeAll", { count: open.length })}{" "}
+          <ArrowUpRight size={15} className="flip-rtl" />
         </Link>
       )}
     </Panel>

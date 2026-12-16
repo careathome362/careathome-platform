@@ -25,7 +25,9 @@ export async function deliverQueuedEmails(
   send: (mail: OutgoingMail) => Promise<void>,
   origin: string,
 ): Promise<{ sent: number; failed: number }> {
-  const { rows } = await pool.query<Queued>("select * from public.claim_emails()");
+  const { rows } = await pool.query<Queued>(
+    "select * from public.claim_emails()",
+  );
   let sent = 0;
   let failed = 0;
   for (const m of rows) {
@@ -35,7 +37,11 @@ export async function deliverQueuedEmails(
         to: m.email,
         subject: m.title,
         text: m.body,
-        url: origin + (m.booking_id ? "/dashboard/bookings/" + m.booking_id : "/dashboard/notifications"),
+        url:
+          origin +
+          (m.booking_id
+            ? "/dashboard/bookings/" + m.booking_id
+            : "/dashboard/notifications"),
         lang: m.language === "ur" ? "ur" : "en",
       });
     } catch {
@@ -70,7 +76,9 @@ export async function deliverQueuedPushes(
   pool: Pick<Pool, "query">,
   send: (push: OutgoingPush) => Promise<PushOutcome>,
 ): Promise<{ sent: number; failed: number; gone: number }> {
-  const { rows } = await pool.query<QueuedPush>("select * from public.claim_pushes()");
+  const { rows } = await pool.query<QueuedPush>(
+    "select * from public.claim_pushes()",
+  );
   const totals = { sent: 0, failed: 0, gone: 0 };
   for (const p of rows) {
     let outcome: PushOutcome;
@@ -81,13 +89,19 @@ export async function deliverQueuedPushes(
         payload: {
           title: p.title.slice(0, 120),
           body: "Open CareAtHome to see the details.",
-          url: p.booking_id ? "/dashboard/bookings/" + p.booking_id : "/dashboard/notifications",
+          url: p.booking_id
+            ? "/dashboard/bookings/" + p.booking_id
+            : "/dashboard/notifications",
         },
       });
     } catch {
       outcome = "failed";
     }
-    await pool.query("select public.finish_push($1,$2,$3)", [p.id, outcome === "sent", outcome === "gone"]);
+    await pool.query("select public.finish_push($1,$2,$3)", [
+      p.id,
+      outcome === "sent",
+      outcome === "gone",
+    ]);
     totals[outcome]++;
   }
   return totals;

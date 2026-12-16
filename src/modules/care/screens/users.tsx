@@ -40,7 +40,9 @@ export async function UsersSection({ account, query }: SectionProps) {
                 Account
                 <select name="p_user" required>
                   {(data ?? [])
-                    .filter((p) => ["patient", "doctor", "owner"].includes(p.role))
+                    .filter((p) =>
+                      ["patient", "doctor", "owner"].includes(p.role),
+                    )
                     .map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name} · {p.role} · {p.id.slice(0, 8)}
@@ -51,15 +53,20 @@ export async function UsersSection({ account, query }: SectionProps) {
               <label>
                 New role
                 <select name="p_role" required defaultValue="doctor">
-                  <option value="doctor">Doctor (reads reports patients share)</option>
-                  <option value="owner">Platform owner (business figures only)</option>
+                  <option value="doctor">
+                    Doctor (reads reports patients share)
+                  </option>
+                  <option value="owner">
+                    Platform owner (business figures only)
+                  </option>
                   <option value="patient">Patient</option>
                 </select>
               </label>
             </div>
             <small>
-              Saving needs your password and an emailed code for this exact change. Doctors see only reports a
-              patient chose to share; owners see totals without names or care records.
+              Saving needs your password and an emailed code for this exact
+              change. Doctors see only reports a patient chose to share; owners
+              see totals without names or care records.
             </small>
           </ActionForm>
         </Panel>

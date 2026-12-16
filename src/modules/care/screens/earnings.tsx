@@ -18,32 +18,53 @@ type Earning = {
   payout_id: string | null;
   created_at: string;
 };
-type Payout = { id: string; amount_minor: number; method: string; reference: string; account_last4: string; paid_at: string };
+type Payout = {
+  id: string;
+  amount_minor: number;
+  method: string;
+  reference: string;
+  account_last4: string;
+  paid_at: string;
+};
 
 /** SRS FR-055: what the professional has earned, what is waiting to be paid out, and where it goes. */
 export async function EarningsSection({ account }: SectionProps) {
   const { client, profile } = account;
   const { t, dateTime } = await getI18n(profile.role);
   const [e, o, acct, s] = await Promise.all([
-    client.from("earnings").select("*").order("created_at", { ascending: false }),
+    client
+      .from("earnings")
+      .select("*")
+      .order("created_at", { ascending: false }),
     client.from("payouts").select("*").order("paid_at", { ascending: false }),
     client.rpc("my_payout_account", {}),
-    client.from("settings").select("timezone,commission_percent,currency").single(),
+    client
+      .from("settings")
+      .select("timezone,commission_percent,currency")
+      .single(),
   ]);
   const tz = s.data?.timezone ?? "Asia/Karachi";
   const currency = s.data?.currency ?? "PKR";
   const entries = (e.data ?? []) as Earning[];
   const payouts = (o.data ?? []) as Payout[];
-  const current = (Array.isArray(acct.data) ? acct.data[0] : null) as
-    | { method: string; account_title: string; account_masked: string }
-    | null;
+  const current = (Array.isArray(acct.data) ? acct.data[0] : null) as {
+    method: string;
+    account_title: string;
+    account_masked: string;
+  } | null;
   const totals = earningsTotals(entries);
   const free = Number(s.data?.commission_percent ?? 0) === 0;
   return (
     <>
       <PageHeading
         title={t("earn.title")}
-        description={free ? t("earn.noCommission") : t("earn.commission", { percent: Number(s.data?.commission_percent) })}
+        description={
+          free
+            ? t("earn.noCommission")
+            : t("earn.commission", {
+                percent: Number(s.data?.commission_percent),
+              })
+        }
       />
       <div className="metric-grid">
         {(
@@ -71,7 +92,11 @@ export async function EarningsSection({ account }: SectionProps) {
                   <div className="security-row">
                     <strong>
                       <bdi>{money(x.net_minor, currency)}</bdi>
-                      {x.kind === "reversal" ? " · " + t("earn.refunded") : x.kind === "cancellation_fee" ? " · " + t("earn.cancellationFee") : ""}
+                      {x.kind === "reversal"
+                        ? " · " + t("earn.refunded")
+                        : x.kind === "cancellation_fee"
+                          ? " · " + t("earn.cancellationFee")
+                          : ""}
                     </strong>
                     <small>{dateTime(x.created_at, tz)}</small>
                   </div>
@@ -80,17 +105,26 @@ export async function EarningsSection({ account }: SectionProps) {
                       gross: money(x.gross_minor, currency),
                       commission: money(x.commission_minor, currency),
                     })}{" "}
-                    · {t(x.held_by === "professional" ? "earn.cash" : "earn.held")} ·{" "}
-                    {t(x.payout_id ? "earn.paidOut" : "earn.waiting")}
+                    ·{" "}
+                    {t(
+                      x.held_by === "professional" ? "earn.cash" : "earn.held",
+                    )}{" "}
+                    · {t(x.payout_id ? "earn.paidOut" : "earn.waiting")}
                   </p>
-                  <Link className="text-link" href={"/dashboard/bookings/" + x.booking_id}>
+                  <Link
+                    className="text-link"
+                    href={"/dashboard/bookings/" + x.booking_id}
+                  >
                     {t("card.view")}
                   </Link>
                 </li>
               ))}
             </ul>
           ) : (
-            <Empty title={t("earn.emptyTitle")} description={t("earn.emptyText")} />
+            <Empty
+              title={t("earn.emptyTitle")}
+              description={t("earn.emptyText")}
+            />
           )}
         </Panel>
         <div className="stack">
@@ -103,7 +137,9 @@ export async function EarningsSection({ account }: SectionProps) {
                       <bdi>{money(p.amount_minor, currency)}</bdi>
                     </strong>
                     <p className="muted text-xs">
-                      {dateTime(p.paid_at, tz)} · {t(("method:" + p.method) as MessageKey)} ••{p.account_last4} ·{" "}
+                      {dateTime(p.paid_at, tz)} ·{" "}
+                      {t(("method:" + p.method) as MessageKey)} ••
+                      {p.account_last4} ·{" "}
                       {t("earn.reference", { reference: p.reference })}
                     </p>
                   </li>
@@ -116,14 +152,21 @@ export async function EarningsSection({ account }: SectionProps) {
           <Panel title={t("earn.account")}>
             {current && (
               <p className="mb-4">
-                {t(("method:" + current.method) as MessageKey)} · {current.account_title} ·{" "}
-                <bdi>{current.account_masked}</bdi>
+                {t(("method:" + current.method) as MessageKey)} ·{" "}
+                {current.account_title} · <bdi>{current.account_masked}</bdi>
               </p>
             )}
-            <ActionForm op="payout_account" back="/dashboard/earnings" label={current ? t("earn.updateAccount") : t("earn.saveAccount")}>
+            <ActionForm
+              op="payout_account"
+              back="/dashboard/earnings"
+              label={current ? t("earn.updateAccount") : t("earn.saveAccount")}
+            >
               <label>
                 {t("earn.method")}
-                <select name="p_method" defaultValue={current?.method ?? "Bank transfer"}>
+                <select
+                  name="p_method"
+                  defaultValue={current?.method ?? "Bank transfer"}
+                >
                   {payoutMethods.map((m) => (
                     <option key={m} value={m}>
                       {t(("method:" + m) as MessageKey)}
@@ -133,11 +176,23 @@ export async function EarningsSection({ account }: SectionProps) {
               </label>
               <label>
                 {t("earn.accountTitle")}
-                <input name="p_title" defaultValue={current?.account_title} minLength={2} maxLength={100} required />
+                <input
+                  name="p_title"
+                  defaultValue={current?.account_title}
+                  minLength={2}
+                  maxLength={100}
+                  required
+                />
               </label>
               <label>
                 {t("earn.number")}
-                <input name="p_number" inputMode="text" placeholder="PK36SCBL… or 03001234567" maxLength={40} required />
+                <input
+                  name="p_number"
+                  inputMode="text"
+                  placeholder="PK36SCBL… or 03001234567"
+                  maxLength={40}
+                  required
+                />
               </label>
               <small className="muted">{t("earn.accountHint")}</small>
             </ActionForm>

@@ -30,12 +30,19 @@ export const kindLabels: Record<DocumentKind, string> = {
 
 export function requiredKinds(profession: string): DocumentKind[] {
   return profession === "physiotherapist"
-    ? ["cnic_front", "cnic_back", "police_certificate", "degree", "ahpc_certificate"]
+    ? [
+        "cnic_front",
+        "cnic_back",
+        "police_certificate",
+        "degree",
+        "ahpc_certificate",
+      ]
     : ["cnic_front", "cnic_back", "police_certificate", "pnmc_licence"];
 }
 
 /** Which date an upload asks for. */
-export type DateRule = "expiry" | "expiry-or-lifetime" | "issued" | "none" | "optional-expiry";
+export type DateRule =
+  "expiry" | "expiry-or-lifetime" | "issued" | "none" | "optional-expiry";
 export function dateRule(kind: DocumentKind): DateRule {
   switch (kind) {
     case "pnmc_licence":
@@ -87,7 +94,9 @@ export function formatCnic(input: string): string | null {
 export function isoDate(value: unknown): string | null {
   if (value instanceof Date && !Number.isNaN(value.getTime()))
     return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : null;
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value)
+    ? value.slice(0, 10)
+    : null;
 }
 
 /** "22 Nov 2026" for a database date; null when there is none. */
@@ -108,7 +117,11 @@ export function checklistSummary(
   const accepted = required.filter((kind) =>
     documents.some((d) => {
       const expiry = isoDate(d.expires_on);
-      return d.kind === kind && d.review_status === "Accepted" && (!expiry || expiry >= today);
+      return (
+        d.kind === kind &&
+        d.review_status === "Accepted" &&
+        (!expiry || expiry >= today)
+      );
     }),
   ).length;
   return {

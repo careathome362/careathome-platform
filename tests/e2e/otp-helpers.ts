@@ -10,7 +10,9 @@ export function otpTestPool() {
   assertApprovedTarget(url);
   url.search = "";
   // Local review mode (a database on this computer) has no TLS; Neon always uses verified TLS.
-  const local = process.env.LOCAL_REVIEW_DATABASE === "1" && ["127.0.0.1", "localhost"].includes(url.hostname);
+  const local =
+    process.env.LOCAL_REVIEW_DATABASE === "1" &&
+    ["127.0.0.1", "localhost"].includes(url.hostname);
   return new Pool({
     connectionString: url.toString(),
     ssl: local ? false : { rejectUnauthorized: true },

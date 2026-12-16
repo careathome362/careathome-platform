@@ -120,7 +120,9 @@ export function EmailOtp({
         <MailCheck size={20} aria-hidden="true" />
         <strong>{t("otp.heading")}</strong>
       </div>
-      <p className="hint">{autoSend ? t("otp.autoHint") : t("otp.manualHint")}</p>
+      <p className="hint">
+        {autoSend ? t("otp.autoHint") : t("otp.manualHint")}
+      </p>
       <button
         type="button"
         className="secondary-link"
@@ -131,7 +133,9 @@ export function EmailOtp({
           ? t("otp.sending")
           : seconds > 0
             ? autoSend
-              ? t("otp.expiresIn", { time: `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}` })
+              ? t("otp.expiresIn", {
+                  time: `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`,
+                })
               : t("otp.resendIn", { seconds })
             : state.id
               ? t("otp.sendNew")
@@ -157,9 +161,7 @@ export function EmailOtp({
         required
         aria-describedby={`${labelId}-help`}
       />
-      <small id={`${labelId}-help`}>
-        {t("otp.codeHelp")}
-      </small>
+      <small id={`${labelId}-help`}>{t("otp.codeHelp")}</small>
       {state.error && (
         <p role="alert" className="notice error">
           {text(state.error)}

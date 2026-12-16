@@ -14,29 +14,44 @@ export const AI_MODEL = "claude-opus-5-5";
 export const AI_ADAPTER = "ai:" + AI_MODEL;
 const TIMEOUT_MS = 45_000;
 
-export function aiSummaryEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+export function aiSummaryEnabled(
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
   return env.CARE_SUMMARY_ADAPTER === "claude" && !!env.ANTHROPIC_API_KEY;
 }
 
 type Amendment = { content?: string; reason?: string; created_at?: string };
 
 /** The only text sent to the AI service. */
-export function deidentifiedVisits(records: RecordEntry[], timeZone: string): string {
+export function deidentifiedVisits(
+  records: RecordEntry[],
+  timeZone: string,
+): string {
   const day = (iso: string) =>
-    new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(
-      new Date(iso),
-    );
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date(iso));
   return records
     .map((r, i) => {
-      const amendments = ((r as unknown as { amendments?: Amendment[] }).amendments ?? [])
-        .map((a) => `  - Amendment: ${a.content ?? ""} (reason: ${a.reason ?? ""})`)
+      const amendments = (
+        (r as unknown as { amendments?: Amendment[] }).amendments ?? []
+      )
+        .map(
+          (a) =>
+            `  - Amendment: ${a.content ?? ""} (reason: ${a.reason ?? ""})`,
+        )
         .join("\n");
       return [
         `Visit ${i + 1} — ${day(r.visit_at)}`,
         `Professional's observations: ${r.observations}`,
         r.notes ? `Professional's notes: ${r.notes}` : "",
         r.patient_report ? `Patient-reported: ${r.patient_report}` : "",
-        typeof r.mobility_minutes === "number" ? `Mobility minutes: ${r.mobility_minutes}` : "",
+        typeof r.mobility_minutes === "number"
+          ? `Mobility minutes: ${r.mobility_minutes}`
+          : "",
         amendments,
       ]
         .filter(Boolean)
@@ -51,7 +66,8 @@ Keep the professional's observations separate from what the patient reported, an
 Refer to visits by number, for example (Visit 2), so every statement can be checked against the notes.
 If notes conflict or are unclear, say so plainly. Plain English, no headings, at most 180 words.`;
 
-export type AiSummaryResult = { ok: true; text: string } | { ok: false; reason: string };
+export type AiSummaryResult =
+  { ok: true; text: string } | { ok: false; reason: string };
 
 /** Never throws: any failure leaves the template summary and the source records unchanged (FR-063). */
 export async function writeAiSummary(
@@ -76,7 +92,8 @@ export async function writeAiSummary(
         },
       ],
     });
-    if (response.stop_reason === "refusal") return { ok: false, reason: "declined" };
+    if (response.stop_reason === "refusal")
+      return { ok: false, reason: "declined" };
     const text = response.content
       .flatMap((block) => (block.type === "text" ? [block.text] : []))
       .join("")
@@ -84,9 +101,12 @@ export async function writeAiSummary(
     if (text.length < 20) return { ok: false, reason: "empty" };
     return { ok: true, text: text.slice(0, 7500) };
   } catch (error) {
-    if (error instanceof Anthropic.RateLimitError) return { ok: false, reason: "busy" };
-    if (error instanceof Anthropic.APIConnectionTimeoutError) return { ok: false, reason: "timeout" };
-    if (error instanceof Anthropic.APIError) return { ok: false, reason: "service " + (error.status ?? "error") };
+    if (error instanceof Anthropic.RateLimitError)
+      return { ok: false, reason: "busy" };
+    if (error instanceof Anthropic.APIConnectionTimeoutError)
+      return { ok: false, reason: "timeout" };
+    if (error instanceof Anthropic.APIError)
+      return { ok: false, reason: "service " + (error.status ?? "error") };
     return { ok: false, reason: "unavailable" };
   }
 }

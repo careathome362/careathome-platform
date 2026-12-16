@@ -14,7 +14,11 @@ import { dictionaries } from "@/i18n/dictionary";
 export const viewport: Viewport = { themeColor: "#101c19" };
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
-  return { ...metadata, title: { default: t("meta.title"), template: "%s · CareAtHome" }, description: t("meta.description") };
+  return {
+    ...metadata,
+    title: { default: t("meta.title"), template: "%s · CareAtHome" },
+    description: t("meta.description"),
+  };
 }
 const metadata: Metadata = {
   applicationName: "CareAtHome",
@@ -32,7 +36,11 @@ const metadata: Metadata = {
     "Thoughtful home nursing and physiotherapy, with your care journey in one place. Demonstration.",
   robots: { index: false, follow: false },
 };
-export default async function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const { lang, dir } = await getI18n();
   return (
     <html lang={lang} dir={dir} data-theme="dark" suppressHydrationWarning>

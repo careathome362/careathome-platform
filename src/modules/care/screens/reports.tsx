@@ -87,9 +87,11 @@ export async function ReportsSection({ account, query }: SectionProps) {
                             }
                           />
                           <p className="muted text-xs mt-3">
-                                                        {t("reports.expires", {
+                            {t("reports.expires", {
                               time: dateTime(x.expires_at, tz),
-                              count: a.data?.filter((log) => log.share_id === x.id).length ?? 0,
+                              count:
+                                a.data?.filter((log) => log.share_id === x.id)
+                                  .length ?? 0,
                             })}
                           </p>
                           {!x.revoked_at && (
@@ -108,12 +110,26 @@ export async function ReportsSection({ account, query }: SectionProps) {
                 </Panel>
               )}
               {patient && selected.reviewed_at && (
-                <Panel id="doctor" title={t("reports.doctorTitle")} description={t("reports.doctorIntro")}>
-                  <ActionForm op="share_doctor" fields={{ p_report: selected.id }} label={t("reports.doctorShare")}>
+                <Panel
+                  id="doctor"
+                  title={t("reports.doctorTitle")}
+                  description={t("reports.doctorIntro")}
+                >
+                  <ActionForm
+                    op="share_doctor"
+                    fields={{ p_report: selected.id }}
+                    label={t("reports.doctorShare")}
+                  >
                     <div className="form-row">
                       <label>
                         {t("reports.doctorEmail")}
-                        <input name="p_email" type="email" maxLength={254} autoComplete="off" required />
+                        <input
+                          name="p_email"
+                          type="email"
+                          maxLength={254}
+                          autoComplete="off"
+                          required
+                        />
                       </label>
                       <label>
                         {t("reports.doctorDays")}
@@ -144,7 +160,9 @@ export async function ReportsSection({ account, query }: SectionProps) {
                           <p className="muted text-xs mt-3">
                             {t("reports.doctorStatus", {
                               time: dateTime(x.expires_at, tz),
-                              opened: x.opened_at ? dateTime(x.opened_at, tz) : t("reports.doctorNotOpened"),
+                              opened: x.opened_at
+                                ? dateTime(x.opened_at, tz)
+                                : t("reports.doctorNotOpened"),
                             })}
                           </p>
                           {!x.revoked_at && (
@@ -180,12 +198,12 @@ export async function ReportsSection({ account, query }: SectionProps) {
               label={t("reports.generate")}
             >
               {!patient && (
-                                <label>
+                <label>
                   {t("reports.patient")}
                   <select name="p_patient" required>
                     {patients.map((id) => (
                       <option key={id} value={id}>
-                                                {t("reports.patientId", { id: id.slice(0, 8) })}
+                        {t("reports.patientId", { id: id.slice(0, 8) })}
                       </option>
                     ))}
                   </select>
@@ -200,9 +218,7 @@ export async function ReportsSection({ account, query }: SectionProps) {
                 {t("reports.through")}
                 <input name="p_to" type="date" required />
               </label>
-              <small>
-                {t("reports.limit")}
-              </small>
+              <small>{t("reports.limit")}</small>
             </ActionForm>
           </Panel>
           <Panel title={t("reports.saved")}>
@@ -211,14 +227,12 @@ export async function ReportsSection({ account, query }: SectionProps) {
                 <Link href={"/dashboard/reports?report=" + r.id} key={r.id}>
                   {r.title}
                   <small>
-                                        {dateLabel(r.period_start)} — {dateLabel(r.period_end)}
+                    {dateLabel(r.period_start)} — {dateLabel(r.period_end)}
                   </small>
                 </Link>
               ))}
               {!reports.length && (
-                <p className="muted text-xs">
-                  {t("reports.none")}
-                </p>
+                <p className="muted text-xs">{t("reports.none")}</p>
               )}
             </div>
           </Panel>

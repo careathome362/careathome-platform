@@ -99,7 +99,8 @@ try {
     "patient cannot verify providers",
   );
   // Migration 026: approval needs the full checklist accepted and the registration checked.
-  const digits = (n) => String(Math.floor(Math.random() * 10 ** n)).padStart(n, "0");
+  const digits = (n) =>
+    String(Math.floor(Math.random() * 10 ** n)).padStart(n, "0");
   ok(
     await provider.client.rpc("save_registration", {
       p_cnic: `${digits(5)}-${digits(7)}-${digits(1)}`,
@@ -109,15 +110,21 @@ try {
   const issuedToday = new Date().toISOString().slice(0, 10);
   const nextYear = new Date(start + 365 * 86400000).toISOString().slice(0, 10);
   for (const item of ok(
-    await provider.client.rpc("verification_checklist", { p_provider: provider.id }),
+    await provider.client.rpc("verification_checklist", {
+      p_provider: provider.id,
+    }),
   )) {
     const document = provider.id + "/" + randomUUID() + ".pdf";
     ok(
       await provider.client.storage
         .from("credentials")
-        .upload(document, Buffer.from("%PDF-1.4\nSynthetic document only\n%%EOF"), {
-          contentType: "application/pdf",
-        }),
+        .upload(
+          document,
+          Buffer.from("%PDF-1.4\nSynthetic document only\n%%EOF"),
+          {
+            contentType: "application/pdf",
+          },
+        ),
     );
     const police = item.kind === "police_certificate";
     const id = ok(
@@ -225,8 +232,13 @@ try {
   const b1 = await queued(),
     b2 = await queued();
   assert.equal(
-    ok(await patient.client.from("bookings").select("status").eq("id", b1).single())
-      .status,
+    ok(
+      await patient.client
+        .from("bookings")
+        .select("status")
+        .eq("id", b1)
+        .single(),
+    ).status,
     "Pending Assignment",
   );
   pass("request without a professional waits in the care team queue");
@@ -255,8 +267,13 @@ try {
       }),
     );
   assert.equal(
-    ok(await patient.client.from("bookings").select("status").eq("id", b1).single())
-      .status,
+    ok(
+      await patient.client
+        .from("bookings")
+        .select("status")
+        .eq("id", b1)
+        .single(),
+    ).status,
     "Requested",
   );
   pass("an offer waits for the professional's decision");
@@ -365,16 +382,25 @@ try {
     [lapsed],
   );
   // A scheduled job, not a browser call: the app does not expose it to clients (see the 019 design).
-  assert.ok((await queryAs(admin.id, "select public.expire_overdue_requests() as n")).rows[0].n >= 1);
+  assert.ok(
+    (await queryAs(admin.id, "select public.expire_overdue_requests() as n"))
+      .rows[0].n >= 1,
+  );
   assert.equal(
-    ok(await patient.client.from("bookings").select("status").eq("id", lapsed).single())
-      .status,
+    ok(
+      await patient.client
+        .from("bookings")
+        .select("status")
+        .eq("id", lapsed)
+        .single(),
+    ).status,
     "Pending Assignment",
   );
   pass("an unanswered offer expires to the care team queue");
   // A two-visit care course inside the professional's availability window.
   const courseFirst = start + 10 * 86400000;
-  const courseDay = ((new Date(courseFirst + 5 * 3600000).getUTCDay() + 6) % 7) + 1;
+  const courseDay =
+    ((new Date(courseFirst + 5 * 3600000).getUTCDay() + 6) % 7) + 1;
   const careCourse = ok(
     await patient.client.rpc("request_course", {
       p_service: svc,
@@ -476,10 +502,18 @@ try {
     "cross-patient payment denied",
   );
   denied(
-    await patient.client.rpc("refund_payment", { p_payment: payment, p_note: "Synthetic refund" }),
+    await patient.client.rpc("refund_payment", {
+      p_payment: payment,
+      p_note: "Synthetic refund",
+    }),
     "patient refund denied",
   );
-  ok(await admin.client.rpc("refund_payment", { p_payment: payment, p_note: "Synthetic refund" }));
+  ok(
+    await admin.client.rpc("refund_payment", {
+      p_payment: payment,
+      p_note: "Synthetic refund",
+    }),
+  );
   assert.equal(
     ok(
       await patient.client
@@ -640,8 +674,12 @@ try {
     0,
   );
   pass("hidden reviews excluded from public rating");
-  const reportSettings = ok(await patient.client.from("settings").select("timezone").single());
-  const reportDate = new Intl.DateTimeFormat("en-CA", { timeZone: reportSettings.timezone });
+  const reportSettings = ok(
+    await patient.client.from("settings").select("timezone").single(),
+  );
+  const reportDate = new Intl.DateTimeFormat("en-CA", {
+    timeZone: reportSettings.timezone,
+  });
   const today = reportDate.format(new Date());
   const from = reportDate.format(new Date(Date.now() - 2 * 86400000));
   const report = ok(

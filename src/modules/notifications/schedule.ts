@@ -10,7 +10,11 @@ export function scheduleEmailDelivery(): void {
   after(async () => {
     const pool = authenticationPool();
     try {
-      await deliverQueuedEmails(pool, (mail) => sendAccountMail(pool, mail), process.env.APP_ORIGIN ?? "");
+      await deliverQueuedEmails(
+        pool,
+        (mail) => sendAccountMail(pool, mail),
+        process.env.APP_ORIGIN ?? "",
+      );
     } catch {
       // Logged without content; the daily job retries anything left in the queue.
       console.error("Notification email delivery failed.");

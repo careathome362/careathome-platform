@@ -12,7 +12,8 @@ export function Brand() {
       <span className="brand-icon">
         <HeartPulse size={23} />
       </span>
-      {brand.name}<span className="brand-dot">.</span>
+      {brand.name}
+      <span className="brand-dot">.</span>
     </Link>
   );
 }
@@ -41,7 +42,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
               {t("chrome.how")}
             </Link>
             <Link className="nav-signin" href="/dashboard">
-              {t("chrome.space")} <ArrowUpRight size={15} className="flip-rtl" />
+              {t("chrome.space")}{" "}
+              <ArrowUpRight size={15} className="flip-rtl" />
             </Link>
           </nav>
         </header>

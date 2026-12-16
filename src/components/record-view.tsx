@@ -6,7 +6,7 @@ export function RecordView({
   timezone,
 }: {
   record: RecordEntry;
-    timezone?: string;
+  timezone?: string;
 }) {
   const { t, dateTime } = useI18n();
   return (
@@ -37,14 +37,17 @@ export function RecordView({
       {record.amendments?.map((a) => (
         <div className="amendment" key={a.id}>
           <small>
-                        {t("record.amendment", { name: a.author_name, time: dateTime(a.created_at, timezone) })}
+            {t("record.amendment", {
+              name: a.author_name,
+              time: dateTime(a.created_at, timezone),
+            })}
           </small>
           <p>{a.content}</p>
           <small>{t("record.reason", { reason: a.reason })}</small>
         </div>
       ))}
       <small>
-                {t("record.recorded", { time: dateTime(record.created_at, timezone) })}
+        {t("record.recorded", { time: dateTime(record.created_at, timezone) })}
       </small>
     </article>
   );

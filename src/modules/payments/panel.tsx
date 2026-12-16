@@ -17,7 +17,7 @@ export async function CheckoutPanel({
   booking: string;
   payable: boolean;
 }) {
-    const { t, status } = await getI18n();
+  const { t, status } = await getI18n();
   const { data: payment, error } = await client
     .from("gateway_payments")
     .select(gatewayColumns)
@@ -26,9 +26,7 @@ export async function CheckoutPanel({
   if (error)
     return (
       <Panel title={t("pay.panelTitle")}>
-        <p>
-          {t("pay.panelUnavailable")}
-        </p>
+        <p>{t("pay.panelUnavailable")}</p>
       </Panel>
     );
   const mode = paymentMode();
@@ -42,9 +40,16 @@ export async function CheckoutPanel({
       </p>
       {payment && (
         <p role="status">
-                    {status(payment.status)} · <bdi>{money(payment.amount_minor, payment.currency)}</bdi>
+          {status(payment.status)} ·{" "}
+          <bdi>{money(payment.amount_minor, payment.currency)}</bdi>
           {payment.refunded_minor > 0 && (
-                        <> · {t("pay.refunded", { amount: money(payment.refunded_minor, payment.currency) })}</>
+            <>
+              {" "}
+              ·{" "}
+              {t("pay.refunded", {
+                amount: money(payment.refunded_minor, payment.currency),
+              })}
+            </>
           )}
         </p>
       )}
@@ -59,9 +64,7 @@ export async function CheckoutPanel({
             </SubmitButton>
           </form>
         )}
-      <p className="muted mt-3">
-        {t("pay.confirmNote")}
-      </p>
+      <p className="muted mt-3">{t("pay.confirmNote")}</p>
       <Link className="text-link" href="/dashboard/support">
         {t("pay.help")}
       </Link>

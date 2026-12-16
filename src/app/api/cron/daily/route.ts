@@ -1,6 +1,9 @@
 import { authenticationPool } from "@/lib/database/auth-server";
 import { sendAccountMail } from "@/modules/accounts/email";
-import { deliverQueuedEmails, deliverQueuedPushes } from "@/modules/notifications/deliver";
+import {
+  deliverQueuedEmails,
+  deliverQueuedPushes,
+} from "@/modules/notifications/deliver";
 import { pushConfigured, sendWebPush } from "@/modules/notifications/web-push";
 import { runDailyJob } from "@/modules/verification/daily-job";
 
@@ -17,20 +20,31 @@ export async function GET(request: Request) {
     process.env.CRON_SECRET,
     async () => {
       const pool = authenticationPool();
-      const count = async (sql: string) => Number((await pool.query(sql)).rows[0]?.n ?? 0);
-      const reminders = await count("select private.verification_reminders() as n");
-      const visitReminders = await count("select public.enqueue_reminders() as n");
+      const count = async (sql: string) =>
+        Number((await pool.query(sql)).rows[0]?.n ?? 0);
+      const reminders = await count(
+        "select private.verification_reminders() as n",
+      );
+      const visitReminders = await count(
+        "select public.enqueue_reminders() as n",
+      );
       // Open requests arrive with migration 032; until then there is nothing to tidy.
       const tidyReady = (
-        await pool.query("select to_regprocedure('private.tidy_open_requests()') is not null as ok")
+        await pool.query(
+          "select to_regprocedure('private.tidy_open_requests()') is not null as ok",
+        )
       ).rows[0]?.ok;
-      const tidied = tidyReady ? await count("select private.tidy_open_requests() as n") : 0;
+      const tidied = tidyReady
+        ? await count("select private.tidy_open_requests() as n")
+        : 0;
       const { sent } = await deliverQueuedEmails(
         pool,
         (mail) => sendAccountMail(pool, mail),
         process.env.APP_ORIGIN ?? "",
       );
-      const pushed = pushConfigured() ? (await deliverQueuedPushes(pool, sendWebPush)).sent : 0;
+      const pushed = pushConfigured()
+        ? (await deliverQueuedPushes(pool, sendWebPush)).sent
+        : 0;
       return { reminders, visitReminders, tidied, sent, pushed };
     },
   );

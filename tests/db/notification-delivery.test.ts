@@ -27,7 +27,14 @@ async function book(startHours = 72) {
   const r = await asUser(db, patient, (tx) =>
     tx.query<{ id: string }>(
       "select public.request_booking(p_service=>$1,p_start=>$2,p_address=>$3,p_area=>$4,p_request_key=>$5,p_provider=>$6) as id",
-      [service, hoursFromNow(startHours).toISOString(), "12 Garden Lane, synthetic", "Peshawar", randomUUID(), provider],
+      [
+        service,
+        hoursFromNow(startHours).toISOString(),
+        "12 Garden Lane, synthetic",
+        "Peshawar",
+        randomUUID(),
+        provider,
+      ],
     ),
   );
   return r.rows[0].id;
@@ -46,7 +53,9 @@ beforeAll(async () => {
   patient = await createAccount(db, "patient", "Ayesha Khan");
   await book(); // queued while nothing delivered emails on the live site
   queuedBefore = (
-    await db.query<{ n: number }>("select count(*)::int n from private.email_outbox where delivered_at is null")
+    await db.query<{ n: number }>(
+      "select count(*)::int n from private.email_outbox where delivered_at is null",
+    )
   ).rows[0].n;
   await applyMigrations(db, { after: "030_payment_simulation_owner.sql" });
 });
@@ -58,21 +67,28 @@ describe("sending queued notification emails", () => {
       "select count(*)::int n from private.email_outbox where delivered_at is null and attempts<8",
     );
     expect(open.rows[0].n).toBe(0);
-    expect((await asAuthRole("select * from public.claim_emails()")).rows).toEqual([]);
+    expect(
+      (await asAuthRole("select * from public.claim_emails()")).rows,
+    ).toEqual([]);
   });
 
   it("lets the sign-in role claim new emails once, with the recipient's language and the visit", async () => {
     const booking = await book(96);
     const claimed = (
-      await asAuthRole<{ id: string; email: string; language: string; booking_id: string | null }>(
-        "select * from public.claim_emails()",
-      )
+      await asAuthRole<{
+        id: string;
+        email: string;
+        language: string;
+        booking_id: string | null;
+      }>("select * from public.claim_emails()")
     ).rows;
     expect(claimed.length).toBeGreaterThan(0);
     expect(claimed.every((r) => r.language === "en")).toBe(true);
     expect(claimed.some((r) => r.booking_id === booking)).toBe(true);
     // Claimed rows are locked, so a second worker gets nothing.
-    expect((await asAuthRole("select * from public.claim_emails()")).rows).toEqual([]);
+    expect(
+      (await asAuthRole("select * from public.claim_emails()")).rows,
+    ).toEqual([]);
     await asAuthRole("select public.finish_email($1,true)", [claimed[0].id]);
     const row = await db.query<{ delivered: boolean }>(
       "select delivered_at is not null as delivered from private.email_outbox where id=$1",
@@ -83,8 +99,12 @@ describe("sending queued notification emails", () => {
 
   it("lets the sign-in role create the daily visit reminders", async () => {
     const booking = await book(20);
-    await asUser(db, provider, (tx) => tx.query("select public.accept_booking($1)", [booking]));
-    const made = await asAuthRole<{ n: number }>("select public.enqueue_reminders() as n");
+    await asUser(db, provider, (tx) =>
+      tx.query("select public.accept_booking($1)", [booking]),
+    );
+    const made = await asAuthRole<{ n: number }>(
+      "select public.enqueue_reminders() as n",
+    );
     expect(made.rows[0].n).toBeGreaterThanOrEqual(1);
     const titles = await db.query<{ title: string }>(
       "select title from public.notifications where booking_id=$1 and title='Upcoming home visit'",
@@ -100,6 +120,10 @@ describe("sending queued notification emails", () => {
         return tx.query("select * from public.claim_emails()");
       }),
     ).rejects.toThrow();
-    await expect(asUser(db, patient, (tx) => tx.query("select * from public.claim_emails()"))).rejects.toThrow();
+    await expect(
+      asUser(db, patient, (tx) =>
+        tx.query("select * from public.claim_emails()"),
+      ),
+    ).rejects.toThrow();
   });
 });

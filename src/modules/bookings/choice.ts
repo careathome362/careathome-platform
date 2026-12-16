@@ -10,7 +10,11 @@ export const OFFERS = "offers";
 export function keptChoice(
   list: { id: string }[],
   current: string,
-  options: { mode: "single" | "course"; preferred?: string | null; picked: boolean },
+  options: {
+    mode: "single" | "course";
+    preferred?: string | null;
+    picked: boolean;
+  },
 ): string {
   const { mode, preferred, picked } = options;
   if (current && list.some((p) => p.id === current)) return current;

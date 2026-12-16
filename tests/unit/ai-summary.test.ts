@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import Anthropic from "@anthropic-ai/sdk";
-import { aiSummaryEnabled, deidentifiedVisits, writeAiSummary } from "../../src/modules/reports/ai-summary";
+import {
+  aiSummaryEnabled,
+  deidentifiedVisits,
+  writeAiSummary,
+} from "../../src/modules/reports/ai-summary";
 import type { RecordEntry } from "../../src/modules/care/types";
 
 const record = (extra: Partial<RecordEntry> = {}): RecordEntry => ({
@@ -26,8 +30,17 @@ const period = { from: "2026-12-01", to: "2026-12-08" };
 describe("AI summary (FR-056 – FR-063, NFR-008)", () => {
   it("is off unless switched on with a key", () => {
     expect(aiSummaryEnabled({} as unknown as NodeJS.ProcessEnv)).toBe(false);
-    expect(aiSummaryEnabled({ CARE_SUMMARY_ADAPTER: "claude" } as unknown as NodeJS.ProcessEnv)).toBe(false);
-    expect(aiSummaryEnabled({ CARE_SUMMARY_ADAPTER: "claude", ANTHROPIC_API_KEY: "k" } as unknown as NodeJS.ProcessEnv)).toBe(true);
+    expect(
+      aiSummaryEnabled({
+        CARE_SUMMARY_ADAPTER: "claude",
+      } as unknown as NodeJS.ProcessEnv),
+    ).toBe(false);
+    expect(
+      aiSummaryEnabled({
+        CARE_SUMMARY_ADAPTER: "claude",
+        ANTHROPIC_API_KEY: "k",
+      } as unknown as NodeJS.ProcessEnv),
+    ).toBe(true);
   });
 
   it("sends visit text only: no names, ids or record metadata", () => {
@@ -42,9 +55,16 @@ describe("AI summary (FR-056 – FR-063, NFR-008)", () => {
   it("returns the model's text", async () => {
     const client = fake(async () => ({
       stop_reason: "end_turn",
-      content: [{ type: "text", text: "Over one visit (Visit 1) the professional observed walking with a frame." }],
+      content: [
+        {
+          type: "text",
+          text: "Over one visit (Visit 1) the professional observed walking with a frame.",
+        },
+      ],
     }));
-    await expect(writeAiSummary([record()], period, "Asia/Karachi", client)).resolves.toEqual({
+    await expect(
+      writeAiSummary([record()], period, "Asia/Karachi", client),
+    ).resolves.toEqual({
       ok: true,
       text: "Over one visit (Visit 1) the professional observed walking with a frame.",
     });
@@ -52,17 +72,35 @@ describe("AI summary (FR-056 – FR-063, NFR-008)", () => {
 
   it("never throws: refusals, empty answers, timeouts and network errors keep the template summary", async () => {
     const refusal = fake(async () => ({ stop_reason: "refusal", content: [] }));
-    expect(await writeAiSummary([record()], period, "UTC", refusal)).toEqual({ ok: false, reason: "declined" });
-    const empty = fake(async () => ({ stop_reason: "end_turn", content: [{ type: "text", text: " " }] }));
-    expect(await writeAiSummary([record()], period, "UTC", empty)).toEqual({ ok: false, reason: "empty" });
+    expect(await writeAiSummary([record()], period, "UTC", refusal)).toEqual({
+      ok: false,
+      reason: "declined",
+    });
+    const empty = fake(async () => ({
+      stop_reason: "end_turn",
+      content: [{ type: "text", text: " " }],
+    }));
+    expect(await writeAiSummary([record()], period, "UTC", empty)).toEqual({
+      ok: false,
+      reason: "empty",
+    });
     const timeout = fake(async () => {
       throw new Anthropic.APIConnectionTimeoutError();
     });
-    expect(await writeAiSummary([record()], period, "UTC", timeout)).toEqual({ ok: false, reason: "timeout" });
+    expect(await writeAiSummary([record()], period, "UTC", timeout)).toEqual({
+      ok: false,
+      reason: "timeout",
+    });
     const broken = fake(async () => {
       throw new Error("socket closed");
     });
-    expect(await writeAiSummary([record()], period, "UTC", broken)).toEqual({ ok: false, reason: "unavailable" });
-    expect(await writeAiSummary([], period, "UTC", broken)).toEqual({ ok: false, reason: "no records" });
+    expect(await writeAiSummary([record()], period, "UTC", broken)).toEqual({
+      ok: false,
+      reason: "unavailable",
+    });
+    expect(await writeAiSummary([], period, "UTC", broken)).toEqual({
+      ok: false,
+      reason: "no records",
+    });
   });
 });

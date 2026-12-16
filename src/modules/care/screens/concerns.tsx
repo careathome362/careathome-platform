@@ -9,8 +9,10 @@ import type { ConcernReport } from "../types";
 import type { SectionProps } from "./types";
 
 /** Administrators' queue: open SOS alerts first, then other urgent safety concerns, then the newest. */
-const open = (r: ConcernReport) => r.status !== "Resolved" && r.status !== "Dismissed";
-const rank = (r: ConcernReport) => (!open(r) ? 0 : r.sos ? 2 : r.urgent ? 1 : 0);
+const open = (r: ConcernReport) =>
+  r.status !== "Resolved" && r.status !== "Dismissed";
+const rank = (r: ConcernReport) =>
+  !open(r) ? 0 : r.sos ? 2 : r.urgent ? 1 : 0;
 
 export async function ConcernsSection({ account, query }: SectionProps) {
   const { client } = account;
@@ -22,7 +24,9 @@ export async function ConcernsSection({ account, query }: SectionProps) {
   const reports = ((data ?? []) as ConcernReport[])
     .filter((r) => !query.status || r.status === query.status)
     .filter((r) => !query.category || r.category === query.category)
-    .sort((a, b) => rank(b) - rank(a) || b.created_at.localeCompare(a.created_at));
+    .sort(
+      (a, b) => rank(b) - rank(a) || b.created_at.localeCompare(a.created_at),
+    );
   const link = (key: string, value: string) => {
     const params = new URLSearchParams();
     if (query.status) params.set("status", query.status);

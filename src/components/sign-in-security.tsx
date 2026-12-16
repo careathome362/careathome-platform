@@ -22,7 +22,11 @@ export async function SignInSecurity({ role }: { role: string }) {
   const m = await signInMethods();
   const admin = role === "admin";
   return (
-    <Panel id="sign-in" title={t("security.title")} description={admin ? t("security.adminGoogle") : t("security.intro")}>
+    <Panel
+      id="sign-in"
+      title={t("security.title")}
+      description={admin ? t("security.adminGoogle") : t("security.intro")}
+    >
       <div className="row-list">
         {m.googleAvailable && (
           <div>
@@ -30,23 +34,33 @@ export async function SignInSecurity({ role }: { role: string }) {
               <strong className="flex items-center gap-2">
                 <GoogleMark /> Google
               </strong>
-              <span>{m.google ? t("security.googleConnected", { email: m.google }) : t("security.googleNot")}</span>
+              <span>
+                {m.google
+                  ? t("security.googleConnected", { email: m.google })
+                  : t("security.googleNot")}
+              </span>
             </div>
             <div className="row-end">
               {m.google ? (
                 <>
                   {!m.photoHidden && (
                     <form action={refreshGooglePhoto}>
-                      <button className="light-link">{t("security.refreshPhoto")}</button>
+                      <button className="light-link">
+                        {t("security.refreshPhoto")}
+                      </button>
                     </form>
                   )}
                   <form action={disconnectGoogle}>
-                    <button className="light-link">{t("security.disconnect")}</button>
+                    <button className="light-link">
+                      {t("security.disconnect")}
+                    </button>
                   </form>
                 </>
               ) : (
                 <form action={connectGoogle}>
-                  <button className="light-link">{t("security.connect")}</button>
+                  <button className="light-link">
+                    {t("security.connect")}
+                  </button>
                 </form>
               )}
             </div>
@@ -57,10 +71,13 @@ export async function SignInSecurity({ role }: { role: string }) {
             <div>
               <div className="row-main">
                 <strong className="flex items-center gap-2">
-                  <Fingerprint size={20} aria-hidden="true" /> {t("security.passkeys")}
+                  <Fingerprint size={20} aria-hidden="true" />{" "}
+                  {t("security.passkeys")}
                 </strong>
                 <span>
-                  {m.passkeys.length ? t("security.passkeysCount", { count: m.passkeys.length }) : t("security.passkeysNone")}
+                  {m.passkeys.length
+                    ? t("security.passkeysCount", { count: m.passkeys.length })
+                    : t("security.passkeysNone")}
                 </span>
               </div>
             </div>
@@ -68,7 +85,9 @@ export async function SignInSecurity({ role }: { role: string }) {
               <div key={p.id}>
                 <div className="row-main">
                   <strong>{p.label || t("security.passkeyDefault")}</strong>
-                  <span>{t("security.added", { date: dateTime(p.createdAt) })}</span>
+                  <span>
+                    {t("security.added", { date: dateTime(p.createdAt) })}
+                  </span>
                 </div>
                 <form action={removePasskey} className="row-end">
                   <input type="hidden" name="id" value={p.id} />
@@ -76,23 +95,42 @@ export async function SignInSecurity({ role }: { role: string }) {
                 </form>
               </div>
             ))}
-            <div>{m.fresh ? <AddPasskeyButton /> : <p className="muted">{t("security.passkeyFresh")}</p>}</div>
+            <div>
+              {m.fresh ? (
+                <AddPasskeyButton />
+              ) : (
+                <p className="muted">{t("security.passkeyFresh")}</p>
+              )}
+            </div>
             <div>
               <div className="row-main">
                 <strong className="flex items-center gap-2">
                   <KeyRound size={20} aria-hidden="true" /> {t("auth.password")}
                 </strong>
-                <span>{m.hasPassword ? t("security.passwordSet") : t("security.passwordNone")}</span>
+                <span>
+                  {m.hasPassword
+                    ? t("security.passwordSet")
+                    : t("security.passwordNone")}
+                </span>
               </div>
-              <Link className="light-link" href={m.hasPassword ? "/auth/password" : "/auth/recovery"}>
-                {m.hasPassword ? t("settings.changePassword") : t("security.setPassword")}
+              <Link
+                className="light-link"
+                href={m.hasPassword ? "/auth/password" : "/auth/recovery"}
+              >
+                {m.hasPassword
+                  ? t("settings.changePassword")
+                  : t("security.setPassword")}
               </Link>
             </div>
           </>
         )}
         <form action={setPhotoHidden} className="form-stack">
           <label className="check-label">
-            <input type="checkbox" name="hidden" defaultChecked={m.photoHidden} />
+            <input
+              type="checkbox"
+              name="hidden"
+              defaultChecked={m.photoHidden}
+            />
             {t("security.photoHidden")}
           </label>
           <button className="light-link">{t("security.savePhoto")}</button>

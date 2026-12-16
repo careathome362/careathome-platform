@@ -76,8 +76,13 @@ test("patient registers, requests, saves profile, cancels and signs out", async 
   await page.goto(visitUrl);
   await page.getByText("Cancel this visit", { exact: true }).click();
   // Single visits use the cancellation policy: a reason from the list (migration 033).
-  await page.locator(".cancel-sheet").getByLabel("Reason").selectOption("plans_changed");
-  await page.getByRole("button", { name: "Cancel request", exact: true }).click();
+  await page
+    .locator(".cancel-sheet")
+    .getByLabel("Reason")
+    .selectOption("plans_changed");
+  await page
+    .getByRole("button", { name: "Cancel request", exact: true })
+    .click();
   await expect(
     page.getByText("Cancelled", { exact: true }).first(),
   ).toBeVisible();
@@ -92,7 +97,9 @@ test("provider registers as Pending", async ({ page }) => {
   const email = "provider-browser-" + Date.now() + "@careathome.test";
   await page.getByLabel("Full name").fill("Browser Nurse");
   await page.getByRole("radio", { name: /Care professional/ }).check();
-  await page.getByRole("combobox", { name: /care professional/ }).selectOption("nurse");
+  await page
+    .getByRole("combobox", { name: /care professional/ })
+    .selectOption("nurse");
   await page.getByLabel("Email address").fill(email);
   await page
     .getByLabel("Password", { exact: true })

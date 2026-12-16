@@ -11,7 +11,15 @@ import { AppearanceControl } from "./appearance";
 import { LanguageSwitch } from "./language-switch";
 
 /** The person's Google photo, or their initials when there is none (or it fails to load). */
-export function AccountPhoto({ name, image, size }: { name: string; image: string | null; size: number }) {
+export function AccountPhoto({
+  name,
+  image,
+  size,
+}: {
+  name: string;
+  image: string | null;
+  size: number;
+}) {
   const [failed, setFailed] = useState(false);
   return image && !failed ? (
     <Image
@@ -25,7 +33,11 @@ export function AccountPhoto({ name, image, size }: { name: string; image: strin
       onError={() => setFailed(true)}
     />
   ) : (
-    <span className="account-photo initials" style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }} aria-hidden="true">
+    <span
+      className="account-photo initials"
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }}
+      aria-hidden="true"
+    >
       {initials(name)}
     </span>
   );
@@ -60,7 +72,11 @@ export function AccountMenu({
     }
     function onPointer(event: PointerEvent) {
       const target = event.target as Node;
-      if (!panel.current?.contains(target) && !trigger?.contains(target) && !document.querySelector("dialog[open]"))
+      if (
+        !panel.current?.contains(target) &&
+        !trigger?.contains(target) &&
+        !document.querySelector("dialog[open]")
+      )
         setOpen(false);
     }
     document.addEventListener("keydown", onKey);
@@ -84,7 +100,13 @@ export function AccountMenu({
         <AccountPhoto name={name} image={image} size={40} />
       </button>
       {open && (
-        <div ref={panel} id={id} className="account-panel" role="region" aria-label={t("account.menuFor", { name })}>
+        <div
+          ref={panel}
+          id={id}
+          className="account-panel"
+          role="region"
+          aria-label={t("account.menuFor", { name })}
+        >
           <div className="account-head">
             <AccountPhoto name={name} image={image} size={64} />
             <strong>
@@ -93,7 +115,11 @@ export function AccountMenu({
             <span>
               <bdi>{email}</bdi> · {t(("role:" + role) as MessageKey)}
             </span>
-            <Link className="primary-link" href="/dashboard/settings" onClick={() => setOpen(false)}>
+            <Link
+              className="primary-link"
+              href="/dashboard/settings"
+              onClick={() => setOpen(false)}
+            >
               {t("account.manage")}
             </Link>
           </div>

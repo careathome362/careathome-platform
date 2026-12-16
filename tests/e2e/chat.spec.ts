@@ -19,14 +19,19 @@ function visitTime(): string {
   return `${local.toISOString().slice(0, 10)}T${String(hour).padStart(2, "0")}:00`;
 }
 
-test("patient and professional chat on an accepted visit", async ({ page, browser }) => {
+test("patient and professional chat on an accepted visit", async ({
+  page,
+  browser,
+}) => {
   test.setTimeout(300000);
   await signIn(page, "patient");
   await page.goto("/dashboard/new");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByLabel("Date and time").fill(visitTime());
   await page.getByLabel("Service area", { exact: true }).fill("Peshawar");
-  await page.getByLabel("Visit address", { exact: true }).fill("Synthetic chat test address");
+  await page
+    .getByLabel("Visit address", { exact: true })
+    .fill("Synthetic chat test address");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByLabel(/Sara Ahmed/).check();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
@@ -39,20 +44,32 @@ test("patient and professional chat on an accepted visit", async ({ page, browse
   await signIn(pro, "provider");
   await pro.goto(visitUrl);
   await pro.getByRole("button", { name: "Accept visit" }).click();
-  await expect(pro.getByText("Confirmed", { exact: true }).first()).toBeVisible();
+  await expect(
+    pro.getByText("Confirmed", { exact: true }).first(),
+  ).toBeVisible();
 
   await page.goto(visitUrl);
   // The chat box (the visit's "Report a concern" menus also mention messages).
-  await page.getByRole("textbox", { name: "Message" }).fill("Salaam, the gate is on the left side.");
+  await page
+    .getByRole("textbox", { name: "Message" })
+    .fill("Salaam, the gate is on the left side.");
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByText("Salaam, the gate is on the left side.")).toBeVisible();
+  await expect(
+    page.getByText("Salaam, the gate is on the left side."),
+  ).toBeVisible();
 
   await pro.goto(visitUrl);
-  await expect(pro.getByText("Salaam, the gate is on the left side.")).toBeVisible();
-  await pro.getByRole("textbox", { name: "Message" }).fill("Thank you, see you then.");
+  await expect(
+    pro.getByText("Salaam, the gate is on the left side."),
+  ).toBeVisible();
+  await pro
+    .getByRole("textbox", { name: "Message" })
+    .fill("Thank you, see you then.");
   await pro.getByRole("button", { name: "Send" }).click();
 
   // The patient's open chat picks up the reply without reloading.
-  await expect(page.getByText("Thank you, see you then.")).toBeVisible({ timeout: 20000 });
+  await expect(page.getByText("Thank you, see you then.")).toBeVisible({
+    timeout: 20000,
+  });
   await providerContext.close();
 });

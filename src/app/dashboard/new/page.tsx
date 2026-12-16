@@ -34,13 +34,10 @@ export default async function NewBooking({
     throw new Error("Unable to load booking details. Please try again.");
   return (
     <>
-      <PageHeading
-        title={t("help.bookLabel")}
-        description={t("new.intro")}
-      />
+      <PageHeading title={t("help.bookLabel")} description={t("new.intro")} />
       {p.error && (
         <p className="notice error" role="alert">
-                    {text(p.error)}
+          {text(p.error)}
         </p>
       )}
       <div className="detail-grid">
@@ -60,16 +57,18 @@ export default async function NewBooking({
           openWindowMinutes={Number(config.data.open_request_minutes ?? 60)}
           freeCancelHours={Number(config.data.patient_free_cancel_hours ?? 6)}
           homePinned={patient.data?.home_lat != null}
-          hasEmergencyContact={Array.isArray(contacts.data) && contacts.data.length > 0}
+          hasEmergencyContact={
+            Array.isArray(contacts.data) && contacts.data.length > 0
+          }
         />
         <aside className="surface">
           <p className="eyebrow">{t("new.next")}</p>
           <h2>{t("new.nextTitle")}</h2>
-          <p className="muted text-sm mt-4">
-            {t("new.nextText")}
-          </p>
+          <p className="muted text-sm mt-4">{t("new.nextText")}</p>
           <p className="notice">
-                        {t("new.notice", { hours: Number(config.data.decision_lead_hours) + 1 })}
+            {t("new.notice", {
+              hours: Number(config.data.decision_lead_hours) + 1,
+            })}
           </p>
           <SafetyNotice />
         </aside>

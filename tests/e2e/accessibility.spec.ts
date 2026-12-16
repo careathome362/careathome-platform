@@ -6,18 +6,74 @@ test.use({ trace: "off" });
 
 /** NFR-010: automated WCAG 2 A/AA checks on every main screen, per role, in light and dark appearance. */
 const screens: Record<string, string[]> = {
-  public: ["/", "/services", "/providers", "/help", "/privacy", "/auth", "/auth?mode=register"],
-  patient: ["", "bookings", "new", "courses", "messages", "records", "reports", "payments", "reviews", "support", "notifications", "profile", "settings"],
-  provider: ["", "bookings", "schedule", "earnings", "records", "reports", "reviews", "support", "notifications", "profile", "settings"],
-  admin: ["", "bookings", "requests", "concerns", "providers", "users", "services", "payments", "payouts", "business", "reviews", "support", "notifications", "settings", "audit"],
+  public: [
+    "/",
+    "/services",
+    "/providers",
+    "/help",
+    "/privacy",
+    "/auth",
+    "/auth?mode=register",
+  ],
+  patient: [
+    "",
+    "bookings",
+    "new",
+    "courses",
+    "messages",
+    "records",
+    "reports",
+    "payments",
+    "reviews",
+    "support",
+    "notifications",
+    "profile",
+    "settings",
+  ],
+  provider: [
+    "",
+    "bookings",
+    "schedule",
+    "earnings",
+    "records",
+    "reports",
+    "reviews",
+    "support",
+    "notifications",
+    "profile",
+    "settings",
+  ],
+  admin: [
+    "",
+    "bookings",
+    "requests",
+    "concerns",
+    "providers",
+    "users",
+    "services",
+    "payments",
+    "payouts",
+    "business",
+    "reviews",
+    "support",
+    "notifications",
+    "settings",
+    "audit",
+  ],
 };
 
 type Finding = { page: string; id: string; targets: unknown[] };
 async function audit(page: Page, label: string, findings: Finding[]) {
   await expect(page.locator("body")).toBeVisible();
-  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa"])
+    .analyze();
   for (const v of result.violations)
-    findings.push({ page: label, id: v.id, targets: v.nodes.slice(0, 3).map((n) => n.target) });
+    findings.push({
+      page: label,
+      id: v.id,
+      targets: v.nodes.slice(0, 3).map((n) => n.target),
+    });
 }
 
 async function login(page: Page, role: string) {

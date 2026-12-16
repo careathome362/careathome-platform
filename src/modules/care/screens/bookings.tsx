@@ -5,7 +5,11 @@ import { PageHeading, Panel, Empty, BookingCard } from "@/components/care-ui";
 import { ProviderRequestCard } from "@/components/provider-request-card";
 import { CourseRequestCard } from "@/components/course-request-card";
 import { splitRequests } from "@/modules/courses/display";
-import { loadOpenRequests, privateOffer, ProfessionalOpenRequests } from "@/modules/requests/professional";
+import {
+  loadOpenRequests,
+  privateOffer,
+  ProfessionalOpenRequests,
+} from "@/modules/requests/professional";
 import {
   bookingStatusLabel,
   isOverdueRequest,
@@ -34,11 +38,15 @@ export async function BookingsSection({ account, query }: SectionProps) {
     // Professionals see their patient's name, which the visit's or course's chat carries.
     provider ? client.rpc("chat_threads", {}) : Promise.resolve({ data: [] }),
   ]);
-  const openRequests = provider ? await loadOpenRequests(client) : { rows: [], pausedUntil: null };
+  const openRequests = provider
+    ? await loadOpenRequests(client)
+    : { rows: [], pausedUntil: null };
   const threads = (Array.isArray(th.data) ? th.data : []) as ChatThread[];
   const personFor = (x: Booking) =>
     provider
-      ? threads.find((c) => c.thread_id === x.id || c.thread_id === x.course_id)?.counterpart ?? undefined
+      ? (threads.find(
+          (c) => c.thread_id === x.id || c.thread_id === x.course_id,
+        )?.counterpart ?? undefined)
       : p.data?.find((y) => y.id === x.provider_id)?.public_name;
   const requests = (
     Array.isArray(open.data) ? open.data : []
@@ -56,11 +64,7 @@ export async function BookingsSection({ account, query }: SectionProps) {
   return (
     <>
       <PageHeading
-        title={
-          patient
-            ? t("visits.titlePatient")
-            : t("visits.titlePro")
-        }
+        title={patient ? t("visits.titlePatient") : t("visits.titlePro")}
         description={t("visits.intro")}
         action={
           patient && (
@@ -107,10 +111,7 @@ export async function BookingsSection({ account, query }: SectionProps) {
         />
       )}
       {requests.length > 0 && (
-        <Panel
-          title={t("dash.requests")}
-          description={t("dash.requestsText")}
-        >
+        <Panel title={t("dash.requests")} description={t("dash.requestsText")}>
           <div className="request-list">
             {courses.map((group) => (
               <CourseRequestCard
@@ -135,9 +136,7 @@ export async function BookingsSection({ account, query }: SectionProps) {
       )}
       <Panel>
         {b.error ? (
-          <p className="notice error">
-            {t("visits.loadError")}
-          </p>
+          <p className="notice error">{t("visits.loadError")}</p>
         ) : bookings.length ? (
           bookings.map((b) => (
             <BookingCard

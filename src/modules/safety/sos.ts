@@ -16,7 +16,10 @@ export function sosWindowOpen(visit: VisitTimes, now = Date.now()): boolean {
 }
 
 /** Minutes a confirmed visit is past its start without being started; null otherwise. */
-export function lateStartMinutes(visit: VisitTimes, now = Date.now()): number | null {
+export function lateStartMinutes(
+  visit: VisitTimes,
+  now = Date.now(),
+): number | null {
   const late = Math.floor((now - Date.parse(visit.starts_at)) / 60000);
   return visit.status === "Confirmed" && late > 0 ? late : null;
 }

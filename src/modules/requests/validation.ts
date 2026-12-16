@@ -7,13 +7,30 @@ export const openRequestSchema = bookingSchema.omit({ provider: true }).extend({
   price: z.coerce.number().int().positive(),
 });
 
-export const patientReasons = ["plans_changed", "found_other_care", "hospitalised", "price_or_payment", "other"] as const;
-export const providerReasons = ["emergency", "illness", "transport", "unsafe_location", "schedule_conflict", "other"] as const;
+export const patientReasons = [
+  "plans_changed",
+  "found_other_care",
+  "hospitalised",
+  "price_or_payment",
+  "other",
+] as const;
+export const providerReasons = [
+  "emergency",
+  "illness",
+  "transport",
+  "unsafe_location",
+  "schedule_conflict",
+  "other",
+] as const;
 
 const rupees = (minor: number) => "Rs " + (minor / 100).toLocaleString("en-US");
 
 /** Plain words for a refusal from post_open_request / repost_request (migration 032). */
-export function openRequestError(message: string, band: Band, minNoticeMinutes = 120): string {
+export function openRequestError(
+  message: string,
+  band: Band,
+  minNoticeMinutes = 120,
+): string {
   if (message === "Price outside the allowed range")
     return `Choose a price between ${rupees(band.min)} and ${rupees(band.max)}.`;
   if (message === "Visit too soon for offers") {

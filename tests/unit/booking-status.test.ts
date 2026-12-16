@@ -12,8 +12,12 @@ describe("booking status names on screen", () => {
     expect(bookingStatusLabel("Requested")).toBe("Pending");
     expect(bookingStatusLabel("Requested", true)).toBe("Pending");
     expect(bookingStatusLabel("Requested", false)).toBe("Pending review");
-    expect(bookingStatusLabel("Pending Assignment")).toBe("Finding a professional");
-    expect(bookingStatusLabel("Reassignment Required")).toBe("Finding a new professional");
+    expect(bookingStatusLabel("Pending Assignment")).toBe(
+      "Finding a professional",
+    );
+    expect(bookingStatusLabel("Reassignment Required")).toBe(
+      "Finding a new professional",
+    );
   });
   it("keeps the other stored names", () => {
     for (const status of ["Confirmed", "In Progress", "Completed", "Cancelled"])
@@ -34,27 +38,69 @@ describe("booking status names on screen", () => {
 
 describe("overdue requests", () => {
   const now = Date.parse("2026-11-20T10:00:00Z");
-  const open = { status: "Requested", provider_id: "p1", accepted_at: null, respond_by: "2026-11-20T12:00:00Z" };
+  const open = {
+    status: "Requested",
+    provider_id: "p1",
+    accepted_at: null,
+    respond_by: "2026-11-20T12:00:00Z",
+  };
   it("is overdue only for an unaccepted request past its deadline", () => {
     expect(isOverdueRequest(open, now)).toBe(false);
-    expect(isOverdueRequest({ ...open, respond_by: "2026-11-20T09:59:00Z" }, now)).toBe(true);
-    expect(isOverdueRequest({ ...open, respond_by: "2026-11-20T09:59:00Z", accepted_at: "2026-11-20T09:00:00Z" }, now)).toBe(false);
-    expect(isOverdueRequest({ ...open, status: "Confirmed", respond_by: null }, now)).toBe(false);
+    expect(
+      isOverdueRequest({ ...open, respond_by: "2026-11-20T09:59:00Z" }, now),
+    ).toBe(true);
+    expect(
+      isOverdueRequest(
+        {
+          ...open,
+          respond_by: "2026-11-20T09:59:00Z",
+          accepted_at: "2026-11-20T09:00:00Z",
+        },
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      isOverdueRequest({ ...open, status: "Confirmed", respond_by: null }, now),
+    ).toBe(false);
   });
   it("labels an unanswered request as No reply", () => {
-    expect(bookingDisplayLabel({ ...open, respond_by: "2026-11-20T09:59:00Z" }, now)).toBe("No reply");
+    expect(
+      bookingDisplayLabel({ ...open, respond_by: "2026-11-20T09:59:00Z" }, now),
+    ).toBe("No reply");
     expect(bookingDisplayLabel(open, now)).toBe("Pending");
-    expect(bookingDisplayLabel({ ...open, provider_id: null, respond_by: null }, now)).toBe("Pending review");
+    expect(
+      bookingDisplayLabel(
+        { ...open, provider_id: null, respond_by: null },
+        now,
+      ),
+    ).toBe("Pending review");
   });
 });
 
 describe("open request labels", () => {
   it("shows Getting offers while the window is open, then No deal yet", () => {
     const now = Date.parse("2026-11-20T10:00:00Z");
-    const request = { status: "Requested", provider_id: null, accepted_at: null, respond_by: null };
-    expect(bookingDisplayLabel({ ...request, open_until: "2026-11-20T10:30:00Z" }, now)).toBe("Getting offers");
-    expect(bookingDisplayLabel({ ...request, open_until: "2026-11-20T09:30:00Z" }, now)).toBe("No deal yet");
-    expect(bookingDisplayLabel({ ...request, open_until: null }, now)).toBe("Pending review");
+    const request = {
+      status: "Requested",
+      provider_id: null,
+      accepted_at: null,
+      respond_by: null,
+    };
+    expect(
+      bookingDisplayLabel(
+        { ...request, open_until: "2026-11-20T10:30:00Z" },
+        now,
+      ),
+    ).toBe("Getting offers");
+    expect(
+      bookingDisplayLabel(
+        { ...request, open_until: "2026-11-20T09:30:00Z" },
+        now,
+      ),
+    ).toBe("No deal yet");
+    expect(bookingDisplayLabel({ ...request, open_until: null }, now)).toBe(
+      "Pending review",
+    );
   });
 });
 

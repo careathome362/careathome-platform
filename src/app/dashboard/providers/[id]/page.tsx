@@ -5,8 +5,15 @@ import { requireAccount } from "@/modules/accounts/session";
 import { ActionForm, Badge, PageHeading, Panel } from "@/components/care-ui";
 import { VerificationChecklist } from "@/components/verification-checklist";
 import { dateTime } from "@/lib/format";
-import { councilFor, dateLabel, registerLinks } from "@/modules/verification/checklist";
-import type { CredentialDocument, VerificationItem } from "@/modules/care/types";
+import {
+  councilFor,
+  dateLabel,
+  registerLinks,
+} from "@/modules/verification/checklist";
+import type {
+  CredentialDocument,
+  VerificationItem,
+} from "@/modules/care/types";
 
 type Registration = {
   cnic: string;
@@ -39,11 +46,22 @@ export default async function ProviderReview({
   const [registration, checklist, docs, history] = await Promise.all([
     client.rpc("registration_for", { p_provider: id }),
     client.rpc("verification_checklist", { p_provider: id }),
-    client.from("credentials").select("*").eq("provider_id", id).order("created_at", { ascending: false }),
-    client.from("verification_history").select("*").eq("provider_id", id).order("created_at", { ascending: false }),
+    client
+      .from("credentials")
+      .select("*")
+      .eq("provider_id", id)
+      .order("created_at", { ascending: false }),
+    client
+      .from("verification_history")
+      .select("*")
+      .eq("provider_id", id)
+      .order("created_at", { ascending: false }),
   ]);
-  const reg = ((Array.isArray(registration.data) ? registration.data : [])[0] ?? null) as Registration | null;
-  const items = (Array.isArray(checklist.data) ? checklist.data : []) as VerificationItem[];
+  const reg = ((Array.isArray(registration.data) ? registration.data : [])[0] ??
+    null) as Registration | null;
+  const items = (
+    Array.isArray(checklist.data) ? checklist.data : []
+  ) as VerificationItem[];
   const documents = (docs.data ?? []) as CredentialDocument[];
   const others = documents.filter((d) => d.kind === "other");
   const council = councilFor(provider.profession);
@@ -53,12 +71,19 @@ export default async function ProviderReview({
     <div className="security-item">
       <div className="security-row">
         <strong>{label}</strong>
-        <Badge status={at ? "Accepted" : "Waiting for review"} label={at ? "Checked" : "Not checked"} />
+        <Badge
+          status={at ? "Accepted" : "Waiting for review"}
+          label={at ? "Checked" : "Not checked"}
+        />
       </div>
       {at && <small className="muted">Checked {dateTime(at, tz)}</small>}
       <ActionForm
         op="check_registration"
-        fields={{ p_provider: id, p_item: item, p_checked: at ? "false" : "true" }}
+        fields={{
+          p_provider: id,
+          p_item: item,
+          p_checked: at ? "false" : "true",
+        }}
         back={back}
         label={at ? "Clear this check" : "Mark as checked"}
         variant={at ? "outline" : "default"}
@@ -88,7 +113,10 @@ export default async function ProviderReview({
       />
       <div className="detail-grid">
         <div className="stack">
-          <Panel title="Registration details" description="Viewing these is recorded in the audit log.">
+          <Panel
+            title="Registration details"
+            description="Viewing these is recorded in the audit log."
+          >
             {reg ? (
               <div className="stack">
                 <dl className="detail-list">
@@ -102,7 +130,12 @@ export default async function ProviderReview({
                       {reg.registration_number}
                       <small className="block">
                         {link ? (
-                          <a className="text-link" href={link} target="_blank" rel="noopener noreferrer">
+                          <a
+                            className="text-link"
+                            href={link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
                             Check on {council} ↗
                           </a>
                         ) : (
@@ -113,15 +146,32 @@ export default async function ProviderReview({
                     </dd>
                   </div>
                 </dl>
-                {tick("number", "Registration number checked on the council register", reg.number_checked_at)}
-                {tick("cnic", "CNIC number matches the CNIC photos", reg.cnic_checked_at)}
+                {tick(
+                  "number",
+                  "Registration number checked on the council register",
+                  reg.number_checked_at,
+                )}
+                {tick(
+                  "cnic",
+                  "CNIC number matches the CNIC photos",
+                  reg.cnic_checked_at,
+                )}
               </div>
             ) : (
-              <p className="muted">The professional has not entered their CNIC and registration number yet.</p>
+              <p className="muted">
+                The professional has not entered their CNIC and registration
+                number yet.
+              </p>
             )}
           </Panel>
           <Panel title="Checklist">
-            <VerificationChecklist items={items} profession={provider.profession} mode="admin" back={back} documents={documents} />
+            <VerificationChecklist
+              items={items}
+              profession={provider.profession}
+              mode="admin"
+              back={back}
+              documents={documents}
+            />
           </Panel>
           {others.length > 0 && (
             <Panel title="Other documents">
@@ -131,7 +181,12 @@ export default async function ProviderReview({
                     <a className="text-link" href={"/api/credentials/" + d.id}>
                       {d.label} ↗
                     </a>
-                    <small>{dateLabel(d.expires_on) ? "Expires " + dateLabel(d.expires_on) : "No expiry"} · {d.review_status}</small>
+                    <small>
+                      {dateLabel(d.expires_on)
+                        ? "Expires " + dateLabel(d.expires_on)
+                        : "No expiry"}{" "}
+                      · {d.review_status}
+                    </small>
                   </div>
                 </div>
               ))}
@@ -141,7 +196,12 @@ export default async function ProviderReview({
         <div className="stack">
           {provider.verification !== "Rejected" && (
             <Panel title="Decision">
-              <ActionForm op="verify" fields={{ p_provider: id }} back={back} label="Save decision">
+              <ActionForm
+                op="verify"
+                fields={{ p_provider: id }}
+                back={back}
+                label="Save decision"
+              >
                 <label>
                   Decision
                   <select name="p_status">
@@ -159,12 +219,18 @@ export default async function ProviderReview({
                 </label>
                 <label>
                   Review reason
-                  <textarea name="p_reason" minLength={3} maxLength={500} required />
+                  <textarea
+                    name="p_reason"
+                    minLength={3}
+                    maxLength={500}
+                    required
+                  />
                 </label>
                 <small>
-                  Approval needs a complete profile and service, every checklist item accepted and
-                  current, and both registration checks. Suspending a professional releases future
-                  confirmed visits for reassignment.
+                  Approval needs a complete profile and service, every checklist
+                  item accepted and current, and both registration checks.
+                  Suspending a professional releases future confirmed visits for
+                  reassignment.
                 </small>
               </ActionForm>
             </Panel>

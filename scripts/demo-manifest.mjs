@@ -30,9 +30,14 @@ export function newDemoPasswords() {
 }
 
 export function formatDemoManifest(passwords) {
-  return demoRoles.map((role) => `${keyFor(role)}=${passwords[role]}`).join("\n") + "\n";
+  return (
+    demoRoles.map((role) => `${keyFor(role)}=${passwords[role]}`).join("\n") +
+    "\n"
+  );
 }
 
 export function readDemoManifest(path = ".env.demo") {
-  return existsSync(path) ? parseDemoManifest(readFileSync(path, "utf8")) : null;
+  return existsSync(path)
+    ? parseDemoManifest(readFileSync(path, "utf8"))
+    : null;
 }

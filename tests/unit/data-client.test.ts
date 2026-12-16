@@ -22,18 +22,40 @@ describe("Neon application query boundary", () => {
     const execute = vi.fn().mockResolvedValue({ rows: [] });
     const client = createDataClient(execute);
     expect(() => client.from("booking_declines")).not.toThrow();
-    for (const name of ["accept_booking", "decline_booking", "choose_provider", "provider_requests"])
+    for (const name of [
+      "accept_booking",
+      "decline_booking",
+      "choose_provider",
+      "provider_requests",
+    ])
       expect((await client.rpc(name)).error).toBeNull();
   });
   it("exposes open requests, offers and the cancellation policy to the app", async () => {
     const execute = vi.fn().mockResolvedValue({ rows: [] });
     const client = createDataClient(execute);
     expect(() => client.from("booking_offers")).not.toThrow();
-    for (const name of ["post_open_request", "make_offer", "withdraw_offer", "choose_offer", "repost_request", "hand_to_care_team", "cancel_visit", "my_pause", "lift_pause", "save_request_policy"])
+    for (const name of [
+      "post_open_request",
+      "make_offer",
+      "withdraw_offer",
+      "choose_offer",
+      "repost_request",
+      "hand_to_care_team",
+      "cancel_visit",
+      "my_pause",
+      "lift_pause",
+      "save_request_policy",
+    ])
       expect((await client.rpc(name)).error).toBeNull();
-    for (const name of ["open_requests_for_me", "offers_for", "reliability_board"]) {
+    for (const name of [
+      "open_requests_for_me",
+      "offers_for",
+      "reliability_board",
+    ]) {
       await client.rpc(name, {});
-      expect(execute.mock.lastCall?.[0]).toBe(`SELECT * FROM public."${name}"()`);
+      expect(execute.mock.lastCall?.[0]).toBe(
+        `SELECT * FROM public."${name}"()`,
+      );
     }
     // Scheduled jobs stay out of the browser's reach.
     expect((await client.rpc("tidy_open_requests")).error).toBeTruthy();
@@ -42,7 +64,9 @@ describe("Neon application query boundary", () => {
     const rows = [{ id: "a" }, { id: "b" }];
     const execute = vi.fn().mockResolvedValue({ rows });
     const result = await createDataClient(execute).rpc("provider_requests", {});
-    expect(execute.mock.calls[0][0]).toBe('SELECT * FROM public."provider_requests"()');
+    expect(execute.mock.calls[0][0]).toBe(
+      'SELECT * FROM public."provider_requests"()',
+    );
     expect(result.data).toEqual(rows);
   });
   it("never invokes an unapproved RPC", async () => {

@@ -9,7 +9,9 @@ import { readTarget } from "../../scripts/neon-approved-target.mjs";
 function connection(value, expectedRole) {
   const url = new URL(value || "postgresql://invalid");
   if (
-    !readTarget().approvedHosts.includes(url.hostname.replace("-pooler.", ".")) ||
+    !readTarget().approvedHosts.includes(
+      url.hostname.replace("-pooler.", "."),
+    ) ||
     url.pathname !== "/careathome" ||
     (expectedRole && url.username !== expectedRole)
   )
@@ -188,15 +190,18 @@ try {
   );
   // Migration 026: approval needs the full checklist (CNIC front and back, police certificate, PNMC
   // licence) accepted and the registration checked. Metadata-only files: this is not an S3 upload pass.
-  const digits = (n) => String(Math.floor(Math.random() * 10 ** n)).padStart(n, "0");
+  const digits = (n) =>
+    String(Math.floor(Math.random() * 10 ** n)).padStart(n, "0");
   await query(provider, "select public.save_registration($1,$2)", [
     `${digits(5)}-${digits(7)}-${digits(1)}`,
     `PNMC-SYNTHETIC-${suffix}`,
   ]);
   const open = (
-    await query(provider, "select kind from public.verification_checklist($1)", [
-      provider.id,
-    ])
+    await query(
+      provider,
+      "select kind from public.verification_checklist($1)",
+      [provider.id],
+    )
   ).rows.map((r) => r.kind);
   for (const kind of open) {
     const objectPath = `${provider.id}/${randomUUID()}.pdf`;
@@ -212,11 +217,15 @@ try {
           objectPath,
           kind,
           kind === "police_certificate" ? null : "2030-01-01",
-          kind === "police_certificate" ? new Date().toISOString().slice(0, 10) : null,
+          kind === "police_certificate"
+            ? new Date().toISOString().slice(0, 10)
+            : null,
         ],
       )
     ).rows[0].id;
-    await query(admin, "select public.review_document($1,true,null)", [document]);
+    await query(admin, "select public.review_document($1,true,null)", [
+      document,
+    ]);
   }
   for (const item of ["number", "cnic"])
     await query(admin, "select public.check_registration($1,$2,true)", [

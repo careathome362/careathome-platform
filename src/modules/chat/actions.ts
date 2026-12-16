@@ -46,7 +46,8 @@ export async function loadChatMessages(
     "chat_messages_for",
     since ? { p_thread: threadId, p_after: since } : { p_thread: threadId },
   );
-  if (error || !Array.isArray(data)) throw new Error("Messages could not be loaded");
+  if (error || !Array.isArray(data))
+    throw new Error("Messages could not be loaded");
   return data as ChatMessage[];
 }
 

@@ -56,7 +56,9 @@ async function booking(id: string) {
     status: string;
     provider_id: string | null;
     respond_by: Date | null;
-  }>("select status,provider_id,respond_by from public.bookings where id=$1", [id]);
+  }>("select status,provider_id,respond_by from public.bookings where id=$1", [
+    id,
+  ]);
   return result.rows[0];
 }
 
@@ -67,8 +69,13 @@ describe("booking requests with a chosen professional", () => {
     expect(row.status).toBe("Requested");
     expect(row.provider_id).toBe(provider);
     // Migration 032: a private request is open for up to an hour (or until an hour before the visit).
-    const expected = Math.min(hoursFromNow(1).getTime(), start.getTime() - 3600000);
-    expect(Math.abs(new Date(row.respond_by!).getTime() - expected)).toBeLessThan(60000);
+    const expected = Math.min(
+      hoursFromNow(1).getTime(),
+      start.getTime() - 3600000,
+    );
+    expect(
+      Math.abs(new Date(row.respond_by!).getTime() - expected),
+    ).toBeLessThan(60000);
   });
 
   it("request without a professional goes straight to the care team queue", async () => {
@@ -83,15 +90,21 @@ describe("booking requests with a chosen professional", () => {
     await expect(
       request({ start: hoursFromNow(52), provider, area: "Lahore", key }),
     ).rejects.toThrow("Professional unavailable");
-    const rows = await db.query("select id from public.bookings where request_key=$1", [key]);
+    const rows = await db.query(
+      "select id from public.bookings where request_key=$1",
+      [key],
+    );
     expect(rows.rows).toHaveLength(0);
   });
 
   it("a private request needs 2 hours' notice (urgent visits later today work)", async () => {
-    await expect(request({ start: hoursFromNow(1.5), provider })).rejects.toThrow(
-      "Visit too soon for offers",
-    );
-    expect((await booking(await request({ start: hoursFromNow(10), provider }))).status).toBe("Requested");
+    await expect(
+      request({ start: hoursFromNow(1.5), provider }),
+    ).rejects.toThrow("Visit too soon for offers");
+    expect(
+      (await booking(await request({ start: hoursFromNow(10), provider })))
+        .status,
+    ).toBe("Requested");
   });
 
   it("a care-team request inside the notice period is refused too", async () => {
@@ -106,7 +119,10 @@ describe("booking requests with a chosen professional", () => {
     const first = await request({ start, provider, key });
     const second = await request({ start, provider, key });
     expect(second).toBe(first);
-    const rows = await db.query("select id from public.bookings where request_key=$1", [key]);
+    const rows = await db.query(
+      "select id from public.bookings where request_key=$1",
+      [key],
+    );
     expect(rows.rows).toHaveLength(1);
   });
 
@@ -114,7 +130,13 @@ describe("booking requests with a chosen professional", () => {
     const id = await asUser(db, patient, async (tx) => {
       const result = await tx.query<{ id: string }>(
         `select public.request_booking(p_service=>$1,p_start=>$2,p_address=>$3,p_area=>$4,p_request_key=>$5) as id`,
-        [service, hoursFromNow(56).toISOString(), "Synthetic address 2", "Peshawar", randomUUID()],
+        [
+          service,
+          hoursFromNow(56).toISOString(),
+          "Synthetic address 2",
+          "Peshawar",
+          randomUUID(),
+        ],
       );
       return result.rows[0].id;
     });
@@ -124,7 +146,10 @@ describe("booking requests with a chosen professional", () => {
   it("Confirmed without acceptance is impossible", async () => {
     const id = await request({ start: hoursFromNow(58), provider });
     await expect(
-      db.query("update public.bookings set status='Confirmed', accepted_at=null where id=$1", [id]),
+      db.query(
+        "update public.bookings set status='Confirmed', accepted_at=null where id=$1",
+        [id],
+      ),
     ).rejects.toThrow("bookings_confirmed_needs_acceptance");
   });
 });
@@ -148,7 +173,13 @@ describe("existing visits when the migration is applied", () => {
     const inserted = await older.query<{ id: string }>(
       `insert into public.bookings(patient_id,service_id,provider_id,starts_at,ends_at,busy_until,address,area,status,price_minor,currency,request_key)
        values($1,$2,$3,$4,$5,$5,'Synthetic address 3','Peshawar','Confirmed',350000,'PKR',gen_random_uuid()) returning id`,
-      [owner, svc, olderProvider, start.toISOString(), new Date(start.getTime() + 3600000).toISOString()],
+      [
+        owner,
+        svc,
+        olderProvider,
+        start.toISOString(),
+        new Date(start.getTime() + 3600000).toISOString(),
+      ],
     );
     visit = inserted.rows[0].id;
     await older.query(
@@ -160,7 +191,10 @@ describe("existing visits when the migration is applied", () => {
   });
 
   it("existing confirmed visits are marked accepted at their confirmation time", async () => {
-    const result = await older.query<{ accepted_at: Date | null; confirmed: Date }>(
+    const result = await older.query<{
+      accepted_at: Date | null;
+      confirmed: Date;
+    }>(
       `select b.accepted_at,(select min(created_at) from public.booking_history h where h.booking_id=b.id and h.new_status='Confirmed') as confirmed
        from public.bookings b where b.id=$1`,
       [visit],

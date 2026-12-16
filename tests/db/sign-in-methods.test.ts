@@ -22,10 +22,18 @@ describe("sign-in methods (migration 029)", () => {
     expect((await addPasskey(ayesha)).rows[0].id).toMatch(/^[0-9a-f-]{36}$/);
     await db.transaction(async (tx) => {
       await tx.exec("set local role careathome_auth");
-      const rows = await tx.query(`select "credentialID" from public.identity_passkeys where "userId"=$1`, [ayesha]);
+      const rows = await tx.query(
+        `select "credentialID" from public.identity_passkeys where "userId"=$1`,
+        [ayesha],
+      );
       expect(rows.rows).toHaveLength(1);
     });
-    for (const role of ["authenticated", "careathome_app", "anon", "service_role"])
+    for (const role of [
+      "authenticated",
+      "careathome_app",
+      "anon",
+      "service_role",
+    ])
       await expect(
         db.transaction(async (tx) => {
           await tx.exec(`set local role ${role}`);
@@ -36,10 +44,15 @@ describe("sign-in methods (migration 029)", () => {
   });
   it("keeps each credential unique", async () => {
     await addPasskey(ayesha, "same-credential");
-    await expect(addPasskey(ayesha, "same-credential")).rejects.toThrow(/duplicate|unique/);
+    await expect(addPasskey(ayesha, "same-credential")).rejects.toThrow(
+      /duplicate|unique/,
+    );
   });
   it("adds a photo preference that starts off", async () => {
-    const row = await db.query<{ photoHidden: boolean }>(`select "photoHidden" from public.identity_users where id=$1`, [ayesha]);
+    const row = await db.query<{ photoHidden: boolean }>(
+      `select "photoHidden" from public.identity_users where id=$1`,
+      [ayesha],
+    );
     expect(row.rows[0].photoHidden).toBe(false);
   });
 });

@@ -9,11 +9,16 @@ import { money } from "@/lib/utils";
 import { requestTime } from "@/modules/home/when";
 import type { Booking, OfferRow } from "@/modules/care/types";
 import { priceBand } from "./price";
-import { cancellationOutcome, requestPhase, type CancellationPolicy } from "./status";
+import {
+  cancellationOutcome,
+  requestPhase,
+  type CancellationPolicy,
+} from "./status";
 import { patientReasons, providerReasons } from "./validation";
 
 type Settings = Record<string, unknown> | null | undefined;
-const num = (v: unknown, fallback: number) => (typeof v === "number" ? v : Number(v ?? fallback) || fallback);
+const num = (v: unknown, fallback: number) =>
+  typeof v === "number" ? v : Number(v ?? fallback) || fallback;
 
 /** The policy numbers from settings, with the design's defaults. */
 export function policyFrom(config: Settings) {
@@ -49,14 +54,28 @@ export async function OpenRequestPanel({
 }) {
   const { t } = await getI18n(role);
   const now = requestTime();
-  const phase = requestPhase({ status: booking.status, provider_id: booking.provider_id, open_until: booking.open_until ?? null }, now);
+  const phase = requestPhase(
+    {
+      status: booking.status,
+      provider_id: booking.provider_id,
+      open_until: booking.open_until ?? null,
+    },
+    now,
+  );
   if (!phase) return null;
   const policy = policyFrom(config);
   const band = priceBand(standard, policy.bandMin, policy.bandMax);
   const yours = booking.patient_price_minor ?? booking.price_minor;
-  const minutes = Math.max(0, Math.ceil((Date.parse(booking.open_until!) - now) / 60000));
+  const minutes = Math.max(
+    0,
+    Math.ceil((Date.parse(booking.open_until!) - now) / 60000),
+  );
   return (
-    <Panel id="offers" className="mb-5" title={phase === "offers" ? t("req.offersTitle") : t("req.noDealTitle")}>
+    <Panel
+      id="offers"
+      className="mb-5"
+      title={phase === "offers" ? t("req.offersTitle") : t("req.noDealTitle")}
+    >
       <LiveRefresh active={phase === "offers"} count={offers.length} />
       {phase === "offers" ? (
         <p className="status-line">
@@ -76,8 +95,19 @@ export async function OpenRequestPanel({
         ))}
       {phase === "no-deal" && role === "patient" && (
         <div className="stack">
-          <ActionForm op="repost" fields={{ p_booking: booking.id }} back={back} label={t("req.repost")}>
-            <PriceStepper name="p_price" standard={standard} band={band} currency={booking.currency} initial={yours} />
+          <ActionForm
+            op="repost"
+            fields={{ p_booking: booking.id }}
+            back={back}
+            label={t("req.repost")}
+          >
+            <PriceStepper
+              name="p_price"
+              standard={standard}
+              band={band}
+              currency={booking.currency}
+              initial={yours}
+            />
           </ActionForm>
           <ActionForm
             op="care-team"
@@ -95,7 +125,13 @@ export async function OpenRequestPanel({
 type Translate = Awaited<ReturnType<typeof getI18n>>["t"];
 
 /** Offer cards with a Choose button for the patient, cheapest first (offers_for orders them). */
-function offerList(offers: OfferRow[], booking: Booking, role: "patient" | "admin", back: string, t: Translate) {
+function offerList(
+  offers: OfferRow[],
+  booking: Booking,
+  role: "patient" | "admin",
+  back: string,
+  t: Translate,
+) {
   return (
     <ul className="offer-list">
       {offers.map((o) => (
@@ -106,8 +142,12 @@ function offerList(offers: OfferRow[], booking: Booking, role: "patient" | "admi
               <strong>{o.public_name}</strong>
               <small>
                 {[
-                  o.gender ? t(o.gender === "Female" ? "gender.female" : "gender.male") : null,
-                  o.experience_years != null ? t("pro.experience", { years: o.experience_years }) : null,
+                  o.gender
+                    ? t(o.gender === "Female" ? "gender.female" : "gender.male")
+                    : null,
+                  o.experience_years != null
+                    ? t("pro.experience", { years: o.experience_years })
+                    : null,
                 ]
                   .filter(Boolean)
                   .join(" · ")}
@@ -120,7 +160,8 @@ function offerList(offers: OfferRow[], booking: Booking, role: "patient" | "admi
           <p className="offer-facts">
             {o.rating != null ? (
               <span>
-                <Star size={13} aria-hidden="true" /> {Number(o.rating).toFixed(1)}
+                <Star size={13} aria-hidden="true" />{" "}
+                {Number(o.rating).toFixed(1)}
               </span>
             ) : (
               <span>{t("pro.newHere")}</span>
@@ -129,7 +170,8 @@ function offerList(offers: OfferRow[], booking: Booking, role: "patient" | "admi
             <span>{t("req.cancelRate", { percent: o.cancellation_rate })}</span>
             {o.accepted_patient_price && (
               <span className="badge-soft">
-                <ShieldCheck size={13} aria-hidden="true" /> {t("req.acceptedYours")}
+                <ShieldCheck size={13} aria-hidden="true" />{" "}
+                {t("req.acceptedYours")}
               </span>
             )}
           </p>
@@ -143,7 +185,9 @@ function offerList(offers: OfferRow[], booking: Booking, role: "patient" | "admi
               op="choose-offer"
               fields={{ p_offer: o.offer_id }}
               back={back}
-              label={t("req.choose", { price: money(o.price_minor, booking.currency) })}
+              label={t("req.choose", {
+                price: money(o.price_minor, booking.currency),
+              })}
             />
           )}
         </li>
@@ -197,7 +241,11 @@ export async function CancelVisitSheet({
   const { t } = await getI18n(role);
   const policy = policyFrom(config);
   const confirmed = booking.status === "Confirmed";
-  const rules: CancellationPolicy = { freeHours: policy.freeHours, strikeHours: policy.strikeHours, feePercent: policy.feePercent };
+  const rules: CancellationPolicy = {
+    freeHours: policy.freeHours,
+    strikeHours: policy.strikeHours,
+    feePercent: policy.feePercent,
+  };
   const outcome = confirmed
     ? cancellationOutcome(booking.starts_at, role, requestTime(), rules)
     : { late: false, strike: false, feePercent: 0 };
@@ -206,10 +254,18 @@ export async function CancelVisitSheet({
       ? !confirmed
         ? t("cancel.freeRequest")
         : outcome.late
-          ? t("cancel.lateVisit", { hours: policy.freeHours, fee: policy.feePercent })
+          ? t("cancel.lateVisit", {
+              hours: policy.freeHours,
+              fee: policy.feePercent,
+            })
           : t("cancel.freeVisit", { hours: policy.freeHours })
       : outcome.strike
-        ? t("cancel.proStrike", { hours: policy.strikeHours, limit: policy.strikeLimit, days: policy.strikeDays, pause: policy.pauseDays })
+        ? t("cancel.proStrike", {
+            hours: policy.strikeHours,
+            limit: policy.strikeLimit,
+            days: policy.strikeDays,
+            pause: policy.pauseDays,
+          })
         : t("cancel.proReopen");
   const reasons = role === "patient" ? patientReasons : providerReasons;
   return (
@@ -219,7 +275,11 @@ export async function CancelVisitSheet({
         op="cancel-visit"
         fields={{ p_booking: booking.id }}
         back={back}
-        label={role === "patient" && !confirmed ? t("cancel.confirmRequest") : t("cancel.confirm")}
+        label={
+          role === "patient" && !confirmed
+            ? t("cancel.confirmRequest")
+            : t("cancel.confirm")
+        }
         variant="outline"
       >
         <label>
@@ -240,8 +300,16 @@ export async function CancelVisitSheet({
           <textarea name="p_note" maxLength={300} rows={2} />
           <small>{t("cancel.noteHint")}</small>
         </label>
-        <p className={"notice" + (outcome.late || outcome.strike ? " warning" : "")}>{consequence}</p>
-        {role === "provider" && <small className="muted">{t("cancel.unsafeHint")}</small>}
+        <p
+          className={
+            "notice" + (outcome.late || outcome.strike ? " warning" : "")
+          }
+        >
+          {consequence}
+        </p>
+        {role === "provider" && (
+          <small className="muted">{t("cancel.unsafeHint")}</small>
+        )}
       </ActionForm>
     </details>
   );

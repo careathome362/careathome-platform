@@ -3,7 +3,10 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { requireAccount } from "@/modules/accounts/session";
-import { documentKinds, type DocumentKind } from "@/modules/verification/checklist";
+import {
+  documentKinds,
+  type DocumentKind,
+} from "@/modules/verification/checklist";
 
 export async function prepareCredential(input: { type: string; size: number }) {
   const { client, profile } = await requireAccount();
@@ -56,7 +59,9 @@ export async function finishCredential(input: {
     .object({
       path: z.string().regex(/^[a-f0-9-]{36}\/[a-f0-9-]{36}\.(pdf|png|jpg)$/),
       kind: z.enum(documentKinds as [DocumentKind, ...DocumentKind[]]),
-      label: z.union([z.string().trim().min(3).max(100), z.literal("")]).default(""),
+      label: z
+        .union([z.string().trim().min(3).max(100), z.literal("")])
+        .default(""),
       expiry: optionalDate,
       issued: optionalDate,
     })
@@ -72,7 +77,13 @@ export async function finishCredential(input: {
     await storage.remove([input.path]);
     return { error };
   };
-  if (parsed.data.expiry && parsed.data.expiry <= new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(new Date()))
+  if (
+    parsed.data.expiry &&
+    parsed.data.expiry <=
+      new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(
+        new Date(),
+      )
+  )
     return reject("Choose a future expiry date.");
   const file = await storage.download(input.path);
   if (!file.data)

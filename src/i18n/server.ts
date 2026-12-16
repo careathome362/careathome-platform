@@ -14,4 +14,6 @@ export const getLanguage = cache(async (role?: string | null) => {
   });
 });
 
-export const getI18n = cache(async (role?: string | null) => i18nFor(await getLanguage(role)));
+export const getI18n = cache(async (role?: string | null) =>
+  i18nFor(await getLanguage(role)),
+);

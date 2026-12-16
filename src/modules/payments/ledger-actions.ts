@@ -11,12 +11,24 @@ import { paymentMode } from "./safepay";
 export async function startPayment(form: FormData) {
   const { client, profile } = await requireAccount();
   const allowed = demoMethods(paymentMode());
-  const parsed = z.object({ booking: z.uuid(), method: z.string() }).safeParse(Object.fromEntries(form));
-  if (!parsed.success || profile.role !== "patient" || !allowed.includes(parsed.data.method as (typeof allowed)[number]))
+  const parsed = z
+    .object({ booking: z.uuid(), method: z.string() })
+    .safeParse(Object.fromEntries(form));
+  if (
+    !parsed.success ||
+    profile.role !== "patient" ||
+    !allowed.includes(parsed.data.method as (typeof allowed)[number])
+  )
     redirect("/dashboard/payments");
-  const { data, error } = await client.rpc("start_payment", { p_booking: parsed.data.booking, p_method: parsed.data.method });
+  const { data, error } = await client.rpc("start_payment", {
+    p_booking: parsed.data.booking,
+    p_method: parsed.data.method,
+  });
   if (error || !data)
-    redirect(`/dashboard/bookings/${parsed.data.booking}?error=` + encodeURIComponent(safeError(error?.message ?? "")));
+    redirect(
+      `/dashboard/bookings/${parsed.data.booking}?error=` +
+        encodeURIComponent(safeError(error?.message ?? "")),
+    );
   redirect(`/dashboard/payments/demo/${data}`);
 }
 
@@ -24,17 +36,34 @@ export async function startPayment(form: FormData) {
 export async function finishDemoPayment(form: FormData) {
   const { client, profile } = await requireAccount();
   const parsed = z
-    .object({ payment: z.uuid(), booking: z.uuid(), approved: z.enum(["true", "false"]) })
+    .object({
+      payment: z.uuid(),
+      booking: z.uuid(),
+      approved: z.enum(["true", "false"]),
+    })
     .safeParse(Object.fromEntries(form));
-  if (!parsed.success || profile.role !== "patient" || paymentMode() === "safepay_live") redirect("/dashboard/payments");
+  if (
+    !parsed.success ||
+    profile.role !== "patient" ||
+    paymentMode() === "safepay_live"
+  )
+    redirect("/dashboard/payments");
   const approved = parsed.data.approved === "true";
-  const { error } = await client.rpc("finish_demo_payment", { p_payment: parsed.data.payment, p_approved: approved });
+  const { error } = await client.rpc("finish_demo_payment", {
+    p_payment: parsed.data.payment,
+    p_approved: approved,
+  });
   revalidatePath("/dashboard", "layout");
   const back = `/dashboard/bookings/${parsed.data.booking}`;
-  if (error) redirect(back + "?error=" + encodeURIComponent(safeError(error.message)));
+  if (error)
+    redirect(back + "?error=" + encodeURIComponent(safeError(error.message)));
   redirect(
     back +
       "?message=" +
-      encodeURIComponent(approved ? "Payment received. Your receipt is ready." : "Payment declined. You can try again."),
+      encodeURIComponent(
+        approved
+          ? "Payment received. Your receipt is ready."
+          : "Payment declined. You can try again.",
+      ),
   );
 }

@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { concernCategories } from "../concerns/categories";
-import { accuracyField, latitudeField, longitudeField } from "../safety/location";
+import {
+  accuracyField,
+  latitudeField,
+  longitudeField,
+} from "../safety/location";
 import { patientReasons, providerReasons } from "../requests/validation";
 const uuid = z.uuid(),
   nullableUuid = z.preprocess(
@@ -269,7 +273,11 @@ export const definitions: Record<
   },
   // Optional SRS roles (migration 039): a patient shares a reviewed report with a doctor's account.
   share_doctor: {
-    schema: z.object({ p_report: uuid, p_email: z.email().max(254), p_days: number(1, 30) }),
+    schema: z.object({
+      p_report: uuid,
+      p_email: z.email().max(254),
+      p_days: number(1, 30),
+    }),
     rpc: "share_report_with_doctor",
     tab: "reports",
   },
@@ -279,7 +287,10 @@ export const definitions: Record<
     tab: "reports",
   },
   "account-role": {
-    schema: z.object({ p_user: uuid, p_role: z.enum(["patient", "doctor", "owner"]) }),
+    schema: z.object({
+      p_user: uuid,
+      p_role: z.enum(["patient", "doctor", "owner"]),
+    }),
     rpc: "set_account_role",
     tab: "users",
   },
@@ -365,7 +376,11 @@ export const definitions: Record<
   },
   // Open requests, offers and the cancellation policy (migrations 032-033). Prices in minor units.
   offer: {
-    schema: z.object({ p_booking: uuid, p_price: number(10000, 100000000), p_note: text(0, 200) }),
+    schema: z.object({
+      p_booking: uuid,
+      p_price: number(10000, 100000000),
+      p_note: text(0, 200),
+    }),
     rpc: "make_offer",
     tab: "bookings",
   },
@@ -392,7 +407,9 @@ export const definitions: Record<
   "cancel-visit": {
     schema: z.object({
       p_booking: uuid,
-      p_reason_code: z.enum([...new Set([...patientReasons, ...providerReasons])] as [string, ...string[]]),
+      p_reason_code: z.enum([
+        ...new Set([...patientReasons, ...providerReasons]),
+      ] as [string, ...string[]]),
       p_note: text(0, 300),
     }),
     rpc: "cancel_visit",

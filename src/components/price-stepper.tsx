@@ -25,7 +25,9 @@ export function PriceStepper({
   onChange?: (value: number) => void;
 }) {
   const { t } = useI18n();
-  const [value, setValue] = useState(() => clampToBand(initial ?? standard, band));
+  const [value, setValue] = useState(() =>
+    clampToBand(initial ?? standard, band),
+  );
   const set = (next: number) => {
     const clamped = clampToBand(next, band);
     setValue(clamped);
@@ -66,7 +68,9 @@ export function PriceStepper({
           <button
             type="button"
             key={q.label}
-            className={"chip" + (clampToBand(q.value, band) === value ? " active" : "")}
+            className={
+              "chip" + (clampToBand(q.value, band) === value ? " active" : "")
+            }
             aria-pressed={clampToBand(q.value, band) === value}
             onClick={() => set(q.value)}
           >

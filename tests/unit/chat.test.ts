@@ -20,7 +20,9 @@ describe("chat data access", () => {
   it("reads messages and chats as rows and allows sending", async () => {
     const execute = vi.fn().mockResolvedValue({ rows: [{ id: "m1" }] });
     const client = createDataClient(execute);
-    expect((await client.rpc("chat_messages_for", { p_thread: "t" })).data).toEqual([{ id: "m1" }]);
+    expect(
+      (await client.rpc("chat_messages_for", { p_thread: "t" })).data,
+    ).toEqual([{ id: "m1" }]);
     expect((await client.rpc("chat_threads", {})).data).toEqual([{ id: "m1" }]);
     for (const name of ["send_message", "mark_chat_read"])
       expect((await client.rpc(name, {})).error).toBeNull();

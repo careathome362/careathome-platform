@@ -11,7 +11,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Help() {
   const { t, rich } = await getI18n();
   const questions: { q: string; a: React.ReactNode }[] = [
-    { q: t("help.q1"), a: rich("help.a1", { book: <strong>{t("help.bookLabel")}</strong> }) },
+    {
+      q: t("help.q1"),
+      a: rich("help.a1", { book: <strong>{t("help.bookLabel")}</strong> }),
+    },
     { q: t("help.q2"), a: t("help.a2") },
     { q: t("help.q3"), a: t("help.a3") },
     { q: t("help.q4"), a: t("help.a4") },

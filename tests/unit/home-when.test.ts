@@ -4,7 +4,8 @@ import { directionsUrl, whenLabel } from "../../src/modules/home/when";
 const tz = "Asia/Karachi";
 // 23 Nov 2026, 18:40 in Karachi (UTC+5).
 const now = Date.UTC(2026, 10, 23, 13, 40);
-const at = (h: number, m = 0, day = 23) => new Date(Date.UTC(2026, 10, day, h - 5, m)).toISOString();
+const at = (h: number, m = 0, day = 23) =>
+  new Date(Date.UTC(2026, 10, day, h - 5, m)).toISOString();
 const hour = 3600000;
 
 describe("when a visit is", () => {
@@ -18,7 +19,9 @@ describe("when a visit is", () => {
   });
   it("says today, tomorrow, or the date", () => {
     expect(whenLabel(at(22), at(23), now, tz, "en-PK").key).toBe("when.today");
-    expect(whenLabel(at(13, 0, 24), at(14, 0, 24), now, tz, "en-PK").key).toBe("when.tomorrow");
+    expect(whenLabel(at(13, 0, 24), at(14, 0, 24), now, tz, "en-PK").key).toBe(
+      "when.tomorrow",
+    );
     const later = whenLabel(at(11, 0, 29), at(12, 0, 29), now, tz, "en-PK");
     expect(later.key).toBe("when.onDate");
     expect(String(later.params.date)).toMatch(/29/);
@@ -26,8 +29,12 @@ describe("when a visit is", () => {
   it("uses the service's time zone for today and tomorrow", () => {
     // 23:30 in Karachi is still today there, and in UTC.
     const lateNight = new Date(now + 4 * hour + 50 * 60000).toISOString();
-    expect(whenLabel(lateNight, lateNight, now, tz, "en-PK").key).toBe("when.today");
-    expect(whenLabel(lateNight, lateNight, now, "UTC", "en-PK").key).toBe("when.today");
+    expect(whenLabel(lateNight, lateNight, now, tz, "en-PK").key).toBe(
+      "when.today",
+    );
+    expect(whenLabel(lateNight, lateNight, now, "UTC", "en-PK").key).toBe(
+      "when.today",
+    );
   });
   it("gives a maps search for the address", () => {
     expect(directionsUrl("12 Garden Lane", "Peshawar")).toBe(

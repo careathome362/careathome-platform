@@ -120,7 +120,13 @@ export type VisitCheck = {
 /** One required item on a professional's verification checklist. */
 export type VerificationItem = {
   kind: string;
-  status: "Missing" | "Waiting for review" | "Accepted" | "Needs a new copy" | "Expiring soon" | "Expired";
+  status:
+    | "Missing"
+    | "Waiting for review"
+    | "Accepted"
+    | "Needs a new copy"
+    | "Expiring soon"
+    | "Expired";
   credential_id: string | null;
   /** A `date` column: pg returns a Date; use isoDate / dateLabel to read it. */
   expires_on: Date | string | null;

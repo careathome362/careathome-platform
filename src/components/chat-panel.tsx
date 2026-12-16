@@ -69,7 +69,10 @@ export function ChatPanel({
     async function poll() {
       if (!active || document.visibilityState !== "visible") return;
       try {
-        const fresh = unseen(await loadChatMessages(thread, latest.current), known.current);
+        const fresh = unseen(
+          await loadChatMessages(thread, latest.current),
+          known.current,
+        );
         if (!active) return;
         setReconnecting(false);
         if (fresh.length) {
@@ -133,7 +136,7 @@ export function ChatPanel({
     void send(body, crypto.randomUUID());
   }
   const time = (iso: string) =>
-        new Intl.DateTimeFormat(locale, {
+    new Intl.DateTimeFormat(locale, {
       timeZone: timezone,
       day: "2-digit",
       month: "short",
@@ -145,9 +148,7 @@ export function ChatPanel({
     <section className="chat-panel" id="chat" aria-label={t("chatp.label")}>
       <div className="chat-list" ref={list} aria-live="polite">
         {messages.length === 0 && outgoing.length === 0 && (
-          <p className="muted text-xs">
-            {t("chatp.empty")}
-          </p>
+          <p className="muted text-xs">{t("chatp.empty")}</p>
         )}
         {messages.map((m) => (
           <div
@@ -165,7 +166,7 @@ export function ChatPanel({
             <p dir="auto">{x.body}</p>
             {x.failed ? (
               <small role="alert">
-                                {text(x.failed)}{" "}
+                {text(x.failed)}{" "}
                 <button
                   type="button"
                   className="text-button"
@@ -205,12 +206,10 @@ export function ChatPanel({
             placeholder={t("chatp.placeholder")}
           />
           {looksLikePhoneNumber(draft) && (
-            <p className="hint">
-              {t("chatp.phoneHint")}
-            </p>
+            <p className="hint">{t("chatp.phoneHint")}</p>
           )}
           <button className="primary-link" disabled={!draft.trim()}>
-                        <Send size={16} className="flip-rtl" />
+            <Send size={16} className="flip-rtl" />
             {t("chatp.send")}
           </button>
         </form>

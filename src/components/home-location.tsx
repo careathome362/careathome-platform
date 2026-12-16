@@ -8,7 +8,7 @@ import { useI18n } from "@/i18n/client";
 
 /** The patient's home spot: read once from the phone while at home, removable at any time. */
 export function HomeLocation({ saved }: { saved: string | null }) {
-    const router = useRouter();
+  const router = useRouter();
   const { t, text } = useI18n();
   const [busy, setBusy] = useState<"save" | "remove" | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -18,11 +18,13 @@ export function HomeLocation({ saved }: { saved: string | null }) {
     setMessage(null);
     setError(null);
     const result =
-      kind === "save" ? await saveHomeLocation(await readPosition()) : await clearHomeLocation();
+      kind === "save"
+        ? await saveHomeLocation(await readPosition())
+        : await clearHomeLocation();
     setBusy(null);
-        if (result.error) setError(text(result.error));
+    if (result.error) setError(text(result.error));
     else {
-            setMessage(kind === "save" ? t("home.saved") : t("home.removed"));
+      setMessage(kind === "save" ? t("home.saved") : t("home.removed"));
       router.refresh();
     }
   }
@@ -32,11 +34,14 @@ export function HomeLocation({ saved }: { saved: string | null }) {
         <MapPin size={15} className="inline me-1" aria-hidden="true" />
         {saved ?? t("home.notSaved")}
       </p>
-      <small className="muted">
-        {t("home.hint")}
-      </small>
+      <small className="muted">{t("home.hint")}</small>
       <div className="toolbar">
-        <button type="button" className="primary-link" disabled={!!busy} onClick={() => run("save")}>
+        <button
+          type="button"
+          className="primary-link"
+          disabled={!!busy}
+          onClick={() => run("save")}
+        >
           {busy === "save"
             ? t("wiz.reading")
             : saved
@@ -44,7 +49,12 @@ export function HomeLocation({ saved }: { saved: string | null }) {
               : t("home.use")}
         </button>
         {saved && (
-          <button type="button" className="text-button" disabled={!!busy} onClick={() => run("remove")}>
+          <button
+            type="button"
+            className="text-button"
+            disabled={!!busy}
+            onClick={() => run("remove")}
+          >
             {busy === "remove" ? t("common.removing") : t("common.remove")}
           </button>
         )}

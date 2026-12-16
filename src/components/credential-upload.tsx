@@ -6,7 +6,11 @@ import {
   prepareCredential,
   finishCredential,
 } from "@/modules/care/credential-actions";
-import { dateRule, requiredKinds, type DocumentKind } from "@/modules/verification/checklist";
+import {
+  dateRule,
+  requiredKinds,
+  type DocumentKind,
+} from "@/modules/verification/checklist";
 import { useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/messages/en";
 
@@ -25,12 +29,14 @@ export function CredentialUpload({
   const [lifetime, setLifetime] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-    const router = useRouter();
+  const router = useRouter();
   const { t, text } = useI18n();
   const kindName = (k: DocumentKind) => t(("doc:" + k) as MessageKey);
   const rule = dateRule(kind);
   // The clinic day in Pakistan, not the UTC date (which lags by a day from midnight to 5 AM).
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(new Date());
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Karachi",
+  }).format(new Date());
   return (
     <form
       className="form-stack"
@@ -55,10 +61,7 @@ export function CredentialUpload({
             signal: AbortSignal.timeout(90_000),
             headers: { "Content-Type": file.type, "If-None-Match": "*" },
           });
-          if (!response.ok)
-            throw new Error(
-              t("upload.failed"),
-            );
+          if (!response.ok) throw new Error(t("upload.failed"));
           setMessage(t("upload.checking"));
           const result = await finishCredential({
             path: prepared.path,
@@ -67,7 +70,7 @@ export function CredentialUpload({
             expiry: lifetime ? "" : String(data.get("expires_on") ?? ""),
             issued: String(data.get("issued_on") ?? ""),
           });
-                    if (result.error) throw new Error(text(result.error));
+          if (result.error) throw new Error(text(result.error));
           setMessage(t("upload.submitted", { kind: kindName(kind) }));
           form.reset();
           setLifetime(false);
@@ -86,7 +89,7 @@ export function CredentialUpload({
       }}
     >
       <label>
-                {t("upload.document")}
+        {t("upload.document")}
         <select
           name="kind"
           value={kind}
@@ -98,7 +101,7 @@ export function CredentialUpload({
         >
           {kinds.map((k) => (
             <option key={k} value={k}>
-                            {kindName(k)}
+              {kindName(k)}
             </option>
           ))}
         </select>
@@ -119,18 +122,30 @@ export function CredentialUpload({
       {rule === "issued" && (
         <label>
           {t("upload.issueDate")}
-          <input name="issued_on" type="date" max={today} required disabled={busy} />
+          <input
+            name="issued_on"
+            type="date"
+            max={today}
+            required
+            disabled={busy}
+          />
           <small className="muted">{t("upload.issueHint")}</small>
         </label>
       )}
-      {(rule === "expiry" || rule === "expiry-or-lifetime" || rule === "optional-expiry") && (
+      {(rule === "expiry" ||
+        rule === "expiry-or-lifetime" ||
+        rule === "optional-expiry") && (
         <label>
-                    {rule === "optional-expiry" ? t("upload.expiryIfPrinted") : t("upload.expiry")}
+          {rule === "optional-expiry"
+            ? t("upload.expiryIfPrinted")
+            : t("upload.expiry")}
           <input
             name="expires_on"
             type="date"
             min={today}
-            required={rule === "expiry" || (rule === "expiry-or-lifetime" && !lifetime)}
+            required={
+              rule === "expiry" || (rule === "expiry-or-lifetime" && !lifetime)
+            }
             disabled={busy || lifetime}
           />
         </label>

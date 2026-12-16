@@ -29,8 +29,11 @@ export async function SharedSection({ account, query }: SectionProps) {
   const rows = (list.data ?? []) as SharedRow[];
   const chosen = rows.find((r) => r.report_id === query.report);
   // Opening is audited in the database and visible to the patient as "opened".
-  const opened = chosen ? await client.rpc("doctor_report", { p_report: chosen.report_id }) : null;
-  const report = opened?.data as (Report & { patient_name: string; expires_at: string }) | null | undefined;
+  const opened = chosen
+    ? await client.rpc("doctor_report", { p_report: chosen.report_id })
+    : null;
+  const report = opened?.data as
+    (Report & { patient_name: string; expires_at: string }) | null | undefined;
   return (
     <>
       <PageHeading title={t("shared.title")} description={t("shared.intro")} />
@@ -39,13 +42,21 @@ export async function SharedSection({ account, query }: SectionProps) {
           {report ? (
             <>
               <p className="notice">
-                {t("shared.for", { name: report.patient_name, time: dateTime(report.expires_at, tz) })}
+                {t("shared.for", {
+                  name: report.patient_name,
+                  time: dateTime(report.expires_at, tz),
+                })}
               </p>
               <ReportView report={report} />
             </>
           ) : (
             <Panel>
-              <Empty title={t("shared.emptyTitle")} description={rows.length ? t("shared.pick") : t("shared.emptyText")} />
+              <Empty
+                title={t("shared.emptyTitle")}
+                description={
+                  rows.length ? t("shared.pick") : t("shared.emptyText")
+                }
+              />
             </Panel>
           )}
         </div>
@@ -53,16 +64,23 @@ export async function SharedSection({ account, query }: SectionProps) {
           <Panel title={t("shared.list")}>
             <div className="report-list">
               {rows.map((r) => (
-                <Link href={"/dashboard/shared?report=" + r.report_id} key={r.share_id}>
+                <Link
+                  href={"/dashboard/shared?report=" + r.report_id}
+                  key={r.share_id}
+                >
                   {r.patient_name} · {r.title}
                   <small>
                     {dateLabel(r.period_start)} — {dateLabel(r.period_end)} ·{" "}
                     {t("shared.until", { time: dateTime(r.expires_at, tz) })}
                   </small>
-                  {!r.opened_at && <Badge status="New" label={t("shared.new")} />}
+                  {!r.opened_at && (
+                    <Badge status="New" label={t("shared.new")} />
+                  )}
                 </Link>
               ))}
-              {!rows.length && <p className="muted text-xs">{t("shared.none")}</p>}
+              {!rows.length && (
+                <p className="muted text-xs">{t("shared.none")}</p>
+              )}
             </div>
           </Panel>
           <Panel title={t("shared.rulesTitle")}>

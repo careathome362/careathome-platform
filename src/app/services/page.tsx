@@ -52,10 +52,16 @@ export default async function Services({
         <Link aria-current={!category} href="/services">
           {t("services.all")}
         </Link>
-        <Link aria-current={category === "nurse"} href="/services?category=nurse">
+        <Link
+          aria-current={category === "nurse"}
+          href="/services?category=nurse"
+        >
           {t("common.nursing")}
         </Link>
-        <Link aria-current={category === "physiotherapist"} href="/services?category=physiotherapist">
+        <Link
+          aria-current={category === "physiotherapist"}
+          href="/services?category=physiotherapist"
+        >
           {t("common.physio")}
         </Link>
       </div>
@@ -74,7 +80,9 @@ export default async function Services({
           {services.map((s) => (
             <article className="panel" key={s.id}>
               <p className="eyebrow">
-                {s.category === "nurse" ? t("common.nursing") : t("common.physio")}
+                {s.category === "nurse"
+                  ? t("common.nursing")
+                  : t("common.physio")}
               </p>
               <h2>{s.name}</h2>
               <p>{s.description}</p>
@@ -87,7 +95,8 @@ export default async function Services({
               </div>
               <Button asChild>
                 <Link href={"/dashboard/new?service=" + s.id}>
-                  {t("services.request")} <ArrowUpRight size={17} className="flip-rtl" />
+                  {t("services.request")}{" "}
+                  <ArrowUpRight size={17} className="flip-rtl" />
                 </Link>
               </Button>
             </article>

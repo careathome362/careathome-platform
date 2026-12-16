@@ -21,21 +21,26 @@ export function VisitChecks({
   professional: string;
   lateMinutes: number | null;
 }) {
-    const { t, dateTime } = useI18n();
+  const { t, dateTime } = useI18n();
   const late = role === "admin" && lateMinutes !== null;
   if (!checks.length && !late) return null;
-    const verb = (c: VisitCheck) =>
-    t(c.kind === "start" ? "checks.started" : "checks.finished", { time: dateTime(c.checked_at, timezone) });
+  const verb = (c: VisitCheck) =>
+    t(c.kind === "start" ? "checks.started" : "checks.finished", {
+      time: dateTime(c.checked_at, timezone),
+    });
   if (role === "patient")
     return (
       <Panel title={t("checks.patientTitle")}>
         <ul className="stack">
           {checks.map((c) => (
             <li key={c.kind}>
-                            {t(c.kind === "start" ? "checks.checkedIn" : "checks.finishedAt", {
-                name: professional,
-                time: dateTime(c.checked_at, timezone),
-              })}
+              {t(
+                c.kind === "start" ? "checks.checkedIn" : "checks.finishedAt",
+                {
+                  name: professional,
+                  time: dateTime(c.checked_at, timezone),
+                },
+              )}
             </li>
           ))}
         </ul>
@@ -45,18 +50,18 @@ export function VisitChecks({
     <Panel title={t("checks.title")}>
       {late && (
         <p className="notice error" role="status">
-                    {t("checks.late", { minutes: lateMinutes })}
+          {t("checks.late", { minutes: lateMinutes })}
         </p>
       )}
       <ul className="stack">
         {checks.map((c) => (
           <li key={c.kind} className="security-item">
             <div className="security-row">
-              <strong>
-                                {verb(c)}
-              </strong>
+              <strong>{verb(c)}</strong>
               {flagLabel(c.flag) && (
-                <span className="status-badge danger">{t(c.flag === "far" ? "checks.far" : "checks.noLocation")}</span>
+                <span className="status-badge danger">
+                  {t(c.flag === "far" ? "checks.far" : "checks.noLocation")}
+                </span>
               )}
             </div>
             <p className="muted text-xs">
@@ -64,12 +69,20 @@ export function VisitChecks({
                 ? t("checks.noPosition")
                 : c.distance_m === null
                   ? t("checks.noPin")
-                  : t("checks.distance", { distance: distanceLabel(c.distance_m) })}
-              {c.accuracy_m !== null && t("checks.accuracy", { distance: distanceLabel(c.accuracy_m) })}
+                  : t("checks.distance", {
+                      distance: distanceLabel(c.distance_m),
+                    })}
+              {c.accuracy_m !== null &&
+                t("checks.accuracy", { distance: distanceLabel(c.accuracy_m) })}
               {role === "admin" && c.lat !== null && c.lng !== null && (
                 <>
                   {" · "}
-                  <a className="text-link" href={mapLink(c.lat, c.lng)} target="_blank" rel="noopener noreferrer">
+                  <a
+                    className="text-link"
+                    href={mapLink(c.lat, c.lng)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     {t("checks.map")}
                   </a>
                 </>

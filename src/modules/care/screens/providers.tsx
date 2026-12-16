@@ -28,13 +28,21 @@ export async function ProvidersSection({ account, query }: SectionProps) {
       .select("*")
       .order("created_at", { ascending: false }),
   ]);
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date());
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(
+    new Date(),
+  );
   const documents = (c.data ?? []) as CredentialDocument[];
-  const documentsOf = (id: string) => documents.filter((d) => d.provider_id === id);
+  const documentsOf = (id: string) =>
+    documents.filter((d) => d.provider_id === id);
   const needsReview = (x: Record<string, unknown>) =>
-    x.verification === "Pending" || documentsOf(String(x.id)).some((d) => d.review_status === "Waiting");
+    x.verification === "Pending" ||
+    documentsOf(String(x.id)).some((d) => d.review_status === "Waiting");
   const providers = (p.data ?? []).filter((p) =>
-    !query.status ? true : query.status === "Needs review" ? needsReview(p) : p.verification === query.status,
+    !query.status
+      ? true
+      : query.status === "Needs review"
+        ? needsReview(p)
+        : p.verification === query.status,
   );
   return (
     <>
@@ -85,7 +93,11 @@ export async function ProvidersSection({ account, query }: SectionProps) {
               <div className="mt-5">
                 <h3 className="text-sm mb-3">Verification checklist</h3>
                 {(() => {
-                  const s = checklistSummary(p.profession, documentsOf(p.id), today);
+                  const s = checklistSummary(
+                    p.profession,
+                    documentsOf(p.id),
+                    today,
+                  );
                   return (
                     <p className="muted text-xs">
                       {s.accepted} of {s.required} required items accepted
@@ -93,7 +105,10 @@ export async function ProvidersSection({ account, query }: SectionProps) {
                     </p>
                   );
                 })()}
-                <Link className="text-link mt-3" href={"/dashboard/providers/" + p.id}>
+                <Link
+                  className="text-link mt-3"
+                  href={"/dashboard/providers/" + p.id}
+                >
                   Review documents and registration →
                 </Link>
               </div>
@@ -131,9 +146,9 @@ export async function ProvidersSection({ account, query }: SectionProps) {
                     </label>
                     <small>
                       Approval needs a complete profile and service, every
-                      checklist item accepted and current, and both
-                      registration checks. Suspending a professional releases
-                      future confirmed visits for reassignment.
+                      checklist item accepted and current, and both registration
+                      checks. Suspending a professional releases future
+                      confirmed visits for reassignment.
                     </small>
                   </ActionForm>
                 </details>

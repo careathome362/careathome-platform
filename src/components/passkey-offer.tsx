@@ -9,7 +9,13 @@ import { passkeyAdded } from "@/modules/accounts/sign-in-actions";
 const LATER_KEY = "careathome-passkey-later";
 
 /** Adds a fingerprint or face sign-in for this device; shows a plain message when it can't. */
-export function AddPasskeyButton({ label, onDone }: { label?: string; onDone?: () => void }) {
+export function AddPasskeyButton({
+  label,
+  onDone,
+}: {
+  label?: string;
+  onDone?: () => void;
+}) {
   const { t } = useI18n();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -17,10 +23,16 @@ export function AddPasskeyButton({ label, onDone }: { label?: string; onDone?: (
   async function add() {
     setBusy(true);
     setError("");
-    const result = await authClient.passkey.addPasskey().catch(() => ({ error: { message: "" } }));
+    const result = await authClient.passkey
+      .addPasskey()
+      .catch(() => ({ error: { message: "" } }));
     if (result?.error) {
       setBusy(false);
-      setError(/sign in again/i.test(result.error.message ?? "") ? t("passkey.signInAgain") : t("passkey.failed"));
+      setError(
+        /sign in again/i.test(result.error.message ?? "")
+          ? t("passkey.signInAgain")
+          : t("passkey.failed"),
+      );
       return;
     }
     await passkeyAdded();
@@ -30,7 +42,12 @@ export function AddPasskeyButton({ label, onDone }: { label?: string; onDone?: (
   }
   return (
     <div className="stack">
-      <button type="button" className="primary-link" onClick={add} disabled={busy}>
+      <button
+        type="button"
+        className="primary-link"
+        onClick={add}
+        disabled={busy}
+      >
         <Fingerprint size={18} aria-hidden="true" />
         {busy ? t("signin.passkeyBusy") : (label ?? t("passkey.add"))}
       </button>
@@ -44,7 +61,13 @@ export function AddPasskeyButton({ label, onDone }: { label?: string; onDone?: (
 }
 
 /** One-time card after signing in: "Sign in with your fingerprint next time?" */
-export function PasskeyOffer({ fresh, hasPasskey }: { fresh: boolean; hasPasskey: boolean }) {
+export function PasskeyOffer({
+  fresh,
+  hasPasskey,
+}: {
+  fresh: boolean;
+  hasPasskey: boolean;
+}) {
   const { t } = useI18n();
   const [show, setShow] = useState(false);
   useEffect(() => {
@@ -78,7 +101,10 @@ export function PasskeyOffer({ fresh, hasPasskey }: { fresh: boolean; hasPasskey
         <h2 id="passkey-offer-title">{t("passkey.offerTitle")}</h2>
         <p>{t("passkey.offerText")}</p>
         <div className="hero-actions">
-          <AddPasskeyButton label={t("passkey.turnOn")} onDone={() => setShow(false)} />
+          <AddPasskeyButton
+            label={t("passkey.turnOn")}
+            onDone={() => setShow(false)}
+          />
           <button type="button" className="light-link" onClick={notNow}>
             {t("passkey.notNow")}
           </button>

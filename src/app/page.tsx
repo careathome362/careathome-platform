@@ -22,9 +22,16 @@ async function fromPrices() {
   if (!configured()) return {};
   try {
     const client = await db();
-    const { data } = await client.from("services").select("category,price_minor,currency").eq("active", true);
+    const { data } = await client
+      .from("services")
+      .select("category,price_minor,currency")
+      .eq("active", true);
     const lowest: Record<string, string> = {};
-    for (const s of (data ?? []) as { category: string; price_minor: number; currency: string }[]) {
+    for (const s of (data ?? []) as {
+      category: string;
+      price_minor: number;
+      currency: string;
+    }[]) {
       const current = lowest[s.category + ":minor"];
       if (!current || s.price_minor < Number(current)) {
         lowest[s.category + ":minor"] = String(s.price_minor);
@@ -56,7 +63,8 @@ export default async function Home() {
           <p className="hero-description">{t("home.heroText")}</p>
           <div className="actions">
             <Link href="/services" className="primary-link">
-              {t("home.findCare")} <ArrowUpRight size={18} className="flip-rtl" />
+              {t("home.findCare")}{" "}
+              <ArrowUpRight size={18} className="flip-rtl" />
             </Link>
             <Link href="/providers" className="secondary-link">
               {t("home.meetTeam")} <ArrowRight size={17} className="flip-rtl" />
@@ -69,7 +77,9 @@ export default async function Home() {
             </li>
             <li>
               <Banknote size={20} aria-hidden="true" />
-              {prices.nurse ? t("home.factPriceFrom", { price: prices.nurse }) : t("home.factPrices")}
+              {prices.nurse
+                ? t("home.factPriceFrom", { price: prices.nurse })
+                : t("home.factPrices")}
             </li>
             <li>
               <UserRoundCheck size={20} aria-hidden="true" />
@@ -128,11 +138,15 @@ export default async function Home() {
           </div>
           <p>{t("home.servicesText")}</p>
           <Link className="text-link" href="/services">
-            {t("home.exploreAll")} <ArrowUpRight size={17} className="flip-rtl" />
+            {t("home.exploreAll")}{" "}
+            <ArrowUpRight size={17} className="flip-rtl" />
           </Link>
         </div>
         <div className="service-editorial-grid">
-          <Link className="editorial-service sage" href="/services?category=nurse">
+          <Link
+            className="editorial-service sage"
+            href="/services?category=nurse"
+          >
             <div className="service-card-top">
               <span className="service-icon">
                 <HeartPulse size={27} />
@@ -145,13 +159,20 @@ export default async function Home() {
               {t("home.nursingLine2")}
             </h3>
             <p>{t("home.nursingText")}</p>
-            {prices.nurse && <p className="service-price">{t("home.fromPrice", { price: prices.nurse })}</p>}
+            {prices.nurse && (
+              <p className="service-price">
+                {t("home.fromPrice", { price: prices.nurse })}
+              </p>
+            )}
             <div className="editorial-card-bottom">
               <span>{t("home.exploreNursing")}</span>
               <ArrowUpRight size={23} className="flip-rtl" />
             </div>
           </Link>
-          <Link className="editorial-service sand" href="/services?category=physiotherapist">
+          <Link
+            className="editorial-service sand"
+            href="/services?category=physiotherapist"
+          >
             <div className="service-card-top">
               <span className="service-icon">
                 <Activity size={27} />
@@ -165,7 +186,9 @@ export default async function Home() {
             </h3>
             <p>{t("home.physioText")}</p>
             {prices.physiotherapist && (
-              <p className="service-price">{t("home.fromPrice", { price: prices.physiotherapist })}</p>
+              <p className="service-price">
+                {t("home.fromPrice", { price: prices.physiotherapist })}
+              </p>
             )}
             <div className="editorial-card-bottom">
               <span>{t("home.explorePhysio")}</span>
@@ -218,7 +241,10 @@ export default async function Home() {
             <Link href="/auth?mode=register&as=nurse" className="primary-link">
               {t("join.nurse")} <ArrowUpRight size={18} className="flip-rtl" />
             </Link>
-            <Link href="/auth?mode=register&as=physiotherapist" className="secondary-link">
+            <Link
+              href="/auth?mode=register&as=physiotherapist"
+              className="secondary-link"
+            >
               {t("join.physio")} <ArrowRight size={17} className="flip-rtl" />
             </Link>
           </div>

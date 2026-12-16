@@ -3,7 +3,10 @@ export type Language = "en" | "ur";
 export const languages: Language[] = ["en", "ur"];
 export const languageCookie = "cah_lang";
 /** Each language's name in its own script, for the switch. */
-export const languageNames: Record<Language, string> = { en: "English", ur: "اردو" };
+export const languageNames: Record<Language, string> = {
+  en: "English",
+  ur: "اردو",
+};
 
 export function isLanguage(value: unknown): value is Language {
   return value === "en" || value === "ur";
@@ -21,8 +24,14 @@ function preferred(acceptLanguage: string | null | undefined): string | null {
     .split(",")
     .map((part, index) => {
       const [tag, ...rest] = part.trim().split(";");
-      const q = Number(rest.find((r) => r.trim().startsWith("q="))?.split("=")[1] ?? 1);
-      return { tag: tag.trim().toLowerCase(), q: Number.isFinite(q) ? q : 0, index };
+      const q = Number(
+        rest.find((r) => r.trim().startsWith("q="))?.split("=")[1] ?? 1,
+      );
+      return {
+        tag: tag.trim().toLowerCase(),
+        q: Number.isFinite(q) ? q : 0,
+        index,
+      };
     })
     .filter((t) => t.tag && t.q > 0)
     .sort((a, b) => b.q - a.q || a.index - b.index);

@@ -31,7 +31,9 @@ export async function SettingsSection({ account }: SectionProps) {
         <AccountSessionsPanel />
         {profile.role !== "admin" && <CloseAccountPanel />}
         <Panel title={t("push.title")}>
-          <PushToggle publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || null} />
+          <PushToggle
+            publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || null}
+          />
         </Panel>
         <Panel title={t("settings.appearance")}>
           <AppearancePreferences />
@@ -39,9 +41,7 @@ export async function SettingsSection({ account }: SectionProps) {
         <Panel title={t("settings.twoStep")}>
           <MfaPanel enabled={account.user.twoFactorEnabled === true} />
           {account.user.twoFactorEnabled && <MfaMaintenance />}
-          <p className="security-note">
-            {t("settings.twoStepText")}
-          </p>
+          <p className="security-note">{t("settings.twoStepText")}</p>
           <Link className="text-link" href="/auth/password">
             {t("settings.changePassword")}
           </Link>
@@ -164,27 +164,101 @@ export async function SettingsSection({ account }: SectionProps) {
             <ActionForm op="request-policy" label="Save policy">
               {(
                 [
-                  ["p_open_request_minutes", "Request stays open, minutes", 10, 240, config?.open_request_minutes ?? 60],
-                  ["p_min_notice_minutes", "Minimum notice, minutes", 30, 2880, config?.min_notice_minutes ?? 120],
-                  ["p_open_request_lead_minutes", "Close before the visit, minutes", 15, 720, config?.open_request_lead_minutes ?? 60],
-                  ["p_price_band_min_percent", "Lowest price, % of standard", 10, 100, config?.price_band_min_percent ?? 70],
-                  ["p_price_band_max_percent", "Highest price, % of standard", 100, 400, config?.price_band_max_percent ?? 150],
-                  ["p_patient_free_cancel_hours", "Patients cancel free until, hours before", 0, 72, config?.patient_free_cancel_hours ?? 6],
-                  ["p_late_cancel_fee_percent", "Late cancellation fee for the professional, %", 0, 100, config?.late_cancel_fee_percent ?? 20],
-                  ["p_provider_strike_hours", "Professional cancellation is late under, hours", 0, 72, config?.provider_strike_hours ?? 12],
-                  ["p_strike_limit", "Late cancellations before a pause", 1, 20, config?.strike_limit ?? 3],
-                  ["p_strike_window_days", "Counted over, days", 1, 365, config?.strike_window_days ?? 30],
-                  ["p_pause_days", "Pause length, days", 1, 90, config?.pause_days ?? 7],
+                  [
+                    "p_open_request_minutes",
+                    "Request stays open, minutes",
+                    10,
+                    240,
+                    config?.open_request_minutes ?? 60,
+                  ],
+                  [
+                    "p_min_notice_minutes",
+                    "Minimum notice, minutes",
+                    30,
+                    2880,
+                    config?.min_notice_minutes ?? 120,
+                  ],
+                  [
+                    "p_open_request_lead_minutes",
+                    "Close before the visit, minutes",
+                    15,
+                    720,
+                    config?.open_request_lead_minutes ?? 60,
+                  ],
+                  [
+                    "p_price_band_min_percent",
+                    "Lowest price, % of standard",
+                    10,
+                    100,
+                    config?.price_band_min_percent ?? 70,
+                  ],
+                  [
+                    "p_price_band_max_percent",
+                    "Highest price, % of standard",
+                    100,
+                    400,
+                    config?.price_band_max_percent ?? 150,
+                  ],
+                  [
+                    "p_patient_free_cancel_hours",
+                    "Patients cancel free until, hours before",
+                    0,
+                    72,
+                    config?.patient_free_cancel_hours ?? 6,
+                  ],
+                  [
+                    "p_late_cancel_fee_percent",
+                    "Late cancellation fee for the professional, %",
+                    0,
+                    100,
+                    config?.late_cancel_fee_percent ?? 20,
+                  ],
+                  [
+                    "p_provider_strike_hours",
+                    "Professional cancellation is late under, hours",
+                    0,
+                    72,
+                    config?.provider_strike_hours ?? 12,
+                  ],
+                  [
+                    "p_strike_limit",
+                    "Late cancellations before a pause",
+                    1,
+                    20,
+                    config?.strike_limit ?? 3,
+                  ],
+                  [
+                    "p_strike_window_days",
+                    "Counted over, days",
+                    1,
+                    365,
+                    config?.strike_window_days ?? 30,
+                  ],
+                  [
+                    "p_pause_days",
+                    "Pause length, days",
+                    1,
+                    90,
+                    config?.pause_days ?? 7,
+                  ],
                 ] as const
               ).map(([name, label, min, max, value]) => (
                 <label key={name}>
                   {label}
-                  <input name={name} type="number" min={min} max={max} defaultValue={value} required />
+                  <input
+                    name={name}
+                    type="number"
+                    min={min}
+                    max={max}
+                    defaultValue={value}
+                    required
+                  />
                 </label>
               ))}
               <small>
-                Saving needs your password and an emailed code for these exact numbers. Changes apply to new
-                requests and cancellations; existing visits keep their price.
+                Saving needs your password and an emailed code for these exact
+                numbers. Changes apply to new requests and cancellations;
+                existing visits keep their price.
               </small>
             </ActionForm>
           </Panel>
@@ -197,16 +271,22 @@ export async function SettingsSection({ account }: SectionProps) {
               </div>
               <div>
                 <dt>{t("settings.cancelNotice")}</dt>
-                <dd>{t("settings.hours", { hours: config?.cancellation_cutoff_hours })}</dd>
+                <dd>
+                  {t("settings.hours", {
+                    hours: config?.cancellation_cutoff_hours,
+                  })}
+                </dd>
               </div>
               <div>
                 <dt>{t("settings.buffer")}</dt>
-                <dd>{t("common.minutes", { minutes: config?.travel_buffer_minutes })}</dd>
+                <dd>
+                  {t("common.minutes", {
+                    minutes: config?.travel_buffer_minutes,
+                  })}
+                </dd>
               </div>
             </dl>
-            <p className="security-note">
-              {t("settings.contactWithin")}
-            </p>
+            <p className="security-note">{t("settings.contactWithin")}</p>
           </Panel>
         )}
       </div>

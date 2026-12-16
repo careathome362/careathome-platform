@@ -36,15 +36,10 @@ export async function ScheduleSection({ account }: SectionProps) {
     <>
       <PageHeading
         title={t("sched.title")}
-        description={
-                    t("sched.intro", { timezone: "" }) +
-          tz
-        }
+        description={t("sched.intro", { timezone: "" }) + tz}
       />
       {p.data?.verification !== "Verified" && (
-        <p className="notice">
-          {t("sched.notVerified")}
-        </p>
+        <p className="notice">{t("sched.notVerified")}</p>
       )}
       <div className="grid-2">
         <div className="stack">
@@ -64,9 +59,7 @@ export async function ScheduleSection({ account }: SectionProps) {
                   <input name="p_end" type="datetime-local" required />
                 </label>
               </div>
-              <small>
-                {t("sched.overlap")}
-              </small>
+              <small>{t("sched.overlap")}</small>
             </ActionForm>
           </Panel>
           <Panel title={t("sched.windows")}>
@@ -75,7 +68,9 @@ export async function ScheduleSection({ account }: SectionProps) {
                 <div className="activity-item" key={x.id}>
                   <div className="flex-1">
                     <strong>{dateTime(x.starts_at, tz)}</strong>
-                    <p>{t("sched.untilTime", { time: dateTime(x.ends_at, tz) })}</p>
+                    <p>
+                      {t("sched.untilTime", { time: dateTime(x.ends_at, tz) })}
+                    </p>
                     <details className="mt-3">
                       <summary>{t("sched.edit")}</summary>
                       <ActionForm
@@ -144,13 +139,11 @@ export async function ScheduleSection({ account }: SectionProps) {
                   <input name="p_end" type="datetime-local" required />
                 </label>
               </div>
-                              <label>
+              <label>
                 {t("common.reason")}
                 <input name="p_reason" maxLength={500} />
               </label>
-              <small>
-                {t("sched.reassignFirst")}
-              </small>
+              <small>{t("sched.reassignFirst")}</small>
             </ActionForm>
           </Panel>
           <Panel title={t("sched.protected")}>
@@ -160,7 +153,10 @@ export async function ScheduleSection({ account }: SectionProps) {
                   <div className="flex-1">
                     <strong>{dateTime(x.starts_at, tz)}</strong>
                     <p>
-                                            {t("sched.timeOffEntry", { time: dateTime(x.ends_at, tz), reason: x.reason })}
+                      {t("sched.timeOffEntry", {
+                        time: dateTime(x.ends_at, tz),
+                        reason: x.reason,
+                      })}
                     </p>
                   </div>
                   <ConfirmAction

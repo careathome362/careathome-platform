@@ -44,9 +44,7 @@ export function SessionEmailForm() {
           {error}
         </p>
       )}
-      {pending && (
-        <p role="status">{t("otp.verifying")}</p>
-      )}
+      {pending && <p role="status">{t("otp.verifying")}</p>}
       <Button type="submit" disabled={pending}>
         {pending ? t("otp.opening") : t("auth.verifyContinue")}
       </Button>
@@ -67,8 +65,16 @@ export function OtpRecoveryForm() {
           required
         />
       </label>
-      <PasswordField name="new_password" label={t("sec.newPassword")} newPassword />
-      <PasswordField name="confirm_password" label={t("sec.confirmPassword")} newPassword />
+      <PasswordField
+        name="new_password"
+        label={t("sec.newPassword")}
+        newPassword
+      />
+      <PasswordField
+        name="confirm_password"
+        label={t("sec.confirmPassword")}
+        newPassword
+      />
       <EmailOtp purpose="recover" />
       <p className="hint">{t("otp.resetHint")}</p>
     </SecurityForm>

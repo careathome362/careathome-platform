@@ -12,7 +12,8 @@ const pool = new Pool({
   connectionString: url.toString(),
   // Local review mode (a loopback database, approved above) has no TLS; Neon always uses verified TLS.
   ssl:
-    process.env.LOCAL_REVIEW_DATABASE === "1" && ["127.0.0.1", "localhost"].includes(url.hostname)
+    process.env.LOCAL_REVIEW_DATABASE === "1" &&
+    ["127.0.0.1", "localhost"].includes(url.hostname)
       ? false
       : { rejectUnauthorized: true },
   max: 1,

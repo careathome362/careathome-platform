@@ -14,11 +14,26 @@ const areas = {
   who: "Default names",
 };
 const cell = (value) => `"${String(value).replaceAll('"', '""')}"`;
-const rows = [["Key", "Where it appears", "English", "Urdu (draft)", "Reviewer correction", "Reviewer note"]];
+const rows = [
+  [
+    "Key",
+    "Where it appears",
+    "English",
+    "Urdu (draft)",
+    "Reviewer correction",
+    "Reviewer note",
+  ],
+];
 for (const key of Object.keys(en)) {
   const prefix = key.split(/[.:]/)[0];
   rows.push([key, areas[prefix] ?? prefix, en[key], ur[key] ?? "", "", ""]);
 }
 mkdirSync("docs/translation", { recursive: true });
-writeFileSync("docs/translation/urdu-review.csv", "﻿" + rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n", "utf8");
-console.log(`Wrote ${rows.length - 1} lines to docs/translation/urdu-review.csv`);
+writeFileSync(
+  "docs/translation/urdu-review.csv",
+  "﻿" + rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n",
+  "utf8",
+);
+console.log(
+  `Wrote ${rows.length - 1} lines to docs/translation/urdu-review.csv`,
+);

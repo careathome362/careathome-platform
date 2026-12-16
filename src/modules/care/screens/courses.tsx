@@ -60,9 +60,7 @@ export async function CoursesSection({ account }: SectionProps) {
       )}
       <Panel>
         {list.error ? (
-          <p className="notice error">
-            {t("courses.loadError")}
-          </p>
+          <p className="notice error">{t("courses.loadError")}</p>
         ) : courses.length ? (
           <div className="request-list">
             {courses.map((course) => (
@@ -79,9 +77,7 @@ export async function CoursesSection({ account }: SectionProps) {
           <Empty
             title={t("courses.emptyTitle")}
             description={
-              patient
-                ? t("courses.emptyPatient")
-                : t("courses.emptyPro")
+              patient ? t("courses.emptyPatient") : t("courses.emptyPro")
             }
             href={patient ? "/dashboard/new" : undefined}
             label={t("courses.book")}

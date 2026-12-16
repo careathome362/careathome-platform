@@ -3,7 +3,13 @@ import { getI18n } from "@/i18n/server";
 import { money } from "@/lib/utils";
 import type { SectionProps } from "./types";
 
-type Month = { month: string; bookings: number; completed: number; cancelled: number; paid_minor: number };
+type Month = {
+  month: string;
+  bookings: number;
+  completed: number;
+  cancelled: number;
+  paid_minor: number;
+};
 type Summary = {
   patients: number;
   professionals: number;
@@ -27,13 +33,20 @@ export async function BusinessSection({ account }: SectionProps) {
   const { t } = await getI18n(profile.role);
   const { data, error } = await client.rpc("owner_summary", {});
   const s = data as Summary | null;
-  const rate = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) + "%" : "—");
+  const rate = (part: number, whole: number) =>
+    whole ? Math.round((part / whole) * 100) + "%" : "—";
   return (
     <>
-      <PageHeading title={t("business.title")} description={t("business.intro")} />
+      <PageHeading
+        title={t("business.title")}
+        description={t("business.intro")}
+      />
       {error || !s ? (
         <Panel>
-          <Empty title={t("business.unavailable")} description={t("business.unavailableText")} />
+          <Empty
+            title={t("business.unavailable")}
+            description={t("business.unavailableText")}
+          />
         </Panel>
       ) : (
         <div className="stack">
@@ -82,12 +95,16 @@ export async function BusinessSection({ account }: SectionProps) {
               <div>
                 <span>{t("business.rating")}</span>
                 <strong>
-                  {s.average_rating ?? "—"} · {t("business.reviews", { count: s.reviews })}
+                  {s.average_rating ?? "—"} ·{" "}
+                  {t("business.reviews", { count: s.reviews })}
                 </strong>
               </div>
             </div>
           </Panel>
-          <Panel title={t("business.money")} description={t("business.moneyText")}>
+          <Panel
+            title={t("business.money")}
+            description={t("business.moneyText")}
+          >
             <div className="mini-stats">
               <div>
                 <span>{t("business.paid")}</span>
@@ -116,9 +133,15 @@ export async function BusinessSection({ account }: SectionProps) {
                     <tr key={m.month}>
                       <td data-label={t("business.month")}>{m.month}</td>
                       <td data-label={t("business.booked")}>{m.bookings}</td>
-                      <td data-label={t("business.completed")}>{m.completed}</td>
-                      <td data-label={t("business.cancelled")}>{m.cancelled}</td>
-                      <td data-label={t("business.paid")}>{money(m.paid_minor, s.currency)}</td>
+                      <td data-label={t("business.completed")}>
+                        {m.completed}
+                      </td>
+                      <td data-label={t("business.cancelled")}>
+                        {m.cancelled}
+                      </td>
+                      <td data-label={t("business.paid")}>
+                        {money(m.paid_minor, s.currency)}
+                      </td>
                     </tr>
                   ))}
                   {!s.months.length && (

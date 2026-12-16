@@ -14,17 +14,51 @@ describe("care course actions", () => {
     expect(definitions.offer_course.rpc).toBe("offer_course");
     expect(definitions.choose_course.rpc).toBe("choose_course_provider");
     expect(definitions.cancel_course.rpc).toBe("cancel_course");
-    for (const op of ["accept_course", "decline_course", "offer_course", "choose_course", "cancel_course"])
+    for (const op of [
+      "accept_course",
+      "decline_course",
+      "offer_course",
+      "choose_course",
+      "cancel_course",
+    ])
       expect(definitions[op].tab).toBe("courses");
   });
   it("validates the fields each action needs", () => {
-    expect(definitions.accept_course.schema.safeParse({ p_course: course }).success).toBe(true);
+    expect(
+      definitions.accept_course.schema.safeParse({ p_course: course }).success,
+    ).toBe(true);
     expect(definitions.accept_course.schema.safeParse({}).success).toBe(false);
-    expect(definitions.decline_course.schema.safeParse({ p_course: course, p_reason: "Outside my area" }).success).toBe(true);
-    expect(definitions.offer_course.schema.safeParse({ p_course: course, p_provider: provider, p_reason: "Covers Mondays" }).success).toBe(true);
-    expect(definitions.offer_course.schema.safeParse({ p_course: course, p_reason: "Covers Mondays" }).success).toBe(false);
-    expect(definitions.choose_course.schema.safeParse({ p_course: course, p_provider: provider }).success).toBe(true);
-    expect(definitions.cancel_course.schema.safeParse({ p_course: course, p_reason: "Moving" }).success).toBe(true);
+    expect(
+      definitions.decline_course.schema.safeParse({
+        p_course: course,
+        p_reason: "Outside my area",
+      }).success,
+    ).toBe(true);
+    expect(
+      definitions.offer_course.schema.safeParse({
+        p_course: course,
+        p_provider: provider,
+        p_reason: "Covers Mondays",
+      }).success,
+    ).toBe(true);
+    expect(
+      definitions.offer_course.schema.safeParse({
+        p_course: course,
+        p_reason: "Covers Mondays",
+      }).success,
+    ).toBe(false);
+    expect(
+      definitions.choose_course.schema.safeParse({
+        p_course: course,
+        p_provider: provider,
+      }).success,
+    ).toBe(true);
+    expect(
+      definitions.cancel_course.schema.safeParse({
+        p_course: course,
+        p_reason: "Moving",
+      }).success,
+    ).toBe(true);
   });
   it("shows course messages unchanged", () => {
     for (const message of [
@@ -41,8 +75,14 @@ describe("care course actions", () => {
 
 describe("care course request form", () => {
   const base = {
-    service: course, start: "2026-12-07T10:00", weekdays: ["1", "4"], visits: "6",
-    address: "12 Garden Lane", area: "Peshawar", requestKey: provider, provider: "",
+    service: course,
+    start: "2026-12-07T10:00",
+    weekdays: ["1", "4"],
+    visits: "6",
+    address: "12 Garden Lane",
+    area: "Peshawar",
+    requestKey: provider,
+    provider: "",
   };
   it("accepts a weekly course of 2 to 12 visits on 1 to 3 weekdays", () => {
     const parsed = courseSchema.safeParse(base);
@@ -51,9 +91,16 @@ describe("care course request form", () => {
     expect(parsed.data?.visits).toBe(6);
   });
   it("rejects too many visits or weekdays", () => {
-    expect(courseSchema.safeParse({ ...base, visits: "13" }).success).toBe(false);
-    expect(courseSchema.safeParse({ ...base, weekdays: ["1", "2", "3", "4"] }).success).toBe(false);
-    expect(courseSchema.safeParse({ ...base, weekdays: [] }).success).toBe(false);
+    expect(courseSchema.safeParse({ ...base, visits: "13" }).success).toBe(
+      false,
+    );
+    expect(
+      courseSchema.safeParse({ ...base, weekdays: ["1", "2", "3", "4"] })
+        .success,
+    ).toBe(false);
+    expect(courseSchema.safeParse({ ...base, weekdays: [] }).success).toBe(
+      false,
+    );
   });
 });
 
@@ -66,7 +113,16 @@ describe("course data access", () => {
       expect(result.data).toEqual([{ id: "a" }]);
     }
     expect(() => client.from("care_courses")).not.toThrow();
-    for (const name of ["course_schedule", "course_conflicts", "request_course", "accept_course", "decline_course", "offer_course", "choose_course_provider", "cancel_course"])
+    for (const name of [
+      "course_schedule",
+      "course_conflicts",
+      "request_course",
+      "accept_course",
+      "decline_course",
+      "offer_course",
+      "choose_course_provider",
+      "cancel_course",
+    ])
       expect((await client.rpc(name, {})).error).toBeNull();
   });
 });

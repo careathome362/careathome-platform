@@ -15,51 +15,54 @@ export async function MessagesSection({ account }: SectionProps) {
   const threads = (Array.isArray(data) ? data : []) as ChatThread[];
   return (
     <>
-      <PageHeading
-        title={t("chat.title")}
-        description={t("chat.intro")}
-      />
+      <PageHeading title={t("chat.title")} description={t("chat.intro")} />
       <Panel>
         {error ? (
-          <p className="notice error">
-            {t("chat.loadError")}
-          </p>
+          <p className="notice error">{t("chat.loadError")}</p>
         ) : threads.length ? (
           <div className="request-list">
             {[...threads]
-              .sort((a, b) => b.unread - a.unread || String(b.last_at ?? "").localeCompare(String(a.last_at ?? "")))
+              .sort(
+                (a, b) =>
+                  b.unread - a.unread ||
+                  String(b.last_at ?? "").localeCompare(
+                    String(a.last_at ?? ""),
+                  ),
+              )
               .map((th) => (
-              <Link
-                key={th.thread_id}
-                href={
-                  (th.kind === "course"
-                    ? "/dashboard/courses/"
-                    : "/dashboard/bookings/") +
-                  th.thread_id +
-                  "#chat"
-                }
-                className="security-item course-link"
-              >
-                <div className="security-row">
-                  <h3>
-                    {th.counterpart ?? t("chat.careTeam")} ·{" "}
-                    {th.kind === "course" ? t("chat.course") : t("chat.visit")}
-                  </h3>
-                  {th.unread > 0 && (
-                    <span className="status-badge amber">
-                      <i />
-                      {t("chat.new", { count: th.unread })}
-                    </span>
-                  )}
-                </div>
-                <p className="muted text-xs">{th.title}</p>
-                <p dir="auto">{th.last_body ?? t("chat.noMessages")}</p>
-                <small>
-                  {th.last_at ? dateTime(th.last_at, tz) : ""}
-                  {th.read_only ? " · " + t("chat.closed") : ""}
-                </small>
-              </Link>
-            ))}
+                <Link
+                  key={th.thread_id}
+                  href={
+                    (th.kind === "course"
+                      ? "/dashboard/courses/"
+                      : "/dashboard/bookings/") +
+                    th.thread_id +
+                    "#chat"
+                  }
+                  className="security-item course-link"
+                >
+                  <div className="security-row">
+                    <h3>
+                      {th.counterpart ?? t("chat.careTeam")} ·{" "}
+                      {th.kind === "course"
+                        ? t("chat.course")
+                        : t("chat.visit")}
+                    </h3>
+                    {th.unread > 0 && (
+                      <span className="status-badge amber">
+                        <i />
+                        {t("chat.new", { count: th.unread })}
+                      </span>
+                    )}
+                  </div>
+                  <p className="muted text-xs">{th.title}</p>
+                  <p dir="auto">{th.last_body ?? t("chat.noMessages")}</p>
+                  <small>
+                    {th.last_at ? dateTime(th.last_at, tz) : ""}
+                    {th.read_only ? " · " + t("chat.closed") : ""}
+                  </small>
+                </Link>
+              ))}
           </div>
         ) : (
           <Empty

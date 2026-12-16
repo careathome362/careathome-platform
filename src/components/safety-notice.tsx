@@ -8,7 +8,8 @@ export function SafetyNotice({ compact = false }: { compact?: boolean }) {
   return (
     <aside className="notice safety-notice" aria-label={t("safety.label")}>
       <ShieldAlert size={16} className="inline me-2" aria-hidden="true" />
-      <strong>{t("safety.platform")}</strong> {!compact && t("safety.limits") + " "}
+      <strong>{t("safety.platform")}</strong>{" "}
+      {!compact && t("safety.limits") + " "}
       {t("safety.emergency")}
     </aside>
   );

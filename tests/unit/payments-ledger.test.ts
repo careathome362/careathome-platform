@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { demoMethods, earningsTotals, onlineMethods, owedFor, payoutMethods } from "../../src/modules/payments/methods";
+import {
+  demoMethods,
+  earningsTotals,
+  onlineMethods,
+  owedFor,
+  payoutMethods,
+} from "../../src/modules/payments/methods";
 import { receiptLines } from "../../src/modules/payments/receipt";
 import { currentPayment } from "../../src/modules/payments/current";
 import { i18nFor } from "../../src/i18n/dictionary";
@@ -7,7 +13,9 @@ import { en, type MessageKey } from "../../src/i18n/messages/en";
 
 const now = Date.UTC(2026, 10, 23, 12);
 const day = 86400000;
-const entry = (over: Partial<Parameters<typeof owedFor>[0]> & Record<string, unknown>) => ({
+const entry = (
+  over: Partial<Parameters<typeof owedFor>[0]> & Record<string, unknown>,
+) => ({
   held_by: "careathome",
   gross_minor: 350000,
   commission_minor: 0,
@@ -20,16 +28,41 @@ const entry = (over: Partial<Parameters<typeof owedFor>[0]> & Record<string, unk
 
 describe("what CareAtHome owes a professional", () => {
   it("owes the net of online payments and is owed the commission on cash", () => {
-    expect(owedFor({ held_by: "careathome", net_minor: 315000, commission_minor: 35000 })).toBe(315000);
-    expect(owedFor({ held_by: "professional", net_minor: 315000, commission_minor: 35000 })).toBe(-35000);
-    expect(owedFor({ held_by: "professional", net_minor: 350000, commission_minor: 0 })).toBe(0);
+    expect(
+      owedFor({
+        held_by: "careathome",
+        net_minor: 315000,
+        commission_minor: 35000,
+      }),
+    ).toBe(315000);
+    expect(
+      owedFor({
+        held_by: "professional",
+        net_minor: 315000,
+        commission_minor: 35000,
+      }),
+    ).toBe(-35000);
+    expect(
+      owedFor({
+        held_by: "professional",
+        net_minor: 350000,
+        commission_minor: 0,
+      }),
+    ).toBe(0);
   });
   it("totals earnings by week, month and all time, and counts only open entries as waiting", () => {
     const totals = earningsTotals(
       [
         entry({}),
-        entry({ created_at: new Date(now - 10 * day).toISOString(), payout_id: "p1" }),
-        entry({ created_at: new Date(Date.UTC(2026, 9, 30)).toISOString(), held_by: "professional", payout_id: null }),
+        entry({
+          created_at: new Date(now - 10 * day).toISOString(),
+          payout_id: "p1",
+        }),
+        entry({
+          created_at: new Date(Date.UTC(2026, 9, 30)).toISOString(),
+          held_by: "professional",
+          payout_id: null,
+        }),
         entry({ kind: "reversal", gross_minor: -350000, net_minor: -350000 }),
       ],
       now,
@@ -41,14 +74,21 @@ describe("what CareAtHome owes a professional", () => {
       [
         entry({}),
         entry({ kind: "reversal", gross_minor: -350000, net_minor: -350000 }),
-        entry({ kind: "cancellation_fee", gross_minor: 70000, net_minor: 70000 }),
+        entry({
+          kind: "cancellation_fee",
+          gross_minor: 70000,
+          net_minor: 70000,
+        }),
       ],
       now,
     );
     expect(totals).toMatchObject({ week: 70000, all: 70000, open: 70000 });
   });
   it("carries a refund after payout as money owed back", () => {
-    const totals = earningsTotals([entry({ kind: "reversal", net_minor: -350000, gross_minor: -350000 })], now);
+    const totals = earningsTotals(
+      [entry({ kind: "reversal", net_minor: -350000, gross_minor: -350000 })],
+      now,
+    );
     expect(totals.open).toBe(-350000);
   });
 });
@@ -56,12 +96,21 @@ describe("what CareAtHome owes a professional", () => {
 describe("payment methods", () => {
   it("offers every online method through the demo checkout, and cards through Safepay when it is on", () => {
     expect(demoMethods("simulation")).toEqual([...onlineMethods]);
-    expect(demoMethods("safepay_sandbox")).toEqual(["JazzCash", "Easypaisa", "Raast"]);
+    expect(demoMethods("safepay_sandbox")).toEqual([
+      "JazzCash",
+      "Easypaisa",
+      "Raast",
+    ]);
     // Live payments never offer the demonstration checkout.
     expect(demoMethods("safepay_live")).toEqual([]);
   });
   it("names every method and payout method in both languages", () => {
-    for (const m of [...onlineMethods, ...payoutMethods, "Cash", "Local simulation"]) {
+    for (const m of [
+      ...onlineMethods,
+      ...payoutMethods,
+      "Cash",
+      "Local simulation",
+    ]) {
       expect(en[("method:" + m) as MessageKey], m).toBeTruthy();
       expect(i18nFor("ur").t(("method:" + m) as MessageKey), m).not.toBe(m);
     }
@@ -91,7 +140,15 @@ describe("receipts", () => {
   });
   it("shows a commission once one is charged, cash paid to the professional, and refunds", () => {
     const lines = Object.fromEntries(
-      receiptLines({ ...base, method: "Cash", environment: "offline", commissionPercent: 10, commission: "Rs 350", status: "Refunded", refundedAt: "24 Nov 2026" }),
+      receiptLines({
+        ...base,
+        method: "Cash",
+        environment: "offline",
+        commissionPercent: 10,
+        commission: "Rs 350",
+        status: "Refunded",
+        refundedAt: "24 Nov 2026",
+      }),
     );
     expect(lines.Method).toBe("Cash (paid to the professional)");
     expect(lines.Commission).toBe("10% (Rs 350)");
@@ -116,15 +173,27 @@ describe("payment notifications and messages in Urdu", () => {
       "Payment opens once the visit is confirmed",
     ])
       expect(urdu.text(line), line).not.toBe(line);
-    expect(urdu.text("Payment received · receipt CAH-2026-000123")).toContain("CAH-2026-000123");
+    expect(urdu.text("Payment received · receipt CAH-2026-000123")).toContain(
+      "CAH-2026-000123",
+    );
   });
 });
 
 describe("the current payment of a visit (migration 035)", () => {
   const at = (h: number) => new Date(Date.UTC(2026, 10, 28, h)).toISOString();
-  const refunded = { id: "old", status: "Refunded", created_at: at(1), refunded_at: at(2) };
+  const refunded = {
+    id: "old",
+    status: "Refunded",
+    created_at: at(1),
+    refunded_at: at(2),
+  };
   it("is the unrefunded payment when a re-opened visit was paid again", () => {
-    const paid = { id: "new", status: "Paid", created_at: at(4), refunded_at: null };
+    const paid = {
+      id: "new",
+      status: "Paid",
+      created_at: at(4),
+      refunded_at: null,
+    };
     expect(currentPayment([refunded, paid], at(3))?.id).toBe("new");
   });
   it("is nothing when the refund was before the visit was confirmed again, so it can be paid", () => {

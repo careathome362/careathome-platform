@@ -10,13 +10,19 @@ import { isLanguage, type Language } from "@/i18n/languages";
 import type { MessageKey } from "@/i18n/messages/en";
 
 /** The account's language (administrators: English), or the device's choice for an unknown address. */
-async function emailLanguage(pool: ReturnType<typeof authenticationPool>, email: string): Promise<Language> {
+async function emailLanguage(
+  pool: ReturnType<typeof authenticationPool>,
+  email: string,
+): Promise<Language> {
   try {
     const { rows } = await pool.query(
       "select p.language,p.role from public.profiles p join public.identity_users u on u.id=p.id where lower(u.email)=lower($1)",
       [email],
     );
-    if (rows[0]) return rows[0].role === "admin" || !isLanguage(rows[0].language) ? "en" : rows[0].language;
+    if (rows[0])
+      return rows[0].role === "admin" || !isLanguage(rows[0].language)
+        ? "en"
+        : rows[0].language;
   } catch {
     // Fall back to the device's choice.
   }
