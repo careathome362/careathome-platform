@@ -23,7 +23,7 @@ Recovery verifies a code bound to the email and intended new password, retires a
 - Cryptographically random six-digit codes; five-minute expiry; five incorrect attempts maximum.
 - Atomic, single-use consumption with replay, purpose, recipient and context checks.
 - HMAC-protected code storage, encrypted synthetic inbox, no codes in application logs or analytics.
-- A 60-second recipient cooldown, ten requests per recipient/hour and thirty per source IP/hour. Real-recipient OTP requests additionally have a shared daily budget.
+- A 60-second recipient cooldown, ten requests per recipient/hour and 100 per source IP/hour (raised from 30 so a demo room on one Wi-Fi is not locked out). Real-recipient OTP requests additionally have a shared daily budget.
 - All Gmail messages, including alerts and invitations, share an application budget of 300 send attempts per UTC day. This reserves some capacity but cannot guarantee Gmail delivery or account availability.
 - Failed deliveries revoke the associated challenge. Recovery keeps its public response generic. Expired challenges older than seven days and expired device records are cleaned opportunistically on new OTP requests.
 - `.test` recipients never leave the encrypted demonstration inbox, even with Gmail configured. Run `npm run local:inbox` privately to view these local messages; the generated inbox is ignored by Git and must not be shared.
