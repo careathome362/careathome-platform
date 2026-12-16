@@ -100,9 +100,9 @@ test("offline navigation uses only the public fallback and reconnects", async ({
   page,
   context,
 }) => {
-  await page.emulateMedia({ colorScheme: "light" });
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
@@ -111,7 +111,7 @@ test("offline navigation uses only the public fallback and reconnects", async ({
     .toBe(true);
   await context.setOffline(true);
   await page.goto("/dashboard?offline-check=1");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(
     page.getByRole("heading", { name: "Connect to continue your care" }),
   ).toBeVisible();

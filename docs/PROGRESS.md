@@ -321,6 +321,10 @@ The maintenance guide describes ownership, setup, migrations, verification and d
 
 The previous release passed 13 hosted Chrome scenarios plus receipt PDF export, 59 Neon care-workflow checks, 18 foundation checks, 8 HTTP auth scenarios, 3 recovery checks, 6 private storage scenarios and 33 unit tests. Those results predate the current refactor and are regression baselines.
 
+## Light theme default — December 16
+
+Light is now the first-visit theme and the fallback when nothing is saved or storage is blocked (server HTML, pre-paint script and offline screen). A user's saved Light, Dark or System choice still applies on every later visit. Offline cache advanced to v6 so installed apps get the new fallback. The accessibility suite now saves the theme explicitly, because the old "light" runs were actually rendered dark; this exposed one light-mode contrast failure (summary text on Help), now fixed. Typecheck, lint, 468 unit tests and the appearance, workspace, PWA and light/dark WCAG browser tests pass locally.
+
 ## Remaining product/service work
 
 External email transport, scheduled backups, broader performance/browser/accessibility acceptance and the conditional/deferred SRS features remain open. Payments are simulated and summaries deterministic. The phrase "other app" still needs a project name/path before work can begin in another repository.

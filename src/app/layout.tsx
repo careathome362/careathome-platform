@@ -11,7 +11,7 @@ import { appearanceScript } from "@/lib/appearance";
 import { getI18n } from "@/i18n/server";
 import { I18nProvider } from "@/i18n/client";
 import { dictionaries } from "@/i18n/dictionary";
-export const viewport: Viewport = { themeColor: "#101c19" };
+export const viewport: Viewport = { themeColor: "#195c50" };
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
   return {
@@ -43,7 +43,7 @@ export default async function Layout({
 }) {
   const { lang, dir } = await getI18n();
   return (
-    <html lang={lang} dir={dir} data-theme="dark" suppressHydrationWarning>
+    <html lang={lang} dir={dir} data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: appearanceScript }} />
       </head>

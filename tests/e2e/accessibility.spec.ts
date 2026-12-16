@@ -1,5 +1,6 @@
 import { finishSyntheticSignIn } from "./otp-helpers";
 import { demoPassword } from "./demo-passwords";
+import { saveTheme } from "./theme-helpers";
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 test.use({ trace: "off" });
@@ -88,7 +89,7 @@ async function login(page: Page, role: string) {
 for (const scheme of ["light", "dark"] as const) {
   test(`public pages meet WCAG 2 AA (${scheme})`, async ({ page }) => {
     test.setTimeout(300000);
-    await page.emulateMedia({ colorScheme: scheme });
+    await saveTheme(page, scheme);
     const findings: Finding[] = [];
     for (const path of screens.public) {
       await page.goto(path);
@@ -99,7 +100,7 @@ for (const scheme of ["light", "dark"] as const) {
   for (const role of ["patient", "provider", "admin"])
     test(`${role} workspace meets WCAG 2 AA (${scheme})`, async ({ page }) => {
       test.setTimeout(600000);
-      await page.emulateMedia({ colorScheme: scheme });
+      await saveTheme(page, scheme);
       await login(page, role);
       const findings: Finding[] = [];
       for (const section of screens[role]) {
