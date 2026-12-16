@@ -12,6 +12,8 @@ jobs:
           node-version: 22.23.2
           cache: npm
       - run: npm ci
+      # Known vulnerabilities in what ships to users fail the build (ASVS V15, OWASP A03).
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test

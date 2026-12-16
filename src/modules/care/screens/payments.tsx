@@ -116,6 +116,7 @@ export async function PaymentsSection({ account }: SectionProps) {
           </div>
         ) : (
           <Empty
+            kind="money"
             title={t("pay.emptyTitle")}
             description={t("pay.emptyText")}
             href="/dashboard/bookings"

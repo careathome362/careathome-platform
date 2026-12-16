@@ -5,6 +5,8 @@
 export const en = {
   // Site chrome
   "chrome.skip": "Skip to content",
+  "chrome.menu": "Menu",
+  "chrome.closeMenu": "Close menu",
   "chrome.mainNav": "Main navigation",
   "chrome.services": "Our services",
   "chrome.find": "Find a professional",
@@ -413,6 +415,9 @@ export const en = {
   "install.label": "App installation",
   "install.open": "Install CareAtHome",
   "install.dismiss": "Dismiss installation reminder",
+  "install.short":
+    "Add it to your home screen for one-tap access to your visits.",
+  "install.how": "How to install",
   "install.title": "Your care, one tap away",
   "install.text":
     "Add {app} to your home screen for easy access to visits and your care team.",
@@ -595,6 +600,29 @@ export const en = {
   "courses.emptyPatient":
     "Book a care course to plan several visits with one professional.",
   "courses.emptyPro": "Care courses you are part of will appear here.",
+  "photo.title": "Profile photo",
+  "photo.intro":
+    "Optional. Patients feel more at ease when they can see who is coming. Without a photo, your initials are shown.",
+  "photo.choose": "Choose a photo",
+  "photo.replace": "Choose a new photo",
+  "photo.rules":
+    "JPEG, PNG or WebP up to 5 MB. A clear photo of your face works best. Location and camera details are removed.",
+  "photo.save": "Save photo",
+  "photo.remove": "Remove photo",
+  "booked.sentTitle": "Your request is on its way",
+  "booked.savedTitle": "Your request is saved",
+  "booked.step1Pro":
+    "Your chosen professional accepts or declines. We notify you either way.",
+  "booked.step1Team":
+    "Your care team finds a verified professional for this time.",
+  "booked.step2":
+    "Once confirmed, you can pay and chat with your professional here.",
+  "booked.step3":
+    "On the day, follow the visit and use SOS if you ever need help.",
+  "trend.vsLastWeek": "vs last week",
+  "trend.vsLastMonth": "vs last month",
+  "business.chartLabel":
+    "Visits booked and completed in each of the last six months",
   "chat.title": "Messages",
   "chat.intro":
     "Chats with your professional or patient for each visit and care course.",
@@ -605,6 +633,11 @@ export const en = {
   "chat.new": "{count} new",
   "chat.noMessages": "No messages yet",
   "chat.closed": "Closed",
+  "chat.conversations": "Conversations",
+  "chat.startTitle": "Start a conversation",
+  "chat.startText":
+    "These chats are open but nobody has written yet. Say hello or share anything that helps the visit go smoothly.",
+  "chat.say": "Say hello",
   "chat.emptyTitle": "No chats yet",
   "chat.emptyText":
     "A chat opens for each visit or care course once the professional accepts it.",
@@ -1014,6 +1047,11 @@ export const en = {
   "support.subject": "Subject",
   "support.how": "How can we help?",
   "support.notEmergency": "This inbox is not monitored for emergencies.",
+  "settings.jump": "Settings sections",
+  "settings.groupSecurity": "Sign-in and security",
+  "settings.groupAlerts": "Notifications and display",
+  "settings.groupAccount": "Your account",
+  "settings.groupCare": "Care settings",
   "settings.title": "Settings",
   "push.title": "Phone notifications",
   "push.intro":

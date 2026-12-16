@@ -5,7 +5,12 @@ import {
   Badge,
   ActionForm,
   ConfirmAction,
+  Avatar,
 } from "@/components/care-ui";
+import {
+  saveProfilePhoto,
+  removeProfilePhoto,
+} from "@/modules/accounts/photo-actions";
 import { HomeLocation } from "@/components/home-location";
 import { VerificationChecklist } from "@/components/verification-checklist";
 import { councilFor, dateLabel } from "@/modules/verification/checklist";
@@ -183,6 +188,8 @@ export async function ProfileSection({ account }: SectionProps) {
     client.rpc("verification_checklist", { p_provider: profile.id }),
     client.rpc("my_registration", {}),
   ]);
+  const photoCheck = await client.rpc("has_profile_photo", {});
+  const hasPhoto = (photoCheck.data as unknown) === true;
   const provider = p.data;
   const items = (
     Array.isArray(checklist.data) ? checklist.data : []
@@ -203,6 +210,38 @@ export async function ProfileSection({ account }: SectionProps) {
         title={t("profile.proTitle")}
         description={t("profile.proIntro")}
       />
+      <Panel
+        id="photo"
+        title={t("photo.title")}
+        description={t("photo.intro")}
+        className="photo-panel mb-6"
+      >
+        <div className="photo-row">
+          <Avatar
+            name={provider?.public_name || profile.name}
+            userId={hasPhoto ? profile.id : null}
+            size="large"
+          />
+          <form action={saveProfilePhoto} className="photo-form">
+            <label className="field">
+              <span>{hasPhoto ? t("photo.replace") : t("photo.choose")}</span>
+              <input
+                type="file"
+                name="photo"
+                accept="image/jpeg,image/png,image/webp"
+                required
+              />
+            </label>
+            <small className="muted">{t("photo.rules")}</small>
+            <SubmitButton>{t("photo.save")}</SubmitButton>
+          </form>
+          {hasPhoto && (
+            <form action={removeProfilePhoto}>
+              <SubmitButton variant="ghost">{t("photo.remove")}</SubmitButton>
+            </form>
+          )}
+        </div>
+      </Panel>
       <div className="detail-grid">
         <Panel title={t("profile.proProfile")}>
           <div className="mb-5">

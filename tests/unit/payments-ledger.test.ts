@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   demoMethods,
   earningsTotals,
+  changePercent,
   onlineMethods,
   owedFor,
   payoutMethods,
@@ -66,7 +67,20 @@ describe("what CareAtHome owes a professional", () => {
       ],
       now,
     );
-    expect(totals).toEqual({ week: 0, month: 350000, all: 700000, open: 0 });
+    expect(totals).toEqual({
+      week: 0,
+      lastWeek: 350000,
+      month: 350000,
+      lastMonth: 350000,
+      all: 700000,
+      open: 0,
+      weeks: [0, 0, 0, 0, 350000, 0, 350000, 0],
+    });
+  });
+  it("compares a period with the one before, and says nothing when there was nothing before", () => {
+    expect(changePercent(150, 100)).toBe(50);
+    expect(changePercent(50, 100)).toBe(-50);
+    expect(changePercent(100, 0)).toBeNull();
   });
   it("counts a late cancellation fee as earnings after the refund", () => {
     const totals = earningsTotals(

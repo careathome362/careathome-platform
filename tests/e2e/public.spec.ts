@@ -27,6 +27,17 @@ for (const viewport of [
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    // Phones keep the links in a menu sheet instead of wrapping rows.
+    const menu = page.getByRole("button", { name: "Menu", exact: true });
+    if (viewport.width < 761) {
+      await expect(
+        page.getByRole("link", { name: "My care space", exact: false }),
+      ).toBeHidden();
+      await menu.click();
+      await expect(
+        page.getByRole("button", { name: "Close menu", exact: true }),
+      ).toHaveAttribute("aria-expanded", "true");
+    } else await expect(menu).toBeHidden();
     await page
       .getByRole("link", { name: "My care space", exact: false })
       .first()

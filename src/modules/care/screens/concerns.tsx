@@ -104,6 +104,7 @@ export async function ConcernsSection({ account, query }: SectionProps) {
           </div>
         ) : (
           <Empty
+            kind="safe"
             title="No concerns here"
             description="Reports matching this view will appear here."
           />

@@ -1,4 +1,14 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+
+/** The first page view is counted once the page has hydrated; wait for it before moving on. */
+async function firstView(page: Page) {
+  await page.goto("/");
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem("careathome-page-views")),
+    )
+    .toBe("1");
+}
 
 test("install manifest, icons and worker headers are published", async ({
   request,
@@ -32,7 +42,7 @@ test("iPhone guidance appears on first visit, remembers dismissal and can reopen
     Object.defineProperty(navigator, "userAgent", { value: "iPhone" }),
   );
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await firstView(page);
   // Never on the first screen; offered from the second page view.
   await expect(
     page.getByRole("complementary", { name: "Your care, one tap away" }),
@@ -41,6 +51,10 @@ test("iPhone guidance appears on first visit, remembers dismissal and can reopen
   const card = page.getByRole("complementary", {
     name: "Your care, one tap away",
   });
+  // The automatic offer is a slim banner; the step-by-step guide opens on request.
+  await expect(card).toHaveClass(/app-install-banner/);
+  await expect(card).not.toContainText("Add to Home Screen");
+  await card.getByRole("button", { name: "How to install" }).click();
   await expect(card).toContainText("Add to Home Screen");
   await expect(card).toContainText("Open as Web App");
   expect(
@@ -60,7 +74,7 @@ test("iPhone guidance appears on first visit, remembers dismissal and can reopen
 test("native install is invoked only after a user click and installed mode hides guidance", async ({
   page,
 }) => {
-  await page.goto("/");
+  await firstView(page);
   await page.goto("/services");
   await expect(
     page.getByRole("heading", { name: "Your care, one tap away" }),

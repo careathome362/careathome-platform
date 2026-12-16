@@ -1,0 +1,656 @@
+/* Phase 1 polish (docs/design/2026-12-16-premium-phase1.md): faces, friendly empty states, one
+   inbox, trend tiles, a calmer install offer, a phone menu and gentle motion. Loaded last; uses
+   only the premium tokens, so light and dark both follow. */
+
+/* Motion tokens: short and soft. Everything below is switched off for reduced motion. */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 140ms;
+  --t-med: 260ms;
+}
+
+/* ---------- Avatars: photo when there is one, initials on a calm tint otherwise ---------- */
+.avatar {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.avatar.small {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+:root .avatar.tone-0 {
+  background: #e3efe9;
+  color: #134d40;
+}
+:root .avatar.tone-1 {
+  background: #f3eadb;
+  color: #5c4317;
+}
+:root .avatar.tone-2 {
+  background: #e4ebf3;
+  color: #1f4466;
+}
+:root .avatar.tone-3 {
+  background: #efe6ee;
+  color: #5b2f57;
+}
+:root .avatar.tone-4 {
+  background: #e8efdc;
+  color: #3c5420;
+}
+html[data-theme="dark"] .avatar.tone-0 {
+  background: #1c372f;
+  color: #a9dcc6;
+}
+html[data-theme="dark"] .avatar.tone-1 {
+  background: #3a2f1c;
+  color: #ecd3a6;
+}
+html[data-theme="dark"] .avatar.tone-2 {
+  background: #1d2f42;
+  color: #b9d3ee;
+}
+html[data-theme="dark"] .avatar.tone-3 {
+  background: #3a2438;
+  color: #e9c3e4;
+}
+html[data-theme="dark"] .avatar.tone-4 {
+  background: #2a3a1c;
+  color: #cfe3b0;
+}
+.avatar-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-size: cover;
+  background-position: center;
+}
+.provider-head .avatar.large,
+.photo-row .avatar.large {
+  box-shadow:
+    0 0 0 3px var(--card),
+    0 0 0 4px var(--line);
+}
+
+/* Profile photo panel */
+.photo-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.photo-row .avatar.large {
+  width: 88px;
+  height: 88px;
+  font-size: 26px;
+}
+.photo-form {
+  display: grid;
+  gap: 8px;
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+.photo-form .field {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.photo-form input[type="file"] {
+  font-size: 15px;
+  padding: 10px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-ctl);
+  background: var(--card-2);
+  min-height: 48px;
+}
+.photo-form button {
+  justify-self: start;
+}
+
+/* ---------- Empty states ---------- */
+.empty-state .empty-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 96px;
+  margin: 0 auto 10px;
+  color: var(--brand-text);
+  background: none;
+}
+.empty-art svg {
+  position: absolute;
+  inset: 0;
+}
+.empty-art > svg + svg,
+.empty-art > .lucide {
+  position: relative;
+  margin-top: -8px;
+}
+.empty-art .empty-disc {
+  fill: var(--brand-soft);
+}
+.empty-art .empty-ring {
+  fill: none;
+  stroke: var(--brand-soft-2);
+  stroke-width: 2;
+  stroke-dasharray: 4 6;
+}
+.empty-art .empty-dot {
+  fill: var(--brand-soft-2);
+}
+.empty-art .empty-dot.soft {
+  fill: var(--brand-soft);
+}
+.empty-art .empty-spark {
+  stroke: var(--brand-soft-2);
+  stroke-width: 2.5;
+  fill: none;
+}
+.empty-art .empty-shadow {
+  fill: var(--line);
+  opacity: 0.6;
+}
+
+/* ---------- Messages inbox ---------- */
+.inbox {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.inbox li + li {
+  border-top: 1px solid var(--line);
+}
+.inbox-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 10px;
+  margin: 0 -10px;
+  border-radius: var(--r-ctl);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background var(--t-fast) ease;
+}
+.inbox-row:hover {
+  background: var(--card-2);
+}
+.inbox-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.inbox-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.inbox-top time {
+  color: var(--ink-3);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.inbox-sub {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.inbox-preview {
+  color: var(--ink-2);
+  font-size: 15px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.inbox-row.unread strong,
+.inbox-row.unread .inbox-preview {
+  color: var(--ink);
+  font-weight: 700;
+}
+.inbox-row.unread .inbox-top time {
+  color: var(--brand-text);
+  font-weight: 700;
+}
+.inbox-count {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 12px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: 13px;
+  font-weight: 700;
+}
+.inbox.compact .inbox-row {
+  padding-block: 10px;
+}
+.inbox-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand-text);
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* ---------- Trend tiles and charts ---------- */
+.trend-tile {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.trend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  justify-self: start;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--card-2);
+  color: var(--ink-2);
+}
+.trend-chip.up {
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+.trend-chip.down {
+  background: var(--warn-soft);
+  color: var(--warn-text);
+}
+.sparkline {
+  margin-top: 4px;
+  max-width: 100%;
+}
+.sparkline .spark-line {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.sparkline .spark-area {
+  fill: var(--brand-soft);
+  stroke: none;
+  opacity: 0.7;
+}
+.sparkline .spark-dot {
+  fill: var(--brand);
+}
+html[data-theme="dark"] .sparkline .spark-line,
+html[data-theme="dark"] .sparkline .spark-dot {
+  stroke: var(--brand-text);
+  fill: var(--brand-text);
+}
+html[data-theme="dark"] .sparkline .spark-line {
+  fill: none;
+}
+.month-bars {
+  margin: 0 0 18px;
+  overflow-x: auto;
+}
+.month-bars svg {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+}
+.month-bars .axis {
+  stroke: var(--line-2);
+}
+.month-bars .bar-a {
+  fill: var(--brand);
+  background: var(--brand);
+}
+.month-bars .bar-b {
+  fill: var(--brand-soft-2);
+  background: var(--brand-soft-2);
+}
+html[data-theme="dark"] .month-bars .bar-a {
+  fill: var(--brand-text);
+  background: var(--brand-text);
+}
+.month-bars .bar-value,
+.month-bars .bar-label {
+  fill: var(--ink-2);
+  font-size: 12px;
+  text-anchor: middle;
+}
+.chart-legend {
+  display: flex;
+  gap: 18px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chart-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+/* ---------- Settings sections ---------- */
+.settings-jump {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.settings-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.settings-jump a:hover {
+  border-color: var(--brand);
+  color: var(--brand-text);
+}
+.settings-group {
+  margin-bottom: 34px;
+  scroll-margin-top: 84px;
+}
+.settings-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: 18px;
+  color: var(--ink);
+}
+.settings-group-title .lucide {
+  color: var(--brand-text);
+}
+@media (max-width: 760px) {
+  .settings-jump a {
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 13.5px;
+  }
+}
+
+/* ---------- Booking success ---------- */
+.booked-card {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  padding: 22px 24px;
+  margin-bottom: 20px;
+  border: 1px solid var(--brand-soft-2);
+  border-radius: var(--r-card);
+  background: var(--brand-soft);
+  color: var(--ink);
+}
+.booked-card h2 {
+  margin: 2px 0 4px;
+  font-size: 21px;
+}
+.booked-card p {
+  margin: 0 0 10px;
+  color: var(--ink-2);
+}
+.booked-check {
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+.booked-check circle {
+  fill: var(--brand);
+}
+.booked-check path {
+  fill: none;
+  stroke: var(--on-brand);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 0;
+}
+.booked-steps {
+  margin: 0;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 4px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+/* ---------- Install offer: a slim banner, never a sheet over the page ---------- */
+.app-install-banner {
+  position: fixed;
+  z-index: 50;
+  inset-inline: max(12px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  margin: 0 auto;
+  max-width: 640px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 10px 34px rgb(10 40 30 / 16%);
+}
+.app-install-banner img {
+  border-radius: 9px;
+  flex: none;
+}
+.app-install-banner > div {
+  flex: 1;
+  min-width: 0;
+}
+.app-install-banner h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.app-install-banner p {
+  margin: 1px 0 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.app-install-banner :is(.primary-link, .light-link) {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.app-install-banner p[role="status"] {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  inset-inline: 0;
+}
+@media (max-width: 480px) {
+  .app-install-banner p:not([role]) {
+    display: none;
+  }
+}
+body:has(.workspace) .app-install-banner {
+  bottom: calc(80px + env(safe-area-inset-bottom));
+}
+@media (min-width: 761px) {
+  body:has(.workspace) .app-install-banner {
+    bottom: 16px;
+  }
+}
+
+/* ---------- Public header: a menu sheet on phones ---------- */
+.menu-toggle {
+  display: none;
+}
+@media (max-width: 760px) {
+  .header {
+    flex-wrap: nowrap;
+    position: relative;
+    gap: 10px;
+  }
+  .header .public-appearance {
+    margin-inline-start: auto;
+  }
+  .header .menu-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--ink);
+  }
+  .header nav {
+    display: none;
+  }
+  .header.menu-open nav {
+    position: absolute;
+    z-index: 40;
+    top: calc(100% - 6px);
+    inset-inline: 4%;
+    display: grid;
+    gap: 2px;
+    width: auto;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--card);
+    box-shadow: 0 18px 50px rgb(10 40 30 / 18%);
+  }
+  .header.menu-open nav a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: var(--r-ctl);
+    font-size: 16px;
+    color: var(--ink);
+    border: 0;
+  }
+  .header.menu-open nav a:hover {
+    background: var(--card-2);
+  }
+  .header.menu-open nav .desktop-link {
+    display: flex;
+  }
+  .header.menu-open nav .nav-join {
+    text-decoration: none;
+  }
+  .header.menu-open nav .nav-signin {
+    width: 100%;
+    margin-top: 6px;
+    justify-content: center;
+    gap: 8px;
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+}
+
+/* Footer: readable at a glance for older readers. */
+footer p,
+footer small,
+footer nav.text-xs {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ---------- Gentle motion ---------- */
+/* Movement only, never fading text: contrast stays full from the first frame. */
+@keyframes rise-in {
+  from {
+    transform: translateY(8px);
+  }
+}
+@keyframes pop-in {
+  0% {
+    transform: scale(0.6);
+  }
+  70% {
+    transform: scale(1.06);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 40;
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-content > *,
+  main > section,
+  .page-shell > * {
+    animation: rise-in var(--t-med) var(--ease-out) both;
+  }
+  .workspace-content > *:nth-child(2) {
+    animation-delay: 30ms;
+  }
+  .workspace-content > *:nth-child(3) {
+    animation-delay: 60ms;
+  }
+  .workspace-content > *:nth-child(n + 4) {
+    animation-delay: 90ms;
+  }
+  .notice,
+  .app-install-banner,
+  .header.menu-open nav {
+    animation: rise-in var(--t-med) var(--ease-out) both;
+  }
+  .booked-check {
+    animation: pop-in 420ms var(--ease-out) both;
+  }
+  .booked-check path {
+    animation: draw 420ms 220ms var(--ease-out) both;
+  }
+  .loading-skeleton {
+    animation: shimmer 1.4s linear infinite;
+  }
+  :is(
+    button,
+    .primary-link,
+    .light-link,
+    .visit-card,
+    .inbox-row,
+    .settings-jump a
+  ) {
+    transition:
+      transform var(--t-fast) var(--ease-out),
+      background-color var(--t-fast) ease,
+      border-color var(--t-fast) ease,
+      box-shadow var(--t-fast) ease;
+  }
+  :is(button, .primary-link, .light-link):active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  :is(.visit-card, .provider-card, .metric-card):hover {
+    box-shadow: 0 6px 22px rgb(15 45 35 / 8%);
+  }
+}

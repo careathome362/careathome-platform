@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import heroImage from "../../public/images/care-hero.webp";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -90,7 +91,8 @@ export default async function Home() {
         </div>
         <div className="hero-photo">
           <Image
-            src="/images/care-hero.png"
+            src={heroImage}
+            placeholder="blur"
             alt={t("home.heroAlt")}
             fill
             priority

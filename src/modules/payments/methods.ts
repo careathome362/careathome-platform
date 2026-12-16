@@ -50,16 +50,32 @@ export function earningsTotals(entries: Entry[], now = Date.now()) {
   const startOfMonth = new Date(now);
   startOfMonth.setUTCDate(1);
   startOfMonth.setUTCHours(0, 0, 0, 0);
+  const startOfLastMonth = new Date(startOfMonth);
+  startOfLastMonth.setUTCMonth(startOfLastMonth.getUTCMonth() - 1);
   let week = 0,
+    lastWeek = 0,
     month = 0,
+    lastMonth = 0,
     all = 0,
     open = 0;
+  // Net earnings for each of the last eight weeks, oldest first, for a small trend line.
+  const weeks = Array.from({ length: 8 }, () => 0);
   for (const e of entries) {
     const at = new Date(e.created_at).getTime();
     all += e.net_minor;
     if (at >= now - 7 * day) week += e.net_minor;
+    else if (at >= now - 14 * day) lastWeek += e.net_minor;
     if (at >= startOfMonth.getTime()) month += e.net_minor;
+    else if (at >= startOfLastMonth.getTime()) lastMonth += e.net_minor;
+    const ago = Math.floor((now - at) / (7 * day));
+    if (ago >= 0 && ago < 8) weeks[7 - ago] += e.net_minor;
     if (!e.payout_id) open += owedFor(e);
   }
-  return { week, month, all, open };
+  return { week, lastWeek, month, lastMonth, all, open, weeks };
+}
+
+/** Change from an earlier period, as a whole percentage; null when there is nothing to compare. */
+export function changePercent(current: number, previous: number) {
+  if (!previous) return null;
+  return Math.round(((current - previous) / Math.abs(previous)) * 100);
 }

@@ -1,0 +1,81 @@
+# Security and privacy against recognised standards
+
+A self-assessment of CareAtHome against the frameworks a health and home-care platform is usually
+measured by. It records what the code does today (master after `feat/premium-phase1`, 16 December
+2026) and what is still open. It is **not** a certification or legal opinion: an external audit,
+a penetration test and legal advice are needed before real patients use the service.
+
+| Framework | Why it applies | Status |
+|---|---|---|
+| [OWASP ASVS 5.0](https://owasp.org/www-project-application-security-verification-standard/) | The usual checklist for web application security, Level 2 for apps holding personal health data | Most Level 2 controls in place; gaps listed below |
+| [OWASP Top 10 (2025)](https://owasp.org/Top10/) | The most common web risks | Each item addressed below |
+| [OWASP MASVS](https://mas.owasp.org/MASVS/) | The Android app is a Trusted Web Activity around the PWA | Storage and network controls inherited from the web app |
+| HIPAA Security Rule safeguards | US law; not binding in Pakistan, but the reference model for health data | Used as a design guide only |
+| GDPR principles (Art. 5, 25, 32) | International privacy baseline; privacy by design | Used as a design guide only |
+| Pakistan Personal Data Protection Bill (draft) and PECA 2016 | Local law for a Peshawar service | Follow the enacted text before launch; legal review needed |
+| ISO/IEC 27001 and 27799 (health) | Organisational security management | Out of scope for code; needs an owner and policies |
+
+## OWASP Top 10 (2025)
+
+| Risk | How CareAtHome handles it |
+|---|---|
+| A01 Broken access control | Every table has PostgreSQL row-level security; the app connects as restricted roles and sets the signed-in identity per request. Writes go only through checked SQL functions. Tests: `tests/db/cross-account.test.ts`, `tests/db/request-matrix.test.ts`, `tests/db/profile-photos.test.ts`. |
+| A02 Security misconfiguration | Strict response headers (below), no `X-Powered-By`, production builds refuse a local database, the service worker has its own tighter policy. |
+| A03 Software supply chain | Exact dependency versions and a lockfile; the checks workflow now fails on high or critical advisories in production dependencies (`npm audit --omit=dev`); updating dependencies is still a manual step. |
+| A04 Cryptographic failures | TLS everywhere (HSTS, `upgrade-insecure-requests`); Neon encrypts data at rest; email codes are HMAC-hashed; development mail is AES-256-GCM encrypted; backups are encrypted with a passphrase (`docs/BACKUP.md`). |
+| A05 Injection | Parameterised SQL only; the data client allows only listed tables and functions; React escapes output; zod validates inputs. |
+| A06 Insecure design | Threat-driven rules in the database (visit decisions, price offers, SOS, cancellations); an SRS traceability matrix (`docs/REQUIREMENTS_MATRIX.md`). |
+| A07 Authentication failures | Better Auth with 12–128 character passwords, email one-time codes on every new device, optional authenticator app and passkeys, 30-minute idle sessions, per-account and per-network throttles. |
+| A08 Software or data integrity failures | Server actions with built-in origin checks; uploads re-encoded or checked server-side; signed, short-lived storage URLs. |
+| A09 Logging and alerting failures | `audit_log` for privileged and account actions (now including profile photo changes); telemetry hook in `src/instrumentation.ts`. Alerting to a person is still open. |
+| A10 Mishandling of exceptional conditions | Database errors are mapped to safe messages (`action-errors.ts`); raw errors are never shown. |
+
+## ASVS 5.0 by chapter (Level 2 focus)
+
+| Chapter | In place | Open |
+|---|---|---|
+| V1 Encoding and sanitisation | React output encoding; parameterised SQL; WebP re-encoding of photos strips hidden content | — |
+| V2 Validation and business logic | zod validation in server actions; database `check` constraints; business rules in SQL functions | — |
+| V3 Web frontend security | CSP restricting scripts, frames, forms and connections to this site; `frame-ancestors 'none'`; `nosniff`; COOP/CORP same-origin; outside links can no longer place notices on trusted pages | Replace `'unsafe-inline'` with per-request nonces |
+| V4 API and web service | Body size limits on auth and share endpoints; JSON only where needed | General per-route rate limit |
+| V5 File handling | Credential files: type and 5 MB limits, private bucket, signed 2-minute upload / 1-minute download URLs. Photos: 5 MB, decoded and re-encoded to 512 px WebP, EXIF/GPS removed, stored privately, served with `default-src 'none'; sandbox` | Malware scanning for credential PDFs |
+| V6 Authentication | Strong password rules, OTP on new devices, TOTP, passkeys, recovery codes, breach-resistant throttles | Breached-password check |
+| V7 Session management | 30-minute sessions refreshed per minute, sign out other devices, sessions retired on account changes | — |
+| V8 Authorisation | RLS per role (patient, professional, admin, doctor, owner); admin-only functions check the role in SQL | — |
+| V9 Self-contained tokens | Not used for sessions | — |
+| V10 OAuth and OIDC | Google sign-in (hidden until keys exist) with fixed callback URLs | — |
+| V11 Cryptography | Platform TLS and Neon at-rest encryption; HMAC for codes; AES-GCM for development mail | Key rotation runbook |
+| V12 Secure communication | HTTPS only, HSTS two years with subdomains | HSTS preload submission once the final domain is fixed |
+| V13 Configuration | Secrets only in environment variables; none in Git history (checked 15 Dec) | — |
+| V14 Data protection | Care details never in push previews; reports shared by expiring links; `Cache-Control: no-store` on auth and private files | Data retention schedule |
+| V15 Secure coding and architecture | Typed code, zero-warning lint, 500+ unit and database tests, browser tests | — |
+| V16 Security logging | Audit log for privileged actions | Central log shipping and alerts |
+| V17 WebRTC | Not used | — |
+
+## Health privacy principles (HIPAA safeguards, GDPR, PDPB)
+
+| Principle | How it shows up |
+|---|---|
+| Minimum necessary | Professionals see only their own patients' visits; the business overview shows totals only; push notifications carry titles, never care details. |
+| Access control and unique identity | One account per person, role-based rules in the database, admin actions audited. |
+| Audit controls | `audit_log` and `booking_history` keep who did what and when; record amendments keep the original. |
+| Integrity | Care records are append-only with amendments; payments and payouts are ledger entries. |
+| Transmission security | HTTPS with HSTS; signed URLs for files. |
+| Privacy by design and default | Photos optional; location only when the person taps to share it; AI summaries off until the client consents. |
+| Data subject rights | Account closure exists; full export and erasure are prepared but not built (`docs/PRIVACY_DATA_INVENTORY.md`). |
+| Breach readiness | Encrypted backups and a restore drill; an incident owner and notification process are still needed. |
+
+## Changes in this release
+
+- **Content-Security-Policy** now also limits scripts, styles, images, fonts, connections, workers, frames and form targets (previously only objects, framing, base URL and forms). Closes the "CSP does not restrict script sources" item from 24 November and 16 December.
+- **HSTS** (two years, subdomains), **Cross-Origin-Opener-Policy** and **Cross-Origin-Resource-Policy** `same-origin`, `X-DNS-Prefetch-Control: off`, `X-Permitted-Cross-Domain-Policies: none`, `Origin-Agent-Cluster`, and a wider Permissions-Policy.
+- **Notice spoofing fixed**: `?message=` and `?error=` are dropped unless the request comes from the app itself (`Sec-Fetch-Site: same-origin`), apart from three fixed return notices (payment provider and an old recovery link). Closes the 16 December "notice spoofing" item. Test: `tests/unit/notice-proxy.test.ts`.
+- **Profile photos** are optional, professional-only, re-encoded server-side, size-checked twice (app and database), audited, and visible only where the verified profile is. Tests: `tests/unit/profile-photo.test.ts`, `tests/db/profile-photos.test.ts`.
+
+## Still open before real patients
+
+1. Nonce-based CSP to drop `'unsafe-inline'` for scripts.
+2. External penetration test and a dependency update routine.
+3. Central logging with alerts, and a named incident-response owner.
+4. Data retention schedule, export and erasure, and a published privacy notice reviewed by a lawyer against the enacted Pakistani law.
+5. Malware scanning of uploaded credential documents.

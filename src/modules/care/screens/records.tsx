@@ -119,6 +119,7 @@ export async function RecordsSection({ account }: SectionProps) {
           ))
         ) : (
           <Empty
+            kind="records"
             title={t("records.emptyTitle")}
             description={t("records.emptyText")}
             href="/dashboard/bookings"

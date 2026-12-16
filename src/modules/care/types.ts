@@ -169,6 +169,9 @@ export type ChatThread = {
   last_at: string | null;
   unread: number;
   read_only: boolean;
+  counterpart_id: string | null;
+  counterpart_role: "provider" | "patient" | null;
+  starts_at: string | null;
 };
 /** One row of course_overview: a care course's derived progress (SRS FR-030, FR-032). */
 export type CourseOverview = {

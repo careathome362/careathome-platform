@@ -85,6 +85,7 @@ export async function ReviewsSection({ account }: SectionProps) {
         ) : (
           <Panel>
             <Empty
+              kind="reviews"
               title={t("reviews.emptyTitle")}
               description={t("reviews.emptyText")}
               href="/dashboard/bookings"

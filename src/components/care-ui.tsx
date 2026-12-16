@@ -1,10 +1,21 @@
 import Link from "next/link";
 import {
   ArrowUpRight,
-  Inbox,
+  Bell,
   CalendarDays,
-  MapPin,
+  ChartLine,
   Clock3,
+  FileHeart,
+  FileText,
+  Inbox,
+  LifeBuoy,
+  MapPin,
+  MessageCircle,
+  Repeat,
+  Search,
+  ShieldCheck,
+  Star,
+  Wallet,
 } from "lucide-react";
 import { careAction } from "@/modules/care/actions";
 import { StatusText, T, When } from "@/i18n/client";
@@ -57,31 +68,91 @@ export function Badge({ status, label }: { status: string; label?: string }) {
     </span>
   );
 }
+/** One of five calm tints, always the same for the same name. */
+export function avatarTone(name: string) {
+  let hash = 0;
+  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return "tone-" + (hash % 5);
+}
+/**
+ * A person's photo when they added one, otherwise their initials on a soft tint. The photo is a
+ * background layer over the initials, so a missing photo simply leaves the initials showing,
+ * with no script and no broken-image icon.
+ */
 export function Avatar({
   name,
+  userId,
   size = "normal",
 }: {
   name: string;
-  size?: "normal" | "large";
+  userId?: string | null;
+  size?: "normal" | "large" | "small";
 }) {
-  return <span className={"avatar " + size}>{initials(name)}</span>;
+  return (
+    <span className={"avatar " + size + " " + avatarTone(name)} aria-hidden>
+      {initials(name)}
+      {userId && /^[a-f0-9-]{36}$/.test(userId) && (
+        <i
+          className="avatar-photo"
+          style={{ backgroundImage: `url(/api/photos/${userId})` }}
+        />
+      )}
+    </span>
+  );
+}
+const emptyIcons = {
+  messages: MessageCircle,
+  calendar: CalendarDays,
+  courses: Repeat,
+  money: Wallet,
+  reviews: Star,
+  records: FileHeart,
+  reports: FileText,
+  bell: Bell,
+  support: LifeBuoy,
+  safe: ShieldCheck,
+  chart: ChartLine,
+  search: Search,
+  inbox: Inbox,
+} as const;
+export type EmptyKind = keyof typeof emptyIcons;
+/** A small, calm spot illustration: the section's icon on a soft disc with two accents. */
+function EmptyArt({ kind }: { kind: EmptyKind }) {
+  const Icon = emptyIcons[kind];
+  return (
+    <span className="empty-art" aria-hidden>
+      <svg viewBox="0 0 120 96" width="120" height="96">
+        <ellipse className="empty-shadow" cx="60" cy="88" rx="34" ry="5" />
+        <circle className="empty-disc" cx="60" cy="46" r="38" />
+        <circle className="empty-ring" cx="60" cy="46" r="30" />
+        <circle className="empty-dot" cx="17" cy="22" r="4" />
+        <circle className="empty-dot soft" cx="104" cy="66" r="6" />
+        <path
+          className="empty-spark"
+          d="M101 14v10M96 19h10"
+          strokeLinecap="round"
+        />
+      </svg>
+      <Icon size={34} strokeWidth={1.6} />
+    </span>
+  );
 }
 export function Empty({
   title,
   description,
   href,
   label,
+  kind = "inbox",
 }: {
   title: string;
   description: string;
   href?: string;
   label?: string;
+  kind?: EmptyKind;
 }) {
   return (
     <div className="empty-state">
-      <span>
-        <Inbox size={27} />
-      </span>
+      <EmptyArt kind={kind} />
       <h3>{title}</h3>
       <p>{description}</p>
       {href && (

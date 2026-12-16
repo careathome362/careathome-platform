@@ -7,9 +7,8 @@ import {
   Plus,
   ShieldCheck,
 } from "lucide-react";
-import { Badge, PageHeading, Panel } from "@/components/care-ui";
+import { Avatar, Badge, PageHeading, Panel } from "@/components/care-ui";
 import { getI18n } from "@/i18n/server";
-import { initials } from "@/lib/format";
 import { money } from "@/lib/utils";
 import { bookingDisplayLabel } from "@/modules/bookings/status";
 import type { Booking, CourseOverview } from "@/modules/care/types";
@@ -125,9 +124,7 @@ export async function PatientHome({
               <h2 id="next-visit">{serviceName(next)}</h2>
               {nextPro && (
                 <div className="person">
-                  <span className="avatar">
-                    {initials(nextPro.public_name)}
-                  </span>
+                  <Avatar name={nextPro.public_name} userId={nextPro.id} />
                   <div>
                     <strong>{nextPro.public_name}</strong>
                     {nextPro.verification === "Verified" && (

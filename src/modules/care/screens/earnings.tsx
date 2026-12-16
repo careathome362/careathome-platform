@@ -2,7 +2,12 @@ import Link from "next/link";
 import { PageHeading, Panel, Empty, ActionForm } from "@/components/care-ui";
 import { money } from "@/lib/utils";
 import { getI18n } from "@/i18n/server";
-import { earningsTotals, payoutMethods } from "@/modules/payments/methods";
+import {
+  changePercent,
+  earningsTotals,
+  payoutMethods,
+} from "@/modules/payments/methods";
+import { TrendTile } from "@/components/trend";
 import type { MessageKey } from "@/i18n/messages/en";
 import type { SectionProps } from "./types";
 
@@ -67,21 +72,27 @@ export async function EarningsSection({ account }: SectionProps) {
         }
       />
       <div className="metric-grid">
-        {(
-          [
-            ["earn.week", totals.week],
-            ["earn.month", totals.month],
-            ["earn.all", totals.all],
-            ["earn.open", totals.open],
-          ] as [MessageKey, number][]
-        ).map(([key, value]) => (
-          <div className="metric-card" key={key}>
-            <div className="metric-top">{t(key)}</div>
-            <strong>
-              <bdi>{money(value, currency)}</bdi>
-            </strong>
-          </div>
-        ))}
+        <TrendTile
+          label={t("earn.week")}
+          value={<bdi>{money(totals.week, currency)}</bdi>}
+          change={changePercent(totals.week, totals.lastWeek)}
+          compared={t("trend.vsLastWeek")}
+        />
+        <TrendTile
+          label={t("earn.month")}
+          value={<bdi>{money(totals.month, currency)}</bdi>}
+          change={changePercent(totals.month, totals.lastMonth)}
+          compared={t("trend.vsLastMonth")}
+        />
+        <TrendTile
+          label={t("earn.all")}
+          value={<bdi>{money(totals.all, currency)}</bdi>}
+          series={totals.weeks}
+        />
+        <TrendTile
+          label={t("earn.open")}
+          value={<bdi>{money(totals.open, currency)}</bdi>}
+        />
       </div>
       <div className="detail-grid">
         <Panel title={t("earn.visits")}>
@@ -122,6 +133,7 @@ export async function EarningsSection({ account }: SectionProps) {
             </ul>
           ) : (
             <Empty
+              kind="money"
               title={t("earn.emptyTitle")}
               description={t("earn.emptyText")}
             />

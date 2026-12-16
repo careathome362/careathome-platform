@@ -74,7 +74,11 @@ export async function ProvidersSection({ account, query }: SectionProps) {
           providers.map((p) => (
             <Panel key={p.id}>
               <div className="provider-head">
-                <Avatar name={p.public_name || "New provider"} size="large" />
+                <Avatar
+                  name={p.public_name || "New provider"}
+                  userId={p.id}
+                  size="large"
+                />
                 <div>
                   <h2>{p.public_name || "New application"}</h2>
                   <p className="muted text-xs">
@@ -172,6 +176,7 @@ export async function ProvidersSection({ account, query }: SectionProps) {
         ) : (
           <Panel>
             <Empty
+              kind="search"
               title="No applications in this view"
               description="Provider applications will appear here for review."
             />

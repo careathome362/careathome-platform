@@ -114,6 +114,7 @@ export async function SupportSection({ account, query }: SectionProps) {
           ) : (
             <Panel>
               <Empty
+                kind="support"
                 title={t("support.emptyTitle")}
                 description={t("support.emptyText")}
               />

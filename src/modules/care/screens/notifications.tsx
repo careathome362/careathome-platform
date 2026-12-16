@@ -65,6 +65,7 @@ export async function NotificationsSection({ account }: SectionProps) {
           ))
         ) : (
           <Empty
+            kind="bell"
             title={t("notes.emptyTitle")}
             description={t("notes.emptyText")}
           />

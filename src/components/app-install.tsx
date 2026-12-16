@@ -15,6 +15,8 @@ const VIEWS_KEY = "careathome-page-views";
 let countedPath = "";
 export function AppInstall() {
   const [visible, setVisible] = useState(false);
+  // An automatic offer is a slim banner; the full guidance opens only when asked for.
+  const [compact, setCompact] = useState(false);
   const [installed, setInstalled] = useState(true);
   const [ios, setIos] = useState(false);
   const [available, setAvailable] = useState(false);
@@ -51,13 +53,17 @@ export function AppInstall() {
       return;
     const timer = setTimeout(() => {
       offered.current = true;
+      setCompact(true);
       setVisible(true);
-    }, 0);
+    }, 1500);
     return () => clearTimeout(timer);
   }, [path]);
   // The workspace menu's "Install app" opens the same guidance.
   useEffect(() => {
-    const open = () => setVisible(true);
+    const open = () => {
+      setCompact(false);
+      setVisible(true);
+    };
     window.addEventListener("careathome:install", open);
     return () => window.removeEventListener("careathome:install", open);
   }, []);
@@ -177,13 +183,62 @@ export function AppInstall() {
           <button
             type="button"
             className="text-button"
-            onClick={() => setVisible(true)}
+            onClick={() => {
+              setCompact(false);
+              setVisible(true);
+            }}
           >
             <Download size={16} /> {t("install.open")}
           </button>
         </aside>
       )}
-      {visible && !installed && (
+      {visible && !installed && compact && (
+        <aside
+          className="app-install-banner"
+          aria-labelledby="app-install-title"
+        >
+          <Image
+            src="/icons/app-192.png"
+            width={36}
+            height={36}
+            alt=""
+            unoptimized
+          />
+          <div>
+            <h2 id="app-install-title">{t("install.title")}</h2>
+            <p>{t("install.short")}</p>
+          </div>
+          {available ? (
+            <button
+              type="button"
+              className="primary-link"
+              disabled={busy}
+              onClick={install}
+            >
+              <Download size={16} />
+              {busy ? t("install.opening") : t("install.install")}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="light-link"
+              onClick={() => setCompact(false)}
+            >
+              {t("install.how")}
+            </button>
+          )}
+          <button
+            type="button"
+            className="icon-button"
+            aria-label={t("install.notNow")}
+            onClick={dismiss}
+          >
+            <X size={18} />
+          </button>
+          {message && <p role="status">{message}</p>}
+        </aside>
+      )}
+      {visible && !installed && !compact && (
         <aside className="app-install-card" aria-labelledby="app-install-title">
           <button
             type="button"

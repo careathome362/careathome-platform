@@ -151,6 +151,7 @@ export async function BookingsSection({ account, query }: SectionProps) {
           ))
         ) : (
           <Empty
+            kind="calendar"
             title={t("visits.emptyTitle")}
             description={t("visits.emptyText")}
             href={patient ? "/dashboard/new" : undefined}

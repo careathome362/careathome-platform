@@ -52,6 +52,7 @@ export async function SharedSection({ account, query }: SectionProps) {
           ) : (
             <Panel>
               <Empty
+                kind="reports"
                 title={t("shared.emptyTitle")}
                 description={
                   rows.length ? t("shared.pick") : t("shared.emptyText")

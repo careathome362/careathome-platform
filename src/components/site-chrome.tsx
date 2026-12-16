@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HeartPulse, ArrowUpRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { HeartPulse, ArrowUpRight, Menu, X } from "lucide-react";
 import { AppearanceControl } from "./appearance";
 import { useI18n } from "@/i18n/client";
 import { brand } from "@/lib/brand";
@@ -17,20 +18,46 @@ export function Brand() {
   );
 }
 export function SiteChrome({ children }: { children: React.ReactNode }) {
-  const workspace = usePathname().startsWith("/dashboard");
+  const path = usePathname();
+  const workspace = path.startsWith("/dashboard");
   const { t } = useI18n();
+  // Phones: the links live in a menu sheet instead of wrapping onto two or three rows.
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuPath, setMenuPath] = useState(path);
+  if (menuPath !== path) {
+    setMenuPath(path);
+    setMenuOpen(false);
+  }
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [menuOpen]);
   return (
     <>
       <a className="skip" href="#content">
         {t("chrome.skip")}
       </a>
       {!workspace && (
-        <header className="header">
+        <header className={"header" + (menuOpen ? " menu-open" : "")}>
           <Brand />
           <div className="public-appearance">
             <AppearanceControl />
           </div>
-          <nav aria-label={t("chrome.mainNav")}>
+          <button
+            type="button"
+            className="icon-button menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="site-nav"
+            aria-label={menuOpen ? t("chrome.closeMenu") : t("chrome.menu")}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+          <nav id="site-nav" aria-label={t("chrome.mainNav")}>
             <Link href="/services">{t("chrome.services")}</Link>
             <Link href="/providers">{t("chrome.find")}</Link>
             <Link href="/auth?mode=register&as=nurse" className="nav-join">

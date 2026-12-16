@@ -72,7 +72,10 @@ export async function requestBooking(
     ? "Request sent. We'll let you know as soon as the professional responds."
     : "Request saved. Your care team will find a professional for you.";
   redirect(
-    "/dashboard/bookings/" + id + "?message=" + encodeURIComponent(message),
+    "/dashboard/bookings/" +
+      id +
+      "?booked=1&message=" +
+      encodeURIComponent(message),
   );
 }
 export async function updateProfile(form: FormData) {
