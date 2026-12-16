@@ -9,8 +9,8 @@ export default async function Password({
   searchParams: Promise<{ token?: string }>;
 }) {
   if ((await searchParams).token) redirect("/auth/recovery");
-  const { profile } = await requireAccount();
-  const { t } = await getI18n(profile.role);
+  await requireAccount();
+  const { t } = await getI18n();
   return (
     <main className="page-shell">
       <section className="panel account-link-panel">

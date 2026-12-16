@@ -29,8 +29,8 @@ type Reliability = {
  * strikes or a pause. Nothing here needs approval; it is for stepping in when something looks wrong.
  */
 export async function RequestsSection({ account }: SectionProps) {
-  const { client, profile } = account;
-  const { dateTime } = await getI18n(profile.role);
+  const { client } = account;
+  const { dateTime } = await getI18n();
   const now = requestTime();
   const since30 = new Date(now - 30 * 86400000).toISOString();
   const [config, waiting, deals, offers, history, reliability, services] =

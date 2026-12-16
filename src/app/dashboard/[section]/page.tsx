@@ -12,7 +12,7 @@ export default async function Section({
   const { section } = await params;
   const query = await searchParams;
   const account = await requireAccount();
-  const { text } = await getI18n(account.profile.role);
+  const { text } = await getI18n();
   const definition = Object.hasOwn(dashboardSections, section)
     ? dashboardSections[section]
     : undefined;

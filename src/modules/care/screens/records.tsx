@@ -8,7 +8,7 @@ import type { SectionProps } from "./types";
 
 export async function RecordsSection({ account }: SectionProps) {
   const { client, profile } = account;
-  const { t, shortDate } = await getI18n(profile.role);
+  const { t, shortDate } = await getI18n();
   const patient = profile.role === "patient";
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";

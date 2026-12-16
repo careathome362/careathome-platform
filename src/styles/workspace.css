@@ -938,7 +938,7 @@ html[data-theme="dark"] .call-button.urgent {
   justify-self: end;
 }
 
-/* Concern reports: long text and Urdu wrap instead of breaking the layout. */
+/* Concern reports: long text wraps instead of breaking the layout. */
 .concern-text {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

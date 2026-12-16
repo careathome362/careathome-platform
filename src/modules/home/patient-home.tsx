@@ -35,7 +35,7 @@ export async function PatientHome({
   account: SectionProps["account"];
 }) {
   const { client, profile } = account;
-  const { t, dateTime } = await getI18n(profile.role);
+  const { t, dateTime } = await getI18n();
   const [b, s, p, pay, c, n, settings] = await Promise.all([
     client.from("bookings").select("*").order("starts_at"),
     client.from("services").select("id,name"),
@@ -120,13 +120,7 @@ export async function PatientHome({
             <section className="hero-visit" aria-labelledby="next-visit">
               <span className="when">
                 <Clock3 size={17} />{" "}
-                {await whenText(
-                  profile.role,
-                  next.starts_at,
-                  next.ends_at,
-                  tz,
-                  now,
-                )}
+                {await whenText(next.starts_at, next.ends_at, tz, now)}
               </span>
               <h2 id="next-visit">{serviceName(next)}</h2>
               {nextPro && (
@@ -215,13 +209,7 @@ export async function PatientHome({
                       <div className="row-main">
                         <strong>{serviceName(v)}</strong>
                         <span>
-                          {await whenText(
-                            profile.role,
-                            v.starts_at,
-                            v.ends_at,
-                            tz,
-                            now,
-                          )}
+                          {await whenText(v.starts_at, v.ends_at, tz, now)}
                         </span>
                       </div>
                       <div className="row-end">
@@ -244,13 +232,7 @@ export async function PatientHome({
                     <Link key={v.id} href={`/dashboard/bookings/${v.id}`}>
                       <div className="row-main">
                         <strong>
-                          {await whenText(
-                            profile.role,
-                            v.starts_at,
-                            v.ends_at,
-                            tz,
-                            now,
-                          )}
+                          {await whenText(v.starts_at, v.ends_at, tz, now)}
                         </strong>
                         <span>
                           {serviceName(v)}
@@ -268,8 +250,7 @@ export async function PatientHome({
                 )}
               </div>
               <Link className="text-link mt-4" href="/dashboard/bookings">
-                {t("dash.allVisits")}{" "}
-                <ArrowUpRight size={15} className="flip-rtl" />
+                {t("dash.allVisits")} <ArrowUpRight size={15} />
               </Link>
             </Panel>
           )}
@@ -298,13 +279,11 @@ export async function PatientHome({
                 className="text-link mt-3"
                 href={`/dashboard/courses/${x.id}`}
               >
-                {t("home.openCourse")}{" "}
-                <ArrowUpRight size={15} className="flip-rtl" />
+                {t("home.openCourse")} <ArrowUpRight size={15} />
               </Link>
             </Panel>
           ))}
           <LatestUpdates
-            role={profile.role}
             items={
               (n.data ?? []) as {
                 id: string;
@@ -317,7 +296,7 @@ export async function PatientHome({
           <Panel title={t("home.helpTitle")}>
             <p className="muted">{t("home.helpText")}</p>
             <Link className="text-link mt-3" href="/dashboard/support">
-              {t("dash.qAsk")} <ArrowUpRight size={15} className="flip-rtl" />
+              {t("dash.qAsk")} <ArrowUpRight size={15} />
             </Link>
           </Panel>
         </div>

@@ -32,7 +32,6 @@ import { Brand } from "./site-chrome";
 import { useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/messages/en";
 import { AppearanceControl } from "./appearance";
-import { LanguageSwitch } from "./language-switch";
 import { AccountMenu, AccountPhoto } from "./account-menu";
 import { logout } from "@/modules/accounts/actions";
 import type { Profile } from "@/modules/care/types";
@@ -332,7 +331,6 @@ export function WorkspaceShell({
             <span className="topbar-title">{title}</span>
           </div>
           <div>
-            {profile.role !== "admin" && <LanguageSwitch />}
             <AppearanceControl />
             <Link
               className="icon-button notification-button"

@@ -18,7 +18,7 @@ import { AddPasskeyButton } from "./passkey-offer";
  * Google (for their photo) and the photo choice; their sign-in stays password, email code and authenticator.
  */
 export async function SignInSecurity({ role }: { role: string }) {
-  const { t, dateTime } = await getI18n(role);
+  const { t, dateTime } = await getI18n();
   const m = await signInMethods();
   const admin = role === "admin";
   return (

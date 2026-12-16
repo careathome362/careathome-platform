@@ -13,7 +13,7 @@ import type { SectionProps } from "./types";
 
 export async function SupportSection({ account, query }: SectionProps) {
   const { client, profile } = account;
-  const { t, rich, dateTime } = await getI18n(profile.role);
+  const { t, rich, dateTime } = await getI18n();
   const admin = profile.role === "admin";
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";

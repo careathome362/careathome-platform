@@ -56,7 +56,7 @@ export async function ProfessionalOpenRequests({
   limit?: number;
   seeAllHref?: string;
 }) {
-  const { t, dateTime } = await getI18n("provider");
+  const { t, dateTime } = await getI18n();
   if (pausedUntil)
     return (
       <p className="notice warning mb-5" role="status">
@@ -94,8 +94,7 @@ export async function ProfessionalOpenRequests({
       )}
       {limit && open.length > limit && (
         <Link className="text-link mt-4" href={seeAllHref}>
-          {t("dash.seeAll", { count: open.length })}{" "}
-          <ArrowUpRight size={15} className="flip-rtl" />
+          {t("dash.seeAll", { count: open.length })} <ArrowUpRight size={15} />
         </Link>
       )}
     </Panel>

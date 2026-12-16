@@ -1,11 +1,5 @@
 import { en } from "./messages/en";
-import { ur } from "./messages/ur";
-import { makeI18n, type Messages } from "./translate";
-import type { Language } from "./languages";
+import { makeI18n } from "./translate";
 
-export const dictionaries: Record<Language, Messages> = { en, ur };
-
-/** The full helper set for one language (server code and tests). */
-export function i18nFor(lang: Language) {
-  return makeI18n(lang, dictionaries[lang], en);
-}
+/** The app's wording helpers (server code, browser code and tests). */
+export const i18n = makeI18n(en);

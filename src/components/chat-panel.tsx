@@ -209,7 +209,7 @@ export function ChatPanel({
             <p className="hint">{t("chatp.phoneHint")}</p>
           )}
           <button className="primary-link" disabled={!draft.trim()}>
-            <Send size={16} className="flip-rtl" />
+            <Send size={16} />
             {t("chatp.send")}
           </button>
         </form>

@@ -28,7 +28,7 @@ The client decides: who the platform owner is, and whether doctor accounts shoul
 ## 3. Features built beyond the SRS (kept, for the client to keep or remove)
 
 Care-course chat, safety check-ins and SOS, concerns and moderation, open requests with professional offers,
-gender preference, passkeys (fingerprint/face sign-in), Urdu, dark mode, installable app (PWA), professional
+gender preference, passkeys (fingerprint/face sign-in), dark mode, installable app (PWA), professional
 earnings and payouts, suggested professionals with scores, and the reliability board. Removing any of them is a
 small, separate change.
 
@@ -50,5 +50,4 @@ Automated checks now cover every role in Chrome (all 15 journeys pass) and WCAG 
 in light and dark (all pass). In the Safari engine on Windows, 8 of 15 journeys pass; the rest stop at the test
 tool's sign-in-code step or freeze in Playwright's Windows build of WebKit, so they need a check on a real iPhone
 or Mac. Firefox would not start on the test laptop. Still needed: the client's acceptance walk-through (SRS
-section 9), a real iPhone/Mac and Firefox check, a test with a real screen reader, and Urdu wording reviewed by a
-native speaker.
+section 9), a real iPhone/Mac and Firefox check, and a test with a real screen reader.

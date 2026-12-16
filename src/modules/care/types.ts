@@ -3,7 +3,6 @@ export type Profile = {
   name: string;
   role: "patient" | "provider" | "admin" | "doctor" | "owner";
   active: boolean;
-  language?: "en" | "ur";
 };
 export type Service = {
   id: string;

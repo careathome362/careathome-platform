@@ -12,7 +12,7 @@ const genericBodies = new Set([
 ]);
 export async function NotificationsSection({ account }: SectionProps) {
   const { client, profile } = account;
-  const { t, text, dateTime } = await getI18n(profile.role);
+  const { t, text, dateTime } = await getI18n();
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";
 
@@ -41,8 +41,7 @@ export async function NotificationsSection({ account }: SectionProps) {
                     href={"/dashboard/bookings/" + n.booking_id}
                     className="text-link mt-3"
                   >
-                    {t("card.view")}{" "}
-                    <ArrowUpRight size={14} className="flip-rtl" />
+                    {t("card.view")} <ArrowUpRight size={14} />
                   </Link>
                 )}
                 {n.course_id && (
@@ -50,8 +49,7 @@ export async function NotificationsSection({ account }: SectionProps) {
                     href={"/dashboard/courses/" + n.course_id}
                     className="text-link mt-3"
                   >
-                    {t("notes.viewCourse")}{" "}
-                    <ArrowUpRight size={14} className="flip-rtl" />
+                    {t("notes.viewCourse")} <ArrowUpRight size={14} />
                   </Link>
                 )}
               </div>

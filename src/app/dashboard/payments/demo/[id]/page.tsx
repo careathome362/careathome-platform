@@ -18,7 +18,7 @@ export default async function DemoCheckout({
   if (!z.uuid().safeParse(id).success) notFound();
   const { client, profile } = await requireAccount();
   if (profile.role !== "patient") notFound();
-  const { t } = await getI18n(profile.role);
+  const { t } = await getI18n();
   const { data: payment } = await client
     .from("payments")
     .select("*")

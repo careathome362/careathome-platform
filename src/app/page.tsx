@@ -10,16 +10,18 @@ import {
   HeartPulse,
   Check,
   Banknote,
-  Languages,
   UserRoundCheck,
 } from "lucide-react";
 import { getI18n } from "@/i18n/server";
+import { connection } from "next/server";
 import { db, configured } from "@/lib/database/server";
 import { money } from "@/lib/utils";
 
 /** The lowest live visit price per category, when the database is available. */
 async function fromPrices() {
   if (!configured()) return {};
+  // Prices can change, so with a database the page is built on each visit.
+  await connection();
   try {
     const client = await db();
     const { data } = await client
@@ -63,11 +65,10 @@ export default async function Home() {
           <p className="hero-description">{t("home.heroText")}</p>
           <div className="actions">
             <Link href="/services" className="primary-link">
-              {t("home.findCare")}{" "}
-              <ArrowUpRight size={18} className="flip-rtl" />
+              {t("home.findCare")} <ArrowUpRight size={18} />
             </Link>
             <Link href="/providers" className="secondary-link">
-              {t("home.meetTeam")} <ArrowRight size={17} className="flip-rtl" />
+              {t("home.meetTeam")} <ArrowRight size={17} />
             </Link>
           </div>
           <ul className="hero-facts">
@@ -84,10 +85,6 @@ export default async function Home() {
             <li>
               <UserRoundCheck size={20} aria-hidden="true" />
               {t("home.factGender")}
-            </li>
-            <li>
-              <Languages size={20} aria-hidden="true" />
-              {t("home.factLanguage")}
             </li>
           </ul>
         </div>
@@ -138,8 +135,7 @@ export default async function Home() {
           </div>
           <p>{t("home.servicesText")}</p>
           <Link className="text-link" href="/services">
-            {t("home.exploreAll")}{" "}
-            <ArrowUpRight size={17} className="flip-rtl" />
+            {t("home.exploreAll")} <ArrowUpRight size={17} />
           </Link>
         </div>
         <div className="service-editorial-grid">
@@ -166,7 +162,7 @@ export default async function Home() {
             )}
             <div className="editorial-card-bottom">
               <span>{t("home.exploreNursing")}</span>
-              <ArrowUpRight size={23} className="flip-rtl" />
+              <ArrowUpRight size={23} />
             </div>
           </Link>
           <Link
@@ -192,7 +188,7 @@ export default async function Home() {
             )}
             <div className="editorial-card-bottom">
               <span>{t("home.explorePhysio")}</span>
-              <ArrowUpRight size={23} className="flip-rtl" />
+              <ArrowUpRight size={23} />
             </div>
           </Link>
         </div>
@@ -206,7 +202,7 @@ export default async function Home() {
             {t("home.howLine2")}
           </h2>
           <Link href="/auth?mode=register" className="text-link">
-            {t("home.start")} <ArrowUpRight size={18} className="flip-rtl" />
+            {t("home.start")} <ArrowUpRight size={18} />
           </Link>
         </div>
         <div className="journey-steps">
@@ -239,13 +235,13 @@ export default async function Home() {
           </h2>
           <div className="actions">
             <Link href="/auth?mode=register&as=nurse" className="primary-link">
-              {t("join.nurse")} <ArrowUpRight size={18} className="flip-rtl" />
+              {t("join.nurse")} <ArrowUpRight size={18} />
             </Link>
             <Link
               href="/auth?mode=register&as=physiotherapist"
               className="secondary-link"
             >
-              {t("join.physio")} <ArrowRight size={17} className="flip-rtl" />
+              {t("join.physio")} <ArrowRight size={17} />
             </Link>
           </div>
         </div>
@@ -279,7 +275,7 @@ export default async function Home() {
           </h2>
         </div>
         <Link href="/services" className="light-link">
-          {t("home.ctaLink")} <ArrowUpRight size={19} className="flip-rtl" />
+          {t("home.ctaLink")} <ArrowUpRight size={19} />
         </Link>
       </section>
     </main>

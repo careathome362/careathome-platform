@@ -220,10 +220,10 @@ describe("patient–professional chat", () => {
     ]);
   });
 
-  it("Urdu text is stored unchanged", async () => {
+  it("emoji and accented text are stored unchanged", async () => {
     const id = await visit(karachiOn(2, 15), sara);
     await call(sara, "select public.accept_booking($1)", [id]);
-    await send(ayesha, id, "آپ کب آئیں گی؟");
-    expect((await read(sara, id))[0].body).toBe("آپ کب آئیں گی؟");
+    await send(ayesha, id, "Café at 10? 🙏 — Ayesha");
+    expect((await read(sara, id))[0].body).toBe("Café at 10? 🙏 — Ayesha");
   });
 });

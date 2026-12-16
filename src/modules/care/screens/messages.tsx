@@ -5,8 +5,8 @@ import type { ChatThread } from "../types";
 import type { SectionProps } from "./types";
 
 export async function MessagesSection({ account }: SectionProps) {
-  const { client, profile } = account;
-  const { t, dateTime } = await getI18n(profile.role);
+  const { client } = account;
+  const { t, dateTime } = await getI18n();
   const [{ data: config }, { data, error }] = await Promise.all([
     client.from("settings").select("timezone").single(),
     client.rpc("chat_threads", {}),

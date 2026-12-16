@@ -16,7 +16,7 @@ import { gatewayColumns } from "@/modules/payments/panel";
 /** Every visit payment and its receipt (patients see their own; administrators see all and can refund). */
 export async function PaymentsSection({ account }: SectionProps) {
   const { client, profile } = account;
-  const { t, status, dateTime } = await getI18n(profile.role);
+  const { t, status, dateTime } = await getI18n();
   const admin = profile.role === "admin";
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";

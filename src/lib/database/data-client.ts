@@ -96,7 +96,6 @@ const functions = new Set([
   "my_emergency_contacts",
   "visit_checks_for",
   "raise_sos",
-  "set_language",
   "register_document",
   "review_document",
   "verification_checklist",

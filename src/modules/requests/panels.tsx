@@ -52,7 +52,7 @@ export async function OpenRequestPanel({
   role: "patient" | "admin";
   back: string;
 }) {
-  const { t } = await getI18n(role);
+  const { t } = await getI18n();
   const now = requestTime();
   const phase = requestPhase(
     {
@@ -211,7 +211,7 @@ export async function CounterOfferPanel({
   role: "patient" | "admin";
   back: string;
 }) {
-  const { t } = await getI18n(role);
+  const { t } = await getI18n();
   if (!offers.length) return null;
   return (
     <Panel id="offers" className="mb-5" title={t("req.counterTitle")}>
@@ -238,7 +238,7 @@ export async function CancelVisitSheet({
   back: string;
   summary: string;
 }) {
-  const { t } = await getI18n(role);
+  const { t } = await getI18n();
   const policy = policyFrom(config);
   const confirmed = booking.status === "Confirmed";
   const rules: CancellationPolicy = {

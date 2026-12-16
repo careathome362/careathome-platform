@@ -207,7 +207,6 @@ export async function AdminHome({
             </div>
           </Panel>
           <LatestUpdates
-            role={profile.role}
             items={
               (n.data ?? []) as {
                 id: string;

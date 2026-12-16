@@ -17,7 +17,7 @@ import type { SectionProps } from "./types";
 
 export async function ReportsSection({ account, query }: SectionProps) {
   const { client, profile } = account;
-  const { t, dateTime } = await getI18n(profile.role);
+  const { t, dateTime } = await getI18n();
   const patient = profile.role === "patient";
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";

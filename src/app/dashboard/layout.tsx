@@ -2,7 +2,6 @@ import { requireAccount } from "@/modules/accounts/session";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { MfaPanel } from "@/components/mfa-panel";
 import Link from "next/link";
-import { LanguageSync } from "@/i18n/client";
 export const dynamic = "force-dynamic";
 export default async function DashboardLayout({
   children,
@@ -58,9 +57,6 @@ export default async function DashboardLayout({
         image: signedIn.photoHidden ? null : (signedIn.image ?? null),
       }}
     >
-      <LanguageSync
-        target={profile.role === "admin" ? "en" : profile.language}
-      />
       {children}
     </WorkspaceShell>
   );

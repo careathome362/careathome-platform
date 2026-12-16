@@ -10,7 +10,7 @@ import type { SectionProps } from "./types";
 
 export async function CoursesSection({ account }: SectionProps) {
   const { client, profile } = account;
-  const { t } = await getI18n(profile.role);
+  const { t } = await getI18n();
   const patient = profile.role === "patient";
   const [{ data: config }, list, open] = await Promise.all([
     client.from("settings").select("timezone").single(),

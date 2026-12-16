@@ -19,8 +19,8 @@ type SharedRow = {
 
 /** A doctor's view (SRS 2.3, UC-09): only reviewed reports that patients shared with this account, until they expire or are revoked. */
 export async function SharedSection({ account, query }: SectionProps) {
-  const { client, profile } = account;
-  const { t, dateTime } = await getI18n(profile.role);
+  const { client } = account;
+  const { t, dateTime } = await getI18n();
   const [list, settings] = await Promise.all([
     client.rpc("doctor_reports", {}),
     client.from("settings").select("timezone").single(),

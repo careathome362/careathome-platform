@@ -18,7 +18,7 @@ export default async function NewBooking({
   const { client, profile } = await requireAccount();
   if (profile.role !== "patient") redirect("/dashboard");
   const p = await searchParams;
-  const { t, text } = await getI18n(profile.role);
+  const { t, text } = await getI18n();
   const [s, patient, config, contacts] = await Promise.all([
     client.from("services").select("*").eq("active", true),
     client.from("patient_profiles").select("*").eq("id", profile.id).single(),

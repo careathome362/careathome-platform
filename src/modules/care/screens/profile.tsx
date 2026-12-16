@@ -24,7 +24,7 @@ export async function ProfileSection({ account }: SectionProps) {
   const { client, profile } = account;
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";
-  const { t, text, dateTime } = await getI18n(profile.role);
+  const { t, text, dateTime } = await getI18n();
 
   if (profile.role === "patient") {
     const [{ data }, contactRows] = await Promise.all([
