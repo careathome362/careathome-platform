@@ -83,6 +83,12 @@ const links = [
   },
   { path: "search", label: "nav.search", icon: Search, roles: ["admin"] },
   {
+    path: "privacy",
+    label: "nav.privacy",
+    icon: ShieldCheck,
+    roles: ["admin"],
+  },
+  {
     path: "progress",
     label: "nav.progress",
     icon: TrendingUp,

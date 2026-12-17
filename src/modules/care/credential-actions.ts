@@ -7,6 +7,8 @@ import {
   documentKinds,
   type DocumentKind,
 } from "@/modules/verification/checklist";
+import { checkPdf, cleanImage } from "@/modules/verification/document-safety";
+import { replaceAuthorisedObject } from "@/lib/database/storage";
 
 export async function prepareCredential(input: { type: string; size: number }) {
   const { client, profile } = await requireAccount();
@@ -101,6 +103,19 @@ export async function finishCredential(input: {
           : null;
   if (!type || type !== file.data.type)
     return reject("File content does not match a supported document type.");
+  if (type === "application/pdf") {
+    const safety = checkPdf(bytes);
+    if (!safety.ok) return reject(safety.reason);
+  } else {
+    const cleaned = await cleanImage(bytes, type);
+    if (!cleaned)
+      return reject("The image could not be read. Take a new photo and retry.");
+    try {
+      await replaceAuthorisedObject("credentials", input.path, cleaned, type);
+    } catch {
+      return reject("Document upload was incomplete. Please retry.");
+    }
+  }
   const result = await client.rpc("register_document", {
     p_path: input.path,
     p_kind: parsed.data.kind,

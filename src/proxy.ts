@@ -1,5 +1,6 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
+import { newNonce, pageCsp } from "./lib/security/csp";
 
 const NOTICE_PARAMS = ["message", "error"];
 /** Fixed notices that arrive on purpose from outside: the payment provider's return pages and an old recovery link. */
@@ -39,8 +40,25 @@ export function proxy(request: NextRequest) {
   )
     return NextResponse.redirect(new URL("/auth", request.url));
   // Each protected entrypoint additionally validates the actual session and RLS identity.
-  return NextResponse.next();
+  // Next.js reads the nonce from the request's policy and puts it on its own scripts.
+  const nonce = newNonce();
+  const csp = pageCsp(nonce, { dev: process.env.NODE_ENV !== "production" });
+  const headers = new Headers(request.headers);
+  headers.set("x-nonce", nonce);
+  headers.set("content-security-policy", csp);
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set("Content-Security-Policy", csp);
+  return response;
 }
+/** Every page, but not API routes, build files, the service worker or files with an extension. */
 export const config = {
-  matcher: ["/dashboard/:path*", "/auth/:path*", "/auth"],
+  matcher: [
+    {
+      source: "/((?!api/|_next/|sw\\.js|.*\\.[a-z0-9]+$).*)",
+      missing: [
+        { type: "header", key: "next-router-prefetch" },
+        { type: "header", key: "purpose", value: "prefetch" },
+      ],
+    },
+  ],
 };

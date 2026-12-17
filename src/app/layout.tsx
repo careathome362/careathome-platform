@@ -7,6 +7,7 @@ import type { Viewport } from "next";
 import { AppInstall } from "@/components/app-install";
 import { appearanceScript } from "@/lib/appearance";
 import { getI18n } from "@/i18n/server";
+import { headers } from "next/headers";
 export const viewport: Viewport = { themeColor: "#195c50" };
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -37,10 +38,15 @@ export default async function Layout({
 }: {
   children: React.ReactNode;
 }) {
+  // The proxy's per-request nonce lets this one inline script run under the page policy.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: appearanceScript }} />
+        <script
+          nonce={nonce}
+          dangerouslySetInnerHTML={{ __html: appearanceScript }}
+        />
       </head>
       <body>
         <SiteChrome>{children}</SiteChrome>

@@ -36,9 +36,9 @@ a penetration test and legal advice are needed before real patients use the serv
 |---|---|---|
 | V1 Encoding and sanitisation | React output encoding; parameterised SQL; WebP re-encoding of photos strips hidden content | — |
 | V2 Validation and business logic | zod validation in server actions; database `check` constraints; business rules in SQL functions | — |
-| V3 Web frontend security | CSP restricting scripts, frames, forms and connections to this site; `frame-ancestors 'none'`; `nosniff`; COOP/CORP same-origin; outside links can no longer place notices on trusted pages | Replace `'unsafe-inline'` with per-request nonces |
+| V3 Web frontend security | CSP restricting scripts, frames, forms and connections to this site; `frame-ancestors 'none'`; `nosniff`; COOP/CORP same-origin; outside links can no longer place notices on trusted pages | Done 17 Dec: per-request nonce with `'strict-dynamic'`, no inline scripts or handlers |
 | V4 API and web service | Body size limits on auth and share endpoints; JSON only where needed | General per-route rate limit |
-| V5 File handling | Credential files: type and 5 MB limits, private bucket, signed 2-minute upload / 1-minute download URLs. Photos: 5 MB, decoded and re-encoded to 512 px WebP, EXIF/GPS removed, stored privately, served with `default-src 'none'; sandbox` | Malware scanning for credential PDFs |
+| V5 File handling | Credential files: type and 5 MB limits, private bucket, signed 2-minute upload / 1-minute download URLs. Photos: 5 MB, decoded and re-encoded to 512 px WebP, EXIF/GPS removed, stored privately, served with `default-src 'none'; sandbox` | PDFs with active content refused and photos rebuilt (17 Dec); an antivirus scanning service is still open |
 | V6 Authentication | Strong password rules, OTP on new devices, TOTP, passkeys, recovery codes, breach-resistant throttles | Breached-password check |
 | V7 Session management | 30-minute sessions refreshed per minute, sign out other devices, sessions retired on account changes | — |
 | V8 Authorisation | RLS per role (patient, professional, admin, doctor, owner); admin-only functions check the role in SQL | — |
@@ -62,7 +62,7 @@ a penetration test and legal advice are needed before real patients use the serv
 | Integrity | Care records are append-only with amendments; payments and payouts are ledger entries. |
 | Transmission security | HTTPS with HSTS; signed URLs for files. |
 | Privacy by design and default | Photos optional; location only when the person taps to share it; AI summaries off until the client consents. |
-| Data subject rights | Account closure exists; full export and erasure are prepared but not built (`docs/PRIVACY_DATA_INVENTORY.md`). |
+| Data subject rights | Download my data (JSON, audited, every role); closing an account can ask for erasure, carried out or refused by an administrator, audited (`docs/PRIVACY_DATA_INVENTORY.md`). Retention periods still need the client's decision. |
 | Breach readiness | Encrypted backups and a restore drill; an incident owner and notification process are still needed. |
 
 ## Changes in this release
@@ -85,10 +85,16 @@ a penetration test and legal advice are needed before real patients use the serv
 - **Mark all as read** (`mark_all_notifications_read`) changes only the caller's own notifications.
 - Tests: `tests/db/admin-console.test.ts`, `tests/e2e/admin-console.spec.ts`.
 
+### 17 December (security before real patients)
+- **Nonce-based Content Security Policy** (`src/lib/security/csp.ts`, set by `src/proxy.ts` on every page): scripts run only with this page view's random 128-bit nonce (`'strict-dynamic'` for the scripts they load), `script-src-attr 'none'` blocks inline handlers, no `'unsafe-inline'` for scripts. API answers get `default-src 'none'`. Every page is now rendered per request (needed for a fresh nonce). Tests: `tests/unit/csp.test.ts`, `tests/e2e/csp.spec.ts` (a script slipped into the HTML without the nonce is refused). OWASP ASVS V3, Top 10 A03.
+- **Download my data** (`my_data_export`, migration 046; `POST /api/account/export`, same-origin only): one JSON file per request, audited, at most one every five minutes. Professionals get their own account, work and earnings data, but not patients' health records or addresses (minimum necessary). No secrets or stored files. GDPR art. 15/20, HIPAA right of access.
+- **Erasure requests** (migration 047): closing an account can also ask for deletion. An administrator carries it out on "Privacy requests" (or refuses with a recorded reason); both audited. Deleted: name, email, sign-in methods, photo, phone numbers, home address and location, emergency contacts, check-ins, notifications, devices, CNIC/registration, payout details, credential files. Kept under "Deleted account": visits, care records, reports, payments, earnings, support, concerns, chats, audit log. GDPR art. 17, Google Play account deletion.
+- **Upload checks** (`src/modules/verification/document-safety.ts`): PDFs with JavaScript, launch actions, attachments, rich media, XFA forms, automatic actions or encryption are refused (escaped names and compressed streams are checked too). Photos are decoded and rebuilt, so data hidden in or after the picture, and GPS/EXIF, is dropped. OWASP file upload guidance, ASVS V5/V12.
+
 ## Still open before real patients
 
-1. Nonce-based CSP to drop `'unsafe-inline'` for scripts.
+1. ~~Nonce-based CSP~~ done 17 December.
 2. External penetration test and a dependency update routine.
 3. Central logging with alerts, and a named incident-response owner.
-4. Data retention schedule, export and erasure, and a published privacy notice reviewed by a lawyer against the enacted Pakistani law.
-5. Malware scanning of uploaded credential documents.
+4. Data retention schedule (client decision; export and erasure built 17 December), and a published privacy notice reviewed by a lawyer against the enacted Pakistani law.
+5. An antivirus scanning service for uploaded documents (active-content checks and photo rebuilding are in place).

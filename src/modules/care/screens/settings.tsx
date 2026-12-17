@@ -13,6 +13,7 @@ import {
   AccountEmailPanel,
   AccountSessionsPanel,
   CloseAccountPanel,
+  DataExportPanel,
 } from "@/components/account-security";
 import type { SectionProps } from "./types";
 import { SignInSecurity } from "@/components/sign-in-security";
@@ -87,6 +88,7 @@ export async function SettingsSection({ account }: SectionProps) {
         </h2>
         <div className="grid-2">
           <AccountEmailPanel email={account.user.email} />
+          <DataExportPanel />
           {profile.role !== "admin" && <CloseAccountPanel />}
         </div>
       </section>

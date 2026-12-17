@@ -47,6 +47,10 @@ const tables = new Set([
   "report_access",
 ]);
 const functions = new Set([
+  "my_data_export",
+  "admin_erasure_requests",
+  "admin_complete_erasure",
+  "admin_refuse_erasure",
   "update_patient_profile",
   "request_booking",
   "queue_booking",
@@ -307,6 +311,7 @@ class ReadQuery implements PromiseLike<Result<QueryResultRow[]>> {
 
 // Functions that return rows; everything else returns a single value.
 const setReturningFunctions = new Set([
+  "admin_erasure_requests",
   "doctor_reports",
   "eligible_providers",
   "discover_providers",
