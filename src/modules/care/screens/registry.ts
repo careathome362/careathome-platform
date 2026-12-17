@@ -21,6 +21,7 @@ import { RequestsSection } from "./requests";
 import { SharedSection } from "./shared";
 import { BusinessSection } from "./business";
 import { ProgressSection } from "./progress";
+import { SearchSection } from "./search";
 import type { ReactNode } from "react";
 import type { SectionProps } from "./types";
 // Navigation visibility is supplementary; database RLS remains authoritative.
@@ -43,6 +44,7 @@ export const dashboardSections: Record<
   concerns: { roles: ["admin"], render: ConcernsSection },
   requests: { roles: ["admin"], render: RequestsSection },
   progress: { roles: ["patient"], render: ProgressSection },
+  search: { roles: ["admin"], render: SearchSection },
   records: { roles: ["patient", "provider"], render: RecordsSection },
   reports: { roles: ["patient", "provider"], render: ReportsSection },
   payments: { roles: ["patient", "admin"], render: PaymentsSection },

@@ -76,6 +76,9 @@ Dark values are set under `html[data-theme="dark"]` in the same file.
 | Pull to refresh | `PullToRefresh` (in the workspace frame) | Installed app only; `router.refresh()` |
 | Haptics | `haptic("tap" / "success" / "warning")` (`src/lib/haptics.ts`) | Android vibration, off with reduced motion |
 | Progress | `ProgressRing`, `FeelingPicker`, `FeelingChart` | Patient progress page (`src/styles/phase3.css`) |
+| Brand art | `NursingArt`, `PhysioArt`, `WelcomeArt` (`src/components/brand-art.tsx`) | Decorative scenes in brand colours on service cards and the sign-in page (`src/styles/phase4.css`) |
+| Admin search | `#admin-search` in the top bar, `/dashboard/search` | Press `/` to focus; results grouped by kind |
+| Bulk bar | `.bulk-bar`, `SelectAll`, `.bulk-check` | Sticky bar to act on many rows; checkboxes join the form by its `form` attribute |
 | Sign-in buttons | `.social-button`, `GoogleMark`, `PasskeySignIn` | Google and fingerprint first, then email |
 
 ## Motion

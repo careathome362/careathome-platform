@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NursingArt, PhysioArt } from "@/components/brand-art";
 import { ArrowUpRight, Clock3 } from "lucide-react";
 import { db, configured } from "@/lib/database/server";
 import { Button } from "@/components/ui/button";
@@ -79,6 +80,11 @@ export default async function Services({
         <div className="service-list">
           {services.map((s) => (
             <article className="panel" key={s.id}>
+              {s.category === "nurse" ? (
+                <NursingArt className="service-art" />
+              ) : (
+                <PhysioArt className="service-art" />
+              )}
               <p className="eyebrow">
                 {s.category === "nurse"
                   ? t("common.nursing")

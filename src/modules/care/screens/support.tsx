@@ -8,6 +8,9 @@ import {
   ActionForm,
 } from "@/components/care-ui";
 import { getI18n } from "@/i18n/server";
+import { SelectAll } from "@/components/select-all";
+import { SubmitButton } from "@/components/submit-button";
+import { bulkSupportStatus } from "@/modules/admin/actions";
 import type { MessageKey } from "@/i18n/messages/en";
 import type { SectionProps } from "./types";
 
@@ -44,19 +47,67 @@ export async function SupportSection({ account, query }: SectionProps) {
       .select("id,starts_at")
       .order("starts_at", { ascending: false }),
   ]);
+  const tickets = (s.data ?? []).filter(
+    (x) => !admin || !query.status || x.status === query.status,
+  );
   return (
     <>
       <PageHeading
         title={t("support.title")}
         description={t("support.intro")}
       />
+      {admin && (
+        <div className="filter-row">
+          {["", "Open", "In review", "Resolved"].map((v) => (
+            <Link
+              key={v}
+              aria-current={(query.status ?? "") === v}
+              href={
+                "/dashboard/support" +
+                (v ? "?status=" + encodeURIComponent(v) : "")
+              }
+            >
+              {v || "All"}{" "}
+              <small>
+                ({(s.data ?? []).filter((x) => !v || x.status === v).length})
+              </small>
+            </Link>
+          ))}
+        </div>
+      )}
+      {admin && tickets.length > 0 && (
+        <form id="bulk-support" action={bulkSupportStatus} className="bulk-bar">
+          <SelectAll form="bulk-support" label="Select all shown" />
+          <label>
+            Set status
+            <select name="status" defaultValue="Resolved">
+              {["Open", "In review", "Resolved"].map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          </label>
+          <SubmitButton variant="outline">Apply to selected</SubmitButton>
+        </form>
+      )}
       <div className="detail-grid">
         <div className="stack">
-          {s.data?.length ? (
-            s.data.map((ticket) => (
+          {tickets.length ? (
+            tickets.map((ticket) => (
               <Panel key={ticket.id}>
                 <div className="panel-heading">
-                  <h2>{ticket.subject}</h2>
+                  <div className="bulk-title">
+                    {admin && (
+                      <input
+                        type="checkbox"
+                        name="ids"
+                        value={ticket.id}
+                        form="bulk-support"
+                        aria-label={"Select " + ticket.subject}
+                        className="bulk-check"
+                      />
+                    )}
+                    <h2>{ticket.subject}</h2>
+                  </div>
                   <Badge status={ticket.status} />
                 </div>
                 <p className="text-sm whitespace-pre-wrap">{ticket.message}</p>

@@ -3,6 +3,8 @@ import { ArrowUpRight } from "lucide-react";
 import { PageHeading, Panel, Empty, ActionForm } from "@/components/care-ui";
 import { getI18n } from "@/i18n/server";
 import { SwipeRow } from "@/components/swipe-row";
+import { SubmitButton } from "@/components/submit-button";
+import { markAllNotificationsRead } from "@/modules/admin/actions";
 import type { SectionProps } from "./types";
 
 // Bodies every notification of a kind shares; the title already says what happened.
@@ -24,7 +26,19 @@ export async function NotificationsSection({ account }: SectionProps) {
     .order("created_at", { ascending: false });
   return (
     <>
-      <PageHeading title={t("notes.title")} description={t("notes.intro")} />
+      <PageHeading
+        title={t("notes.title")}
+        description={t("notes.intro")}
+        action={
+          data?.some((n) => !n.read_at) ? (
+            <form action={markAllNotificationsRead}>
+              <SubmitButton variant="outline">
+                {t("notes.markAll")}
+              </SubmitButton>
+            </form>
+          ) : undefined
+        }
+      />
       <Panel>
         {data?.length ? (
           data.map((n) => (

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { PullToRefresh } from "./pull-to-refresh";
 import {
   LayoutDashboard,
+  Search,
   TrendingUp,
   CalendarDays,
   FileHeart,
@@ -80,6 +81,7 @@ const links = [
     icon: CalendarDays,
     roles: ["provider"],
   },
+  { path: "search", label: "nav.search", icon: Search, roles: ["admin"] },
   {
     path: "progress",
     label: "nav.progress",
@@ -204,6 +206,26 @@ export function WorkspaceShell({
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const navigation = useRef<HTMLElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  // "/" focuses the administrator's search box unless the person is already typing.
+  useEffect(() => {
+    if (profile.role !== "admin") return;
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        e.key !== "/" ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        target?.closest("input, textarea, select, [contenteditable]")
+      )
+        return;
+      e.preventDefault();
+      search.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [profile.role]);
   const menuButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -339,6 +361,29 @@ export function WorkspaceShell({
             <span className="topbar-title">{title}</span>
           </div>
           <div>
+            {profile.role === "admin" && (
+              <form
+                className="topbar-search"
+                role="search"
+                action="/dashboard/search"
+              >
+                <Search size={16} aria-hidden />
+                <label htmlFor="admin-search" className="sr-only">
+                  Search the service
+                </label>
+                <input
+                  ref={search}
+                  id="admin-search"
+                  name="q"
+                  type="search"
+                  minLength={2}
+                  maxLength={100}
+                  placeholder="Search…"
+                  autoComplete="off"
+                />
+                <kbd aria-hidden>/</kbd>
+              </form>
+            )}
             <AppearanceControl />
             <Link
               className="icon-button notification-button"
