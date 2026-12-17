@@ -24,6 +24,38 @@ const failure = () => ({
   error: { message: "Private document operation failed." },
 });
 const allowedTypes = new Set(["application/pdf", "image/png", "image/jpeg"]);
+/**
+ * Deletes stored files after the database has already authorised it and removed their records (an
+ * administrator carrying out an erasure request). Never call it with paths a user supplied.
+ */
+export async function deleteAuthorisedObjects(bucket: string, keys: string[]) {
+  let failed = 0;
+  for (const key of keys)
+    await storageClient()
+      .send(new DeleteObjectCommand({ Bucket: bucket, Key: key }))
+      .catch(() => {
+        failed++;
+      });
+  return failed;
+}
+
+/** Overwrites a stored file the database already lists (a cleaned copy of a just-checked upload). */
+export async function replaceAuthorisedObject(
+  bucket: string,
+  key: string,
+  bytes: Buffer,
+  contentType: string,
+) {
+  await storageClient().send(
+    new PutObjectCommand({
+      Bucket: bucket,
+      Key: key,
+      Body: bytes,
+      ContentType: contentType,
+    }),
+  );
+}
+
 export function privateStorage(execute: QueryExecutor, userId?: string) {
   return {
     from(bucket: string) {

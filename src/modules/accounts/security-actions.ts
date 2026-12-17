@@ -81,9 +81,14 @@ export async function closeOwnAccount(
       "close-account",
       session.session.id,
     );
-    await authenticationPool().query("select private.close_own_account($1)", [
-      session.session.id,
-    ]);
+    // Optionally also ask for personal details to be deleted (tracked; an administrator carries it out).
+    const erase = form.get("request_erasure") === "on";
+    await authenticationPool().query(
+      erase
+        ? "select private.close_and_request_erasure($1)"
+        : "select private.close_own_account($1)",
+      [session.session.id],
+    );
     await securityNotice(
       session.user.email,
       "Your account was closed and sessions were signed out. Existing records remain subject to retention requirements.",

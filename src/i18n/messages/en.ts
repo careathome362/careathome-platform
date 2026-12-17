@@ -300,6 +300,7 @@ export const en = {
   "ptr.refreshing": "Refreshing…",
   "nav.progress": "My progress",
   "nav.search": "Search",
+  "nav.privacy": "Privacy requests",
   "notes.markAll": "Mark all as read",
   "progress.title": "My progress",
   "progress.intro":
@@ -1232,12 +1233,18 @@ export const en = {
   "acct.expires": "Expires {time}",
   "acct.cancelChange": "Cancel this email change",
   "acct.cancelChangeButton": "Cancel email change",
+  "acct.dataTitle": "Your data",
+  "acct.dataHint":
+    "Download a copy of the personal data CareAtHome holds about you, as a file you can keep or take to another service. Each download is recorded in your security history.",
+  "acct.dataButton": "Download my data",
   "acct.closeTitle": "Close your account",
   "acct.closeHint":
     "Resolve any active bookings first. Closing your account disables access and signs out your devices; retained care and audit records are not erased.",
   "acct.reviewClose": "Review account closure",
   "acct.closeButton": "Close my account",
   "acct.understand": "I understand that my access will be disabled.",
+  "acct.erase":
+    "Also delete my personal details (name, email, contacts, address, photo, check-ins). Visit, care and payment records are kept as the law requires, without my name.",
   "acct.sessionsTitle": "Where you’re signed in",
   "acct.sessionsHint":
     "Recognise your active sessions. Browser descriptions are approximate; sign out any session you do not recognise.",

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Download } from "lucide-react";
 import { Panel, Badge } from "./care-ui";
 import { PasswordField, SecurityForm } from "./security-form";
 import { getI18n } from "@/i18n/server";
@@ -87,6 +88,20 @@ export async function DeliveryNotice() {
     <p className="notice">{t("sec.deliveryNotice")}</p>
   ) : null;
 }
+/** Right of access: a plain form, so the browser saves the file the route returns. */
+export async function DataExportPanel() {
+  const { t } = await getI18n();
+  return (
+    <Panel title={t("acct.dataTitle")}>
+      <p className="hint">{t("acct.dataHint")}</p>
+      <form method="post" action="/api/account/export">
+        <button className="secondary-link">
+          <Download size={16} aria-hidden /> {t("acct.dataButton")}
+        </button>
+      </form>
+    </Panel>
+  );
+}
 export async function CloseAccountPanel() {
   const { t } = await getI18n();
   return (
@@ -103,6 +118,10 @@ export async function CloseAccountPanel() {
           <label className="check-label">
             <input name="confirm_close" type="checkbox" required />
             {t("acct.understand")}
+          </label>
+          <label className="check-label">
+            <input name="request_erasure" type="checkbox" />
+            {t("acct.erase")}
           </label>
         </SecurityForm>
       </details>

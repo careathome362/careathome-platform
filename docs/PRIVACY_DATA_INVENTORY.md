@@ -16,6 +16,12 @@ This inventory describes the current demonstration architecture to support the o
 
 Current processors include Vercel (application), Neon (database/private storage), Gmail SMTP or the configured email adapter, and GitHub (private source/builds). GitHub is not intended to store patient records or production secrets in source. Android TWA content is rendered by the user's supporting browser. The current mobile package adds no advertising or analytics SDK.
 
+## Export and erasure (built 17 December 2026)
+
+- **Download my data**: Settings, "Your data". JSON of the account, visits, care records, reports, check-ins, payments, support, notifications, chats and security history (professionals: profile, documents list, availability, visits without patient details, earnings, payouts). Audited; one download per five minutes.
+- **Erasure request**: when closing the account, tick "Also delete my personal details". An administrator carries it out or refuses it with a reason on "Privacy requests" (migration 047). What is deleted and what is kept is listed in `docs/SECURITY_STANDARDS.md` (17 December). Kept records still need the client's retention periods; nothing is deleted automatically by age yet.
+- Still open from the list below: a request route for people without the app (point 1), processor and backup expiry (point 5).
+
 ## Account closure is not account/data erasure
 
 Current closure requires password and OTP, rejects unresolved bookings and administrator handover cases, disables access, retires sessions and preserves care/audit history. Do not label this as complete data deletion.
