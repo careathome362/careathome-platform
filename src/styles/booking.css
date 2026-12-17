@@ -1,0 +1,263 @@
+/* Booking flow (premium plan B3): tiles, a progress line, one-tap times and a live summary that stays
+   in view. The four steps, their rules and the form fields are unchanged. */
+.booking-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--space-6);
+  align-items: start;
+}
+.booking-main {
+  position: relative;
+  overflow: hidden;
+}
+.step-progress {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--line);
+}
+.step-progress::after {
+  content: "";
+  display: block;
+  width: max(var(--progress, 0%), 6%);
+  height: 100%;
+  background: var(--brand);
+  border-radius: 0 var(--r-pill) var(--r-pill) 0;
+  transition: width var(--t-med) var(--ease-out);
+}
+.booking-main .step-indicator {
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: var(--space-2) 0 var(--space-6);
+}
+.booking-main .step-indicator span {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+.booking-main .step-indicator b {
+  width: 28px;
+  height: 28px;
+  border-color: var(--line-2);
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+.booking-main .step-indicator .active {
+  color: var(--brand-text);
+  font-weight: 700;
+}
+.booking-main .step-indicator .active b {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+/* Step 1: services and visit type as tiles. */
+.service-tiles,
+.mode-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mode-tiles legend {
+  grid-column: 1 / -1;
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--ink);
+}
+.service-tile-body {
+  display: grid;
+  gap: 6px;
+  padding-inline-end: 44px;
+}
+.service-tile-body strong {
+  font-size: var(--fs-md);
+  color: var(--ink);
+}
+.service-tile-body p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--ink-3);
+}
+.service-tile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+.service-tile-price {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+/* Step 2: one-tap days and times beside the exact date field. */
+.time-picker {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-card);
+  background: var(--card-2);
+}
+.time-picker-title {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--ink);
+}
+.time-picker-day {
+  display: inline-flex;
+  align-items: center;
+  min-width: 92px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--ink-3);
+}
+.day-chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+.day-chip {
+  flex-shrink: 0;
+}
+
+/* Step 3: faces on the professional choices. */
+.pro-choice {
+  align-items: center;
+}
+.pro-choice .avatar {
+  width: 44px;
+  height: 44px;
+}
+
+/* Live summary */
+.booking-aside {
+  position: sticky;
+  top: 96px;
+  display: grid;
+  gap: var(--space-4);
+}
+.booking-summary {
+  display: grid;
+  gap: var(--space-3);
+  box-shadow: var(--shadow-2);
+}
+.booking-summary .eyebrow {
+  margin: 0;
+}
+.booking-summary ul {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.booking-summary li {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: var(--space-3);
+  align-items: start;
+}
+.booking-summary li > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+.booking-summary li small {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+.booking-summary li b {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.summary-icon {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+.summary-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+}
+.summary-total bdi {
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  color: var(--ink);
+}
+.summary-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+.summary-note svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--brand);
+}
+.wizard-toolbar {
+  align-items: center;
+}
+.wizard-total {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  .booking-layout {
+    grid-template-columns: 1fr;
+  }
+  .booking-aside {
+    position: static;
+  }
+}
+/* Phone: Back / Continue stay in reach at the bottom of the screen, with the price beside them. */
+@media (max-width: 640px) {
+  .wizard-toolbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin-inline: calc(var(--space-5) * -1);
+    margin-bottom: calc(var(--space-5) * -1);
+    padding: var(--space-3) var(--space-5)
+      calc(var(--space-3) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--card);
+    box-shadow: var(--shadow-bar);
+  }
+  .wizard-total {
+    display: inline;
+    margin-inline-end: auto;
+    font-size: var(--fs-lg);
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .time-picker-day {
+    flex-basis: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step-progress::after {
+    transition: none;
+  }
+}

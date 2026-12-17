@@ -1,7 +1,4 @@
 /* Small supporting text remains readable on the warm, pale surfaces. */
-:root {
-  --muted: #5e7065;
-}
 .hero-description,
 .hero-trust p,
 .hero-footnote,

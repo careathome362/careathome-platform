@@ -1,0 +1,110 @@
+/* Design tokens: the one place for colours, radii, shadows, spacing, type and motion (docs/DESIGN_SYSTEM.md).
+   Two names exist for historical reasons and both stay supported:
+   - base names (--background, --foreground, --muted, --primary, --border, --surface…) used by the public site;
+   - workspace names (--ink, --canvas, --card, --line, --brand…) used by the signed-in app.
+   New code should use the workspace names plus the scales below. Dark values follow the light ones. */
+:root {
+  color-scheme: light;
+  /* Base palette */
+  --background: #f8faf9;
+  --foreground: #213d38;
+  --muted: #5e7065;
+  --primary: #185c4f;
+  --border: #e3e9e5;
+  --sage: #eaf1e9;
+  --surface: #ffffff;
+  --surface-soft: #edf3ed;
+  --accent-text: #285e4c;
+  --focus: #438f7d;
+  /* Workspace palette */
+  --ink: #15302a;
+  --ink-2: #3f544b;
+  --ink-3: #5a6c64;
+  --canvas: #f3f6f4;
+  --card: #ffffff;
+  --card-2: #f6f9f7;
+  --line: #dce5df;
+  --line-2: #c6d4cb;
+  --brand: #17594c;
+  --brand-hover: #11473c;
+  --brand-soft: #e3efe9;
+  --brand-soft-2: #cfe4d9;
+  --brand-text: #134d40;
+  --on-brand: #ffffff;
+  --warn-soft: #fdf2da;
+  --warn-line: #ecd298;
+  --warn-text: #6b4400;
+  --danger: #b3261e;
+  --danger-hover: #951f19;
+  --danger-soft: #fdeceb;
+  --danger-line: #f0c3bf;
+  --danger-text: #8a1c17;
+  --star: #b7791f;
+  /* Shape */
+  --r-ctl: 12px;
+  --r-card: 16px;
+  --r-tile: 20px;
+  --r-pill: 999px;
+  --shadow-1: 0 1px 2px rgb(15 45 35 / 5%), 0 4px 14px rgb(15 45 35 / 4%);
+  --shadow-2: 0 2px 6px rgb(15 45 35 / 6%), 0 12px 32px rgb(15 45 35 / 8%);
+  --shadow-bar: 0 -6px 24px rgb(15 45 35 / 10%);
+  /* Spacing (4 px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  /* Type scale (nothing under 13 px) */
+  --fs-xs: 13px;
+  --fs-sm: 14px;
+  --fs-md: 16px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+  --fs-2xl: 28px;
+  --fs-3xl: 36px;
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 140ms;
+  --t-med: 260ms;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #101c19;
+  --foreground: #e7f1ec;
+  --muted: #b0c3b8;
+  --primary: #256b59;
+  --border: #3b5147;
+  --sage: #223a2e;
+  --surface: #182923;
+  --surface-soft: #233b31;
+  --accent-text: #b2ddbd;
+  --focus: #9fdbbc;
+  --ink: #e9f2ee;
+  --ink-2: #c3d3cb;
+  --ink-3: #a3b6ad;
+  --canvas: #0f1a17;
+  --card: #15231e;
+  --card-2: #1a2b25;
+  --line: #2b3f37;
+  --line-2: #3a5147;
+  --brand: #237561;
+  --brand-hover: #2a856f;
+  --brand-soft: #1c372f;
+  --brand-soft-2: #24473c;
+  --brand-text: #a9dcc6;
+  --warn-soft: #382c12;
+  --warn-line: #5b4920;
+  --warn-text: #f2d08e;
+  --danger: #c8362c;
+  --danger-hover: #d9473d;
+  --danger-soft: #3b1e1b;
+  --danger-line: #6a2e29;
+  --danger-text: #f5b6af;
+  --star: #f2c35a;
+  --shadow-1: none;
+  --shadow-2: 0 12px 32px rgb(0 0 0 / 35%);
+  --shadow-bar: 0 -6px 24px rgb(0 0 0 / 40%);
+}

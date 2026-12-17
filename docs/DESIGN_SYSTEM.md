@@ -18,11 +18,17 @@ stays consistent without redesigning later. Source: `src/styles/premium.css` (lo
   or glass. Red is reserved for danger and SOS.
 
 ## Tokens (light / dark)
-`--ink`, `--ink-2`, `--ink-3` (text, strongest to quietest) · `--canvas` (page), `--card`,
-`--card-2` · `--line`, `--line-2` · `--brand`, `--brand-hover`, `--brand-soft`, `--brand-soft-2`,
-`--brand-text`, `--on-brand` · `--warn-soft`, `--warn-line`, `--warn-text` · `--danger`,
-`--danger-soft`, `--danger-line`, `--danger-text` · `--r-card` (16 px), `--r-ctl` (12 px),
-`--shadow-1`. Dark values are set under `html[data-theme="dark"]`; never hard-code a colour.
+All tokens live in one file, `src/styles/tokens.css` (imported first). Never hard-code a colour.
+- Colour: `--ink`, `--ink-2`, `--ink-3` (text, strongest to quietest) · `--canvas` (page), `--card`,
+  `--card-2` · `--line`, `--line-2` · `--brand`, `--brand-hover`, `--brand-soft`, `--brand-soft-2`,
+  `--brand-text`, `--on-brand` · `--warn-*` · `--danger-*` · `--star` (rating gold). The public site's
+  older names (`--background`, `--foreground`, `--muted`, `--primary`, `--border`, `--surface`…) are
+  kept in the same file.
+- Shape: `--r-ctl` 12 px, `--r-card` 16 px, `--r-tile` 20 px, `--r-pill` · `--shadow-1` (cards),
+  `--shadow-2` (raised: booking summary, book card), `--shadow-bar` (bars fixed to the bottom).
+- Spacing: `--space-1` … `--space-10` on a 4 px grid. Type: `--fs-xs` 13 px … `--fs-3xl` 36 px.
+- Motion: `--t-fast`, `--t-med`, `--ease-out`.
+Dark values are set under `html[data-theme="dark"]` in the same file.
 
 ## Frame
 - Desktop: 252 px sidebar (role label, menu, "Install app", account and sign-out pinned at the
@@ -53,12 +59,18 @@ stays consistent without redesigning later. Source: `src/styles/premium.css` (lo
 | Time | `whenText` / `whenLabel` | "Today, 7:00 PM", "In 20 min", "Tomorrow, …" |
 | Directions | `directionsUrl(address, area)` | Opens the phone's maps app |
 | Account | `AccountMenu`, `AccountPhoto` | Photo (or initials) button and Google-style account card |
-| Person | `Avatar` (`name`, optional `userId`, `size` small / normal / large) | A professional's photo when they added one (`/api/photos/<id>`), otherwise initials on one of five tints chosen from the name |
+| Person | `Avatar` (`name`, optional `userId`, `size` small / normal / large / xl) | A professional's photo when they added one (`/api/photos/<id>`), otherwise initials on one of five tints chosen from the name |
 | Empty state | `Empty` with `kind` (messages, calendar, courses, money, reviews, records, reports, bell, support, safe, chart, search, inbox) | Spot illustration, one line, optional next action |
 | Inbox | `.inbox` > `.inbox-row` (avatar, name, time, preview, unread count) | Messages: conversations first; unused chats in a compact "Start a conversation" list |
 | Figures with trend | `TrendTile`, `Sparkline`, `MonthBars` (`src/components/trend.tsx`) | Change against the previous period; small trend line; side-by-side monthly bars above the same table |
 | Settings groups | `.settings-jump`, `.settings-group`, `.settings-group-title` | Jump chips and headed groups instead of one long page |
 | Booking success | `.booked-card` | Shown once after a patient sends a request: check mark, what happens next |
+| Chips | `Chip`, `ChipLink`, `ChipRow` (`src/components/ui/chip.tsx`) | Specialties, areas, durations; `ChipLink` and `button.chip` (44 px, `aria-pressed`) for free times and quick dates |
+| Rating | `Stars` (`src/components/ui/stars.tsx`) | Five stars to the nearest half; the label is what screen readers hear |
+| Choice tile | `ChoiceTile` (`src/components/ui/tile.tsx`) | Large tile around a native radio: services and visit type in the booking flow |
+| Trust fact | `Fact` | Number + caption (years, visits completed, reviews, member since) |
+| Public profile | `/providers/[id]` (`src/styles/profile.css`) | Hero with photo, facts, about, services, next free times, reviews, sticky book card; a bottom "Book" bar on phones |
+| Booking flow | `.booking-layout`, `.step-progress`, `.time-picker`, `.booking-summary` (`src/styles/booking.css`) | Same four steps; tiles, one-tap times, live summary; Back / Continue stick to the bottom on phones |
 | Sign-in buttons | `.social-button`, `GoogleMark`, `PasskeySignIn` | Google and fingerprint first, then email |
 
 ## Motion

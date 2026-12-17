@@ -94,6 +94,9 @@ const functions = new Set([
   "save_emergency_contact",
   "emergency_contacts_for",
   "my_emergency_contacts",
+  "provider_profile",
+  "provider_reviews",
+  "provider_open_times",
   "visit_checks_for",
   "raise_sos",
   "register_document",
@@ -153,6 +156,9 @@ const functions = new Set([
   "remove_profile_photo",
   "profile_photo",
   "has_profile_photo",
+  "provider_profile",
+  "provider_reviews",
+  "provider_open_times",
 ]);
 function identifier(value: string) {
   if (!/^[a-z][a-z0-9_]*$/.test(value))
@@ -304,6 +310,9 @@ const setReturningFunctions = new Set([
   "visit_checks_for",
   "emergency_contacts_for",
   "my_emergency_contacts",
+  "provider_profile",
+  "provider_reviews",
+  "provider_open_times",
   "open_requests_for_me",
   "offers_for",
   "reliability_board",

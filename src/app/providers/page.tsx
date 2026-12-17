@@ -226,7 +226,9 @@ export default async function Providers({
                     <ShieldCheck size={12} />
                     {t("find.verified")}
                   </span>
-                  <h2>{p.public_name}</h2>
+                  <h2>
+                    <Link href={"/providers/" + p.id}>{p.public_name}</Link>
+                  </h2>
                 </div>
               </div>
               {p.documents_checked && (
@@ -281,20 +283,26 @@ export default async function Providers({
                 ))}
               </details>
               {p.demo && <small>{t("find.demo")}</small>}
-              <Link
-                className="primary-link"
-                href={
-                  "/dashboard/new?provider=" +
-                  p.id +
-                  "&service=" +
-                  (p.services?.find((service) => service.id === values?.service)
-                    ?.id ??
-                    p.services?.[0]?.id ??
-                    "")
-                }
-              >
-                {t("find.request")} <ArrowUpRight size={16} />
-              </Link>
+              <div className="provider-actions">
+                <Link className="secondary-link" href={"/providers/" + p.id}>
+                  {t("find.viewProfile")}
+                </Link>
+                <Link
+                  className="primary-link"
+                  href={
+                    "/dashboard/new?provider=" +
+                    p.id +
+                    "&service=" +
+                    (p.services?.find(
+                      (service) => service.id === values?.service,
+                    )?.id ??
+                      p.services?.[0]?.id ??
+                      "")
+                  }
+                >
+                  {t("find.request")} <ArrowUpRight size={16} />
+                </Link>
+              </div>
             </article>
           ))}
         </div>

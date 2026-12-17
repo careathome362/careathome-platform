@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 for (const viewport of [
   { width: 390, height: 844 },
   { width: 768, height: 1024 },
@@ -71,4 +72,42 @@ test("provider search explains invalid filters and offers a reset", async ({
   await expect(page.getByRole("status")).toHaveText(
     /\d+ verified professionals? match(?:es)? your search\./,
   );
+});
+
+test("a professional's public profile shows trust details, free times and reviews", async ({
+  page,
+}) => {
+  await page.goto("/providers");
+  await page.getByRole("link", { name: "View profile" }).first().click();
+  await expect(page).toHaveURL(/\/providers\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText("Verified profile")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Services and prices" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "What patients say" }),
+  ).toBeVisible();
+  // Reviewers stay anonymous.
+  await expect(page.locator(".review-card small").first()).toContainText(
+    /Verified patient|^$/,
+  );
+  const axe = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(axe.violations.map((v) => v.id)).toEqual([]);
+  const request = page.getByRole("link", { name: /Request this professional/ });
+  await expect(request.first()).toHaveAttribute(
+    "href",
+    /\/dashboard\/new\?provider=/,
+  );
+});
+
+test("an unknown or malformed professional id shows not found", async ({
+  page,
+}) => {
+  await page.goto("/providers/not-a-uuid");
+  await expect(page.getByText("This page isn’t available.")).toBeVisible();
+  await page.goto("/providers/00000000-0000-4000-8000-000000000000");
+  await expect(page.getByText("This page isn’t available.")).toBeVisible();
 });

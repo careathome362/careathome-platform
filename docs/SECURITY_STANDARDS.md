@@ -72,6 +72,10 @@ a penetration test and legal advice are needed before real patients use the serv
 - **Notice spoofing fixed**: `?message=` and `?error=` are dropped unless the request comes from the app itself (`Sec-Fetch-Site: same-origin`), apart from three fixed return notices (payment provider and an old recovery link). Closes the 16 December "notice spoofing" item. Test: `tests/unit/notice-proxy.test.ts`.
 - **Profile photos** are optional, professional-only, re-encoded server-side, size-checked twice (app and database), audited, and visible only where the verified profile is. Tests: `tests/unit/profile-photo.test.ts`, `tests/db/profile-photos.test.ts`.
 
+### 17 December (premium phase 2)
+- **Public profiles** (`provider_profile`, `provider_reviews`, `provider_open_times`, migration 043) are read-only `SECURITY DEFINER` functions limited to Verified, active professionals, the same rule as search. Reviews return only stars, words and month: never the patient's name or id (minimum necessary, GDPR art. 5(1)(c)). Free times show when someone is free, never who booked them. Review lists are capped at 20 and free times at 40 rows. Tests: `tests/db/public-profiles.test.ts`.
+- **Booking times from a profile** arrive as a `start` query value that only pre-fills the form; the visit is still checked in full by `request_booking` (eligibility, notice, 180-day limit).
+
 ## Still open before real patients
 
 1. Nonce-based CSP to drop `'unsafe-inline'` for scripts.

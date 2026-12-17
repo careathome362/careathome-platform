@@ -130,3 +130,26 @@ export async function availableProfessionals(values: {
     review_count: Number(row.review_count),
   }));
 }
+
+/** The next free start times of one professional for a service (migration 043), for the time picker; empty on any problem. */
+export async function professionalOpenTimes(values: {
+  provider: string;
+  service: string;
+}): Promise<string[]> {
+  const parsed = z
+    .object({ provider: z.uuid(), service: z.uuid() })
+    .safeParse(values);
+  if (!parsed.success) return [];
+  const { client, profile } = await requireAccount();
+  if (profile.role !== "patient") return [];
+  const { data, error } = await client.rpc("provider_open_times", {
+    p_provider: parsed.data.provider,
+    p_service: parsed.data.service,
+    p_days: 14,
+  });
+  if (error || !Array.isArray(data)) return [];
+  return (data as Array<{ starts_at: unknown }>)
+    .map((row) => new Date(String(row.starts_at)))
+    .filter((d) => !Number.isNaN(d.getTime()))
+    .map((d) => d.toISOString());
+}

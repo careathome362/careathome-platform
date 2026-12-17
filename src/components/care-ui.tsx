@@ -86,7 +86,7 @@ export function Avatar({
 }: {
   name: string;
   userId?: string | null;
-  size?: "normal" | "large" | "small";
+  size?: "normal" | "large" | "small" | "xl";
 }) {
   return (
     <span className={"avatar " + size + " " + avatarTone(name)} aria-hidden>

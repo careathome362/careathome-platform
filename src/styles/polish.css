@@ -2,13 +2,6 @@
    inbox, trend tiles, a calmer install offer, a phone menu and gentle motion. Loaded last; uses
    only the premium tokens, so light and dark both follow. */
 
-/* Motion tokens: short and soft. Everything below is switched off for reduced motion. */
-:root {
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --t-fast: 140ms;
-  --t-med: 260ms;
-}
-
 /* ---------- Avatars: photo when there is one, initials on a calm tint otherwise ---------- */
 .avatar {
   position: relative;
