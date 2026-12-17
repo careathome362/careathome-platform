@@ -1,11 +1,14 @@
 import Link from "next/link";
 import {
   ArrowUpRight,
+  CalendarDays,
   Clock3,
+  HeartPulse,
   MapPin,
   MessageCircle,
   Plus,
   ShieldCheck,
+  Wallet,
 } from "lucide-react";
 import { Avatar, Badge, PageHeading, Panel } from "@/components/care-ui";
 import { getI18n } from "@/i18n/server";
@@ -194,6 +197,28 @@ export async function PatientHome({
               </div>
             </section>
           )}
+          <nav className="calm-quick" aria-label={t("home.quickTitle")}>
+            <Link href="/dashboard/new">
+              <Plus aria-hidden />
+              {t("home.quickBook")}
+              <small>{t("home.quickBookText")}</small>
+            </Link>
+            <Link href="/dashboard/progress">
+              <HeartPulse aria-hidden />
+              {t("home.quickCheckIn")}
+              <small>{t("home.quickCheckInText")}</small>
+            </Link>
+            <Link href="/dashboard/bookings">
+              <CalendarDays aria-hidden />
+              {t("home.quickVisits")}
+              <small>{t("home.quickVisitsText")}</small>
+            </Link>
+            <Link href="/dashboard/payments">
+              <Wallet aria-hidden />
+              {t("home.quickPay")}
+              <small>{t("home.quickPayText")}</small>
+            </Link>
+          </nav>
           {waiting.length > 0 && (
             <Panel
               title={t("home.waitingTitle")}
@@ -253,7 +278,7 @@ export async function PatientHome({
           )}
         </div>
         <div>
-          {courses.map((x) => (
+          {courses.slice(0, 2).map((x) => (
             <Panel key={x.id} title={t("home.courseTitle")}>
               <div className="row-main mb-3">
                 <strong>{x.service_name}</strong>
@@ -280,6 +305,12 @@ export async function PatientHome({
               </Link>
             </Panel>
           ))}
+          {courses.length > 2 && (
+            <Link className="text-link" href="/dashboard/courses">
+              {t("home.allCourses", { count: courses.length })}{" "}
+              <ArrowUpRight size={15} />
+            </Link>
+          )}
           <LatestUpdates
             items={
               (n.data ?? []) as {

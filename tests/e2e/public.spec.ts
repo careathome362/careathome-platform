@@ -9,7 +9,7 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "A little closer",
+      "Expert care",
     );
     expect(
       await page.evaluate(
@@ -17,7 +17,8 @@ for (const viewport of [
       ),
     ).toBe(true);
     await page
-      .getByRole("link", { name: "Find your care", exact: true })
+      .getByRole("link", { name: "Book a home visit", exact: true })
+      .first()
       .click();
     await expect(page).toHaveURL(/services/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
