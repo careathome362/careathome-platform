@@ -102,6 +102,7 @@ export function TripMap({
           attributionControl: true,
           scrollWheelZoom: false,
         });
+        map.current.attributionControl.setPrefix(false);
         L.tileLayer(tiles.url, {
           maxZoom: 19,
           attribution: tiles.attribution,

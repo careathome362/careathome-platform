@@ -515,6 +515,21 @@ export default async function Visit({
         }
         action={<Badge status={b.status} label={bookingDisplayLabel(b)} />}
       />
+      {trip && accepted && (
+        <div id="trip" className="anchor-target">
+          <OnTheWay booking={id} active={trip.active} name={patientName} />
+        </div>
+      )}
+      {trip && !provider && (
+        <div id="trip" className="anchor-target">
+          <TripMap
+            booking={id}
+            initial={trip}
+            name={p.data?.public_name ?? t("who:Your professional")}
+            tiles={mapTiles()}
+          />
+        </div>
+      )}
       <Panel className="status-card mb-5">
         <p className="status-line">
           {phase
@@ -549,21 +564,6 @@ export default async function Visit({
           {t("visit.reference", { code: id.slice(0, 8).toUpperCase() })}
         </span>
       </Panel>
-      {trip && accepted && (
-        <div id="trip" className="anchor-target">
-          <OnTheWay booking={id} active={trip.active} name={patientName} />
-        </div>
-      )}
-      {trip && !provider && (
-        <div id="trip" className="anchor-target">
-          <TripMap
-            booking={id}
-            initial={trip}
-            name={p.data?.public_name ?? t("who:Your professional")}
-            tiles={mapTiles()}
-          />
-        </div>
-      )}
       {p.data && !provider && (
         <section
           className="visit-person"
