@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 @import "../styles/base.css";
 @import "../styles/site.css";
 @import "../styles/controls.css";
@@ -10,3 +11,6 @@
 @import "../styles/security.css";
 @import "../styles/premium.css";
 @import "../styles/polish.css";
+@import "../styles/components.css";
+@import "../styles/profile.css";
+@import "../styles/booking.css";

@@ -1,57 +1,7 @@
 /* Premium design layer (docs/design/2026-11-23-premium-redesign.md): one token set for light and
    dark, readable type (16 px body, nothing under 13 px), 44 px touch targets and the shared pieces
-   every screen uses. Loaded after the older stylesheets so it wins without !important. */
-:root {
-  --ink: #15302a;
-  --ink-2: #3f544b;
-  --ink-3: #5a6c64;
-  --canvas: #f3f6f4;
-  --card: #ffffff;
-  --card-2: #f6f9f7;
-  --line: #dce5df;
-  --line-2: #c6d4cb;
-  --brand: #17594c;
-  --brand-hover: #11473c;
-  --brand-soft: #e3efe9;
-  --brand-soft-2: #cfe4d9;
-  --brand-text: #134d40;
-  --on-brand: #ffffff;
-  --warn-soft: #fdf2da;
-  --warn-line: #ecd298;
-  --warn-text: #6b4400;
-  --danger: #b3261e;
-  --danger-hover: #951f19;
-  --danger-soft: #fdeceb;
-  --danger-line: #f0c3bf;
-  --danger-text: #8a1c17;
-  --r-card: 16px;
-  --r-ctl: 12px;
-  --shadow-1: 0 1px 2px rgb(15 45 35 / 5%), 0 4px 14px rgb(15 45 35 / 4%);
-}
-html[data-theme="dark"] {
-  --ink: #e9f2ee;
-  --ink-2: #c3d3cb;
-  --ink-3: #a3b6ad;
-  --canvas: #0f1a17;
-  --card: #15231e;
-  --card-2: #1a2b25;
-  --line: #2b3f37;
-  --line-2: #3a5147;
-  --brand: #237561;
-  --brand-hover: #2a856f;
-  --brand-soft: #1c372f;
-  --brand-soft-2: #24473c;
-  --brand-text: #a9dcc6;
-  --warn-soft: #382c12;
-  --warn-line: #5b4920;
-  --warn-text: #f2d08e;
-  --danger: #c8362c;
-  --danger-hover: #d9473d;
-  --danger-soft: #3b1e1b;
-  --danger-line: #6a2e29;
-  --danger-text: #f5b6af;
-  --shadow-1: none;
-}
+   every screen uses. Loaded after the older stylesheets so it wins without !important.
+   Tokens live in tokens.css. */
 
 /* Workspace frame */
 :root .workspace {

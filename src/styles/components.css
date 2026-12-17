@@ -1,0 +1,190 @@
+/* Shared building blocks (src/components/ui): chips, stars, choice tiles and facts.
+   Built only on tokens.css, so light and dark both follow. */
+
+/* ---------- Chips ---------- */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--card-2);
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.chip svg {
+  flex-shrink: 0;
+}
+.chip-brand {
+  border-color: var(--brand-soft-2);
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+.chip-warn {
+  border-color: var(--warn-line);
+  background: var(--warn-soft);
+  color: var(--warn-text);
+}
+/* Chips people press (free times, quick dates) meet the 44 px touch size. */
+.chip-action,
+button.chip {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-color: var(--line-2);
+  background: var(--card);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    background var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+}
+.chip-action:hover,
+button.chip:hover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+button.chip[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+button.chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Stars ---------- */
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  vertical-align: middle;
+}
+.star {
+  position: relative;
+  display: inline-flex;
+  color: var(--line-2);
+}
+.star.full {
+  color: var(--star);
+}
+.star.full svg {
+  fill: currentColor;
+}
+.star.half {
+  color: var(--star);
+  background: linear-gradient(90deg, var(--star) 50%, transparent 50%);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* ---------- Choice tiles ---------- */
+.choice-tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-tile);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    box-shadow var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+}
+.choice-tile:hover {
+  border-color: var(--line-2);
+  box-shadow: var(--shadow-1);
+}
+.choice-tile:has(input:checked) {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+.choice-tile:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.choice-tile > input {
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
+  accent-color: var(--brand);
+}
+.choice-tile-icon {
+  position: absolute;
+  inset-block-start: var(--space-4);
+  inset-inline-end: var(--space-4);
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+.choice-tile:has(input:checked) .choice-tile-icon {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+/* ---------- Facts ---------- */
+.fact {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--card);
+}
+.fact-icon {
+  grid-row: span 2;
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+.fact strong {
+  font-size: var(--fs-xl);
+  line-height: 1.1;
+  color: var(--ink);
+}
+.fact span:last-child {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip-action,
+  button.chip,
+  .choice-tile {
+    transition: none;
+  }
+}

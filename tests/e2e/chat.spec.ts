@@ -1,3 +1,4 @@
+import { continueWhenFree } from "./wizard-helpers";
 import { finishSyntheticSignIn } from "./otp-helpers";
 import { demoPassword } from "./demo-passwords";
 import { test, expect, type Page } from "@playwright/test";
@@ -27,12 +28,12 @@ test("patient and professional chat on an accepted visit", async ({
   await signIn(page, "patient");
   await page.goto("/dashboard/new");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByLabel("Date and time").fill(visitTime());
   await page.getByLabel("Service area", { exact: true }).fill("Peshawar");
   await page
     .getByLabel("Visit address", { exact: true })
     .fill("Synthetic chat test address");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  // Earlier runs leave confirmed visits with the demo nurse, so retry until she is free.
+  await continueWhenFree(page, /Sara Ahmed/, visitTime);
   await page.getByLabel(/Sara Ahmed/).check();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("button", { name: "Send visit request" }).click();

@@ -1,11 +1,3 @@
-:root {
-  --background: #f8faf9;
-  --foreground: #213d38;
-  --muted: #71817b;
-  --primary: #185c4f;
-  --border: #e3e9e5;
-  --sage: #eaf1e9;
-}
 * {
   box-sizing: border-box;
 }
