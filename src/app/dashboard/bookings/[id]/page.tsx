@@ -70,7 +70,7 @@ export default async function Visit({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ message?: string; error?: string }>;
+  searchParams: Promise<{ message?: string; error?: string; booked?: string }>;
 }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
@@ -393,6 +393,26 @@ export default async function Visit({
         <p className="notice error" role="alert">
           {text(q.error)}
         </p>
+      ) : q.message && q.booked === "1" && profile.role === "patient" ? (
+        <section className="booked-card" aria-labelledby="booked-title">
+          <svg className="booked-check" viewBox="0 0 52 52" aria-hidden>
+            <circle cx="26" cy="26" r="24" />
+            <path d="M15 27l7 7 15-16" />
+          </svg>
+          <div>
+            <h2 id="booked-title">
+              {b.provider_id ? t("booked.sentTitle") : t("booked.savedTitle")}
+            </h2>
+            <p role="status">{text(q.message)}</p>
+            <ol className="booked-steps">
+              <li>
+                {b.provider_id ? t("booked.step1Pro") : t("booked.step1Team")}
+              </li>
+              <li>{t("booked.step2")}</li>
+              <li>{t("booked.step3")}</li>
+            </ol>
+          </div>
+        </section>
       ) : q.message ? (
         <p className="notice" role="status">
           {text(q.message)}
@@ -591,7 +611,11 @@ export default async function Visit({
               title={b.accepted_at ? t("visit.yourPro") : t("visit.chosenPro")}
             >
               <div className="provider-head">
-                <Avatar name={p.data.public_name} size="large" />
+                <Avatar
+                  name={p.data.public_name}
+                  userId={b.provider_id}
+                  size="large"
+                />
                 <div>
                   <h3>{p.data.public_name}</h3>
                   <p className="muted text-xs">

@@ -1,7 +1,19 @@
 import { PageHeading, Panel, Empty } from "@/components/care-ui";
 import { getI18n } from "@/i18n/server";
 import { money } from "@/lib/utils";
+import { MonthBars } from "@/components/trend";
 import type { SectionProps } from "./types";
+
+/** "2026-12" → "Dec 2026". */
+function monthName(value: string) {
+  const [year, month] = value.split("-").map(Number);
+  if (!year || !month) return value;
+  return new Intl.DateTimeFormat("en-GB", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(Date.UTC(year, month - 1, 1));
+}
 
 type Month = {
   month: string;
@@ -44,6 +56,7 @@ export async function BusinessSection({ account }: SectionProps) {
       {error || !s ? (
         <Panel>
           <Empty
+            kind="chart"
             title={t("business.unavailable")}
             description={t("business.unavailableText")}
           />
@@ -117,6 +130,24 @@ export async function BusinessSection({ account }: SectionProps) {
             </div>
           </Panel>
           <Panel title={t("business.months")}>
+            {s.months.length > 0 && (
+              <MonthBars
+                label={t("business.chartLabel")}
+                months={s.months.map((m) => monthName(m.month))}
+                series={[
+                  {
+                    name: t("business.booked"),
+                    values: s.months.map((m) => m.bookings),
+                    className: "bar-a",
+                  },
+                  {
+                    name: t("business.completed"),
+                    values: s.months.map((m) => m.completed),
+                    className: "bar-b",
+                  },
+                ]}
+              />
+            )}
             <div className="table-scroll">
               <table>
                 <thead>

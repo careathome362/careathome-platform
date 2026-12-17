@@ -148,6 +148,11 @@ const functions = new Set([
   "remove_push_subscription",
   "discover_providers",
   "eligible_providers",
+  // Optional professional photos (migration 042).
+  "save_profile_photo",
+  "remove_profile_photo",
+  "profile_photo",
+  "has_profile_photo",
 ]);
 function identifier(value: string) {
   if (!/^[a-z][a-z0-9_]*$/.test(value))

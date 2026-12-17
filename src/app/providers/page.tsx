@@ -220,7 +220,7 @@ export default async function Providers({
           {((data as Provider[]) ?? []).map((p) => (
             <article className="surface provider-card" key={p.id}>
               <div className="provider-head">
-                <Avatar name={p.public_name} size="large" />
+                <Avatar name={p.public_name} userId={p.id} size="large" />
                 <div>
                   <span className="status-badge success">
                     <ShieldCheck size={12} />
@@ -302,6 +302,7 @@ export default async function Providers({
       {!invalid && !unavailable && !error && !data?.length && (
         <Panel className="mt-6">
           <Empty
+            kind="search"
             title={t("find.emptyTitle")}
             description={t("find.emptyText")}
             href="/providers"

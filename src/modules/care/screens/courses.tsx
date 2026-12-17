@@ -75,6 +75,7 @@ export async function CoursesSection({ account }: SectionProps) {
           </div>
         ) : (
           <Empty
+            kind="courses"
             title={t("courses.emptyTitle")}
             description={
               patient ? t("courses.emptyPatient") : t("courses.emptyPro")

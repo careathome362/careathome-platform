@@ -1,5 +1,15 @@
 # Security reviews
 
+## December 16, 2026 — standards pass with premium phase 1 (`feat/premium-phase1`)
+
+Mapped the app against OWASP ASVS 5.0, the OWASP Top 10 (2025) and health privacy principles in
+[SECURITY_STANDARDS.md](SECURITY_STANDARDS.md). Fixed: the Content-Security-Policy now restricts
+script, style, image, font, connection, worker, frame and form sources; added HSTS and
+cross-origin isolation headers; outside links can no longer place `?message=` / `?error=` notices on
+trusted pages; the checks workflow fails on high or critical production advisories (two were
+fixed). New optional profile photos are re-encoded server-side and visible only with the verified
+profile. Still open: nonce-based CSP, penetration test, alerting, retention and erasure.
+
 ## December 16, 2026 — hands-on attack test (master `e31a2e7`)
 
 Scope: a local copy with PostgreSQL 16 and an S3-compatible bucket, synthetic accounts for every role (two patients, two nurses, a physiotherapist, the administrator, a doctor and an owner). Method: 44 database calls against another patient's visit, payment, record and report as each of six other accounts; every workspace page and private download as each non-admin role; password-only sessions; sign-up field injection; password guessing; cross-site form posts; SQL-like input in search; stored script in names and chat. A focused test, not a certified penetration test.
@@ -20,10 +30,10 @@ Scope: a local copy with PostgreSQL 16 and an S3-compatible bucket, synthetic ac
 - Five wrong passwords a minute per email, then 429. Session cookie is HttpOnly and SameSite=Lax.
 
 ### Known low risks, not changed
-- `?message=` and `?error=` in a link are shown on the page as text, so a crafted link could show a misleading notice (no script runs). Showing only known messages needs an i18n change.
+- `?message=` and `?error=` in a link are shown on the page as text, so a crafted link could show a misleading notice (no script runs). Fixed later on December 16: notices from outside links are dropped (`src/proxy.ts`).
 - Someone who keeps guessing a person's password blocks that person's sign-in for a minute at a time (the per-email limit).
 - Support requests, chat messages and upload slots have no per-hour cap.
-- The Content-Security-Policy still does not restrict script sources (noted on November 24).
+- The Content-Security-Policy still does not restrict script sources (noted on November 24). Fixed later on December 16, see above.
 
 ## November 24, 2026 — whole-app review (branches up to `feat/easy-sign-in`)
 

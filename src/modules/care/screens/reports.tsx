@@ -184,6 +184,7 @@ export async function ReportsSection({ account, query }: SectionProps) {
           ) : (
             <Panel>
               <Empty
+                kind="reports"
                 title={t("reports.emptyTitle")}
                 description={t("reports.emptyText")}
               />

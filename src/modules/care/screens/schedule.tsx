@@ -116,6 +116,7 @@ export async function ScheduleSection({ account }: SectionProps) {
               ))
             ) : (
               <Empty
+                kind="calendar"
                 title={t("sched.emptyTitle")}
                 description={t("sched.emptyText")}
               />

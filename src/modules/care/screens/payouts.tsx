@@ -109,6 +109,7 @@ export async function PayoutsSection({ account }: SectionProps) {
           </ul>
         ) : (
           <Empty
+            kind="money"
             title="Nothing to pay out"
             description="Online payments for visits appear here until they are paid out."
           />

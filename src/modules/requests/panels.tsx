@@ -1,6 +1,5 @@
 import { ShieldCheck, Star } from "lucide-react";
-import { ActionForm, Panel } from "@/components/care-ui";
-import { AccountPhoto } from "@/components/account-menu";
+import { ActionForm, Avatar, Panel } from "@/components/care-ui";
 import { Countdown, LiveRefresh } from "@/components/live-refresh";
 import { PriceStepper } from "@/components/price-stepper";
 import { getI18n } from "@/i18n/server";
@@ -137,7 +136,7 @@ function offerList(
       {offers.map((o) => (
         <li className="offer-card" key={o.offer_id}>
           <div className="offer-head">
-            <AccountPhoto name={o.public_name ?? "?"} image={null} size={44} />
+            <Avatar name={o.public_name ?? "?"} userId={o.provider_id} />
             <div>
               <strong>{o.public_name}</strong>
               <small>
