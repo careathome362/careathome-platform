@@ -6,7 +6,7 @@ import { VisitProgress } from "@/components/visit-progress";
 import type { MessageKey } from "@/i18n/messages/en";
 import { whenText } from "@/modules/home/parts";
 import { directionsUrl } from "@/modules/home/when";
-import { Navigation } from "lucide-react";
+import { MessageCircle, Navigation, UserRound } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
@@ -392,6 +392,50 @@ export default async function Visit({
     } & Record<string, unknown>)[],
     b.accepted_at,
   );
+  // One clear next step per visit, pinned to the bottom of the screen on phones.
+  const payable =
+    patient &&
+    ["Confirmed", "In Progress", "Completed"].includes(b.status) &&
+    !["Paid", "Refunded"].includes(payment?.status ?? "");
+  const canMessage = !!chatThread && !chatThread.read_only;
+  const next: {
+    label: string;
+    button: string;
+    href: string;
+    amount?: string;
+  } | null =
+    provider && accepted && b.status === "Confirmed"
+      ? {
+          label: t("visit.nextStart"),
+          button: t("visit.nextStartBtn"),
+          href: "#start",
+        }
+      : provider && accepted && b.status === "In Progress"
+        ? {
+            label: t("visit.nextFinish"),
+            button: t("visit.nextFinishBtn"),
+            href: "#finish",
+          }
+        : payable
+          ? {
+              label: t("visit.nextPay"),
+              amount: money(b.price_minor, b.currency),
+              button: t("visit.nextPayBtn"),
+              href: "#pay",
+            }
+          : patient && b.status === "Completed" && !review.data
+            ? {
+                label: t("visit.nextReview"),
+                button: t("visit.nextReviewBtn"),
+                href: "#review",
+              }
+            : canMessage && !admin
+              ? {
+                  label: t("visit.nextMessage"),
+                  button: t("visit.message"),
+                  href: "#chat",
+                }
+              : null;
   return (
     <>
       <Link href="/dashboard/bookings" className="text-link mb-4">
@@ -467,6 +511,86 @@ export default async function Visit({
           {t("visit.reference", { code: id.slice(0, 8).toUpperCase() })}
         </span>
       </Panel>
+      {p.data && !provider && (
+        <section
+          className="visit-person"
+          aria-label={b.accepted_at ? t("visit.yourPro") : t("visit.chosenPro")}
+        >
+          <Avatar
+            name={p.data.public_name}
+            userId={b.provider_id}
+            size="large"
+          />
+          <div className="visit-person-main">
+            <small>
+              {b.accepted_at ? t("visit.yourPro") : t("visit.chosenPro")}
+            </small>
+            <strong>{p.data.public_name}</strong>
+            <span>
+              {professionalText(t, null, p.data.profession)}
+              {p.data.specialisation ? " · " + p.data.specialisation : ""}
+            </span>
+          </div>
+          <div className="visit-person-actions">
+            {canMessage && (
+              <a
+                className="round-action"
+                href="#chat"
+                aria-label={t("visit.message")}
+              >
+                <MessageCircle size={19} aria-hidden />
+                <span>{t("visit.message")}</span>
+              </a>
+            )}
+            {b.provider_id && (
+              <Link
+                className="round-action"
+                href={"/providers/" + b.provider_id}
+                aria-label={t("visit.profile")}
+              >
+                <UserRound size={19} aria-hidden />
+                <span>{t("visit.profile")}</span>
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
+      {accepted && (
+        <section className="visit-person" aria-label={t("visit.yourPatient")}>
+          <span className="avatar">{initials(patientName)}</span>
+          <div className="visit-person-main">
+            <small>{t("visit.yourPatient")}</small>
+            <strong>{patientName}</strong>
+            <span>
+              <bdi>
+                {b.address}, {b.area}
+              </bdi>
+            </span>
+          </div>
+          <div className="visit-person-actions">
+            {canMessage && (
+              <a
+                className="round-action"
+                href="#chat"
+                aria-label={t("visit.message")}
+              >
+                <MessageCircle size={19} aria-hidden />
+                <span>{t("visit.message")}</span>
+              </a>
+            )}
+            <a
+              className="round-action"
+              href={directionsUrl(b.address, b.area)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t("today.directions")}
+            >
+              <Navigation size={19} aria-hidden />
+              <span>{t("today.directions")}</span>
+            </a>
+          </div>
+        </section>
+      )}
       {phase && (patient || admin) && (
         <OpenRequestPanel
           booking={b}
@@ -591,29 +715,6 @@ export default async function Visit({
               </small>
             </Panel>
           )}
-          {accepted && (
-            <Panel title={t("visit.yourPatient")}>
-              <div className="person">
-                <span className="avatar">{initials(patientName)}</span>
-                <div>
-                  <strong>{patientName}</strong>
-                  <span>
-                    <bdi>
-                      {b.address}, {b.area}
-                    </bdi>
-                  </span>
-                </div>
-              </div>
-              <a
-                className="light-link mt-4"
-                href={directionsUrl(b.address, b.area)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Navigation size={17} /> {t("today.directions")}
-              </a>
-            </Panel>
-          )}
           {provider && accepted && wellbeing.length > 0 && (
             <Panel
               title={t("feel.patientTitle")}
@@ -630,27 +731,6 @@ export default async function Visit({
                   </li>
                 ))}
               </ul>
-            </Panel>
-          )}
-          {p.data && !provider && (
-            <Panel
-              title={b.accepted_at ? t("visit.yourPro") : t("visit.chosenPro")}
-            >
-              <div className="provider-head">
-                <Avatar
-                  name={p.data.public_name}
-                  userId={b.provider_id}
-                  size="large"
-                />
-                <div>
-                  <h3>{p.data.public_name}</h3>
-                  <p className="muted text-xs">
-                    {professionalText(t, null, p.data.profession)} ·{" "}
-                    {p.data.specialisation}
-                  </p>
-                  <Badge status={p.data.verification} />
-                </div>
-              </div>
             </Panel>
           )}
           {chatThread && (
@@ -901,7 +981,7 @@ export default async function Visit({
               </Panel>
             )}
           {provider && b.status === "Confirmed" && (
-            <Panel title={t("visit.ready")}>
+            <Panel id="start" title={t("visit.ready")}>
               <p className="muted text-xs mb-4">{t("visit.startWindow")}</p>
               <LocatedActionForm
                 op="start"
@@ -913,7 +993,7 @@ export default async function Visit({
             </Panel>
           )}
           {provider && b.status === "In Progress" && (
-            <Panel title={t("visit.completeTitle")}>
+            <Panel id="finish" title={t("visit.completeTitle")}>
               <LocatedActionForm
                 op="complete"
                 fields={{ p_booking: id }}
@@ -948,14 +1028,17 @@ export default async function Visit({
             </Panel>
           )}
           {patient && (
-            <CheckoutPanel
-              client={client}
-              booking={id}
-              payable={
-                ["Confirmed", "In Progress", "Completed"].includes(b.status) &&
-                !["Paid", "Refunded"].includes(payment?.status ?? "")
-              }
-            />
+            <div id="pay" className="anchor-target">
+              <CheckoutPanel
+                client={client}
+                booking={id}
+                payable={
+                  ["Confirmed", "In Progress", "Completed"].includes(
+                    b.status,
+                  ) && !["Paid", "Refunded"].includes(payment?.status ?? "")
+                }
+              />
+            </div>
           )}
           <VisitPayment
             visit={b}
@@ -964,7 +1047,7 @@ export default async function Visit({
             back={back}
           />
           {patient && b.status === "Completed" && !review.data && (
-            <Panel title={t("visit.reviewTitle")}>
+            <Panel id="review" title={t("visit.reviewTitle")}>
               <ActionForm
                 op="review"
                 fields={{ p_booking: id }}
@@ -1131,6 +1214,17 @@ export default async function Visit({
           </Panel>
         </div>
       </div>
+      {next && (
+        <aside className="next-step" aria-label={t("visit.nextBar")}>
+          <div>
+            <small>{next.label}</small>
+            {next.amount && <strong>{next.amount}</strong>}
+          </div>
+          <a className="primary-link" href={next.href}>
+            {next.button}
+          </a>
+        </aside>
+      )}
     </>
   );
 }
