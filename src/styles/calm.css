@@ -1717,3 +1717,134 @@ html[data-theme="dark"] .visit-tabs a[aria-current="page"] {
     min-height: 42px;
   }
 }
+
+/* ---------- Live tracking (docs/design/2026-12-18-live-tracking.md) ---------- */
+.trip-card {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 20px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.trip-card.waiting {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: var(--surface-soft);
+  box-shadow: none;
+}
+.trip-card.sharing {
+  border-color: var(--brand-soft-2);
+  background: var(--brand-soft);
+}
+.trip-card strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.trip-card p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.trip-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.trip-head > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.trip-dot {
+  position: relative;
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--line-2);
+}
+.trip-dot.on {
+  background: var(--brand);
+}
+.trip-dot.on::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--brand);
+  opacity: 0;
+  animation: trip-pulse 2s ease-out infinite;
+}
+@keyframes trip-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trip-dot.on::after {
+    animation: none;
+  }
+}
+.trip-eta {
+  display: grid;
+  justify-items: end;
+  text-align: end;
+}
+.trip-card .trip-eta strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  color: var(--brand-text);
+  white-space: nowrap;
+}
+.trip-eta span {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.trip-map {
+  height: 280px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  z-index: 0;
+}
+.trip-card .trip-note {
+  font-size: 12.5px;
+}
+.trip-card > button {
+  justify-self: start;
+}
+.trip-pin {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 4px solid #ffffff;
+  box-shadow: 0 4px 12px rgb(16 22 20 / 30%);
+}
+.trip-pin.pro {
+  background: var(--brand);
+}
+.trip-pin.home {
+  background: #101614;
+  border-radius: 8px;
+}
+@media (max-width: 760px) {
+  .trip-map {
+    height: 240px;
+  }
+  .trip-card > button {
+    justify-self: stretch;
+    justify-content: center;
+  }
+}

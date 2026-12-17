@@ -259,7 +259,7 @@ export const en = {
     "You see your own information. A professional sees a patient's address, full name and visit history only after accepting that visit. Credential documents, CNIC and registration numbers are visible only to the professional who provided them and to administrators, and every administrator view of registration details is recorded. Patients see only that a professional's ID, police certificate and licence were checked. Administrators see what they need for verification, support and disputes, and their actions are recorded.",
   "privacy.locationTitle": "Location",
   "privacy.locationText":
-    "CareAtHome reads a phone's location only at these moments: when a professional starts or finishes a visit, when someone sends an SOS, and when a patient taps “Use my current location”. There is no tracking in between. Administrators and the professional see the start and finish positions; patients see only the times. A patient's saved home location can be removed at any time from their profile, and changing the usual address removes it automatically.",
+    "CareAtHome reads a phone's location only at these moments: when a professional starts or finishes a visit, when someone sends an SOS, when a patient taps “Use my current location”, and while a professional chooses to share their way to a visit (“I'm on the way”). Live sharing works only while that page is open, keeps only the latest position, and deletes it when the visit starts, the professional stops, or the visit is cancelled or moved; the patient, the professional and administrators can see it meanwhile. The map is drawn from OpenStreetMap, whose server sees which area is shown, never who is looking. There is no tracking at any other time. Administrators and the professional see the start and finish positions; patients see only the times. A patient's saved home location can be removed at any time from their profile, and changing the usual address removes it automatically.",
   "privacy.protectTitle": "How it is protected",
   "privacy.protectText":
     "Connections use HTTPS. Passwords are stored as one-way hashes, new email sign-ins are confirmed with an email code, Google and fingerprint sign-ins are checked by Google or your device, and access rules are enforced inside the database. Credential files are stored privately and opened through short-lived links.",
@@ -1682,6 +1682,39 @@ export const en = {
   "today.open": "Start visit",
   "today.finish": "Finish visit",
   "today.directions": "Directions",
+  "trip.title": "On the way",
+  "trip.go": "I'm on the way",
+  "trip.goText":
+    "Tap when you set off. {name} sees you on a map with an arrival time until you start the visit.",
+  "trip.starting": "Finding your location…",
+  "trip.sharing": "Sharing your location with {name}",
+  "trip.sharingText":
+    "Keep this page open while you travel. Sharing stops by itself when you start the visit.",
+  "trip.sent": "Last sent {ago}",
+  "trip.noLocation":
+    "Your location is off. Turn it on in your browser so {name} can see you coming.",
+  "trip.stop": "Stop sharing",
+  "trip.ended": "Sharing has ended.",
+  "trip.again": "Share again",
+  "trip.waitTitle": "Live tracking",
+  "trip.waitText":
+    "When {name} sets off, you will see them here on a map with an arrival time.",
+  "trip.onWay": "{name} is on the way",
+  "trip.eta": "About {minutes} min",
+  "trip.arriving": "Arriving now",
+  "trip.away": "{distance} away",
+  "trip.updated": "Updated {ago}",
+  "trip.lastSeen": "Last seen {ago}",
+  "trip.locating": "Waiting for their location…",
+  "trip.noHome":
+    "Save your home on the map in My profile to see an arrival time.",
+  "trip.reconnecting": "Reconnecting…",
+  "trip.privacy":
+    "Only the latest position is kept, and it is deleted when the visit starts.",
+  "trip.mapLabel": "Map showing the professional and the visit address",
+  "trip.you": "You",
+  "trip.home": "Visit address",
+  "trip.setOff": "Set off",
   "today.seeEarnings": "See your earnings",
 
   // Visit progress
