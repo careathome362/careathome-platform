@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { HeartPulse, ArrowUpRight, Menu, X } from "lucide-react";
+import { House, ArrowUpRight, Menu, X } from "lucide-react";
 import { AppearanceControl } from "./appearance";
 import { useI18n } from "@/i18n/client";
 import { brand } from "@/lib/brand";
@@ -10,7 +10,7 @@ export function Brand() {
   return (
     <Link className="brand" href="/">
       <span className="brand-icon">
-        <HeartPulse size={23} />
+        <House size={18} strokeWidth={2.2} />
       </span>
       {brand.name}
       <span className="brand-dot">.</span>

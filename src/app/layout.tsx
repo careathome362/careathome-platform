@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/manrope";
+import "@fontsource-variable/inter-tight";
 import "./globals.css";
 import { SiteChrome } from "@/components/site-chrome";
 import type { Viewport } from "next";
@@ -8,7 +9,7 @@ import { AppInstall } from "@/components/app-install";
 import { appearanceScript } from "@/lib/appearance";
 import { getI18n } from "@/i18n/server";
 import { headers } from "next/headers";
-export const viewport: Viewport = { themeColor: "#195c50" };
+export const viewport: Viewport = { themeColor: "#0b5d4b" };
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
   return {
@@ -26,7 +27,7 @@ const metadata: Metadata = {
   },
   icons: { icon: "/icons/app-192.png", apple: "/icons/apple-touch-icon.png" },
   title: {
-    default: "CareAtHome | A little closer to feeling better",
+    default: "CareAtHome | Expert care in the comfort of home",
     template: "%s · CareAtHome",
   },
   description:
