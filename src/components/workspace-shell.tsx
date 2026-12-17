@@ -31,6 +31,7 @@ import {
   MoreHorizontal,
   BanknoteArrowUp,
   Activity,
+  Plus,
 } from "lucide-react";
 import { Brand } from "./site-chrome";
 import { useI18n } from "@/i18n/client";
@@ -190,6 +191,14 @@ function labelFor(path: string, role: Profile["role"], fallback: string) {
       : "nav.home"
     : fallback;
 }
+/** The few pages each role uses most stay at the top of the menu; the rest sit under "More". */
+const primary: Record<Profile["role"], string[]> = {
+  patient: ["", "bookings", "messages", "progress", "payments"],
+  provider: ["", "bookings", "schedule", "messages", "earnings"],
+  admin: ["", "bookings", "requests", "concerns", "providers", "payments"],
+  doctor: ["", "shared", "notifications", "settings"],
+  owner: ["", "business", "notifications", "settings"],
+};
 /** Three role-specific tabs on phones; More opens the full menu. */
 const tabs: Record<Profile["role"], string[]> = {
   patient: ["", "bookings", "messages"],
@@ -319,23 +328,48 @@ export function WorkspaceShell({
               ? t("shell.proSpace")
               : t("shell.careSpace")}
         </p>
+        {profile.role === "patient" && (
+          <Link
+            className="sidebar-cta"
+            href="/dashboard/new"
+            onClick={() => setOpen(false)}
+          >
+            <Plus size={18} aria-hidden /> {t("help.bookLabel")}
+          </Link>
+        )}
         <nav aria-label={t("shell.nav")}>
-          {links
-            .filter((l) => l.roles.includes(profile.role))
-            .map((l) => (
-              <Link
-                key={l.path}
-                onClick={() => setOpen(false)}
-                aria-current={isCurrent(l.path) ? "page" : undefined}
-                href={"/dashboard" + (l.path ? "/" + l.path : "")}
+          {[true, false].map((top) => {
+            const group = links.filter(
+              (l) =>
+                l.roles.includes(profile.role) &&
+                primary[profile.role].includes(l.path) === top,
+            );
+            if (!group.length) return null;
+            return (
+              <div
+                key={String(top)}
+                className={top ? "nav-group" : "nav-group nav-more"}
               >
-                <l.icon size={19} />
-                <span>
-                  {t(labelFor(l.path, profile.role, l.label) as MessageKey)}
-                </span>
-                {l.path === "notifications" && unread > 0 && <b>{unread}</b>}
-              </Link>
-            ))}
+                {!top && <p className="sidebar-label">{t("shell.more")}</p>}
+                {group.map((l) => (
+                  <Link
+                    key={l.path}
+                    onClick={() => setOpen(false)}
+                    aria-current={isCurrent(l.path) ? "page" : undefined}
+                    href={"/dashboard" + (l.path ? "/" + l.path : "")}
+                  >
+                    <l.icon size={top ? 19 : 17} />
+                    <span>
+                      {t(labelFor(l.path, profile.role, l.label) as MessageKey)}
+                    </span>
+                    {l.path === "notifications" && unread > 0 && (
+                      <b>{unread}</b>
+                    )}
+                  </Link>
+                ))}
+              </div>
+            );
+          })}
         </nav>
         <div className="sidebar-extra">
           <button

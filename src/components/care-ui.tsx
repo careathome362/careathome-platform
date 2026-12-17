@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   Bell,
   CalendarDays,
+  ChevronRight,
   ChartLine,
   Clock3,
   FileHeart,
@@ -292,9 +293,7 @@ export function BookingCard({
 }) {
   return (
     <Link className="visit-card" href={"/dashboard/bookings/" + booking.id}>
-      <div className="visit-icon">
-        <CalendarDays size={23} />
-      </div>
+      <VisitDate value={booking.starts_at} timeZone={timezone} />
       <div className="visit-main">
         <div className="visit-title">
           <h3>{service?.name ?? <T k="card.visit" />}</h3>
@@ -335,10 +334,30 @@ export function BookingCard({
         <strong>
           <bdi>{money(booking.price_minor, booking.currency)}</bdi>
         </strong>
-        <span>
-          <T k="card.view" /> <ArrowUpRight size={15} />
+        <span className="visit-go">
+          <span className="visit-go-label">
+            <T k="card.view" />
+          </span>
+          <ChevronRight size={18} aria-hidden />
         </span>
       </div>
     </Link>
+  );
+}
+
+/** A small calendar leaf: weekday over the day number, in the clinic's time zone. */
+function VisitDate({ value, timeZone }: { value: string; timeZone?: string }) {
+  const date = new Date(value);
+  const part = (o: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: timeZone ?? "Asia/Karachi",
+      ...o,
+    }).format(date);
+  return (
+    <div className="visit-date" aria-hidden>
+      <span>{part({ weekday: "short" })}</span>
+      <strong>{part({ day: "numeric" })}</strong>
+      <span>{part({ month: "short" })}</span>
+    </div>
   );
 }

@@ -1,7 +1,14 @@
 import { getI18n } from "@/i18n/server";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { PageHeading, Panel, Empty, BookingCard } from "@/components/care-ui";
+import {
+  PageHeading,
+  Panel,
+  Empty,
+  BookingCard,
+  Badge,
+} from "@/components/care-ui";
+import { money } from "@/lib/utils";
 import { ProviderRequestCard } from "@/components/provider-request-card";
 import { CourseRequestCard } from "@/components/course-request-card";
 import { splitRequests } from "@/modules/courses/display";
@@ -11,11 +18,48 @@ import {
   ProfessionalOpenRequests,
 } from "@/modules/requests/professional";
 import {
+  bookingDisplayLabel,
   bookingStatusLabel,
   isOverdueRequest,
 } from "@/modules/bookings/status";
+import {
+  ADMIN_TABS,
+  inAdminTab,
+  needsAdmin,
+  parseAdminTab,
+  groupVisits,
+  parseVisitView,
+  visitView,
+  VISIT_VIEWS,
+  type VisitGroup,
+} from "@/modules/bookings/views";
 import type { Booking, ChatThread, ProviderRequest, Service } from "../types";
 import type { SectionProps } from "./types";
+
+const tabLabel = {
+  all: "visits.tabAll",
+  upcoming: "visits.tabUpcoming",
+  past: "visits.tabPast",
+  cancelled: "visits.tabCancelled",
+} as const;
+
+const adminTabLabel = {
+  all: "visits.tabAll",
+  action: "visits.tabAction",
+  today: "visits.tabToday",
+  upcoming: "visits.tabUpcoming",
+  past: "visits.groupPast",
+  cancelled: "visits.tabCancelled",
+} as const;
+
+const groupLabel = {
+  late: "visits.groupLate",
+  today: "visits.groupToday",
+  week: "visits.groupWeek",
+  later: "visits.groupLater",
+  past: "visits.groupPast",
+  cancelled: "visits.groupCancelled",
+} as const satisfies Record<VisitGroup, string>;
 
 export async function BookingsSection({ account, query }: SectionProps) {
   const { client, profile } = account;
@@ -69,9 +113,16 @@ export async function BookingsSection({ account, query }: SectionProps) {
   const service = admin ? (query.service ?? "") : "";
   const localDay = (iso: string) =>
     new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date(iso));
+  // Patients and professionals pick a simple tab; administrators keep the full status list.
+  const view = admin ? null : parseVisitView(query.view);
+  const tab = admin ? parseAdminTab(query.tab) : null;
+  const inTab = (x: Booking, k: NonNullable<typeof tab>) =>
+    inAdminTab(k, x, isOverdueRequest(x), tz);
   const bookings = all.filter(
     (x) =>
       (!query.status || matches(x, query.status)) &&
+      (!view || visitView(x.status) === view) &&
+      (!tab || inTab(x, tab)) &&
       (!words ||
         x.id.startsWith(words) ||
         x.area.toLowerCase().includes(words) ||
@@ -81,6 +132,25 @@ export async function BookingsSection({ account, query }: SectionProps) {
       (!until || localDay(x.starts_at) <= until),
   );
   const filtered = !!(words || service || from || until);
+  const services = (s.data ?? []) as Service[];
+  const dayTime = (iso: string) =>
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: tz,
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(iso));
+  const card = (x: Booking) => (
+    <BookingCard
+      key={x.id}
+      booking={x}
+      service={services.find((y) => y.id === x.service_id)}
+      providerName={personFor(x)}
+      timezone={tz}
+    />
+  );
   return (
     <>
       <PageHeading
@@ -95,37 +165,58 @@ export async function BookingsSection({ account, query }: SectionProps) {
           )
         }
       />
-      <div className="filter-row">
-        {[
-          "",
-          "Requested",
-          "Pending Assignment",
-          "Confirmed",
-          "In Progress",
-          "Completed",
-          "Cancelled",
-          "Reassignment Required",
-        ].map((s) => (
-          <Link
-            key={s}
-            aria-current={(query.status ?? "") === s}
-            href={
-              "/dashboard/bookings" +
-              (s ? "?status=" + encodeURIComponent(s) : "")
-            }
-          >
-            {s ? status(bookingStatusLabel(s)) : t("visits.all")}{" "}
-            <small>
-              ({s ? all.filter((x) => matches(x, s)).length : all.length})
-            </small>
-          </Link>
-        ))}
-      </div>
+      {admin ? (
+        <nav className="visit-tabs" aria-label={t("visits.tabs")}>
+          {[null, ...ADMIN_TABS].map((k) => (
+            <Link
+              key={k ?? "all"}
+              aria-current={tab === k && !query.status ? "page" : undefined}
+              href={"/dashboard/bookings" + (k ? "?tab=" + k : "")}
+            >
+              {t(adminTabLabel[k ?? "all"])}
+              <small>
+                {k ? all.filter((x) => inTab(x, k)).length : all.length}
+              </small>
+            </Link>
+          ))}
+          {query.status && (
+            <Link
+              aria-current="page"
+              href={
+                "/dashboard/bookings?status=" + encodeURIComponent(query.status)
+              }
+            >
+              {status(bookingStatusLabel(query.status))}
+              <small>
+                {all.filter((x) => matches(x, query.status!)).length}
+              </small>
+            </Link>
+          )}
+        </nav>
+      ) : (
+        <nav className="visit-tabs" aria-label={t("visits.tabs")}>
+          {[null, ...VISIT_VIEWS].map((v) => (
+            <Link
+              key={v ?? "all"}
+              aria-current={view === v ? "page" : undefined}
+              href={"/dashboard/bookings" + (v ? "?view=" + v : "")}
+            >
+              {t(tabLabel[v ?? "all"])}
+              <small>
+                {v
+                  ? all.filter((x) => visitView(x.status) === v).length
+                  : all.length}
+              </small>
+            </Link>
+          ))}
+        </nav>
+      )}
       {admin && (
         <form className="admin-filters" action="/dashboard/bookings">
           {query.status && (
             <input type="hidden" name="status" value={query.status} />
           )}
+          {tab && <input type="hidden" name="tab" value={tab} />}
           <label>
             Search
             <input
@@ -163,7 +254,9 @@ export async function BookingsSection({ account, query }: SectionProps) {
                 "/dashboard/bookings" +
                 (query.status
                   ? "?status=" + encodeURIComponent(query.status)
-                  : "")
+                  : tab
+                    ? "?tab=" + tab
+                    : "")
               }
             >
               Clear filters
@@ -214,18 +307,84 @@ export async function BookingsSection({ account, query }: SectionProps) {
       <Panel>
         {b.error ? (
           <p className="notice error">{t("visits.loadError")}</p>
-        ) : bookings.length ? (
-          bookings.map((b) => (
-            <BookingCard
-              key={b.id}
-              booking={b}
-              service={(s.data as Service[])?.find(
-                (x) => x.id === b.service_id,
-              )}
-              providerName={personFor(b)}
-              timezone={tz}
-            />
+        ) : bookings.length && !admin ? (
+          groupVisits(bookings, tz).map((group) => (
+            <section className="visit-group" key={group.key}>
+              <h3 className="visit-group-title">
+                {t(groupLabel[group.key])}
+                <small>{group.visits.length}</small>
+              </h3>
+              {group.visits.map(card)}
+            </section>
           ))
+        ) : bookings.length ? (
+          <div className="admin-visits">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">{t("visits.colWhen")}</th>
+                  <th scope="col">{t("visits.colService")}</th>
+                  <th scope="col">{t("visits.colPro")}</th>
+                  <th scope="col">{t("visits.colArea")}</th>
+                  <th scope="col">{t("visits.colStatus")}</th>
+                  <th scope="col" className="num">
+                    {t("visits.colPrice")}
+                  </th>
+                  <th scope="col">
+                    <span className="sr-only">{t("visits.colAction")}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {bookings.map((x) => {
+                  const act = needsAdmin(x, isOverdueRequest(x));
+                  return (
+                    <tr key={x.id} className={act ? "needs" : undefined}>
+                      <td>
+                        <strong>{dayTime(x.starts_at)}</strong>
+                        <small>#{x.id.slice(0, 8).toUpperCase()}</small>
+                      </td>
+                      <td>
+                        {services.find((y) => y.id === x.service_id)?.name ??
+                          t("card.visit")}
+                      </td>
+                      <td>
+                        {personFor(x) ?? (
+                          <span className="muted">
+                            {t("visits.unassigned")}
+                          </span>
+                        )}
+                      </td>
+                      <td>{x.area}</td>
+                      <td>
+                        <Badge
+                          status={x.status}
+                          label={bookingDisplayLabel(x)}
+                        />
+                      </td>
+                      <td className="num">
+                        {money(x.price_minor, x.currency)}
+                      </td>
+                      <td className="act">
+                        <Link
+                          className={act ? "primary-link" : "secondary-link"}
+                          href={"/dashboard/bookings/" + x.id}
+                        >
+                          {act
+                            ? t(
+                                x.status === "Requested" && !x.provider_id
+                                  ? "visits.actReview"
+                                  : "visits.actAssign",
+                              )
+                            : t("visits.actOpen")}
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         ) : (
           <Empty
             kind="calendar"

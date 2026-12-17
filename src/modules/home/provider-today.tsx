@@ -118,6 +118,65 @@ export async function ProviderToday({
       />
       <div className="home-grid">
         <div>
+          {next ? (
+            <section className="hero-visit" aria-labelledby="next-patient">
+              <span className="when">
+                <Clock3 size={17} />{" "}
+                {await whenText(next.starts_at, next.ends_at, tz, now)}
+              </span>
+              <div className="person">
+                <span className="avatar">{initials(patientName(next))}</span>
+                <div>
+                  <h2 id="next-patient">
+                    <bdi>{patientName(next)}</bdi>
+                  </h2>
+                  <span>{serviceName(next)}</span>
+                </div>
+              </div>
+              <div className="facts">
+                <span>
+                  <Clock3 size={16} /> {dateTime(next.starts_at, tz)}
+                </span>
+                <span>
+                  <MapPin size={16} />{" "}
+                  <bdi>
+                    {next.address ? next.address + ", " : ""}
+                    {next.area}
+                  </bdi>
+                </span>
+              </div>
+              <div className="hero-actions">
+                <Link
+                  className="primary-link"
+                  href={
+                    `/dashboard/bookings/${next.id}` +
+                    (next.status === "In Progress"
+                      ? "#finish"
+                      : next.status === "Confirmed"
+                        ? "#start"
+                        : "")
+                  }
+                >
+                  {next.status === "In Progress"
+                    ? t("today.finish")
+                    : t("today.open")}
+                </Link>
+                <a
+                  className="light-link"
+                  href={directionsUrl(next.address, next.area)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Navigation size={17} /> {t("today.directions")}
+                </a>
+              </div>
+            </section>
+          ) : (
+            <section className="hero-visit">
+              <h2>{t("dash.emptyPro")}</h2>
+              <p>{t("dash.emptyProText")}</p>
+            </section>
+          )}
           {verified && (
             <ProfessionalOpenRequests
               rows={openRequests.rows}
@@ -160,58 +219,6 @@ export async function ProviderToday({
                 </Link>
               )}
             </Panel>
-          )}
-          {next ? (
-            <section className="hero-visit" aria-labelledby="next-patient">
-              <span className="when">
-                <Clock3 size={17} />{" "}
-                {await whenText(next.starts_at, next.ends_at, tz, now)}
-              </span>
-              <div className="person">
-                <span className="avatar">{initials(patientName(next))}</span>
-                <div>
-                  <h2 id="next-patient">
-                    <bdi>{patientName(next)}</bdi>
-                  </h2>
-                  <span>{serviceName(next)}</span>
-                </div>
-              </div>
-              <div className="facts">
-                <span>
-                  <Clock3 size={16} /> {dateTime(next.starts_at, tz)}
-                </span>
-                <span>
-                  <MapPin size={16} />{" "}
-                  <bdi>
-                    {next.address ? next.address + ", " : ""}
-                    {next.area}
-                  </bdi>
-                </span>
-              </div>
-              <div className="hero-actions">
-                <Link
-                  className="primary-link"
-                  href={`/dashboard/bookings/${next.id}`}
-                >
-                  {next.status === "In Progress"
-                    ? t("today.finish")
-                    : t("today.open")}
-                </Link>
-                <a
-                  className="light-link"
-                  href={directionsUrl(next.address, next.area)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Navigation size={17} /> {t("today.directions")}
-                </a>
-              </div>
-            </section>
-          ) : (
-            <section className="hero-visit">
-              <h2>{t("dash.emptyPro")}</h2>
-              <p>{t("dash.emptyProText")}</p>
-            </section>
           )}
           {later.length > 0 && (
             <Panel title={t("home.comingUp")}>
