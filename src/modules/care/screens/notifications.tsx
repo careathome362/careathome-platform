@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PageHeading, Panel, Empty, ActionForm } from "@/components/care-ui";
 import { getI18n } from "@/i18n/server";
+import { SwipeRow } from "@/components/swipe-row";
 import type { SectionProps } from "./types";
 
 // Bodies every notification of a kind shares; the title already says what happened.
@@ -27,41 +28,47 @@ export async function NotificationsSection({ account }: SectionProps) {
       <Panel>
         {data?.length ? (
           data.map((n) => (
-            <article className="activity-item" key={n.id}>
-              <i />
-              <div className="flex-1">
-                <strong>{text(n.title)}</strong>
-                {!genericBodies.has(n.body) && <p>{text(n.body)}</p>}
-                <small>
-                  {dateTime(n.created_at, tz)} ·{" "}
-                  {n.read_at ? t("notes.read") : t("notes.unread")}
-                </small>
-                {n.booking_id && (
-                  <Link
-                    href={"/dashboard/bookings/" + n.booking_id}
-                    className="text-link mt-3"
-                  >
-                    {t("card.view")} <ArrowUpRight size={14} />
-                  </Link>
+            <SwipeRow
+              key={n.id}
+              hint={t("notes.markRead")}
+              disabled={!!n.read_at}
+            >
+              <article className="activity-item">
+                <i />
+                <div className="flex-1">
+                  <strong>{text(n.title)}</strong>
+                  {!genericBodies.has(n.body) && <p>{text(n.body)}</p>}
+                  <small>
+                    {dateTime(n.created_at, tz)} ·{" "}
+                    {n.read_at ? t("notes.read") : t("notes.unread")}
+                  </small>
+                  {n.booking_id && (
+                    <Link
+                      href={"/dashboard/bookings/" + n.booking_id}
+                      className="text-link mt-3"
+                    >
+                      {t("card.view")} <ArrowUpRight size={14} />
+                    </Link>
+                  )}
+                  {n.course_id && (
+                    <Link
+                      href={"/dashboard/courses/" + n.course_id}
+                      className="text-link mt-3"
+                    >
+                      {t("notes.viewCourse")} <ArrowUpRight size={14} />
+                    </Link>
+                  )}
+                </div>
+                {!n.read_at && (
+                  <ActionForm
+                    op="read"
+                    fields={{ p_id: n.id }}
+                    label={t("notes.markRead")}
+                    variant="ghost"
+                  />
                 )}
-                {n.course_id && (
-                  <Link
-                    href={"/dashboard/courses/" + n.course_id}
-                    className="text-link mt-3"
-                  >
-                    {t("notes.viewCourse")} <ArrowUpRight size={14} />
-                  </Link>
-                )}
-              </div>
-              {!n.read_at && (
-                <ActionForm
-                  op="read"
-                  fields={{ p_id: n.id }}
-                  label={t("notes.markRead")}
-                  variant="ghost"
-                />
-              )}
-            </article>
+              </article>
+            </SwipeRow>
           ))
         ) : (
           <Empty

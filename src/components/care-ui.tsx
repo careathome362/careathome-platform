@@ -20,6 +20,7 @@ import {
 import { careAction } from "@/modules/care/actions";
 import { StatusText, T, When } from "@/i18n/client";
 import { SubmitButton } from "./submit-button";
+import { Sheet } from "./ui/sheet";
 import { EmailOtp } from "./email-otp";
 import { PasswordField } from "./security-form";
 import { money } from "@/lib/utils";
@@ -192,19 +193,34 @@ export function Panel({
   description,
   children,
   className = "",
+  action,
 }: {
   id?: string;
   title?: string;
   description?: string;
   children: React.ReactNode;
   className?: string;
+  /** A small link or button at the end of the heading row. */
+  action?: React.ReactNode;
 }) {
   return (
     <section id={id} className={"surface " + className}>
       {title && (
         <div className="panel-heading">
-          <h2>{title}</h2>
-          {description && <p>{description}</p>}
+          {action ? (
+            <>
+              <div>
+                <h2>{title}</h2>
+                {description && <p>{description}</p>}
+              </div>
+              {action}
+            </>
+          ) : (
+            <>
+              <h2>{title}</h2>
+              {description && <p>{description}</p>}
+            </>
+          )}
         </div>
       )}
       {children}
@@ -257,11 +273,10 @@ export function ConfirmAction({
   warning: string;
 } & Parameters<typeof ActionForm>[0]) {
   return (
-    <details className="confirm-action">
-      <summary>{summary}</summary>
-      <p className="muted text-xs mt-2">{warning}</p>
+    <Sheet trigger={summary} className="confirm-action">
+      <p className="muted">{warning}</p>
       <ActionForm {...form} />
-    </details>
+    </Sheet>
   );
 }
 export function BookingCard({

@@ -6,6 +6,7 @@ This inventory describes the current demonstration architecture to support the o
 |---|---|---|
 | Account name/email, password hash, role and profile | Authentication, contact and role authorization | Confirm operating organization, contact and lawful processing basis |
 | Session/device records, hashed OTP challenges, MFA material | Account protection and recovery | Document expiry, housekeeping, access and incident handling |
+| Daily wellbeing check-ins (1–5 score, optional short note) | Patient's own progress view; shared with the professional of a nearby accepted visit only if the patient turns sharing on (views audited) | Decide a retention period; include in data export; confirm consent wording with the client |
 | Patient visit address, contact/profile details, bookings | Deliver and coordinate home care | Establish consent, access boundaries and retention schedule |
 | Provider profiles, credentials and uploaded documents | Eligibility and human review | Name the verification authority, review process and retention |
 | Authored care records, amendments and generated summaries | Care history and reviewed exports | Approve clinical retention and correction/deletion handling |

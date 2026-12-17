@@ -2,6 +2,7 @@ import { ShieldCheck, Star } from "lucide-react";
 import { ActionForm, Avatar, Panel } from "@/components/care-ui";
 import { Countdown, LiveRefresh } from "@/components/live-refresh";
 import { PriceStepper } from "@/components/price-stepper";
+import { Sheet } from "@/components/ui/sheet";
 import { getI18n } from "@/i18n/server";
 import type { MessageKey } from "@/i18n/messages/en";
 import { money } from "@/lib/utils";
@@ -268,8 +269,7 @@ export async function CancelVisitSheet({
         : t("cancel.proReopen");
   const reasons = role === "patient" ? patientReasons : providerReasons;
   return (
-    <details className="mt-5 cancel-sheet">
-      <summary>{summary}</summary>
+    <Sheet trigger={summary} className="mt-5 cancel-sheet">
       <ActionForm
         op="cancel-visit"
         fields={{ p_booking: booking.id }}
@@ -310,6 +310,6 @@ export async function CancelVisitSheet({
           <small className="muted">{t("cancel.unsafeHint")}</small>
         )}
       </ActionForm>
-    </details>
+    </Sheet>
   );
 }

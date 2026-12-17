@@ -34,6 +34,7 @@ import {
 } from "@/modules/bookings/status";
 import { initials, localInput } from "@/lib/format";
 import { getI18n } from "@/i18n/server";
+import { toCheckins } from "@/modules/progress/wellbeing";
 import { preferenceText, professionalText } from "@/i18n/labels";
 import { money } from "@/lib/utils";
 import {
@@ -78,7 +79,7 @@ export default async function Visit({
   const { client, profile } = await requireAccount();
   // Doctors and platform owners have no visit access (SRS 2.3).
   if (profile.role === "doctor" || profile.role === "owner") notFound();
-  const { t, rich, text, dateTime } = await getI18n();
+  const { t, rich, text, dateTime, shortDate } = await getI18n();
   const { data, error } = await client
     .from("bookings")
     .select("*")
@@ -252,6 +253,13 @@ export default async function Visit({
         client.rpc("chat_threads", {}),
       ])
     : [{ data: [] }, { data: [] }];
+  // The patient's shared "how do you feel" check-ins, for this visit's professional only (migration 044).
+  const wellbeing =
+    profile.role === "provider" && b.accepted_at
+      ? toCheckins(
+          (await client.rpc("patient_wellbeing_for", { p_booking: id })).data,
+        )
+      : [];
   const chatThread = (
     (Array.isArray(chatList.data) ? chatList.data : []) as ChatThread[]
   ).find((t) => t.thread_id === id);
@@ -604,6 +612,24 @@ export default async function Visit({
               >
                 <Navigation size={17} /> {t("today.directions")}
               </a>
+            </Panel>
+          )}
+          {provider && accepted && wellbeing.length > 0 && (
+            <Panel
+              title={t("feel.patientTitle")}
+              description={t("feel.patientText")}
+            >
+              <ul className="shared-feelings">
+                {wellbeing.slice(0, 7).map((w) => (
+                  <li key={w.day}>
+                    <span className={"feeling-pill tone-" + w.score}>
+                      {t(`feel.${w.score}` as "feel.1")}
+                    </span>
+                    <small>{shortDate(w.day + "T12:00:00Z", "UTC")}</small>
+                    {w.note && <p>{w.note}</p>}
+                  </li>
+                ))}
+              </ul>
             </Panel>
           )}
           {p.data && !provider && (
