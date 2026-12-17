@@ -3,6 +3,7 @@ import { useFormStatus } from "react-dom";
 import { LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
+import { haptic } from "@/lib/haptics";
 export function SubmitButton({
   children,
   variant = "default",
@@ -20,6 +21,7 @@ export function SubmitButton({
       variant={variant}
       className={className}
       disabled={pending}
+      onClick={() => haptic()}
     >
       {pending && <LoaderCircle size={16} className="spin" />}
       {pending ? t("common.saving") : children}

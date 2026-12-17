@@ -6,6 +6,7 @@ import { raiseSos, type SosResult } from "@/modules/safety/actions";
 import { readPosition } from "@/modules/safety/location";
 import { emergencyNumbers } from "@/modules/safety/sos";
 import { useI18n } from "@/i18n/client";
+import { haptic } from "@/lib/haptics";
 
 /** Seconds we wait for a position before sending the SOS anyway: speed matters more here. */
 const sosWaitMs = 5000;
@@ -51,7 +52,10 @@ export function SosButton({
           <button
             type="button"
             className="sos-button"
-            onClick={() => setStage("confirm")}
+            onClick={() => {
+              haptic("warning");
+              setStage("confirm");
+            }}
           >
             <Siren size={20} aria-hidden="true" /> {t("sos.button")}
           </button>

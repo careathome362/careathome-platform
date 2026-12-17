@@ -76,6 +76,9 @@ a penetration test and legal advice are needed before real patients use the serv
 - **Public profiles** (`provider_profile`, `provider_reviews`, `provider_open_times`, migration 043) are read-only `SECURITY DEFINER` functions limited to Verified, active professionals, the same rule as search. Reviews return only stars, words and month: never the patient's name or id (minimum necessary, GDPR art. 5(1)(c)). Free times show when someone is free, never who booked them. Review lists are capped at 20 and free times at 40 rows. Tests: `tests/db/public-profiles.test.ts`.
 - **Booking times from a profile** arrive as a `start` query value that only pre-fills the form; the visit is still checked in full by `request_booking` (eligibility, notice, 180-day limit).
 
+### 17 December (premium phase 3)
+- **Wellbeing check-ins** (migration 044) are patient-reported, non-clinical health information. Stored in the `private` schema with no table grants; reached only through `SECURITY DEFINER` functions. Private by default (privacy by design, GDPR art. 25). Sharing is the patient's explicit choice, limited to the professional of an accepted visit within 30 days before / 14 days after it, limited to the last 14 days (minimum necessary), and every professional view is written to `audit_log` (HIPAA audit controls). Turning sharing on or off is audited. Patients can delete all their check-ins (right to erasure). Tests: `tests/db/wellbeing.test.ts`, `tests/e2e/progress.spec.ts`.
+
 ## Still open before real patients
 
 1. Nonce-based CSP to drop `'unsafe-inline'` for scripts.

@@ -71,6 +71,11 @@ Dark values are set under `html[data-theme="dark"]` in the same file.
 | Trust fact | `Fact` | Number + caption (years, visits completed, reviews, member since) |
 | Public profile | `/providers/[id]` (`src/styles/profile.css`) | Hero with photo, facts, about, services, next free times, reviews, sticky book card; a bottom "Book" bar on phones |
 | Booking flow | `.booking-layout`, `.step-progress`, `.time-picker`, `.booking-summary` (`src/styles/booking.css`) | Same four steps; tiles, one-tap times, live summary; Back / Continue stick to the bottom on phones |
+| Sheet | `Sheet` (`src/components/ui/sheet.tsx`), used by `ConfirmAction` and visit cancellation | Native dialog: bottom sheet on phones, centred card elsewhere |
+| Swipe row | `SwipeRow` | Touch-only swipe left to run the row's first form (mark read); the button stays |
+| Pull to refresh | `PullToRefresh` (in the workspace frame) | Installed app only; `router.refresh()` |
+| Haptics | `haptic("tap" / "success" / "warning")` (`src/lib/haptics.ts`) | Android vibration, off with reduced motion |
+| Progress | `ProgressRing`, `FeelingPicker`, `FeelingChart` | Patient progress page (`src/styles/phase3.css`) |
 | Sign-in buttons | `.social-button`, `GoogleMark`, `PasskeySignIn` | Google and fingerprint first, then email |
 
 ## Motion

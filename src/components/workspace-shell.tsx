@@ -2,8 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { PullToRefresh } from "./pull-to-refresh";
 import {
   LayoutDashboard,
+  TrendingUp,
   CalendarDays,
   FileHeart,
   Files,
@@ -77,6 +79,12 @@ const links = [
     label: "nav.schedule",
     icon: CalendarDays,
     roles: ["provider"],
+  },
+  {
+    path: "progress",
+    label: "nav.progress",
+    icon: TrendingUp,
+    roles: ["patient"],
   },
   {
     path: "records",
@@ -349,6 +357,7 @@ export function WorkspaceShell({
           </div>
         </header>
         <main id="content" tabIndex={-1} className="workspace-content">
+          <PullToRefresh />
           {children}
         </main>
         <div className="workspace-footer">
