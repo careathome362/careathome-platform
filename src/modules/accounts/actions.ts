@@ -68,6 +68,18 @@ export async function logout() {
   await getAuth().api.signOut({ headers: await headers() });
   redirect("/auth");
 }
+/** Automatic sign-out after inactivity (see IdleGuard). */
+export async function idleLogout() {
+  await getAuth()
+    .api.signOut({ headers: await headers() })
+    .catch(() => undefined);
+  redirect(
+    "/auth?message=" +
+      encodeURIComponent(
+        "You were signed out after a period of inactivity, to keep your information private.",
+      ),
+  );
+}
 export async function verifyLogin(form: FormData) {
   const code = z
     .string()

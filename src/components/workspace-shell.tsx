@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PullToRefresh } from "./pull-to-refresh";
+import { IdleGuard } from "./idle-guard";
 import {
   LayoutDashboard,
   Search,
@@ -409,6 +410,7 @@ export function WorkspaceShell({
         </header>
         <main id="content" tabIndex={-1} className="workspace-content">
           <PullToRefresh />
+          <IdleGuard minutes={profile.role === "patient" ? 30 : 15} />
           {children}
         </main>
         <div className="workspace-footer">

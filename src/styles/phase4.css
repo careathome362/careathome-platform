@@ -317,3 +317,34 @@ html[data-theme="dark"] .art-window {
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+
+/* Inactivity warning */
+.idle-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(10 30 25 / 45%);
+}
+.idle-dialog {
+  width: min(420px, 100%);
+  padding: var(--space-6);
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: var(--shadow-lg, 0 20px 50px rgb(0 0 0 / 20%));
+}
+.idle-dialog h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-lg, 20px);
+}
+.idle-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5, 20px);
+}
+.delete-form {
+  max-width: 460px;
+}
