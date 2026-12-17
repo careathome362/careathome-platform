@@ -3,6 +3,10 @@ import { CheckoutPanel } from "@/modules/payments/panel";
 import { VisitPayment } from "@/modules/payments/visit-payment";
 import { currentPayment } from "@/modules/payments/current";
 import { VisitProgress } from "@/components/visit-progress";
+import { TripMap } from "@/components/trip-map";
+import { OnTheWay } from "@/components/on-the-way";
+import { mapTiles } from "@/modules/tracking/tiles";
+import type { Trip } from "@/modules/tracking/actions";
 import type { MessageKey } from "@/i18n/messages/en";
 import { whenText } from "@/modules/home/parts";
 import { directionsUrl } from "@/modules/home/when";
@@ -392,6 +396,33 @@ export default async function Visit({
     } & Record<string, unknown>)[],
     b.accepted_at,
   );
+  // Live tracking (B4): from 3 hours before a confirmed visit until it starts.
+  const tripOpen =
+    b.status === "Confirmed" &&
+    !!b.accepted_at &&
+    Date.parse(b.starts_at) - 3 * 3600000 <= requestTime() &&
+    requestTime() <= Date.parse(b.starts_at) + 2 * 3600000;
+  const tripRow =
+    tripOpen && (patient || admin || accepted)
+      ? (await client.rpc("trip_for", { p_booking: id })).data
+      : null;
+  const tripData = (Array.isArray(tripRow) ? tripRow[0] : null) as Record<
+    string,
+    unknown
+  > | null;
+  const when = (v: unknown) => (v ? new Date(v as string).toISOString() : null);
+  const trip: Trip | null = tripData
+    ? {
+        active: tripData.active === true,
+        startedAt: when(tripData.started_at),
+        lat: (tripData.lat as number | null) ?? null,
+        lng: (tripData.lng as number | null) ?? null,
+        accuracy: (tripData.accuracy_m as number | null) ?? null,
+        locatedAt: when(tripData.located_at),
+        homeLat: (tripData.home_lat as number | null) ?? null,
+        homeLng: (tripData.home_lng as number | null) ?? null,
+      }
+    : null;
   // One clear next step per visit, pinned to the bottom of the screen on phones.
   const payable =
     patient &&
@@ -404,38 +435,45 @@ export default async function Visit({
     href: string;
     amount?: string;
   } | null =
-    provider && accepted && b.status === "Confirmed"
-      ? {
-          label: t("visit.nextStart"),
-          button: t("visit.nextStartBtn"),
-          href: "#start",
-        }
-      : provider && accepted && b.status === "In Progress"
+    provider &&
+    accepted &&
+    b.status === "Confirmed" &&
+    trip &&
+    !trip.active &&
+    Date.parse(b.starts_at) - 30 * 60000 > requestTime()
+      ? { label: t("trip.title"), button: t("trip.setOff"), href: "#trip" }
+      : provider && accepted && b.status === "Confirmed"
         ? {
-            label: t("visit.nextFinish"),
-            button: t("visit.nextFinishBtn"),
-            href: "#finish",
+            label: t("visit.nextStart"),
+            button: t("visit.nextStartBtn"),
+            href: "#start",
           }
-        : payable
+        : provider && accepted && b.status === "In Progress"
           ? {
-              label: t("visit.nextPay"),
-              amount: money(b.price_minor, b.currency),
-              button: t("visit.nextPayBtn"),
-              href: "#pay",
+              label: t("visit.nextFinish"),
+              button: t("visit.nextFinishBtn"),
+              href: "#finish",
             }
-          : patient && b.status === "Completed" && !review.data
+          : payable
             ? {
-                label: t("visit.nextReview"),
-                button: t("visit.nextReviewBtn"),
-                href: "#review",
+                label: t("visit.nextPay"),
+                amount: money(b.price_minor, b.currency),
+                button: t("visit.nextPayBtn"),
+                href: "#pay",
               }
-            : canMessage && !admin
+            : patient && b.status === "Completed" && !review.data
               ? {
-                  label: t("visit.nextMessage"),
-                  button: t("visit.message"),
-                  href: "#chat",
+                  label: t("visit.nextReview"),
+                  button: t("visit.nextReviewBtn"),
+                  href: "#review",
                 }
-              : null;
+              : canMessage && !admin
+                ? {
+                    label: t("visit.nextMessage"),
+                    button: t("visit.message"),
+                    href: "#chat",
+                  }
+                : null;
   return (
     <>
       <Link href="/dashboard/bookings" className="text-link mb-4">
@@ -477,6 +515,21 @@ export default async function Visit({
         }
         action={<Badge status={b.status} label={bookingDisplayLabel(b)} />}
       />
+      {trip && accepted && (
+        <div id="trip" className="anchor-target">
+          <OnTheWay booking={id} active={trip.active} name={patientName} />
+        </div>
+      )}
+      {trip && !provider && (
+        <div id="trip" className="anchor-target">
+          <TripMap
+            booking={id}
+            initial={trip}
+            name={p.data?.public_name ?? t("who:Your professional")}
+            tiles={mapTiles()}
+          />
+        </div>
+      )}
       <Panel className="status-card mb-5">
         <p className="status-line">
           {phase

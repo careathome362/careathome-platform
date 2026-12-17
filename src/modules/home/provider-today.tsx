@@ -89,6 +89,10 @@ export async function ProviderToday({
   );
   const next = live.find((v) => v.status === "In Progress") ?? live[0];
   const later = live.filter((v) => v !== next).slice(0, 5);
+  // Between 3 hours and 30 minutes before the visit, the next step is setting off (live tracking).
+  const lead = next ? Date.parse(next.starts_at) - now : 0;
+  const setOff =
+    next?.status === "Confirmed" && lead > 30 * 60000 && lead <= 3 * 3600000;
   const verified = me.data?.verification === "Verified";
   return (
     <>
@@ -152,14 +156,16 @@ export async function ProviderToday({
                     `/dashboard/bookings/${next.id}` +
                     (next.status === "In Progress"
                       ? "#finish"
-                      : next.status === "Confirmed"
-                        ? "#start"
-                        : "")
+                      : setOff
+                        ? "#trip"
+                        : "#start")
                   }
                 >
                   {next.status === "In Progress"
                     ? t("today.finish")
-                    : t("today.open")}
+                    : setOff
+                      ? t("trip.go")
+                      : t("today.open")}
                 </Link>
                 <a
                   className="light-link"

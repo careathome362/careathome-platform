@@ -5,6 +5,8 @@
  * this site. Styles keep 'unsafe-inline' because React style attributes need it, and a style
  * cannot run code.
  */
+import { tileOrigin } from "../../modules/tracking/tiles";
+
 const safepay = "https://getsafepay.com https://sandbox.api.getsafepay.com";
 
 /** The private bucket's origin: browsers upload credential files straight to it with a signed URL. */
@@ -26,14 +28,14 @@ export function newNonce() {
 
 export function pageCsp(
   nonce: string,
-  { dev = false, storage = storageOrigin() } = {},
+  { dev = false, storage = storageOrigin(), tiles = tileOrigin() } = {},
 ) {
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
     "script-src-attr 'none'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://*.googleusercontent.com",
+    `img-src 'self' data: blob: https://*.googleusercontent.com ${tiles}`.trim(),
     "font-src 'self' data:",
     `connect-src 'self' ${storage}`.trim(),
     "worker-src 'self'",
