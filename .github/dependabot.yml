@@ -1,0 +1,30 @@
+# Dependency update routine (ASVS 15.2, OWASP A06): GitHub opens pull requests for outdated or
+# vulnerable packages. Security fixes arrive as soon as they are published; routine updates are
+# grouped weekly so they are easy to review. Every pull request runs the application checks.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Karachi
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    labels: [dependencies]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    labels: [dependencies]
+  - package-ecosystem: gradle
+    directory: /mobile/android
+    schedule:
+      interval: monthly
+    labels: [dependencies]

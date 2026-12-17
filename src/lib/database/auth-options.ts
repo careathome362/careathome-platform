@@ -113,10 +113,16 @@ export function authenticationOptions(
         returning attempts`,
             [bucket.key],
           );
-          if (result.rows[0].attempts > bucket.max)
+          if (result.rows[0].attempts > bucket.max) {
+            // The first refusal in a window is recorded, which alerts administrators (migration 049).
+            if (result.rows[0].attempts === bucket.max + 1)
+              await database
+                .query("select private.note_sign_in_throttled()")
+                .catch(() => undefined);
             throw new APIError("TOO_MANY_REQUESTS", {
               message: "Too many attempts. Wait a minute and try again.",
             });
+          }
         }
       }),
     },

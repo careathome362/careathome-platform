@@ -88,6 +88,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Link href="/auth?mode=register&as=nurse">{t("chrome.join")}</Link>
             {" · "}
             <Link href="/privacy">{t("chrome.privacy")}</Link>
+            {" · "}
+            <Link href="/delete-account">{t("chrome.deleteAccount")}</Link>
           </nav>
           <small>
             {t("chrome.demo")}

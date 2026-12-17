@@ -39,6 +39,7 @@ export const en = {
   "chrome.footer": "Footer",
   "chrome.help": "Help and questions",
   "chrome.privacy": "Privacy notice",
+  "chrome.deleteAccount": "Delete your account",
   "chrome.demo": "Demonstration · Synthetic data only",
   "chrome.notEmergency": "Not an emergency service",
 
@@ -231,7 +232,7 @@ export const en = {
     "Connections use HTTPS. Passwords are stored as one-way hashes, new email sign-ins are confirmed with an email code, Google and fingerprint sign-ins are checked by Google or your device, and access rules are enforced inside the database. Credential files are stored privately and opened through short-lived links.",
   "privacy.keepTitle": "Keeping and removing data",
   "privacy.keepText":
-    "You can close your account from Settings & security, which disables sign-in and signs out your devices. Visit, care and audit records are kept for the project's record-keeping rules; exact retention periods must be agreed before any real patient data is used.",
+    'You can download your data or close your account from Settings & security, and ask for your personal details to be deleted when you close it. Without the app, use the "Delete your account" page linked at the bottom of every page. Visit, care, payment and audit records are kept for the project\'s record-keeping rules, under "Deleted account"; exact retention periods must be agreed before any real patient data is used.',
   "privacy.questionsTitle": "Questions",
   "privacy.questionsText":
     "Contact the care team through {support} after signing in, or read the {help}.",

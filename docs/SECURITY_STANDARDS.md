@@ -91,10 +91,16 @@ a penetration test and legal advice are needed before real patients use the serv
 - **Erasure requests** (migration 047): closing an account can also ask for deletion. An administrator carries it out on "Privacy requests" (or refuses with a recorded reason); both audited. Deleted: name, email, sign-in methods, photo, phone numbers, home address and location, emergency contacts, check-ins, notifications, devices, CNIC/registration, payout details, credential files. Kept under "Deleted account": visits, care records, reports, payments, earnings, support, concerns, chats, audit log. GDPR art. 17, Google Play account deletion.
 - **Upload checks** (`src/modules/verification/document-safety.ts`): PDFs with JavaScript, launch actions, attachments, rich media, XFA forms, automatic actions or encryption are refused (escaped names and compressed streams are checked too). Photos are decoded and rebuilt, so data hidden in or after the picture, and GPS/EXIF, is dropped. OWASP file upload guidance, ASVS V5/V12.
 
+### 17 December (compliance finishing)
+- **Automatic sign-out** (`src/components/idle-guard.tsx`): after 15 minutes without activity for professionals and administrators, 30 for patients; activity in any tab counts. A warning two minutes before offers "Stay signed in" (WCAG 2.2.1). The server session is signed out, not just hidden. HIPAA 164.312(a)(2)(iii) automatic logoff, ASVS 3.3. Test: `tests/e2e/compliance.spec.ts`.
+- **Account deletion without the app** (`/delete-account`, migration 048): a public page, linked in every footer, emails a one-time link (30 minutes, stored only as a hash, carried in the URL fragment so it never reaches logs). It answers the same whether or not the address has an account, limits requests per network (5 a minute) and per account (3 an hour), refuses administrator accounts, and confirming is a POST so email scanners cannot trigger it. Confirming closes the account and files an erasure request. Google Play account deletion policy, GDPR art. 17.
+- **Security alerts** (migration 049): administrators get a notification and an email when an administrator is invited or joins, a role or the service settings change, someone asks for deletion, sign-ins are being refused by the rate limit (at most one alert an hour), or one person views personal information 40 times in an hour. Alerts carry no personal details. HIPAA 164.308(a)(1)(ii)(D) activity review and (a)(6) incident response; ASVS 7.2.
+- **Dependency updates** (`.github/dependabot.yml`): weekly grouped npm updates, monthly GitHub Actions and Android Gradle updates, each through the CI checks. OWASP A06, ASVS 15.2.
+
 ## Still open before real patients
 
 1. ~~Nonce-based CSP~~ done 17 December.
-2. External penetration test and a dependency update routine.
-3. Central logging with alerts, and a named incident-response owner.
+2. External penetration test (dependency updates automated 17 December).
+3. Central logging, and a named incident-response owner (security alerts to administrators added 17 December).
 4. Data retention schedule (client decision; export and erasure built 17 December), and a published privacy notice reviewed by a lawyer against the enacted Pakistani law.
 5. An antivirus scanning service for uploaded documents (active-content checks and photo rebuilding are in place).
