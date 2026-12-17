@@ -299,6 +299,8 @@ export const en = {
   "ptr.release": "Release to refresh",
   "ptr.refreshing": "Refreshing…",
   "nav.progress": "My progress",
+  "nav.search": "Search",
+  "notes.markAll": "Mark all as read",
   "progress.title": "My progress",
   "progress.intro":
     "How your care is going: your courses, your visits and how you feel day to day.",

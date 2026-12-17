@@ -79,6 +79,12 @@ a penetration test and legal advice are needed before real patients use the serv
 ### 17 December (premium phase 3)
 - **Wellbeing check-ins** (migration 044) are patient-reported, non-clinical health information. Stored in the `private` schema with no table grants; reached only through `SECURITY DEFINER` functions. Private by default (privacy by design, GDPR art. 25). Sharing is the patient's explicit choice, limited to the professional of an accepted visit within 30 days before / 14 days after it, limited to the last 14 days (minimum necessary), and every professional view is written to `audit_log` (HIPAA audit controls). Turning sharing on or off is audited. Patients can delete all their check-ins (right to erasure). Tests: `tests/db/wellbeing.test.ts`, `tests/e2e/progress.spec.ts`.
 
+### 17 December (premium phase 4)
+- **Admin search** (`admin_search`, migration 045) is administrators only, takes 2-100 characters, escapes `LIKE` wildcards, returns at most 8 rows of each kind, and writes `admin_search` to `audit_log` for every query (HIPAA audit controls; access to personal data is traceable).
+- **Bulk support status** (`admin_bulk_support_status`) is administrators only, accepts 1-100 ids and only the three known statuses, and audits each changed conversation separately. The server action also checks the ids are UUIDs (zod).
+- **Mark all as read** (`mark_all_notifications_read`) changes only the caller's own notifications.
+- Tests: `tests/db/admin-console.test.ts`, `tests/e2e/admin-console.spec.ts`.
+
 ## Still open before real patients
 
 1. Nonce-based CSP to drop `'unsafe-inline'` for scripts.

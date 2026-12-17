@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { redirect } from "next/navigation";
 import { getI18n } from "@/i18n/server";
 import { googleConfigured } from "@/lib/database/auth-options";
+import { WelcomeArt } from "@/components/brand-art";
 import { startGoogle } from "@/modules/accounts/google-actions";
 import { GoogleMark, PasskeySignIn } from "@/components/social-sign-in";
 import type { MessageKey } from "@/i18n/messages/en";
@@ -53,6 +54,7 @@ export default async function Auth({
           {t("auth.line2")}
         </h1>
         <p>{t("auth.intro")}</p>
+        <WelcomeArt className="auth-art" />
         <div className="care-note">
           {t("auth.demo")}
           <br />

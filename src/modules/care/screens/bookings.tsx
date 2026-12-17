@@ -60,7 +60,27 @@ export async function BookingsSection({ account, query }: SectionProps) {
       : status === "Requested"
         ? x.status === status && !isOverdueRequest(x)
         : x.status === status;
-  const bookings = all.filter((x) => !query.status || matches(x, query.status));
+  // Administrators can narrow the list by words (area, address or visit number), service and dates.
+  const admin = profile.role === "admin";
+  const words = admin ? (query.q ?? "").trim().toLowerCase().slice(0, 100) : "";
+  const day = (v?: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "");
+  const from = admin ? day(query.from) : "";
+  const until = admin ? day(query.to) : "";
+  const service = admin ? (query.service ?? "") : "";
+  const localDay = (iso: string) =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date(iso));
+  const bookings = all.filter(
+    (x) =>
+      (!query.status || matches(x, query.status)) &&
+      (!words ||
+        x.id.startsWith(words) ||
+        x.area.toLowerCase().includes(words) ||
+        x.address.toLowerCase().includes(words)) &&
+      (!service || x.service_id === service) &&
+      (!from || localDay(x.starts_at) >= from) &&
+      (!until || localDay(x.starts_at) <= until),
+  );
+  const filtered = !!(words || service || from || until);
   return (
     <>
       <PageHeading
@@ -101,6 +121,63 @@ export async function BookingsSection({ account, query }: SectionProps) {
           </Link>
         ))}
       </div>
+      {admin && (
+        <form className="admin-filters" action="/dashboard/bookings">
+          {query.status && (
+            <input type="hidden" name="status" value={query.status} />
+          )}
+          <label>
+            Search
+            <input
+              name="q"
+              type="search"
+              defaultValue={query.q ?? ""}
+              maxLength={100}
+              placeholder="Area, address or visit number"
+            />
+          </label>
+          <label>
+            Service
+            <select name="service" defaultValue={service}>
+              <option value="">All services</option>
+              {((s.data ?? []) as Service[]).map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            From
+            <input name="from" type="date" defaultValue={from} />
+          </label>
+          <label>
+            To
+            <input name="to" type="date" defaultValue={until} />
+          </label>
+          <button className="primary-link">Filter</button>
+          {filtered && (
+            <Link
+              className="text-link"
+              href={
+                "/dashboard/bookings" +
+                (query.status
+                  ? "?status=" + encodeURIComponent(query.status)
+                  : "")
+              }
+            >
+              Clear filters
+            </Link>
+          )}
+        </form>
+      )}
+      {admin && filtered && (
+        <p className="muted" role="status">
+          {bookings.length === 1
+            ? "1 visit matches."
+            : `${bookings.length} visits match.`}
+        </p>
+      )}
       {provider && (
         <ProfessionalOpenRequests
           rows={openRequests.rows}
