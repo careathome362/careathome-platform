@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import { PageHeading, Panel, Empty, ActionForm } from "@/components/care-ui";
 import { money } from "@/lib/utils";
 import { dateTime } from "@/lib/format";
@@ -116,7 +117,7 @@ export async function PayoutsSection({ account }: SectionProps) {
         )}
       </Panel>
       {balances.some((b) => Number(b.owed_minor) < 0) && (
-        <Panel title="Owed back to CareAtHome">
+        <Panel title={"Owed back to " + brand.name}>
           <ul className="stack">
             {balances
               .filter((b) => Number(b.owed_minor) < 0)

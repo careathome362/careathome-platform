@@ -5,6 +5,7 @@ import { z } from "zod";
 import { configured } from "@/lib/database/server";
 import { getAuth } from "@/lib/database/auth-server";
 import { loginSchema, registrationSchema } from "./validation";
+import { getBrand } from "@/lib/brand-server";
 function message(text: string, mode = "login"): never {
   redirect("/auth?mode=" + mode + "&message=" + encodeURIComponent(text));
 }
@@ -17,6 +18,17 @@ export async function authenticate(form: FormData) {
     const parsed = registrationSchema.safeParse(Object.fromEntries(form));
     if (!parsed.success) message(parsed.error.issues[0].message, "register");
     const v = parsed.data;
+    // The administrator can pause new patient or professional accounts (the database refuses them too).
+    const { features } = await getBrand();
+    if (
+      !(v.role === "provider"
+        ? features.signupProfessionals
+        : features.signupPatients)
+    )
+      message(
+        "New accounts of this kind are paused at the moment. Please try again later or contact support.",
+        "register",
+      );
     let failed = false;
     try {
       await auth.api.signUpEmail({

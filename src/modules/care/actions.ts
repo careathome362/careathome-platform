@@ -1,7 +1,8 @@
 "use server";
 import { z } from "zod";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { brandTag } from "@/lib/brand-server";
 import { randomBytes, createHash } from "node:crypto";
 import { requireAccount } from "@/modules/accounts/session";
 import { getSummaryAdapter } from "@/modules/reports/adapter";
@@ -142,6 +143,11 @@ export async function careAction(form: FormData) {
   const { data } = result;
   const { error } = result;
   revalidatePath("/dashboard", "layout");
+  // Brand, feature and logo changes show on every page at once.
+  if (op.startsWith("brand")) {
+    updateTag(brandTag);
+    revalidatePath("/", "layout");
+  }
   revalidatePath("/providers");
   revalidatePath("/services");
   if (error)
@@ -206,7 +212,9 @@ export async function careAction(form: FormData) {
             ? "Payout recorded. The professional has been notified."
             : op === "refund"
               ? "Payment refunded. The patient has been notified."
-              : "Changes saved successfully.",
+              : op.startsWith("brand")
+                ? "Saved. The change is live on every page."
+                : "Changes saved successfully.",
       ),
   );
 }

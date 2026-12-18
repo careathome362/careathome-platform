@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import Link from "next/link";
 import { Panel, ActionForm } from "@/components/care-ui";
 import { SubmitButton } from "@/components/submit-button";
@@ -94,7 +95,7 @@ export async function VisitPayment({
           payment.environment === "offline" &&
           Number(visit.commission_percent ?? 0) > 0 && (
             <p className="muted text-sm">
-              CareAtHome commission for this visit:{" "}
+              {brand.name} commission for this visit:{" "}
               {money(
                 Math.round(
                   (payment.amount_minor * Number(visit.commission_percent)) /

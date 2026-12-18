@@ -1,4 +1,5 @@
 "use server";
+import { featureOffMessage } from "@/lib/brand";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAccount } from "@/modules/accounts/session";
@@ -69,6 +70,8 @@ export async function requestCourse(
     return {
       error: `The first visit is too soon for a professional to respond. Choose a time at least ${Number(settings.decision_lead_hours) + 1} hours from now.`,
     };
+  if (featureOffMessage(error?.message))
+    return { error: featureOffMessage(error?.message)! };
   if (error && scheduleMessages.includes(error.message))
     return { error: error.message };
   if (error || !id)

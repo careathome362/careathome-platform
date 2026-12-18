@@ -1,4 +1,5 @@
 "use server";
+import { featureOffMessage } from "@/lib/brand";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAccount } from "@/modules/accounts/session";
@@ -21,7 +22,12 @@ export async function saveWellbeing(form: FormData) {
     p_score: parsed.data!.score,
     p_note: parsed.data!.note,
   });
-  if (error) back("error", "That could not be saved. Please try again.");
+  if (error)
+    back(
+      "error",
+      featureOffMessage(error.message) ??
+        "That could not be saved. Please try again.",
+    );
   back("message", "Saved. Thank you for checking in.");
 }
 

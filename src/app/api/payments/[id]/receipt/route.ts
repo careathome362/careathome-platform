@@ -1,3 +1,5 @@
+import { brand } from "@/lib/brand";
+import { getBrand } from "@/lib/brand-server";
 export const maxDuration = 60;
 import { db } from "@/lib/database/server";
 import { createPdf, escapeHtml } from "@/lib/pdf";
@@ -13,6 +15,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  await getBrand();
   const client = await db();
   const {
     data: { user },
@@ -89,7 +92,7 @@ export async function GET(
   });
   try {
     const pdf = await createPdf(
-      `<h1>CareAtHome receipt</h1>${
+      `<h1>${escapeHtml(brand.name)} receipt</h1>${
         p.environment === "demo" || p.method === "Local simulation"
           ? "<aside>DEMONSTRATION · No real money moved.</aside>"
           : ""

@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { requestDeletionLink } from "@/modules/accounts/deletion-actions";
@@ -15,7 +16,7 @@ export default async function DeleteAccount({
     <main className="page-shell">
       <div className="page-title">
         <p className="eyebrow">Your privacy</p>
-        <h1>Delete your CareAtHome account</h1>
+        <h1>Delete your {brand.name} account</h1>
         <p>
           You can delete your account here even if you no longer have the app.
           If you can still sign in, you can also do it from{" "}

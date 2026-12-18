@@ -10,12 +10,29 @@ import { AppInstall } from "@/components/app-install";
 import { appearanceScript } from "@/lib/appearance";
 import { getI18n } from "@/i18n/server";
 import { headers } from "next/headers";
-export const viewport: Viewport = { themeColor: "#0b5d4b" };
+import { getBrand } from "@/lib/brand-server";
+import { BrandSync } from "@/components/brand-sync";
+import { themeColours, logoUrl } from "@/lib/brand";
+export async function generateViewport(): Promise<Viewport> {
+  const saved = await getBrand();
+  return { themeColor: themeColours[saved.theme] };
+}
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
+  const saved = await getBrand();
+  const icons = saved.hasLogo
+    ? { icon: logoUrl(192), apple: logoUrl(180) }
+    : metadata.icons;
   return {
     ...metadata,
-    title: { default: t("meta.title"), template: "%s · CareAtHome" },
+    applicationName: saved.name,
+    appleWebApp: {
+      capable: true,
+      title: saved.name,
+      statusBarStyle: "default",
+    },
+    icons,
+    title: { default: t("meta.title"), template: "%s · " + saved.name },
     description: t(liveMode ? "meta.descriptionLive" : "meta.description"),
   };
 }
@@ -46,8 +63,14 @@ export default async function Layout({
 }) {
   // The proxy's per-request nonce lets this one inline script run under the page policy.
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const saved = await getBrand();
   return (
-    <html lang="en" data-theme="light" suppressHydrationWarning>
+    <html
+      lang="en"
+      data-theme="light"
+      data-brand={saved.theme}
+      suppressHydrationWarning
+    >
       <head>
         <script
           nonce={nonce}
@@ -55,8 +78,10 @@ export default async function Layout({
         />
       </head>
       <body>
-        <SiteChrome>{children}</SiteChrome>
-        <AppInstall />
+        <BrandSync brand={saved}>
+          <SiteChrome>{children}</SiteChrome>
+          <AppInstall />
+        </BrandSync>
       </body>
     </html>
   );

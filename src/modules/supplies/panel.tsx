@@ -1,3 +1,4 @@
+import { brand, featureOn } from "@/lib/brand";
 import { PackageCheck, PackagePlus } from "lucide-react";
 import { ActionForm, Panel } from "@/components/care-ui";
 import { money } from "@/lib/utils";
@@ -86,7 +87,11 @@ export async function SuppliesPanel({
     ? money(visit.supplies_estimate_minor, visit.currency)
     : null;
 
+  // Switched off by the administrator: nothing new is asked or added; items already listed still
+  // show so the bill can be approved and paid.
+  const enabled = featureOn("supplies");
   if (before.includes(visit.status)) {
+    if (!enabled) return null;
     if (role === "patient")
       return (
         <Panel
@@ -179,7 +184,7 @@ export async function SuppliesPanel({
     visit.id,
   );
   const open = !paid;
-  const canAdd = role === "provider" && open;
+  const canAdd = enabled && role === "provider" && open;
   if (!items.length && !canAdd) return null;
   const guide = canAdd
     ? (((await client.rpc("supply_guide")).data ?? []) as GuideRow[])
@@ -189,7 +194,7 @@ export async function SuppliesPanel({
     <Panel
       id="supplies"
       title="Items used"
-      description="Supplies are a direct deal between you and the professional. CareAtHome takes no commission on them."
+      description={`Supplies are a direct deal between you and the professional. ${brand.name} takes no commission on them.`}
     >
       <OwnSuppliesNote own={visit.own_supplies} note={visit.supplies_note} />
       {items.length > 0 ? (
@@ -357,7 +362,7 @@ export async function SuppliesPanel({
               The patient agreed to this in person
             </label>
             <small className="muted">
-              Supplies only. Medicines are not sold through CareAtHome.
+              Supplies only. Medicines are not sold through {brand.name}.
             </small>
           </ActionForm>
         </details>

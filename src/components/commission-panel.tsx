@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import { ActionForm, Badge, Panel } from "@/components/care-ui";
 import { money } from "@/lib/utils";
 import type { SectionProps } from "@/modules/care/screens/types";
@@ -52,7 +53,7 @@ function Split({
   return (
     <span>
       On a {money(price, currency)} visit: professional receives{" "}
-      <strong>{money(price - keep, currency)}</strong>, CareAtHome keeps{" "}
+      <strong>{money(price - keep, currency)}</strong>, {brand.name} keeps{" "}
       <strong>{money(keep, currency)}</strong>.
     </span>
   );
@@ -84,7 +85,7 @@ export async function CommissionPanel({
     <Panel
       id="commission"
       title="Commission"
-      description="What CareAtHome keeps from each visit. Each visit keeps the rate in force when it was booked."
+      description={`What ${brand.name} keeps from each visit. Each visit keeps the rate in force when it was booked.`}
     >
       <div className="commission-now">
         <div>

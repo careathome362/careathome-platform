@@ -1,3 +1,4 @@
+import { featureOffMessage } from "../../lib/brand";
 import { z } from "zod";
 import { bookingSchema } from "../bookings/validation";
 import type { Band } from "./price";
@@ -31,6 +32,8 @@ export function openRequestError(
   band: Band,
   minNoticeMinutes = 120,
 ): string {
+  const off = featureOffMessage(message);
+  if (off) return off;
   if (message === "Price outside the allowed range")
     return `Choose a price between ${rupees(band.min)} and ${rupees(band.max)}.`;
   if (message === "Visit too soon for offers") {

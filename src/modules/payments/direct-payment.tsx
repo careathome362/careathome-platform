@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import { Panel, ActionForm } from "@/components/care-ui";
 import { CopyButton } from "@/components/copy-button";
 import { money } from "@/lib/utils";
@@ -101,7 +102,7 @@ export async function DirectPayment({
         title={patientSaid ? "Check your account" : "Payment"}
         description={
           percent > 0
-            ? `CareAtHome commission on this visit: ${money(Math.round((visit.price_minor * percent) / 100), visit.currency)} (${percent}% of ${price}).`
+            ? `${brand.name} commission on this visit: ${money(Math.round((visit.price_minor * percent) / 100), visit.currency)} (${percent}% of ${price}).`
             : undefined
         }
       >

@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import Link from "next/link";
 import {
   PageHeading,
@@ -230,7 +231,7 @@ export async function CollectionsSection({ account, query }: SectionProps) {
     <>
       <PageHeading
         title="Collections"
-        description="Professionals are paid directly by patients and send CareAtHome its commission. Check each payment against your account before approving."
+        description={`Professionals are paid directly by patients and send ${brand.name} its commission. Check each payment against your account before approving.`}
       />
       <div className="collections-stats">
         <div>
@@ -567,7 +568,7 @@ export async function CollectionsSection({ account, query }: SectionProps) {
       {tab === "accounts" && (
         <>
           <Panel
-            title="CareAtHome's accounts"
+            title={brand.name + "'s accounts"}
             description="Professionals see the accounts marked “Show to professionals”, and are notified whenever they change. Changes need your password and an email code."
           >
             {accounts.length ? (

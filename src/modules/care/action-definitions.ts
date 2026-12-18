@@ -207,6 +207,77 @@ export const definitions: Record<
     rpc: "save_settings",
     tab: "settings",
   },
+  // Brand and features (migration 058).
+  brand: {
+    schema: z.object({
+      p_name: text(2, 40).regex(
+        /^[^<>{}\\]+$/,
+        "Use letters, numbers and simple punctuation in the name.",
+      ),
+      p_tagline: text(0, 80).regex(
+        /^[^<>{}\\]*$/,
+        "Use plain words in the tagline.",
+      ),
+      p_theme: z.enum([
+        "emerald",
+        "ocean",
+        "plum",
+        "rose",
+        "teal",
+        "amber",
+        "slate",
+      ]),
+      p_support_email: z.union([
+        z.literal(""),
+        z.email("Enter a valid support email.").max(120),
+      ]),
+      p_support_phone: z.union([
+        z.literal(""),
+        z
+          .string()
+          .trim()
+          .regex(/^\+?[0-9 ()-]{7,20}$/, "Enter a valid support phone number."),
+      ]),
+      p_organisation_name: z.union([
+        z.literal(""),
+        text(2, 100).regex(
+          /^[^<>{}\\]+$/,
+          "Use plain words in the organisation name.",
+        ),
+      ]),
+      p_organisation_address: z.union([
+        z.literal(""),
+        text(5, 200).regex(/^[^<>{}\\]+$/, "Use plain words in the address."),
+      ]),
+      p_notice: z.union([
+        z.literal(""),
+        text(3, 200).regex(/^[^<>{}\\]+$/, "Use plain words in the notice."),
+      ]),
+    }),
+    rpc: "save_brand",
+    tab: "brand",
+  },
+  "brand-features": {
+    schema: z.object({
+      p_family: flag,
+      p_tracking: flag,
+      p_chat: flag,
+      p_open_requests: flag,
+      p_courses: flag,
+      p_supplies: flag,
+      p_wellbeing: flag,
+      p_reviews: flag,
+      p_signup_patients: flag,
+      p_signup_professionals: flag,
+    }),
+    rpc: "save_features",
+    tab: "brand",
+  },
+  "brand-logo-clear": {
+    schema: z.object({}),
+    rpc: "clear_brand_logo",
+    tab: "brand",
+  },
   commission: {
     schema: z.object({
       p_percent: z.coerce.number().min(0).max(50).multipleOf(0.01),

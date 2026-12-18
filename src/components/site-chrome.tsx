@@ -3,16 +3,15 @@ import Link from "next/link";
 import { liveMode } from "@/lib/app-mode";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { House, ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X, Megaphone } from "lucide-react";
 import { AppearanceControl } from "./appearance";
 import { useI18n } from "@/i18n/client";
-import { brand } from "@/lib/brand";
+import { brand, currentBrand } from "@/lib/brand";
+import { BrandMark } from "./brand-mark";
 export function Brand() {
   return (
     <Link className="brand" href="/">
-      <span className="brand-icon">
-        <House size={18} strokeWidth={2.2} />
-      </span>
+      <BrandMark />
       {brand.name}
       <span className="brand-dot">.</span>
     </Link>
@@ -22,6 +21,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const workspace = path.startsWith("/dashboard");
   const { t } = useI18n();
+  const saved = currentBrand();
+  const joinOpen = saved.features.signupProfessionals;
   // Phones: the links live in a menu sheet instead of wrapping onto two or three rows.
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuPath, setMenuPath] = useState(path);
@@ -42,6 +43,12 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       <a className="skip" href="#content">
         {t("chrome.skip")}
       </a>
+      {saved.notice && (
+        <p className="site-notice" role="status">
+          <Megaphone size={16} aria-hidden="true" />
+          <span>{saved.notice}</span>
+        </p>
+      )}
       {!workspace && (
         <header className={"header" + (menuOpen ? " menu-open" : "")}>
           <Brand />
@@ -61,9 +68,11 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           <nav id="site-nav" aria-label={t("chrome.mainNav")}>
             <Link href="/services">{t("chrome.services")}</Link>
             <Link href="/providers">{t("chrome.find")}</Link>
-            <Link href="/auth?mode=register&as=nurse" className="nav-join">
-              {t("chrome.join")}
-            </Link>
+            {joinOpen && (
+              <Link href="/auth?mode=register&as=nurse" className="nav-join">
+                {t("chrome.join")}
+              </Link>
+            )}
             <Link href="/#how-it-works" className="desktop-link">
               {t("chrome.how")}
             </Link>
@@ -82,11 +91,32 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       {!workspace && (
         <footer>
           <Brand />
-          <p>{t("chrome.tagline")}</p>
+          <p>{saved.tagline || t("chrome.tagline")}</p>
+          {(saved.supportEmail || saved.supportPhone) && (
+            <p className="footer-contact">
+              {saved.supportEmail && (
+                <a href={"mailto:" + saved.supportEmail}>
+                  {saved.supportEmail}
+                </a>
+              )}
+              {saved.supportEmail && saved.supportPhone && " · "}
+              {saved.supportPhone && (
+                <a href={"tel:" + saved.supportPhone.replace(/[^0-9+]/g, "")}>
+                  {saved.supportPhone}
+                </a>
+              )}
+            </p>
+          )}
           <nav aria-label={t("chrome.footer")} className="text-xs">
             <Link href="/help">{t("chrome.help")}</Link>
-            {" · "}
-            <Link href="/auth?mode=register&as=nurse">{t("chrome.join")}</Link>
+            {joinOpen && (
+              <>
+                {" · "}
+                <Link href="/auth?mode=register&as=nurse">
+                  {t("chrome.join")}
+                </Link>
+              </>
+            )}
             {" · "}
             <Link href="/privacy">{t("chrome.privacy")}</Link>
             {" · "}
@@ -100,6 +130,13 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
               </>
             )}
             {t("chrome.notEmergency")}
+            {saved.organisationName && (
+              <>
+                <br />
+                {"© " + new Date().getFullYear() + " " + saved.organisationName}
+                {saved.organisationAddress && " · " + saved.organisationAddress}
+              </>
+            )}
           </small>
         </footer>
       )}

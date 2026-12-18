@@ -6,7 +6,7 @@
  * - Icons, pictures and fonts are served from the cache at once and refreshed in the background.
  * Nothing personal is ever stored: no pages, no API answers, no uploads, no photos of people.
  */
-const VERSION = "v7";
+const VERSION = "v8";
 const OFFLINE = "careathome-offline-" + VERSION;
 const BUILT = "careathome-built-" + VERSION;
 const PUBLIC = "careathome-public-" + VERSION;

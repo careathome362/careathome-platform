@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import Link from "next/link";
 import { Download } from "lucide-react";
 import { Panel, Badge } from "./care-ui";
@@ -135,7 +136,7 @@ export async function AdministratorInvitations() {
     <Panel title="Invite an administrator">
       <p className="security-current">
         Use a new, dedicated email address. Invitations expire after 24 hours
-        and can be revoked before acceptance. CareAtHome allows at most three
+        and can be revoked before acceptance. {brand.name} allows at most three
         active administrators, and pending invitations count toward that limit.
       </p>
       <p className="hint">

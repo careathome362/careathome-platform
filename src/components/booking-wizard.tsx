@@ -1,4 +1,5 @@
 "use client";
+import { featureOn } from "@/lib/brand";
 import {
   useActionState,
   useEffect,
@@ -114,7 +115,10 @@ export function BookingWizard({
   const [visits, setVisits] = useState(4);
   const [weekdays, setWeekdays] = useState<number[]>([]);
   const [courseDates, setCourseDates] = useState<string[]>([]);
-  const [chosen, setChosenState] = useState(preferred ? "" : OFFERS);
+  // Features the administrator switched off are not offered (the database refuses them too).
+  const openOn = featureOn("openRequests");
+  const coursesOn = featureOn("courses");
+  const [chosen, setChosenState] = useState(preferred || !openOn ? "" : OFFERS);
   // Once the person picks, a refresh of the free professionals keeps their pick while it is still possible.
   const picked = useRef(false);
   function setChosen(value: string) {
@@ -392,7 +396,7 @@ export function BookingWizard({
                   </ChoiceTile>
                 ))}
               </div>
-              <fieldset className="mode-tiles mt-4">
+              <fieldset className="mode-tiles mt-4" hidden={!coursesOn}>
                 <legend className="text-xs font-semibold mb-2">
                   {t("wiz.howMany")}
                 </legend>
@@ -687,7 +691,7 @@ export function BookingWizard({
                     {t("wiz.finding")}
                   </p>
                 )}
-                {mode === "single" && (
+                {mode === "single" && openOn && (
                   <label className="choice-card recommended">
                     <input
                       type="radio"
