@@ -5,7 +5,6 @@ import { BrandMark } from "@/components/brand-mark";
 import { getBrand } from "@/lib/brand-server";
 import { themeColours, brandThemes, type FeatureKey } from "@/lib/brand";
 import { saveBrandLogo } from "@/modules/brand/logo-actions";
-import type { SectionProps } from "./types";
 
 const themeNames: Record<(typeof brandThemes)[number], string> = {
   emerald: "Emerald",
@@ -82,7 +81,7 @@ const switches: [string, FeatureKey, string, string][] = [
 ];
 
 /** Administrators: the service's name, logo, colour, contact details, site notice and features. */
-export async function BrandSection(_props: SectionProps) {
+export async function BrandSection() {
   const saved = await getBrand();
   return (
     <>
