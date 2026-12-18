@@ -12,6 +12,7 @@ const shown = [
   "You can invite up to 5 family members",
   "This person is already invited",
   "This invitation is not for your account",
+  "You have sent 10 invitations today. Try again tomorrow",
 ];
 const back = (key: "message" | "error", text: string, patient?: string) =>
   redirect(

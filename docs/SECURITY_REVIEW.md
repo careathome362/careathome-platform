@@ -1,5 +1,38 @@
 # Security reviews
 
+## December 18, 2026 — attack test of the new features (`fix/security-test-dec18`)
+
+Scope: a local copy (PostgreSQL 16, S3-compatible bucket, synthetic accounts) after live tracking, family
+access, wellbeing check-ins, the admin console, data download, erasure requests, scheduled commission,
+passkeys for everyone and the faster installable app. Method: database calls as patients, professionals,
+family members and strangers against each other's trips, family links, check-ins, photos and exports;
+non-admin calls to every admin tool and commission function; unauthenticated and signed-in requests to every
+API route; forged cross-site download; follower view for people who never invited you; script in family
+names; dependency audit; response headers. A focused test, not a certified penetration test.
+
+### Found and fixed
+| # | Severity | Issue | Fix | Proof |
+|---|---|---|---|---|
+| 1 | Medium | Family followers watching live tracking also received the patient's saved home pin, although family must never see the address. | `trip_for` returns the home pin only to the patient, the visit's professional and administrators. | `security-attacks.test.ts` |
+| 2 | Low | After a patient's account was closed, accepted family members could still list the patient's visits and trips. | `private.follows` requires the patient's account to be active. | `security-attacks.test.ts` |
+| 3 | Low | Inviting, removing and inviting the same person again could flood them with "invited you" notifications. | At most 10 family invitations per patient per day. | `security-attacks.test.ts` |
+| 4 | High (functional) | The commission form's email code was never sent ("too many requests"). | Fixed separately in migration 053, with a test that every code purpose is allowed by the database. | `otp-purposes.test.ts` |
+
+### Held
+Trip sharing and stopping by anyone but the visit's professional; strangers and other professionals
+watching a trip; unverified emails taking family invitations; followers changing levels or seeing the family
+list; wellbeing reaching anyone but the visit's professional (and only when shared); non-admins scheduling or
+cancelling commission or using admin search, bulk support and erasure tools; professionals seeing which admin
+set a rate; patient photos reaching professionals, family or the public; data download holding anyone
+else's data; all API routes without a session; other people's files, photos, receipts and reports; the
+download from another site; admin pages for patients; script in family names (shown as text). Production
+dependency audit: 0 known advisories. Proof: `security-attacks.test.ts`, `security-probes.spec.ts`.
+
+### Still open (unchanged)
+Cancelling a waiting commission change needs only the admin session (no password and email code), as
+it can only lower risk. The offline screen is a static file without its own CSP (it holds no personal data).
+`unsafe-eval` in the CSP appears only under `next dev`, never in production builds.
+
 ## December 16, 2026 — standards pass with premium phase 1 (`feat/premium-phase1`)
 
 Mapped the app against OWASP ASVS 5.0, the OWASP Top 10 (2025) and health privacy principles in
