@@ -1,5 +1,16 @@
 # Current progress
 
+## December 16–18 summary (all merged except `feat/launch-ready`)
+
+- Premium redesign ("calm precision"), easy-use screens, live visit tracking (050), family access (051),
+  scheduled commission + passkeys for everyone + faster installable app (052), commission code fix (053),
+  security fixes for family access (054).
+- Direct wallet payments with commission dues and automatic pause (055); supplies used in visits, one bill,
+  no commission on supplies (056).
+- Launch finishing (057, `feat/launch-ready`): data export and erasure cover the new features; abuse limits;
+  live mode switch (`NEXT_PUBLIC_APP_MODE=live`), robots.txt and sitemap; outdated demo texts fixed.
+  Next steps: `docs/LAUNCH_CHECKLIST.md`.
+
 ## Urdu removed — December 16 (branch `chore/remove-urdu`, not deployed)
 
 - The SRS does not ask for Urdu, so the app is now English only. Removed: the Urdu wording file, the اردو/English switch (public header, workspace top bar, account menu), right-to-left styles, the Noto Nastaliq Urdu font package, the language cookie and browser-language detection, Urdu security-code and notification emails, the translation export script and review sheet, and the Urdu tests and design notes.

@@ -43,6 +43,7 @@ export async function prepareCredential(input: { type: string; size: number }) {
 
 /** Database messages about an upload that are safe to show as they are. */
 const uploadMessages = [
+  "You have uploaded many documents today. Try again tomorrow",
   "Choose the document type",
   "Enter the expiry date printed on the document",
   "A police certificate must be issued within the last 12 months",

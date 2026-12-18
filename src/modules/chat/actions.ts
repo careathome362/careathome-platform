@@ -8,6 +8,7 @@ const allowed = [
   "Chat opens once the professional accepts",
   "This chat is closed",
   "Write a message of up to 2,000 characters",
+  "You are sending messages too quickly. Please wait a little",
   "Not permitted",
 ];
 const thread = z.uuid();

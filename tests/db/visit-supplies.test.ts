@@ -243,6 +243,36 @@ describe("items used and one bill", () => {
   });
 });
 
+describe("attacks", () => {
+  it("nobody else can read, change, approve or question a visit's items", async () => {
+    const id = await startedVisit(150000);
+    const item = (
+      await call(sara, "select public.add_supply($1,'Syringe',2,3000) as id", [
+        id,
+      ])
+    ).rows[0].id as string;
+    for (const [who, sql, params] of [
+      [hina, "select public.remove_supply($1)", [item]],
+      [hina, "select public.agree_supply_in_person($1)", [item]],
+      [stranger, "select public.question_supply($1,'Not mine at all')", [item]],
+      [stranger, "select public.approve_supplies($1)", [id]],
+      [sara, "select public.approve_supplies($1)", [id]],
+      [ayesha, "select public.add_supply($1,'Gloves',1,5000)", [id]],
+      [ayesha, "select public.remove_supply($1)", [item]],
+      [hina, "select * from public.visit_supplies($1)", [id]],
+      [stranger, "select * from public.pay_details($1)", [id]],
+      [ayesha, "select public.save_supply_guide(null,'Hack',100,200)", []],
+    ] as [string, string, unknown[]][])
+      await expect(call(who, sql, params)).rejects.toThrow();
+    // Prices can't be negative, fractional rupees or huge.
+    for (const price of [-100, 150, 6000000])
+      await expect(
+        call(sara, "select public.add_supply($1,'Gloves',1,$2)", [id, price]),
+      ).rejects.toThrow("Enter a price");
+    expect((await items(ayesha, id)).map((i) => i.status)).toEqual(["Pending"]);
+  });
+});
+
 describe("the admin's view", () => {
   it("keeps the price guide and flags heavy or above-guide bills", async () => {
     await expect(
@@ -312,5 +342,39 @@ describe("the admin's view", () => {
       )
     ).rows[0];
     expect(b).toEqual({ supplies_estimate_minor: 40000 });
+  });
+});
+
+describe("abuse limits (057)", () => {
+  it("caps support requests and visit requests per day", async () => {
+    await db.query(
+      "insert into public.support_requests(user_id,subject,message) select $1,'Synthetic subject','Synthetic message' from generate_series(1,10)",
+      [stranger],
+    );
+    await expect(
+      call(
+        stranger,
+        "select public.create_support(null,'Synthetic subject','Synthetic message text')",
+      ),
+    ).rejects.toThrow("many support requests today");
+    await db.query(
+      `insert into public.bookings(patient_id,service_id,provider_id,starts_at,ends_at,busy_until,address,area,status,price_minor,currency,request_key)
+       select $1,$2,null,now()+make_interval(days=>100+g),now()+make_interval(days=>100+g,hours=>1),now()+make_interval(days=>100+g,hours=>1),
+        'Synthetic address 1','Peshawar','Pending Assignment',300000,'PKR',gen_random_uuid() from generate_series(1,60) g`,
+      [stranger, service],
+    );
+    await expect(
+      call(
+        stranger,
+        "select public.request_booking(p_service=>$1,p_start=>$2,p_address=>$3,p_area=>$4,p_request_key=>$5)",
+        [
+          service,
+          hoursFromNow(24 * 40).toISOString(),
+          "12 Garden Lane, synthetic",
+          "Peshawar",
+          randomUUID(),
+        ],
+      ),
+    ).rejects.toThrow("many visit requests today");
   });
 });

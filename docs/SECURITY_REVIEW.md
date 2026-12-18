@@ -1,5 +1,19 @@
 # Security reviews
 
+## December 18, 2026 — launch finishing (`feat/launch-ready`)
+
+- New abuse limits (migration 057, closes the "no caps on support/chat/upload" item from Dec 16): 10 support
+  requests a day, 40 support replies an hour, 60 chat messages per 10 minutes, 20 document uploads a day and
+  60 single visit requests a day per account. Administrators and system jobs are not limited.
+- Attack tests for supplies (`tests/db/visit-supplies.test.ts`): other patients and professionals cannot
+  read, add, remove, approve or question a visit's items or see its payment details; prices are bounded.
+- Download my data and erasure now cover family access, commission and supplies (`tests/db/data-export`,
+  `tests/db/erasure`).
+- Live mode (`NEXT_PUBLIC_APP_MODE=live`): removes demo labels and lets search engines list public pages only;
+  `/dashboard`, `/api`, `/auth` and `/share` stay disallowed in robots.txt.
+- Still open: per-email sign-in lockout relies on Better Auth's limits and the network OTP limit; nonce CSP
+  keeps `unsafe-inline` for styles; independent penetration test before real patient data.
+
 ## December 18, 2026 — attack test of the new features (`fix/security-test-dec18`)
 
 Scope: a local copy (PostgreSQL 16, S3-compatible bucket, synthetic accounts) after live tracking, family

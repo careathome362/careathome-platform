@@ -139,6 +139,53 @@ describe("erasure requests", () => {
     expect(audit.rows.length).toBe(1);
   });
 
+  it("also removes family links and supply notes", async () => {
+    const huma = await createAccount(db, "patient", "Huma Noor");
+    const start = hoursFromNow(-40);
+    const booking = await db.query<{ id: string }>(
+      `insert into public.bookings(patient_id,service_id,provider_id,starts_at,ends_at,busy_until,address,area,status,price_minor,currency,request_key,accepted_at,supplies_note)
+       values($1,$2,$3,$4,$5,$5,'House 3, Synthetic Lane','Peshawar','Completed',350000,'PKR',gen_random_uuid(),now(),'Synthetic note') returning id`,
+      [
+        huma,
+        service,
+        sara,
+        start.toISOString(),
+        new Date(start.getTime() + 3600000).toISOString(),
+      ],
+    );
+    await db.query(
+      `insert into private.visit_supplies(booking_id,provider_id,name,quantity,unit_price_minor,status,question)
+       values($1,$2,'Synthetic kit',1,30000,'Questioned','Synthetic question')`,
+      [booking.rows[0].id, sara],
+    );
+    await db.query(
+      `insert into private.family_links(patient_id,email,name,level) values($1,'kin@example.test','Kin Synthetic','care')`,
+      [huma],
+    );
+    await closeAndAsk(huma);
+    await call(admin, "select public.admin_complete_erasure($1)", [
+      (await requestOf(huma)).id,
+    ]);
+    expect(
+      (
+        await db.query(
+          "select 1 from private.family_links where patient_id=$1",
+          [huma],
+        )
+      ).rows,
+    ).toHaveLength(0);
+    const b = await db.query(
+      "select supplies_note from public.bookings where id=$1",
+      [booking.rows[0].id],
+    );
+    expect(b.rows[0]).toEqual({ supplies_note: null });
+    const item = await db.query(
+      "select name,question from private.visit_supplies where booking_id=$1",
+      [booking.rows[0].id],
+    );
+    expect(item.rows[0]).toEqual({ name: "Synthetic kit", question: null });
+  });
+
   it("returns a professional's document paths so the files are deleted too", async () => {
     const nadia = await verifiedProvider(db, {
       name: "Nadia Noor",

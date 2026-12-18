@@ -180,12 +180,12 @@ export const en = {
   "services.eyebrow": "CARE THAT FITS YOUR EVERYDAY",
   "services.heading": "A little support, at home.",
   "services.intro":
-    "Review the visit details before making a request. All prices are synthetic demonstration values.",
+    "Review the visit details before making a request. You agree the final price with your professional.",
   "services.categories": "Service categories",
   "services.all": "All care",
   "services.unavailableTitle": "Local catalogue is unavailable",
   "services.unavailableText":
-    "Start the local Supabase services and apply the migrations and synthetic seed data to explore care.",
+    "We could not load the services right now. Please try again in a moment.",
   "services.emptyTitle": "No services in this category yet",
   "services.emptyText":
     "Try another category or return once an administrator adds a service.",
@@ -230,7 +230,7 @@ export const en = {
   "help.privacyLink": "privacy notice",
   "help.q7": "Do I pay through the app?",
   "help.a7":
-    "Not in this demonstration. Payments are simulated and no real money is collected.",
+    "You pay your professional directly, by Easypaisa, JazzCash, bank transfer or cash, once the visit has started. You tap “I’ve paid” and they confirm, and you get a receipt in the app. Supplies they use are listed for you to approve and added to the same bill.",
   "help.contactTitle": "Contact the care team",
   "help.contactText":
     "Signed in? Open {support} in your workspace to send a message about a visit or your account. The inbox is not monitored for emergencies.",
@@ -442,6 +442,8 @@ export const en = {
   "auth.recoverText":
     "This demonstration saves recovery links in a private test inbox; it does not send email.",
   "auth.loginText": "Sign in to your personal care workspace.",
+  "auth.recoverLive":
+    "Enter your account email and we will send you a link to choose a new password.",
   "auth.notConfigured":
     "Authentication is not configured. Follow the setup guide before signing in.",
   "auth.fullName": "Full name",
@@ -592,6 +594,8 @@ export const en = {
   "meta.title": "CareAtHome | Expert care in the comfort of home",
   "meta.description":
     "Thoughtful home nursing and physiotherapy, with your care journey in one place. Demonstration.",
+  "meta.descriptionLive":
+    "Book verified nurses and physiotherapists for care at home, and keep your care journey in one place.",
 
   // Workspace
   "nav.overview": "Overview",
@@ -626,6 +630,7 @@ export const en = {
   "shell.unread": "Notifications, {count} unread",
   "shell.footer": "CareAtHome · Care, thoughtfully connected.",
   "shell.private": "Private workspace · Synthetic data",
+  "shell.privateLive": "Private workspace",
 
   // Visit cards
   "card.visit": "Home care visit",

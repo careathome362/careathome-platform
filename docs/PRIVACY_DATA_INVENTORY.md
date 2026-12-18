@@ -21,6 +21,11 @@ Current processors include Vercel (application), Neon (database/private storage)
 - **Download my data**: Settings, "Your data". JSON of the account, visits, care records, reports, check-ins, payments, support, notifications, chats and security history (professionals: profile, documents list, availability, visits without patient details, earnings, payouts). Audited; one download per five minutes.
 - **Erasure request**: when closing the account, tick "Also delete my personal details". An administrator carries it out or refuses it with a reason on "Privacy requests" (migration 047). What is deleted and what is kept is listed in `docs/SECURITY_STANDARDS.md` (17 December). Kept records still need the client's retention periods; nothing is deleted automatically by age yet.
 - **Without the app**: `/delete-account` (linked in every footer) emails a one-time link; confirming closes the account and files the same erasure request. Use this URL as the Google Play "account deletion" link.
+- **December 18 (migration 057):** the download also includes family invites and followed patients, supplies
+  preferences and items, the newer payment details (what you paid, your transaction ID), and for professionals
+  their offers' supplies estimates, commission payments and supplies listed. Erasure also deletes family links,
+  live-tracking positions, supply notes and questions, and decided commission screenshots. Money records
+  (payments, commission payments, supplies billed) are kept as accounting records without the person's name.
 - Still open from the list below: processor and backup expiry (point 5).
 
 ## Account closure is not account/data erasure
