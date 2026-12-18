@@ -1,4 +1,8 @@
-import { finishSyntheticSignIn } from "./otp-helpers";
+import {
+  finishSyntheticSignIn,
+  otpTestPool,
+  readTestCode,
+} from "./otp-helpers";
 import { demoPassword } from "./demo-passwords";
 import { test, expect, type Page } from "@playwright/test";
 test.use({ trace: "off" });
@@ -87,14 +91,73 @@ test("administrators see the payouts screen and the commission setting", async (
   const commission = page.locator("#commission");
   await expect(commission.getByText("In force now")).toBeVisible();
   await expect(commission.getByRole("table")).toContainText("Launch rate");
-  // Either a change can be scheduled, or one is waiting and can be cancelled.
-  if (await commission.getByText("Change the commission").isVisible()) {
-    await commission.getByText("Change the commission").click();
-    await expect(commission.getByLabel("New rate, %")).toBeVisible();
-    await expect(commission.getByLabel("Starts on")).toBeVisible();
-  } else {
-    await expect(
-      commission.getByRole("button", { name: "Cancel change" }),
-    ).toBeVisible();
+  // Clear a change left waiting by an earlier run, then schedule one for real: password and email code.
+  const cancel = commission.getByRole("button", { name: "Cancel change" });
+  if (await cancel.isVisible()) {
+    await cancel.click();
+    await expect(cancel).toHaveCount(0);
   }
+  await commission.getByText("Change the commission").click();
+  const form = commission.locator("form").filter({
+    has: page.getByRole("button", { name: "Schedule change" }),
+  });
+  await form.getByLabel("New rate, %").fill("5");
+  const start = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
+  await form.getByLabel("Starts on").fill(start);
+  await form
+    .getByLabel("Reason (shown to professionals)")
+    .fill("Covers payment and support costs");
+  await form
+    .getByLabel("Current password", { exact: true })
+    .fill(demoPassword("admin"));
+  const pool = otpTestPool();
+  try {
+    // Admin money changes also need the authenticator. The demo admin has none, so stand in for a session
+    // that passed it, for this test only (changing the session retires email codes, so do it first).
+    await pool.query(
+      `update public.identity_users set "twoFactorEnabled"=true where email='admin@careathome.test'`,
+    );
+    await pool.query(
+      `update public.identity_sessions set "mfaVerified"=true where "userId"=(select id from public.identity_users where email='admin@careathome.test')`,
+    );
+    // The demo admin just received a sign-in code, so respect the 60-second cooldown before asking again.
+    await page.waitForTimeout(61000);
+    await form
+      .getByRole("button", {
+        name: /^(Send verification code|Send a new code)$/,
+      })
+      .click();
+    const hidden = form.locator('input[name="otp_id"]');
+    await expect(hidden).not.toHaveValue("", { timeout: 30000 });
+    let code = "";
+    await expect
+      .poll(async () => {
+        try {
+          code = await readTestCode(
+            pool,
+            "admin@careathome.test",
+            await hidden.inputValue(),
+          );
+          return true;
+        } catch {
+          return false;
+        }
+      })
+      .toBe(true);
+    await form.getByLabel("Six-digit email code", { exact: true }).fill(code);
+    await form.getByRole("button", { name: "Schedule change" }).click();
+    await expect(commission.getByText(/^Changes to 5%/)).toBeVisible({
+      timeout: 30000,
+    });
+  } finally {
+    await pool.query(
+      `update public.identity_users set "twoFactorEnabled"=false where email='admin@careathome.test'`,
+    );
+    await pool.end();
+  }
+  // Withdraw it again so other tests see the launch rate.
+  await commission.getByRole("button", { name: "Cancel change" }).click();
+  await expect(
+    commission.getByRole("button", { name: "Cancel change" }),
+  ).toHaveCount(0);
 });
