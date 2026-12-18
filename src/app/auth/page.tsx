@@ -192,7 +192,7 @@ export default async function Auth({
             <input
               name="email"
               type="email"
-              autoComplete="email"
+              autoComplete={mode === "login" ? "username webauthn" : "email"}
               placeholder="you@example.test"
               maxLength={254}
               required

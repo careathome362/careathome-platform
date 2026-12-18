@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Fingerprint } from "lucide-react";
 import { useI18n } from "@/i18n/client";
-import { authClient, passkeysAvailable } from "@/lib/auth-client";
+import { authClient, deviceLabel, passkeysAvailable } from "@/lib/auth-client";
 import { passkeyAdded } from "@/modules/accounts/sign-in-actions";
 
 const LATER_KEY = "careathome-passkey-later";
@@ -24,14 +24,16 @@ export function AddPasskeyButton({
     setBusy(true);
     setError("");
     const result = await authClient.passkey
-      .addPasskey()
+      .addPasskey({ name: deviceLabel() })
       .catch(() => ({ error: { message: "" } }));
     if (result?.error) {
       setBusy(false);
       setError(
         /sign in again/i.test(result.error.message ?? "")
           ? t("passkey.signInAgain")
-          : t("passkey.failed"),
+          : /authenticator code/i.test(result.error.message ?? "")
+            ? t("passkey.adminFirst")
+            : t("passkey.failed"),
       );
       return;
     }

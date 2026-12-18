@@ -22,6 +22,11 @@ test("install manifest, icons and worker headers are published", async ({
     start_url: "/dashboard",
     scope: "/",
   });
+  expect(manifest.shortcuts.map((s: { url: string }) => s.url)).toEqual([
+    "/dashboard/bookings",
+    "/dashboard/new",
+    "/dashboard/notifications",
+  ]);
   for (const icon of manifest.icons) {
     const file = await request.get(icon.src);
     expect(file.headers()["content-type"]).toContain("image/png");
@@ -141,10 +146,17 @@ test("offline navigation uses only the public fallback and reconnects", async ({
       )
     ).flat();
   });
-  expect(cached.sort()).toEqual(["/icons/app-192.png", "/offline.html"]);
+  // Only public files are ever kept: the offline screen, icons, pictures, fonts and built app files.
+  expect(cached).toContain("/offline.html");
+  expect(cached).toContain("/icons/app-192.png");
+  for (const path of cached)
+    expect(path).toMatch(
+      /^\/(offline\.html|icons\/|images\/|_next\/static\/)|\.(woff2?|ttf|otf)$/,
+    );
+  expect(cached.some((path) => /dashboard|api|auth/.test(path))).toBe(false);
+  // Back online, the offline screen opens the app again by itself.
   await context.setOffline(false);
-  await page.getByRole("link", { name: "Try again" }).click();
-  await expect(page).toHaveURL(/auth/);
+  await expect(page).toHaveURL(/auth/, { timeout: 15000 });
 });
 
 test("release detection offers refresh without clearing an unfinished form", async ({

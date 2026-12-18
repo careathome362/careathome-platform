@@ -74,6 +74,11 @@ export function safeError(raw: string): string {
     "Nothing is owed to this professional",
     "Check the payout account details",
     "Choose a commission from 0 to 50%",
+    "A higher commission needs at least 7 days notice",
+    "Cancel the scheduled change first",
+    "Give a reason of 3 to 300 characters",
+    "Choose a start date within a year",
+    "Only a change that has not started can be cancelled",
     "Refund card payments in the Safepay dashboard",
     "Enter the payout reference",
   ];

@@ -137,7 +137,7 @@ describe("security review fixes (24 November)", async () => {
     await import("../../src/modules/accounts/sign-in-rules");
   const now = Date.UTC(2026, 10, 24, 15);
   const fresh = new Date(now - 60000).toISOString();
-  it("adds a fingerprint only from a fully verified, fresh, non-administrator session", () => {
+  it("adds a fingerprint only from a fully verified, fresh session (administrators with their authenticator)", () => {
     expect(
       passkeyRegistrationBlock(
         { emailOtpVerified: true, role: "patient", createdAt: fresh },
@@ -161,6 +161,17 @@ describe("security review fixes (24 November)", async () => {
       passkeyRegistrationBlock(
         {
           emailOtpVerified: true,
+          role: "admin",
+          createdAt: fresh,
+          mfaVerified: true,
+        },
+        now,
+      ),
+    ).toBeNull();
+    expect(
+      passkeyRegistrationBlock(
+        {
+          emailOtpVerified: true,
           role: "provider",
           createdAt: new Date(now - 11 * 60000).toISOString(),
         },
@@ -168,7 +179,7 @@ describe("security review fixes (24 November)", async () => {
       ),
     ).toBe("stale");
   });
-  it("never lets Google or a fingerprint skip an administrator's checks or a person's authenticator app", () => {
+  it("never lets Google skip an administrator's checks or an authenticator app; a verified passkey may", () => {
     expect(
       verifiedSignInBlock({
         path: "/callback/google",
@@ -198,13 +209,14 @@ describe("security review fixes (24 November)", async () => {
         twoFactorEnabled: true,
       }),
     ).toBeNull();
+    // Administrators too: a user-verified passkey is phishing-resistant two-factor sign-in.
     expect(
       verifiedSignInBlock({
         path: "/passkey/verify-authentication",
         role: "admin",
         twoFactorEnabled: true,
       }),
-    ).toBe("admin");
+    ).toBeNull();
   });
   it("creates accounts only from Google emails that Google has verified", () => {
     expect(mayCreateFromGoogle(true)).toBe(true);

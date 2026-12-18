@@ -94,16 +94,21 @@ export function mayDisconnectGoogle(providerIds: string[]): boolean {
   return providerIds.includes("credential");
 }
 
-/** Adding a fingerprint sign-in needs a session that passed every check (email code included) in the last 10 minutes. */
+/**
+ * Adding a fingerprint sign-in needs a session that passed every check (email code included) in the last
+ * 10 minutes. Administrators also need their authenticator code in that session, so a passkey is only ever
+ * added at the highest level of assurance (supervisor's note: fingerprint sign-in for everyone).
+ */
 export function passkeyRegistrationBlock(
   session: {
     emailOtpVerified: boolean;
     role: string;
     createdAt: string | Date;
+    mfaVerified?: boolean;
   },
   now = Date.now(),
 ): "verify-first" | "admin" | "stale" | null {
-  if (session.role === "admin") return "admin";
+  if (session.role === "admin" && session.mfaVerified !== true) return "admin";
   if (!session.emailOtpVerified) return "verify-first";
   if (now - new Date(session.createdAt).getTime() > 10 * 60 * 1000)
     return "stale";
@@ -111,14 +116,16 @@ export function passkeyRegistrationBlock(
 }
 
 /**
- * Google and passkey sign-ins skip the email code, but never an administrator's checks, and Google never
- * skips an authenticator app the person turned on (a passkey is itself a strong second factor).
+ * Google and passkey sign-ins skip the email code. Google never skips an administrator's checks or an
+ * authenticator app the person turned on. A passkey may: it is checked with the person's fingerprint,
+ * face or screen lock (user verification is required), so it is itself two factors.
  */
 export function verifiedSignInBlock(attempt: {
   path: string;
   role: string;
   twoFactorEnabled: boolean;
 }): "admin" | "authenticator" | null {
+  if (attempt.path === "/passkey/verify-authentication") return null;
   if (attempt.role === "admin") return "admin";
   if (attempt.path === "/callback/google" && attempt.twoFactorEnabled)
     return "authenticator";

@@ -195,10 +195,23 @@ export const definitions: Record<
       p_mfa: flag,
       p_window: number(1, 72),
       p_lead: number(1, 48),
-      p_commission: z.coerce.number().min(0).max(50),
     }),
     rpc: "save_settings",
     tab: "settings",
+  },
+  commission: {
+    schema: z.object({
+      p_percent: z.coerce.number().min(0).max(50).multipleOf(0.01),
+      p_starts_at: timestamp.nullable(),
+      p_reason: text(3, 300),
+    }),
+    rpc: "schedule_commission",
+    tab: "payouts",
+  },
+  "commission-cancel": {
+    schema: z.object({ p_id: uuid }),
+    rpc: "cancel_commission_change",
+    tab: "payouts",
   },
   refund: {
     schema: z.object({ p_payment: uuid, p_note: text(3, 500) }),

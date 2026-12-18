@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#195c50" />
+    <meta name="theme-color" content="#0b5d4b" />
     <title>Connect to continue · CareAtHome</title>
     <script>
       (() => {
@@ -29,7 +29,7 @@
         color-scheme: dark;
       }
       html[data-theme="dark"] body {
-        background: #101c19;
+        background: #0c1412;
         color: #e7f1ec;
       }
       html[data-theme="dark"] a:focus-visible {
@@ -40,10 +40,12 @@
       }
       body {
         margin: 0;
-        background: #f5f8f6;
-        color: #234238;
+        background: #fafaf7;
+        color: #101614;
         font:
-          18px/1.6 system-ui,
+          17px/1.6 system-ui,
+          -apple-system,
+          "Segoe UI",
           sans-serif;
         display: grid;
         min-height: 100svh;
@@ -59,17 +61,26 @@
       h1 {
         font-size: 28px;
         line-height: 1.2;
+        letter-spacing: -0.02em;
+        font-weight: 600;
+      }
+      p {
+        color: #4a5551;
+      }
+      html[data-theme="dark"] p {
+        color: #b8c5c0;
       }
       a {
         display: inline-block;
-        background: #195c50;
+        background: #0b5d4b;
         color: white;
         padding: 12px 24px;
-        border-radius: 10px;
+        border-radius: 999px;
+        font-weight: 600;
         text-decoration: none;
       }
       a:focus-visible {
-        outline: 3px solid #195c50;
+        outline: 3px solid #0b5d4b;
         outline-offset: 4px;
       }
       small {
@@ -91,7 +102,12 @@
         before trying again.
       </p>
       <a href="/dashboard">Try again</a
-      ><small>CareAtHome · Demonstration<br />Not an emergency service.</small>
+      ><small
+        >This page opens your care again by itself when you are back online.<br />CareAtHome is not an emergency service.</small
+      >
     </main>
+    <script>
+      addEventListener("online", () => location.replace("/dashboard"));
+    </script>
   </body>
 </html>

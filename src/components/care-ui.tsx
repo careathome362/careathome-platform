@@ -254,7 +254,8 @@ export function ActionForm({
       {(op === "settings" ||
         op === "account" ||
         op === "account-role" ||
-        op === "request-policy") && (
+        op === "request-policy" ||
+        op === "commission") && (
         <>
           <PasswordField />
           <EmailOtp purpose={op} />

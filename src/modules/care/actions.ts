@@ -54,7 +54,14 @@ export async function careAction(form: FormData) {
           ),
       );
   }
-  for (const name of ["p_start", "p_end"]) {
+  // A commission change starts at midnight of the chosen day, or at once when no day is chosen.
+  if (op === "commission") {
+    const day = String(values.p_starts_at ?? "");
+    values.p_starts_at = /^\d{4}-\d{2}-\d{2}$/.test(day)
+      ? day + "T00:00"
+      : null;
+  }
+  for (const name of ["p_start", "p_end", "p_starts_at"]) {
     if (
       typeof values[name] === "string" &&
       /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(values[name] as string)
@@ -96,7 +103,8 @@ export async function careAction(form: FormData) {
     op === "settings" ||
     op === "account" ||
     op === "account-role" ||
-    op === "request-policy"
+    op === "request-policy" ||
+    op === "commission"
   ) {
     let denied = false;
     try {
@@ -115,14 +123,9 @@ export async function careAction(form: FormData) {
       );
   }
   const args = { ...(parsed.data as Record<string, unknown>) };
-  // Commission is saved with the other settings, under the same password and email-code check.
-  const commission = args.p_commission;
-  delete args.p_commission;
   const result = await client.rpc(definition.rpc, args);
   const { data } = result;
-  let { error } = result;
-  if (!error && op === "settings")
-    ({ error } = await client.rpc("set_commission", { p_percent: commission }));
+  const { error } = result;
   revalidatePath("/dashboard", "layout");
   revalidatePath("/providers");
   revalidatePath("/services");

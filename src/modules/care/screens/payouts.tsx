@@ -2,6 +2,7 @@ import { PageHeading, Panel, Empty, ActionForm } from "@/components/care-ui";
 import { money } from "@/lib/utils";
 import { dateTime } from "@/lib/format";
 import type { SectionProps } from "./types";
+import { CommissionPanel, loadCommission } from "@/components/commission-panel";
 
 type Balance = {
   provider_id: string;
@@ -15,12 +16,10 @@ type Balance = {
 /** Administrators: what each professional is owed, their payout account (audited) and recording payouts. */
 export async function PayoutsSection({ account }: SectionProps) {
   const { client } = account;
-  const [{ data: config }, { data, error }] = await Promise.all([
-    client
-      .from("settings")
-      .select("timezone,currency,commission_percent")
-      .single(),
+  const [{ data: config }, { data, error }, commission] = await Promise.all([
+    client.from("settings").select("timezone,currency").single(),
     client.rpc("payout_balances", {}),
+    loadCommission(client),
   ]);
   const tz = config?.timezone ?? "Asia/Karachi";
   const currency = config?.currency ?? "PKR";
@@ -48,8 +47,9 @@ export async function PayoutsSection({ account }: SectionProps) {
     <>
       <PageHeading
         title="Payouts"
-        description={`Commission: ${Number(config?.commission_percent ?? 0)}% of each new visit. Record each payout after sending it by bank or wallet.`}
+        description={`Commission: ${Number(commission.current?.percent ?? 0)}% of each new visit. Record each payout after sending it by bank or wallet.`}
       />
+      <CommissionPanel client={client} timezone={tz} currency={currency} />
       <Panel
         title="Waiting to be paid out"
         description="Viewing payout accounts is recorded in the audit log."

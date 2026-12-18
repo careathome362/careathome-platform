@@ -14,8 +14,9 @@ import { GoogleMark } from "./social-sign-in";
 import { AddPasskeyButton } from "./passkey-offer";
 
 /**
- * Settings → Sign-in and security: Google, fingerprint or face, password and photo. Administrators see only
- * Google (for their photo) and the photo choice; their sign-in stays password, email code and authenticator.
+ * Settings → Sign-in and security: Google, fingerprint or face, password and photo. Administrators see Google
+ * (for their photo), fingerprint or face sign-in (added only right after an authenticator sign-in) and the photo
+ * choice; their password sign-in stays password, email code and authenticator.
  */
 export async function SignInSecurity({ role }: { role: string }) {
   const { t, dateTime } = await getI18n();
@@ -66,42 +67,44 @@ export async function SignInSecurity({ role }: { role: string }) {
             </div>
           </div>
         )}
+        <div>
+          <div className="row-main">
+            <strong className="flex items-center gap-2">
+              <Fingerprint size={20} aria-hidden="true" />{" "}
+              {t("security.passkeys")}
+            </strong>
+            <span>
+              {m.passkeys.length
+                ? t("security.passkeysCount", { count: m.passkeys.length })
+                : t("security.passkeysNone")}
+            </span>
+          </div>
+        </div>
+        {m.passkeys.map((p) => (
+          <div key={p.id}>
+            <div className="row-main">
+              <strong>{p.label || t("security.passkeyDefault")}</strong>
+              <span>
+                {t("security.added", { date: dateTime(p.createdAt) })}
+              </span>
+            </div>
+            <form action={removePasskey} className="row-end">
+              <input type="hidden" name="id" value={p.id} />
+              <button className="light-link">{t("security.remove")}</button>
+            </form>
+          </div>
+        ))}
+        <div>
+          {m.fresh && (!admin || m.mfa) ? (
+            <AddPasskeyButton />
+          ) : (
+            <p className="muted">
+              {admin ? t("passkey.adminFirst") : t("security.passkeyFresh")}
+            </p>
+          )}
+        </div>
         {!admin && (
           <>
-            <div>
-              <div className="row-main">
-                <strong className="flex items-center gap-2">
-                  <Fingerprint size={20} aria-hidden="true" />{" "}
-                  {t("security.passkeys")}
-                </strong>
-                <span>
-                  {m.passkeys.length
-                    ? t("security.passkeysCount", { count: m.passkeys.length })
-                    : t("security.passkeysNone")}
-                </span>
-              </div>
-            </div>
-            {m.passkeys.map((p) => (
-              <div key={p.id}>
-                <div className="row-main">
-                  <strong>{p.label || t("security.passkeyDefault")}</strong>
-                  <span>
-                    {t("security.added", { date: dateTime(p.createdAt) })}
-                  </span>
-                </div>
-                <form action={removePasskey} className="row-end">
-                  <input type="hidden" name="id" value={p.id} />
-                  <button className="light-link">{t("security.remove")}</button>
-                </form>
-              </div>
-            ))}
-            <div>
-              {m.fresh ? (
-                <AddPasskeyButton />
-              ) : (
-                <p className="muted">{t("security.passkeyFresh")}</p>
-              )}
-            </div>
             <div>
               <div className="row-main">
                 <strong className="flex items-center gap-2">

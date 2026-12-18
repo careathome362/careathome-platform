@@ -1551,6 +1551,8 @@ export const en = {
   "earn.title": "Earnings",
   "earn.noCommission":
     "No commission during the launch period: you receive the full price of every visit.",
+  "earn.commissionChange":
+    "Commission changes to {percent}% for visits booked from {date} ({reason}). Visits booked before then keep today's rate.",
   "earn.commission":
     "CareAtHome commission: {percent}% of each visit booked since it started.",
   "earn.week": "This week",
@@ -1804,6 +1806,8 @@ export const en = {
   // Sign-in methods
   "signin.google": "Continue with Google",
   "signin.passkey": "Sign in with fingerprint or face",
+  "signin.passkeyHint":
+    "Use your fingerprint, face, PIN or screen lock. On a computer without one, the browser shows a QR code to use your phone.",
   "signin.passkeyBusy": "Waiting for your fingerprint or face…",
   "signin.passkeyFailed":
     "That didn't work. Try again, or sign in with Google or your email.",
@@ -1855,8 +1859,10 @@ export const en = {
   "security.savePhoto": "Save photo choice",
   "security.refreshPhoto": "Refresh photo from Google",
   "security.adminGoogle":
-    "For your photo only. Administrators always sign in with their password and authenticator.",
+    "Google is for your photo only. Administrators sign in with their password and authenticator, or with a fingerprint or face sign-in added after using the authenticator.",
   "passkey.add": "Add fingerprint or face sign-in",
+  "passkey.adminFirst":
+    "Sign out, sign in with your password and authenticator code, then add it here within 10 minutes.",
   "passkey.turnOn": "Turn on",
   "passkey.notNow": "Not now",
   "passkey.offerTitle": "Sign in with your fingerprint next time?",

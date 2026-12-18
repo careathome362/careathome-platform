@@ -29,8 +29,8 @@ export const otpPurposes = {
     "p_mfa",
     "p_window",
     "p_lead",
-    "p_commission",
   ],
+  commission: ["p_percent", "p_starts_at", "p_reason"],
   account: ["p_user", "p_active"],
   // Making a fresh account a doctor or platform owner (migration 039).
   "account-role": ["p_user", "p_role"],

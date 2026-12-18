@@ -103,7 +103,11 @@ export function AppInstall() {
     let disposed = false;
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker
-        .register("/sw.js", { scope: "/", updateViaCache: "none" })
+        // "fast" turns on keeping the app's built files; off under `next dev`, whose files change while you work.
+        .register(
+          process.env.NODE_ENV === "production" ? "/sw.js?fast=1" : "/sw.js",
+          { scope: "/", updateViaCache: "none" },
+        )
         .then((value) => {
           registration = value;
           return value.update();
