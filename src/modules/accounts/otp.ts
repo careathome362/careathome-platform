@@ -31,6 +31,16 @@ export const otpPurposes = {
     "p_lead",
   ],
   commission: ["p_percent", "p_starts_at", "p_reason"],
+  // CareAtHome's own accounts, where professionals send commission (migration 055).
+  "owner-account": [
+    "p_id",
+    "p_kind",
+    "p_title",
+    "p_number",
+    "p_bank",
+    "p_iban",
+    "p_active",
+  ],
   account: ["p_user", "p_active"],
   // Making a fresh account a doctor or platform owner (migration 039).
   "account-role": ["p_user", "p_role"],

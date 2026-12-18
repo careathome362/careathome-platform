@@ -104,7 +104,8 @@ export async function careAction(form: FormData) {
     op === "account" ||
     op === "account-role" ||
     op === "request-policy" ||
-    op === "commission"
+    op === "commission" ||
+    op === "owner-account"
   ) {
     let denied = false;
     try {
@@ -134,6 +135,11 @@ export async function careAction(form: FormData) {
       destination + "?error=" + encodeURIComponent(safeError(error.message)),
     );
   scheduleEmailDelivery();
+  if (op === "owner-account")
+    await securityNotice(
+      user.email,
+      "CareAtHome's payment accounts (where professionals send commission) were changed.",
+    );
   if (op === "settings" || op === "account" || op === "account-role")
     await securityNotice(
       user.email,

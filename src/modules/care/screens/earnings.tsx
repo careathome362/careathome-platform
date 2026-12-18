@@ -37,13 +37,14 @@ type Payout = {
 export async function EarningsSection({ account }: SectionProps) {
   const { client } = account;
   const { t, dateTime } = await getI18n();
-  const [e, o, acct, s] = await Promise.all([
+  const [e, o, acct, standing, s] = await Promise.all([
     client
       .from("earnings")
       .select("*")
       .order("created_at", { ascending: false }),
     client.from("payouts").select("*").order("paid_at", { ascending: false }),
     client.rpc("my_payout_account", {}),
+    client.rpc("commission_standing", {}),
     client.from("settings").select("timezone,currency").single(),
   ]);
   const { current: rate, next: change } = await loadCommission(client);
@@ -57,6 +58,11 @@ export async function EarningsSection({ account }: SectionProps) {
     account_masked: string;
   } | null;
   const totals = earningsTotals(entries);
+  const due = (Array.isArray(standing.data) ? standing.data[0] : null) as {
+    unpaid_count: number;
+    unpaid_minor: number;
+    paused: boolean;
+  } | null;
   const percent = Number(rate?.percent ?? 0);
   const free = percent === 0;
   return (
@@ -74,6 +80,17 @@ export async function EarningsSection({ account }: SectionProps) {
             date: rateDay(change.starts_at, tz),
             reason: change.reason,
           })}
+        </p>
+      )}
+      {due && Number(due.unpaid_count) > 0 && (
+        <p className={"notice" + (due.paused ? " error" : "")} role="status">
+          {due.paused
+            ? "Your account is paused until you pay the commission due: "
+            : "Commission due: "}
+          <strong>{money(Number(due.unpaid_minor), currency)}</strong>.{" "}
+          <Link className="text-link" href="/dashboard/commission">
+            Pay commission
+          </Link>
         </p>
       )}
       <div className="metric-grid">

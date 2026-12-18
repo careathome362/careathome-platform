@@ -261,6 +261,9 @@ export const en = {
   "privacy.locationText":
     "CareAtHome reads a phone's location only at these moments: when a professional starts or finishes a visit, when someone sends an SOS, when a patient taps “Use my current location”, and while a professional chooses to share their way to a visit (“I'm on the way”). Live sharing works only while that page is open, keeps only the latest position, and deletes it when the visit starts, the professional stops, or the visit is cancelled or moved; the patient, the professional and administrators can see it meanwhile. The map is drawn from OpenStreetMap, whose server sees which area is shown, never who is looking. There is no tracking at any other time. Administrators and the professional see the start and finish positions; patients see only the times. A patient's saved home location can be removed at any time from their profile, and changing the usual address removes it automatically.",
   "privacy.familyTitle": "Family access",
+  "privacy.paymentsTitle": "Paying for visits",
+  "privacy.paymentsText":
+    "Patients pay their professional directly. Once a visit starts, the patient sees the account the professional chose to be paid into. Both confirm the payment, and the amount, method and any transaction ID are kept with the visit. Professionals send CareAtHome its commission with a transaction ID and a screenshot, which only that professional and CareAtHome's administrators can see. CareAtHome never asks for card details or wallet PINs.",
   "privacy.familyText":
     "A patient can invite up to five family members by email. Depending on the level the patient chooses, they see visits, live tracking and visit updates, and optionally the professional's visit notes. They never see addresses, payments, messages, documents or emergency contacts, and cannot change anything. The patient can change or remove access at any time, and every change is recorded.",
   "privacy.protectTitle": "How it is protected",
@@ -1508,6 +1511,8 @@ export const en = {
   // Payments, earnings and payouts
   "nav.earnings": "Earnings",
   "nav.payouts": "Payouts",
+  "nav.commission": "Commission",
+  "nav.collections": "Collections",
   "method:Cash": "Cash",
   "method:Card": "Card",
   "method:JazzCash": "JazzCash",
@@ -1573,14 +1578,14 @@ export const en = {
   "earn.reference": "reference {reference}",
   "earn.noPayouts":
     "No payouts yet. The CareAtHome team sends online payments to your payout account.",
-  "earn.account": "Payout account",
-  "earn.updateAccount": "Update payout account",
-  "earn.saveAccount": "Save payout account",
+  "earn.account": "Where patients pay you",
+  "earn.updateAccount": "Update your account",
+  "earn.saveAccount": "Save account",
   "earn.method": "Receive by",
   "earn.accountTitle": "Account title",
   "earn.number": "IBAN or mobile account number",
   "earn.accountHint":
-    "Bank transfer: 24-character IBAN starting with PK. JazzCash, Easypaisa or Raast: 11-digit mobile number starting with 03. Only you and CareAtHome administrators can see it.",
+    "Bank transfer: 24-character IBAN starting with PK. JazzCash, Easypaisa or Raast: 11-digit mobile number starting with 03. Your patients see it on the visit page once the visit starts, so they can pay you; CareAtHome administrators can see it too.",
   "pay.records": "Payments and receipts",
   "pay.receiptNo": "Receipt",
   "pay.method": "Method",

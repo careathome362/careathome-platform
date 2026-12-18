@@ -17,46 +17,63 @@ async function signIn(page: Page, role: "patient" | "provider" | "admin") {
 }
 
 // Needs a confirmed, unpaid seeded visit (`npm.cmd run local:seed-care`).
-test("a patient pays a visit through the demo checkout and gets a numbered receipt", async ({
-  page,
+test("a patient pays the professional directly, both confirm, and the commission is recorded", async ({
+  browser,
 }) => {
   test.setTimeout(300000);
-  await signIn(page, "patient");
-  await page.goto("/dashboard/bookings");
-  const links = await page
-    .locator('a[href^="/dashboard/bookings/"]')
-    .evaluateAll((as) => [
-      ...new Set(as.map((a) => (a as HTMLAnchorElement).getAttribute("href")!)),
-    ]);
-  let found = false;
-  for (const href of links) {
-    await page.goto(href);
-    if (
-      await page.getByRole("heading", { name: "Pay for this visit" }).count()
-    ) {
-      found = true;
-      break;
-    }
+  // A finished, unpaid visit between the demo patient and the demo nurse.
+  const pool = otpTestPool();
+  let visit = "";
+  try {
+    const r = await pool.query(
+      `with t as (select now()-interval '40 days'-make_interval(mins=>(random()*50000)::int) as at)
+       update public.bookings b set status='Completed',starts_at=t.at,ends_at=t.at+interval '1 hour',
+        busy_until=t.at+interval '90 minutes'
+       from t
+       where b.id=(select b2.id from public.bookings b2
+         join public.identity_users p on p.id=b2.patient_id and p.email='patient@careathome.test'
+         join public.identity_users n on n.id=b2.provider_id and n.email='provider@careathome.test'
+         where b2.status='Confirmed' and b2.accepted_at is not null and b2.starts_at>now()+interval '2 days'
+          and not exists(select 1 from public.payments x where x.booking_id=b2.id)
+         order by b2.starts_at desc limit 1)
+       returning b.id`,
+    );
+    visit = r.rows[0]?.id;
+  } finally {
+    await pool.end();
   }
-  expect(found, "a confirmed unpaid visit").toBe(true);
-  await page.getByLabel("JazzCash").check();
-  await page.getByRole("button", { name: /^Pay Rs/ }).click();
-  await expect(page).toHaveURL(/\/dashboard\/payments\/demo\//);
+  expect(visit, "a confirmed unpaid visit to finish").toBeTruthy();
+  const patient = await browser.newPage();
+  await signIn(patient, "patient");
+  await patient.goto("/dashboard/bookings/" + visit);
+  const card = patient.locator("section").filter({ hasText: /^Pay \S+ Rs/ });
   await expect(
-    page.getByText("Demonstration — no money moves", { exact: false }),
+    card.getByRole("button", { name: /I’ve paid Rs/ }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Approve payment" }).click();
+  await card.getByRole("radio", { name: "JazzCash" }).check({ force: true });
+  await card.getByLabel("Transaction ID (optional)").fill("JC-" + Date.now());
+  await card.getByRole("button", { name: /I’ve paid Rs/ }).click();
   await expect(
-    page.getByText("Payment received. Your receipt is ready."),
+    patient.getByText(/You marked Rs.+as paid by JazzCash/),
   ).toBeVisible();
+
+  const pro = await browser.newPage();
+  await signIn(pro, "provider");
+  await pro.goto("/dashboard/bookings/" + visit);
+  const check = pro.locator("section#pay");
+  await expect(check).toContainText("The patient says they paid");
+  await check.getByRole("button", { name: /^Received Rs/ }).click();
   await expect(
-    page.getByRole("link", { name: /Download receipt CAH-\d{4}-\d{6}/ }),
+    pro.getByRole("link", { name: /Download receipt CAH-\d{4}-\d{6}/ }),
   ).toBeVisible();
+  await patient.reload();
   await expect(
-    page.getByRole("heading", { name: "Pay for this visit" }),
-  ).toHaveCount(0);
-  await page.goto("/dashboard/payments");
-  await expect(page.getByText(/CAH-\d{4}-\d{6}/).first()).toBeVisible();
+    patient.getByRole("link", { name: /Download receipt CAH-\d{4}-\d{6}/ }),
+  ).toBeVisible();
+  await pro.goto("/dashboard/commission");
+  await expect(
+    pro.getByRole("heading", { level: 1, name: "Commission" }),
+  ).toBeVisible();
 });
 
 test("a professional sees earnings and saves a payout account", async ({
@@ -74,7 +91,9 @@ test("a professional sees earnings and saves a payout account", async ({
   await page.getByLabel("Receive by").selectOption("JazzCash");
   await page.getByLabel("Account title").fill("Sara Ahmed");
   await page.getByLabel("IBAN or mobile account number").fill("03001234567");
-  await page.getByRole("button", { name: /payout account/ }).click();
+  await page
+    .getByRole("button", { name: /^(Save account|Update your account)$/ })
+    .click();
   await expect(page.getByText("Changes saved successfully.")).toBeVisible();
   await expect(page.getByText("•••••••4567", { exact: false })).toBeVisible();
 });

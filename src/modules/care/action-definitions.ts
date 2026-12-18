@@ -218,6 +218,59 @@ export const definitions: Record<
     rpc: "refund_payment",
     tab: "payments",
   },
+  // Direct payments (migration 055).
+  mark_paid: {
+    schema: z.object({
+      p_booking: uuid,
+      p_method: z.enum(["Easypaisa", "JazzCash", "Bank transfer", "Cash"]),
+      p_reference: z.preprocess(
+        (v) => (typeof v === "string" && v.trim() === "" ? null : v),
+        text(3, 60).nullable(),
+      ),
+    }),
+    rpc: "mark_paid",
+    tab: "bookings",
+  },
+  received: {
+    schema: z.object({
+      p_booking: uuid,
+      p_method: z.enum(["Easypaisa", "JazzCash", "Bank transfer", "Cash"]),
+    }),
+    rpc: "confirm_received",
+    tab: "bookings",
+  },
+  "owner-account": {
+    schema: z.object({
+      p_id: nullableUuid,
+      p_kind: z.enum(["Easypaisa", "JazzCash", "Bank account"]),
+      p_title: text(2, 100),
+      p_number: text(6, 40),
+      p_bank: text(0, 80),
+      p_iban: text(0, 40),
+      p_active: flag,
+    }),
+    rpc: "save_owner_account",
+    tab: "collections",
+  },
+  "commission-decide": {
+    schema: z.object({
+      p_payment: uuid,
+      p_approve: flag,
+      p_note: text(0, 300),
+    }),
+    rpc: "decide_commission",
+    tab: "collections",
+  },
+  "commission-waive": {
+    schema: z.object({ p_earning: uuid, p_reason: text(3, 300) }),
+    rpc: "waive_commission",
+    tab: "collections",
+  },
+  "commission-pause": {
+    schema: z.object({ p_after: number(1, 20) }),
+    rpc: "set_commission_pause",
+    tab: "collections",
+  },
   cash: {
     schema: z.object({ p_booking: uuid }),
     rpc: "record_cash",

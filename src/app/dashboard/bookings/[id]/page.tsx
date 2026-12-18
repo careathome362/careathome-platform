@@ -1098,6 +1098,7 @@ export default async function Visit({
             payment={payment as Parameters<typeof VisitPayment>[0]["payment"]}
             role={profile.role}
             back={back}
+            client={client}
           />
           {patient && b.status === "Completed" && !review.data && (
             <Panel id="review" title={t("visit.reviewTitle")}>

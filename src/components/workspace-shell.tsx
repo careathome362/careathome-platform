@@ -31,6 +31,7 @@ import {
   Download,
   MoreHorizontal,
   BanknoteArrowUp,
+  HandCoins,
   Activity,
   Plus,
 } from "lucide-react";
@@ -141,6 +142,18 @@ const links = [
     roles: ["provider"],
   },
   {
+    path: "commission",
+    label: "nav.commission",
+    icon: HandCoins,
+    roles: ["provider"],
+  },
+  {
+    path: "collections",
+    label: "nav.collections",
+    icon: HandCoins,
+    roles: ["admin"],
+  },
+  {
     path: "payouts",
     label: "nav.payouts",
     icon: BanknoteArrowUp,
@@ -201,8 +214,16 @@ function labelFor(path: string, role: Profile["role"], fallback: string) {
 /** The few pages each role uses most stay at the top of the menu; the rest sit under "More". */
 const primary: Record<Profile["role"], string[]> = {
   patient: ["", "bookings", "messages", "progress", "payments"],
-  provider: ["", "bookings", "schedule", "messages", "earnings"],
-  admin: ["", "bookings", "requests", "concerns", "providers", "payments"],
+  provider: ["", "bookings", "schedule", "messages", "earnings", "commission"],
+  admin: [
+    "",
+    "bookings",
+    "requests",
+    "concerns",
+    "providers",
+    "payments",
+    "collections",
+  ],
   doctor: ["", "shared", "notifications", "settings"],
   owner: ["", "business", "notifications", "settings"],
 };

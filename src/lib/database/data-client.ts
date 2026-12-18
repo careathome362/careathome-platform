@@ -47,6 +47,22 @@ const tables = new Set([
   "report_access",
 ]);
 const functions = new Set([
+  "mark_paid",
+  "confirm_received",
+  "pay_details",
+  "owner_accounts",
+  "save_owner_account",
+  "commission_dues",
+  "commission_standing",
+  "submit_commission",
+  "attach_commission_proof",
+  "commission_proof",
+  "commission_payments",
+  "decide_commission",
+  "waive_commission",
+  "commission_board",
+  "unconfirmed_payments",
+  "set_commission_pause",
   "my_data_export",
   "admin_erasure_requests",
   "admin_complete_erasure",
@@ -327,6 +343,13 @@ class ReadQuery implements PromiseLike<Result<QueryResultRow[]>> {
 
 // Functions that return rows; everything else returns a single value.
 const setReturningFunctions = new Set([
+  "pay_details",
+  "owner_accounts",
+  "commission_dues",
+  "commission_standing",
+  "commission_payments",
+  "commission_board",
+  "unconfirmed_payments",
   "admin_erasure_requests",
   "doctor_reports",
   "eligible_providers",
