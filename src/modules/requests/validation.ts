@@ -41,5 +41,10 @@ export function openRequestError(
     return "You already have 3 open requests. Choose an offer or cancel one first.";
   if (message === "You already have an open request at this time")
     return "You already have an open request at this time. Choose an offer there or cancel it first.";
+  if (
+    message ===
+    "You have made many visit requests today. Try again tomorrow or contact support"
+  )
+    return message;
   return "We could not post your request. Your details are still here; please try again, or ask your care team.";
 }

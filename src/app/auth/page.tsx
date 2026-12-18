@@ -1,3 +1,5 @@
+import { liveMode } from "@/lib/app-mode";
+import { accountEmailMode } from "@/modules/accounts/email";
 import Link from "next/link";
 import { authenticate } from "@/modules/accounts/actions";
 import { configured } from "@/lib/database/server";
@@ -55,11 +57,13 @@ export default async function Auth({
         </h1>
         <p>{t("auth.intro")}</p>
         <WelcomeArt className="auth-art" />
-        <div className="care-note">
-          {t("auth.demo")}
-          <br />
-          <strong>{t("auth.synthetic")}</strong>
-        </div>
+        {!liveMode && (
+          <div className="care-note">
+            {t("auth.demo")}
+            <br />
+            <strong>{t("auth.synthetic")}</strong>
+          </div>
+        )}
       </section>
       <section className="panel auth-card">
         <p className="eyebrow">{t("auth.welcome")}</p>
@@ -80,7 +84,9 @@ export default async function Auth({
               ? t("join.registerText")
               : t("auth.registerText")
             : mode === "recover"
-              ? t("auth.recoverText")
+              ? accountEmailMode() === "development"
+                ? t("auth.recoverText")
+                : t("auth.recoverLive")
               : t("auth.loginText")}
         </p>
         {!configured() && <p className="notice">{t("auth.notConfigured")}</p>}

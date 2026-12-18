@@ -72,6 +72,11 @@ export function safeError(raw: string): string {
     "Record cash after the visit starts",
     "You can pay once the visit has started",
     "Choose how you paid",
+    // Abuse limits (migration 057).
+    "You have sent many support requests today. Please wait for a reply or try tomorrow",
+    "You are sending messages too quickly. Please wait a little",
+    "You have uploaded many documents today. Try again tomorrow",
+    "You have made many visit requests today. Try again tomorrow or contact support",
     // Supplies used in a visit (migration 056).
     "You can change this before the visit starts",
     "Keep the supplies note under 300 characters",

@@ -8,7 +8,25 @@ Hosting budget remains undecided. The operating legal entity and trademark/domai
 clearance remain pending. Existing URLs, Android package and authentication issuer
 remain unchanged to preserve account and installed-app identity.
 
-## What is implemented
+## How payments work now (December 18, 2026)
+
+No merchant account is needed. This is the default (`PAYMENT_MODE` unset or `simulation`):
+
+- **Visit:** once the visit has started, the patient sees the professional's own Easypaisa, JazzCash or bank
+  account (from Earnings) with a Copy button, pays them directly (or in cash), and taps **I've paid**. The
+  professional taps **Received**; the patient gets a numbered receipt.
+- **Supplies used** (stitches, dressings, diapers...): the professional lists them on the visit; the patient
+  approves or questions each. They are added to the same bill (`payments.supplies_minor`). **No commission.**
+- **Commission:** a percentage of the final agreed visit price (`payments.amount_minor`), set on Payouts. It
+  becomes a due for the professional, who pays it into CareAtHome's accounts (Collections → Our accounts)
+  with a transaction ID and screenshot. Admin approves or rejects in Collections. Reminder at the first due,
+  warning one before the limit, automatic pause at 3 unpaid visits (adjustable).
+- Migrations 055 (direct payments, commission dues) and 056 (supplies). Design notes:
+  `docs/design/2026-12-18-direct-payments.md` and `docs/design/2026-12-18-visit-supplies.md`.
+
+The Safepay integration below is kept, switched off, for a later merchant account.
+
+## Safepay integration (off)
 
 - Server-created Safepay hosted checkout; no card fields or clinical information
   sent by this application. Only an opaque order ID and PKR amount are sent.

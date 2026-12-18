@@ -62,6 +62,11 @@ export async function requestBooking(
     return {
       error: `This visit is too soon for a professional to respond. Choose a time at least ${Number(settings.decision_lead_hours) + 1} hours from now.`,
     };
+  if (
+    error?.message ===
+    "You have made many visit requests today. Try again tomorrow or contact support"
+  )
+    return { error: error.message };
   if (error || !id)
     return {
       error:

@@ -1,4 +1,5 @@
 "use client";
+import { liveMode } from "@/lib/app-mode";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -479,7 +480,7 @@ export function WorkspaceShell({
           <span>{t("shell.footer")}</span>
           <span className="local-indicator">
             <i />
-            {t("shell.private")}
+            {t(liveMode ? "shell.privateLive" : "shell.private")}
           </span>
         </div>
         <nav className="tabbar" aria-label={t("shell.tabs")}>

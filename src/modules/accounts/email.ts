@@ -123,7 +123,7 @@ export async function sendAccountMail(
       from: process.env.EMAIL_FROM,
       to: [mail.to],
       subject: mail.subject,
-      text: `${mail.text}${mail.url ? `\n\n${mail.url}` : ""}\n\n${t("email.devFooter")}`,
+      text: `${mail.text}${mail.url ? `\n\n${mail.url}` : ""}\n\n${t("email.footer")}`,
     }),
     cache: "no-store",
     signal: AbortSignal.timeout(15000),

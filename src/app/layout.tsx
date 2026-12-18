@@ -1,3 +1,4 @@
+import { liveMode } from "@/lib/app-mode";
 import type { Metadata } from "next";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/manrope";
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     ...metadata,
     title: { default: t("meta.title"), template: "%s · CareAtHome" },
-    description: t("meta.description"),
+    description: t(liveMode ? "meta.descriptionLive" : "meta.description"),
   };
 }
 const metadata: Metadata = {
@@ -30,9 +31,13 @@ const metadata: Metadata = {
     default: "CareAtHome | Expert care in the comfort of home",
     template: "%s · CareAtHome",
   },
-  description:
-    "Thoughtful home nursing and physiotherapy, with your care journey in one place. Demonstration.",
-  robots: { index: false, follow: false },
+  description: liveMode
+    ? "Book verified nurses and physiotherapists for care at home, and keep your care journey in one place."
+    : "Thoughtful home nursing and physiotherapy, with your care journey in one place. Demonstration.",
+  // Search engines may list the public pages once the service is live; the workspace stays private.
+  robots: liveMode
+    ? { index: true, follow: true }
+    : { index: false, follow: false },
 };
 export default async function Layout({
   children,

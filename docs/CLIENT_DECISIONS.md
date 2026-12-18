@@ -29,7 +29,9 @@ The client decides: who the platform owner is, and whether doctor accounts shoul
 
 Care-course chat, safety check-ins and SOS, concerns and moderation, open requests with professional offers,
 gender preference, passkeys (fingerprint/face sign-in), dark mode, installable app (PWA), professional
-earnings and payouts, suggested professionals with scores, and the reliability board. Removing any of them is a
+earnings and payouts, suggested professionals with scores, the reliability board, and (approved by the
+supervisor on 17 December) live visit tracking and family access. Added 18 December at the client's request:
+direct wallet payments with commission dues, and supplies used in visits. Removing any of them is a
 small, separate change.
 
 ## 4. Policies the SRS leaves to the client
@@ -40,8 +42,8 @@ small, separate change.
 | Emergency contacts (FR-010) | SRS says "subject to supervisor approval" | Record the supervisor's approval, or switch the field off |
 | Credential checks | Who in the client's organisation verifies nurse and physiotherapist registrations (PNMC, PPTA) | Name the reviewer role and checklist |
 | Backups (NFR-016) | Neon keeps a short restore history automatically; longer history costs money | Daily backup kept 30 days; restore drill every quarter |
-| Payments | The demo uses simulated payments; real money needs a provider contract | Safepay or JazzCash/Easypaisa, see `PAKISTAN_PAYMENTS.md` |
-| Commission | Currently 0% during launch | The client's percentage and start date |
+| Payments | Decided Dec 18: patients pay professionals directly (wallet, bank or cash), both confirm | Add CareAtHome's accounts in Collections; see `PAKISTAN_PAYMENTS.md` |
+| Commission | Taken on the final agreed visit price, paid by professionals into CareAtHome's accounts; never on supplies; pause at 3 unpaid visits | Set the percentage on Payouts (raises need 7 days' notice) |
 | Operating organisation and contact | Shown on the privacy page and in emails | Legal name, address, support email and phone |
 
 ## 5. Acceptance still needs people

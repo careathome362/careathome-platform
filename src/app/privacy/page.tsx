@@ -1,3 +1,4 @@
+import { liveMode } from "@/lib/app-mode";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getI18n } from "@/i18n/server";
@@ -10,7 +11,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Privacy() {
   const { t, rich } = await getI18n();
   const sections: { h: string; body: React.ReactNode }[] = [
-    { h: t("privacy.demoTitle"), body: t("privacy.demoText") },
+    ...(liveMode
+      ? []
+      : [{ h: t("privacy.demoTitle"), body: t("privacy.demoText") }]),
     {
       h: t("privacy.collectTitle"),
       body: (

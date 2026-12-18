@@ -48,6 +48,20 @@ beforeAll(async () => {
     [ayesha, service, sara, start.toISOString(), end.toISOString()],
   );
   await db.query(
+    "update public.bookings set own_supplies=true,supplies_note='Synthetic gloves at home' where id=$1",
+    [booking.rows[0].id],
+  );
+  await db.query(
+    `insert into private.visit_supplies(booking_id,provider_id,name,quantity,unit_price_minor,status)
+     values($1,$2,'Synthetic dressing kit',1,30000,'Approved')`,
+    [booking.rows[0].id, sara],
+  );
+  await db.query(
+    `insert into private.family_links(patient_id,email,name,relationship,level)
+     values($1,'omar@example.test','Omar Synthetic','Brother','updates')`,
+    [ayesha],
+  );
+  await db.query(
     `insert into public.session_records(booking_id,patient_id,provider_id,service_id,visit_at,observations,author,author_name)
      values($1,$2,$3,$4,$5,'Synthetic blood pressure note',$3,'Sara Ahmed')`,
     [booking.rows[0].id, ayesha, sara, service, start.toISOString()],
@@ -77,6 +91,23 @@ describe("download my data", () => {
     expect(JSON.stringify(data.wellbeing_checkins)).toContain(
       "Synthetic feeling",
     );
+  });
+  it("includes family invites, supplies and the newer payment details", async () => {
+    const data = await exportFor(ayesha);
+    expect(data.format).toBe("CareAtHome personal data export, version 2");
+    expect(JSON.stringify(data.family_i_invited)).toContain("Omar Synthetic");
+    expect(JSON.stringify(data.supplies_preferences)).toContain(
+      "Synthetic gloves at home",
+    );
+    expect(JSON.stringify(data.supplies_used)).toContain(
+      "Synthetic dressing kit",
+    );
+    const pro = await exportFor(sara);
+    expect(JSON.stringify(pro.supplies_listed)).toContain(
+      "Synthetic dressing kit",
+    );
+    expect(pro.commission_payments).toEqual([]);
+    expect(JSON.stringify(pro)).not.toContain("gloves at home");
   });
   it("never includes another person's data or any secret", async () => {
     const text = JSON.stringify(await exportFor(ayesha));

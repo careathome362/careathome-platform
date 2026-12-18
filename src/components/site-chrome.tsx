@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { liveMode } from "@/lib/app-mode";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { House, ArrowUpRight, Menu, X } from "lucide-react";
@@ -92,8 +93,12 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Link href="/delete-account">{t("chrome.deleteAccount")}</Link>
           </nav>
           <small>
-            {t("chrome.demo")}
-            <br />
+            {!liveMode && (
+              <>
+                {t("chrome.demo")}
+                <br />
+              </>
+            )}
             {t("chrome.notEmergency")}
           </small>
         </footer>
