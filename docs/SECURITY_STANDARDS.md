@@ -25,7 +25,7 @@ a penetration test and legal advice are needed before real patients use the serv
 | A04 Cryptographic failures | TLS everywhere (HSTS, `upgrade-insecure-requests`); Neon encrypts data at rest; email codes are HMAC-hashed; development mail is AES-256-GCM encrypted; backups are encrypted with a passphrase (`docs/BACKUP.md`). |
 | A05 Injection | Parameterised SQL only; the data client allows only listed tables and functions; React escapes output; zod validates inputs. |
 | A06 Insecure design | Threat-driven rules in the database (visit decisions, price offers, SOS, cancellations); an SRS traceability matrix (`docs/REQUIREMENTS_MATRIX.md`). |
-| A07 Authentication failures | Better Auth with 12–128 character passwords, email one-time codes on every new device, optional authenticator app and passkeys, 30-minute idle sessions, per-account and per-network throttles. |
+| A07 Authentication failures | Better Auth with 12–128 character passwords, email one-time codes on every new device, optional authenticator app and passkeys (device-bound or synced, user verification required; administrators add one only straight after an authenticator sign-in), 30-minute idle sessions, per-account and per-network throttles. |
 | A08 Software or data integrity failures | Server actions with built-in origin checks; uploads re-encoded or checked server-side; signed, short-lived storage URLs. |
 | A09 Logging and alerting failures | `audit_log` for privileged and account actions (now including profile photo changes); telemetry hook in `src/instrumentation.ts`. Alerting to a person is still open. |
 | A10 Mishandling of exceptional conditions | Database errors are mapped to safe messages (`action-errors.ts`); raw errors are never shown. |

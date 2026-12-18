@@ -9,9 +9,34 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",
-    background_color: "#f5f8f6",
-    theme_color: "#195c50",
+    display_override: ["standalone", "minimal-ui"],
+    orientation: "any",
+    background_color: "#fafaf7",
+    theme_color: "#0b5d4b",
     lang: "en",
+    dir: "ltr",
+    categories: ["health", "medical", "lifestyle"],
+    prefer_related_applications: false,
+    shortcuts: [
+      {
+        name: "My visits",
+        short_name: "Visits",
+        url: "/dashboard/bookings",
+        icons: [{ src: "/icons/app-192.png", sizes: "192x192" }],
+      },
+      {
+        name: "Book a visit",
+        short_name: "Book",
+        url: "/dashboard/new",
+        icons: [{ src: "/icons/app-192.png", sizes: "192x192" }],
+      },
+      {
+        name: "Notifications",
+        short_name: "Alerts",
+        url: "/dashboard/notifications",
+        icons: [{ src: "/icons/app-192.png", sizes: "192x192" }],
+      },
+    ],
     icons: [
       {
         src: "/icons/app-192.png",

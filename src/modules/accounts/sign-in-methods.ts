@@ -25,6 +25,10 @@ export async function signInMethods() {
     hasPassword: providers.includes("credential"),
     providers,
     photoHidden: user?.photoHidden === true,
+    /** Signed in with the authenticator app (or a passkey) in this session: admins need it to add a passkey. */
+    mfa:
+      (session?.session as { mfaVerified?: boolean } | undefined)
+        ?.mfaVerified === true,
     fresh: session
       ? Date.now() - new Date(session.session.createdAt).getTime() <
         passkeyFreshMs

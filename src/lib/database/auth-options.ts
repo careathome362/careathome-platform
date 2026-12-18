@@ -63,11 +63,14 @@ export function authenticationOptions(
                 .emailOtpVerified === true,
             role: role.rows[0]?.role ?? "admin",
             createdAt: current.session.createdAt,
+            mfaVerified:
+              (current.session as { mfaVerified?: boolean }).mfaVerified ===
+              true,
           });
           if (block === "admin")
             throw new APIError("FORBIDDEN", {
               message:
-                "Administrators sign in with their password and authenticator.",
+                "Sign in with your password and authenticator code, then add a fingerprint sign-in.",
             });
           if (block === "verify-first")
             throw new APIError("FORBIDDEN", {
@@ -221,6 +224,22 @@ export function authenticationOptions(
         rpName: "CareAtHome",
         origin: baseURL,
         schema: { passkey: { modelName: "identity_passkeys" } },
+        // Discoverable passkeys work without typing an email (and in the browser's autofill), on any
+        // phone or computer, with a security key, or by scanning a QR code with a phone.
+        authenticatorSelection: {
+          residentKey: "required",
+          userVerification: "required",
+        },
+        authentication: {
+          // Every passkey sign-in must be confirmed with fingerprint, face, PIN or screen lock.
+          afterVerification: async ({ verification }) => {
+            if (!verification.authenticationInfo?.userVerified)
+              throw new APIError("UNAUTHORIZED", {
+                message:
+                  "Confirm with your fingerprint, face or screen lock to sign in.",
+              });
+          },
+        },
       }),
     ],
   } satisfies BetterAuthOptions;

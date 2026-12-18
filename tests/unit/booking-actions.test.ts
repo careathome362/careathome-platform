@@ -39,7 +39,7 @@ describe("booking decision actions", () => {
       definitions.choose.schema.safeParse({ p_provider: provider }).success,
     ).toBe(false);
   });
-  it("settings include the response window, lead time and commission", () => {
+  it("settings include the response window and lead time", () => {
     const valid = {
       p_timezone: "Asia/Karachi",
       p_currency: "PKR",
@@ -49,7 +49,6 @@ describe("booking decision actions", () => {
       p_mfa: "",
       p_window: "24",
       p_lead: "12",
-      p_commission: "0",
     };
     expect(definitions.settings.schema.safeParse(valid).success).toBe(true);
     expect(
@@ -59,18 +58,20 @@ describe("booking decision actions", () => {
     expect(
       definitions.settings.schema.safeParse({ ...valid, p_lead: "49" }).success,
     ).toBe(false);
-    expect(
-      definitions.settings.schema.safeParse({ ...valid, p_commission: "12.5" })
-        .success,
-    ).toBe(true);
-    expect(
-      definitions.settings.schema.safeParse({ ...valid, p_commission: "60" })
-        .success,
-    ).toBe(false);
-    expect(
-      definitions.settings.schema.safeParse({ ...valid, p_commission: "-1" })
-        .success,
-    ).toBe(false);
+  });
+  it("a commission change has a rate from 0 to 50%, an optional start and a reason", () => {
+    const valid = {
+      p_percent: "12.5",
+      p_starts_at: null,
+      p_reason: "Platform costs",
+    };
+    const ok = (v: object) =>
+      definitions.commission.schema.safeParse({ ...valid, ...v }).success;
+    expect(ok({})).toBe(true);
+    expect(ok({ p_starts_at: "2027-01-01T00:00:00.000Z" })).toBe(true);
+    expect(ok({ p_percent: "60" })).toBe(false);
+    expect(ok({ p_percent: "-1" })).toBe(false);
+    expect(ok({ p_reason: "x" })).toBe(false);
   });
 });
 

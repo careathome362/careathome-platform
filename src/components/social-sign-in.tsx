@@ -3,7 +3,11 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Fingerprint } from "lucide-react";
 import { useI18n } from "@/i18n/client";
-import { authClient, passkeysAvailable } from "@/lib/auth-client";
+import {
+  authClient,
+  passkeyAutofillAvailable,
+  passkeysSupported,
+} from "@/lib/auth-client";
 
 /** Google's own "G" mark, as Google's branding guidelines ask for on sign-in buttons. */
 export function GoogleMark() {
@@ -29,7 +33,12 @@ export function GoogleMark() {
   );
 }
 
-/** "Sign in with fingerprint or face": shown only on devices that support passkeys. */
+/**
+ * "Sign in with fingerprint or face". Shown on every browser that supports passkeys: the browser offers
+ * this device's fingerprint, face or screen lock, a security key, or a QR code to use a phone, so it
+ * works on computers without a fingerprint reader too. Saved passkeys also appear in the email field's
+ * autofill where the browser supports it.
+ */
 export function PasskeySignIn() {
   const { t } = useI18n();
   const [available, setAvailable] = useState(false);
@@ -38,11 +47,24 @@ export function PasskeySignIn() {
   const router = useRouter();
   useEffect(() => {
     let live = true;
-    void passkeysAvailable().then((yes) => live && setAvailable(yes));
+    queueMicrotask(() => live && setAvailable(passkeysSupported()));
+    // Autofill: a quiet request that completes only if the person picks a passkey from the email field.
+    void passkeyAutofillAvailable().then((yes) => {
+      if (!live || !yes) return;
+      authClient.signIn
+        .passkey({ autoFill: true })
+        .then((result) => {
+          if (live && result && !result.error) {
+            router.replace("/dashboard");
+            router.refresh();
+          }
+        })
+        .catch(() => undefined);
+    });
     return () => {
       live = false;
     };
-  }, []);
+  }, [router]);
   if (!available) return null;
   async function signIn() {
     setBusy(true);
@@ -69,6 +91,7 @@ export function PasskeySignIn() {
         <Fingerprint size={20} aria-hidden="true" />
         {busy ? t("signin.passkeyBusy") : t("signin.passkey")}
       </button>
+      <small className="passkey-hint">{t("signin.passkeyHint")}</small>
       {error && (
         <p className="notice error" role="alert">
           {error}

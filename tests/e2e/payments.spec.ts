@@ -84,8 +84,17 @@ test("administrators see the payouts screen and the commission setting", async (
   await expect(
     page.getByRole("heading", { level: 1, name: "Payouts" }),
   ).toBeVisible();
-  await page.goto("/dashboard/settings");
-  await expect(page.getByLabel("Commission, % of each new visit")).toHaveValue(
-    "0",
-  );
+  const commission = page.locator("#commission");
+  await expect(commission.getByText("In force now")).toBeVisible();
+  await expect(commission.getByRole("table")).toContainText("Launch rate");
+  // Either a change can be scheduled, or one is waiting and can be cancelled.
+  if (await commission.getByText("Change the commission").isVisible()) {
+    await commission.getByText("Change the commission").click();
+    await expect(commission.getByLabel("New rate, %")).toBeVisible();
+    await expect(commission.getByLabel("Starts on")).toBeVisible();
+  } else {
+    await expect(
+      commission.getByRole("button", { name: "Cancel change" }),
+    ).toBeVisible();
+  }
 });

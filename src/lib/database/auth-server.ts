@@ -197,8 +197,14 @@ function makeAuth() {
                   message: "Your account uses an authenticator app. Sign in with your password and code.",
                 });
               if (signInPath === "/callback/google") await applyGooglePhoto(connection, session.userId);
+              // A user-verified passkey is two factors in one (device + fingerprint, face or PIN).
               return {
-                data: { ...session, emailOtpVerified: true, otpPolicyRequired: true, mfaVerified: false },
+                data: {
+                  ...session,
+                  emailOtpVerified: true,
+                  otpPolicyRequired: true,
+                  mfaVerified: signInPath === "/passkey/verify-authentication",
+                },
               };
             }
             const verifiedPath =

@@ -106,6 +106,18 @@ beforeAll(async () => {
   admin = await createAccount(db, "admin", "Demo Administrator");
 });
 
+/** A raise needs a week's notice: schedule it as an admin would, then let the week pass. */
+async function raiseNow(percent: number) {
+  await call(
+    admin,
+    "select public.schedule_commission($1, now() + interval '8 days', 'Covers support costs')",
+    [percent],
+  );
+  await db.query(
+    "update private.commission_rates set starts_at=clock_timestamp() where cancelled_at is null and starts_at>now()",
+  );
+}
+
 describe("commission", () => {
   it("starts at 0%, is copied when a visit is booked, and changes only new bookings", async () => {
     const before = await visit();
@@ -125,7 +137,10 @@ describe("commission", () => {
     await expect(
       call(admin, "select public.set_commission(60)"),
     ).rejects.toThrow("Choose a commission from 0 to 50%");
-    await call(admin, "select public.set_commission(10)");
+    await expect(
+      call(admin, "select public.set_commission(10)"),
+    ).rejects.toThrow("A higher commission needs at least 7 days notice");
+    await raiseNow(10);
     const after = await visit();
     const rows = await db.query<{ id: string; commission_percent: string }>(
       "select id,commission_percent from public.bookings where id=any($1)",
@@ -275,7 +290,7 @@ describe("payouts", () => {
       availableFrom: hoursFromNow(-30),
       availableTo: hoursFromNow(24 * 60),
     });
-    await call(admin, "select public.set_commission(10)");
+    await raiseNow(10);
     const online = await visit({ provider: nadia });
     const cash = await visit({ provider: nadia, startHours: -6 });
     await call(admin, "select public.set_commission(0)");

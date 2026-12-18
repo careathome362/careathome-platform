@@ -77,3 +77,30 @@ test("a professional adds a fingerprint sign-in and uses it without an email cod
   await panel.getByRole("button", { name: "Remove" }).first().click();
   await expect(panel).toContainText("Not set up yet");
 });
+
+test("an administrator can add fingerprint sign-in only straight after an authenticator sign-in", async ({
+  page,
+}) => {
+  test.setTimeout(180000);
+  await page.goto("/auth");
+  await page.getByLabel("Email address").fill("admin@careathome.test");
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill(demoPassword("admin"));
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await finishSyntheticSignIn(page);
+  await expect(page).toHaveURL(/dashboard/, { timeout: 90000 });
+  await page.goto("/dashboard/settings#sign-in");
+  const panel = page.locator("#sign-in");
+  // The passkey rows are shown to administrators now…
+  await expect(panel.getByText("Fingerprint or face sign-in")).toBeVisible();
+  // …but this session did not use the authenticator, so adding one is refused, in the page and on the server.
+  await expect(
+    panel.getByRole("button", { name: "Add fingerprint or face sign-in" }),
+  ).toHaveCount(0);
+  await expect(panel.getByText(/authenticator code/)).toBeVisible();
+  const options = await page.request.get(
+    "/api/auth/passkey/generate-register-options",
+  );
+  expect(options.status()).toBe(403);
+});

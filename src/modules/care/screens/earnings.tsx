@@ -10,6 +10,7 @@ import {
 import { TrendTile } from "@/components/trend";
 import type { MessageKey } from "@/i18n/messages/en";
 import type { SectionProps } from "./types";
+import { loadCommission, rateDay } from "@/components/commission-panel";
 
 type Earning = {
   id: string;
@@ -43,11 +44,9 @@ export async function EarningsSection({ account }: SectionProps) {
       .order("created_at", { ascending: false }),
     client.from("payouts").select("*").order("paid_at", { ascending: false }),
     client.rpc("my_payout_account", {}),
-    client
-      .from("settings")
-      .select("timezone,commission_percent,currency")
-      .single(),
+    client.from("settings").select("timezone,currency").single(),
   ]);
+  const { current: rate, next: change } = await loadCommission(client);
   const tz = s.data?.timezone ?? "Asia/Karachi";
   const currency = s.data?.currency ?? "PKR";
   const entries = (e.data ?? []) as Earning[];
@@ -58,19 +57,25 @@ export async function EarningsSection({ account }: SectionProps) {
     account_masked: string;
   } | null;
   const totals = earningsTotals(entries);
-  const free = Number(s.data?.commission_percent ?? 0) === 0;
+  const percent = Number(rate?.percent ?? 0);
+  const free = percent === 0;
   return (
     <>
       <PageHeading
         title={t("earn.title")}
         description={
-          free
-            ? t("earn.noCommission")
-            : t("earn.commission", {
-                percent: Number(s.data?.commission_percent),
-              })
+          free ? t("earn.noCommission") : t("earn.commission", { percent })
         }
       />
+      {change && (
+        <p className="notice" role="status">
+          {t("earn.commissionChange", {
+            percent: Number(change.percent),
+            date: rateDay(change.starts_at, tz),
+            reason: change.reason,
+          })}
+        </p>
+      )}
       <div className="metric-grid">
         <TrendTile
           label={t("earn.week")}

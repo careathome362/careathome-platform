@@ -175,22 +175,16 @@ export async function SettingsSection({ account }: SectionProps) {
                   than the lead time before the visit. Patients book at least
                   the lead time plus one hour ahead.
                 </small>
-                <label>
-                  Commission, % of each new visit
-                  <input
-                    name="p_commission"
-                    type="number"
-                    min={0}
-                    max={50}
-                    step={0.01}
-                    defaultValue={Number(config?.commission_percent ?? 0)}
-                    required
-                  />
-                </label>
                 <small>
-                  0% during the launch period: professionals receive the full
-                  visit price. A change applies only to visits booked
-                  afterwards.
+                  Commission is set on the{" "}
+                  <Link
+                    className="text-link"
+                    href="/dashboard/payouts#commission"
+                  >
+                    Payouts
+                  </Link>{" "}
+                  page, where changes are scheduled with notice to
+                  professionals.
                 </small>
                 <label className="check-label">
                   <input
