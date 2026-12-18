@@ -19,11 +19,25 @@ import { consumeOtp, securityNotice } from "@/modules/accounts/otp";
 import { scheduleEmailDelivery } from "@/modules/notifications/schedule";
 function back(form: FormData, fallback: string) {
   const path = String(form.get("return_to") ?? "");
-  return /^\/dashboard\/((bookings|courses|concerns|providers)\/[a-f0-9-]{36}|[a-z]+)$/.test(
+  return /^\/dashboard\/((bookings|courses|concerns|providers)\/[a-f0-9-]{36}|[a-z]+)(\?tab=[a-z-]+)?(#[a-z-]+)?$/.test(
     path,
   )
     ? path
     : "/dashboard/" + fallback;
+}
+/**
+ * Redirects to a return address built as `back + "?message=..."`, where back may carry its own `?tab=`
+ * and `#anchor`: the anchor moves to the end and a second "?" becomes "&".
+ */
+function go(url: string): never {
+  const anchor = /#[a-z-]+(?=\?|$)/.exec(url)?.[0] ?? "";
+  const rest = anchor ? url.replace(anchor, "") : url;
+  const first = rest.indexOf("?");
+  const fixed =
+    first < 0
+      ? rest
+      : rest.slice(0, first + 1) + rest.slice(first + 1).replace(/\?/g, "&");
+  redirect(fixed + anchor);
 }
 export async function careAction(form: FormData) {
   const { client, user } = await requireAccount();
@@ -31,7 +45,7 @@ export async function careAction(form: FormData) {
   const definition = Object.hasOwn(definitions, op)
     ? definitions[op]
     : undefined;
-  if (!definition) redirect("/dashboard");
+  if (!definition) go("/dashboard");
   const values: Record<string, unknown> = Object.fromEntries(form);
   if (op === "provider") {
     values.p_areas = String(form.get("p_areas") ?? "")
@@ -46,7 +60,7 @@ export async function careAction(form: FormData) {
       String(form.get("reason_note") ?? ""),
     );
     if (!values.p_reason)
-      redirect(
+      go(
         back(form, definition.tab) +
           "?error=" +
           encodeURIComponent(
@@ -84,7 +98,7 @@ export async function careAction(form: FormData) {
     try {
       getSummaryAdapter();
     } catch {
-      redirect(
+      go(
         destination +
           "?error=The%20configured%20summary%20adapter%20is%20unavailable.%20Your%20original%20records%20are%20unchanged.",
       );
@@ -92,7 +106,7 @@ export async function careAction(form: FormData) {
   }
   const parsed = definition.schema.safeParse(values);
   if (!parsed.success)
-    redirect(
+    go(
       destination +
         "?error=" +
         encodeURIComponent(
@@ -118,7 +132,7 @@ export async function careAction(form: FormData) {
       denied = true;
     }
     if (denied)
-      redirect(
+      go(
         destination +
           "?error=Verify%20your%20password%2C%20authenticator%20and%20email%20code%20for%20these%20exact%20changes.",
       );
@@ -131,9 +145,7 @@ export async function careAction(form: FormData) {
   revalidatePath("/providers");
   revalidatePath("/services");
   if (error)
-    redirect(
-      destination + "?error=" + encodeURIComponent(safeError(error.message)),
-    );
+    go(destination + "?error=" + encodeURIComponent(safeError(error.message)));
   scheduleEmailDelivery();
   if (op === "owner-account")
     await securityNotice(
@@ -177,14 +189,14 @@ export async function careAction(form: FormData) {
         ? "Report created with an AI-written summary. Check it against the source records before exporting."
         : "The AI summary could not be written, so the standard summary is shown. Your records are unchanged.";
     }
-    redirect(
+    go(
       "/dashboard/reports?report=" +
         data +
         "&message=" +
         encodeURIComponent(note),
     );
   }
-  redirect(
+  go(
     destination +
       "?message=" +
       encodeURIComponent(

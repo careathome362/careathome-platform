@@ -17,7 +17,7 @@ async function signIn(page: Page, role: "patient" | "provider" | "admin") {
 }
 
 // Needs a confirmed, unpaid seeded visit (`npm.cmd run local:seed-care`).
-test("a patient pays the professional directly, both confirm, and the commission is recorded", async ({
+test("a patient pays the professional directly for the visit and the supplies used, both confirm, and the commission is recorded", async ({
   browser,
 }) => {
   test.setTimeout(300000);
@@ -43,10 +43,35 @@ test("a patient pays the professional directly, both confirm, and the commission
     await pool.end();
   }
   expect(visit, "a confirmed unpaid visit to finish").toBeTruthy();
+  // The professional lists a supply they used; the patient sees it on one bill.
+  const pro = await browser.newPage();
+  await signIn(pro, "provider");
+  await pro.goto("/dashboard/bookings/" + visit);
+  const supplies = pro.locator("section#supplies");
+  await expect(supplies).toContainText("Items used");
+  const pick = supplies.locator("select[name=p_guide]");
+  const kit = await pick
+    .locator("option", { hasText: "Dressing kit" })
+    .getAttribute("value");
+  await pick.selectOption(kit!);
+  await supplies.getByLabel("Price each").fill("300");
+  await supplies.getByRole("button", { name: "Add item" }).click();
+  await expect(pro.locator("section#supplies")).toContainText(
+    "Waiting for approval",
+  );
+  await expect(pro.locator("section#pay")).toContainText(
+    "Waiting for the patient to approve",
+  );
+
   const patient = await browser.newPage();
   await signIn(patient, "patient");
   await patient.goto("/dashboard/bookings/" + visit);
+  await expect(patient.locator("section#supplies")).toContainText(
+    "Dressing kit",
+  );
   const card = patient.locator("section").filter({ hasText: /^Pay \S+ Rs/ });
+  await expect(card.locator(".pay-breakdown")).toContainText("Items used");
+  await expect(card.locator(".pay-breakdown")).toContainText("300");
   await expect(
     card.getByRole("button", { name: /I’ve paid Rs/ }),
   ).toBeVisible();
@@ -57,19 +82,19 @@ test("a patient pays the professional directly, both confirm, and the commission
     patient.getByText(/You marked Rs.+as paid by JazzCash/),
   ).toBeVisible();
 
-  const pro = await browser.newPage();
-  await signIn(pro, "provider");
-  await pro.goto("/dashboard/bookings/" + visit);
+  await pro.reload();
   const check = pro.locator("section#pay");
   await expect(check).toContainText("The patient says they paid");
   await check.getByRole("button", { name: /^Received Rs/ }).click();
   await expect(
     pro.getByRole("link", { name: /Download receipt CAH-\d{4}-\d{6}/ }),
   ).toBeVisible();
+  await expect(pro.locator("section#supplies")).toContainText("Approved");
   await patient.reload();
   await expect(
     patient.getByRole("link", { name: /Download receipt CAH-\d{4}-\d{6}/ }),
   ).toBeVisible();
+  await expect(patient.getByText(/\+ items Rs/)).toBeVisible();
   await pro.goto("/dashboard/commission");
   await expect(
     pro.getByRole("heading", { level: 1, name: "Commission" }),

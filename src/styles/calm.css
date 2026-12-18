@@ -2434,3 +2434,220 @@ html[data-theme="dark"] .visit-tabs a[aria-current="page"] {
   border-color: var(--danger-line);
   color: var(--danger-text);
 }
+
+/* ---------- Supplies used in visits (Dec 18) ---------- */
+:root .workspace .input-prefix {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: var(--card);
+  overflow: hidden;
+}
+:root .workspace .input-prefix > span {
+  padding: 0 10px 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+:root .workspace .input-prefix input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+:root .workspace .supplies-estimate {
+  display: grid;
+  gap: 6px;
+}
+:root .workspace .supplies-estimate .input-prefix {
+  max-width: 220px;
+}
+:root .workspace .supplies-chip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+:root .workspace .supplies-chip svg {
+  flex: none;
+  margin-top: 2px;
+}
+:root .workspace .supplies-estimate-tag {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+:root .workspace .supplies-pick {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+:root .workspace .supplies-pick legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+:root .workspace .supply-list {
+  display: grid;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+:root .workspace .supply-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+  align-items: start;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+:root .workspace .supply-row:first-child {
+  border-top: 0;
+}
+:root .workspace .supply-row.is-questioned {
+  background: var(--danger-soft);
+}
+:root .workspace .supply-main {
+  display: grid;
+  gap: 2px;
+}
+:root .workspace .supply-meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+:root .workspace .supply-row.is-pending .supply-status {
+  color: var(--sand-text);
+  font-weight: 600;
+}
+:root .workspace .supply-row.is-approved .supply-status {
+  color: var(--brand-text);
+  font-weight: 600;
+}
+:root .workspace .supply-row.is-questioned .supply-status {
+  color: var(--danger-text);
+  font-weight: 600;
+}
+:root .workspace .supply-flag {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--danger-text);
+}
+:root .workspace .supply-question {
+  font-size: 13px;
+  font-style: italic;
+  color: var(--ink);
+}
+:root .workspace .supply-total {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+:root .workspace .supply-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+:root .workspace .supply-actions summary {
+  font-size: 13px;
+  color: var(--brand-text);
+  cursor: pointer;
+}
+:root .workspace .supply-sum {
+  background: var(--surface-soft);
+}
+:root .workspace .supply-approve {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--sand);
+}
+:root .workspace .supply-approve p {
+  margin: 0;
+  color: var(--sand-text);
+}
+:root .workspace .supply-add summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--brand-text);
+  cursor: pointer;
+}
+:root .workspace .supply-numbers {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) minmax(140px, 2fr);
+  gap: 12px;
+}
+:root .workspace .pay-breakdown {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+:root .workspace .pay-breakdown > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+:root .workspace .pay-breakdown dt {
+  color: var(--muted);
+}
+:root .workspace .pay-breakdown dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+:root .workspace .pay-breakdown-total {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+:root .workspace .pay-breakdown-total dt {
+  color: var(--ink);
+}
+:root .workspace .guide-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 0 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root .workspace .guide-list > li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+:root .workspace .guide-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+:root .workspace tr.is-flagged td {
+  background: var(--danger-soft);
+}

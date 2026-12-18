@@ -33,7 +33,7 @@ const offer = "7a6b5c4d-3e2f-4a1b-9c8d-7e6f5a4b3c2d";
 
 describe("open request actions", () => {
   it("an offer needs a booking and a whole-rupee price, and a short note", () => {
-    expect(definitions.offer.rpc).toBe("make_offer");
+    expect(definitions.offer.rpc).toBe("offer_visit");
     expect(
       definitions.offer.schema.safeParse({
         p_booking: booking,

@@ -607,6 +607,27 @@ export function BookingWizard({
                     rows={3}
                   />
                 </div>
+                {mode !== "course" && (
+                  <fieldset className="supplies-pick">
+                    <legend>Supplies</legend>
+                    <label className="check-label">
+                      <input type="checkbox" name="own_supplies" />I have my own
+                      supplies (dressings, gloves, diapers…)
+                    </label>
+                    <label>
+                      What you have or need (optional)
+                      <input
+                        name="supplies_note"
+                        maxLength={300}
+                        placeholder="For example: dressing kit at home, need gloves"
+                      />
+                    </label>
+                    <small className="muted">
+                      Anything the professional brings is listed after the visit
+                      for you to approve, and paid to them directly.
+                    </small>
+                  </fieldset>
+                )}
                 <div className="form-field">
                   <input type="hidden" name="lat" value={pin?.lat ?? ""} />
                   <input type="hidden" name="lng" value={pin?.lng ?? ""} />

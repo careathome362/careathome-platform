@@ -10,6 +10,7 @@ import {
   type BookingFormState,
 } from "./validation";
 import { genderMismatch } from "./gender";
+import { saveSuppliesPreference } from "@/modules/supplies/preference";
 import { scheduleEmailDelivery } from "@/modules/notifications/schedule";
 export async function requestBooking(
   _previous: BookingFormState,
@@ -66,6 +67,7 @@ export async function requestBooking(
       error:
         "We could not save your request. Your details are still here. Check that the service is available and try again, or contact your care team.",
     };
+  await saveSuppliesPreference(client, String(id), form);
   scheduleEmailDelivery();
   revalidatePath("/dashboard", "layout");
   const message = v.provider

@@ -10,6 +10,8 @@ type ReceiptInput = {
   commission: string;
   status: string;
   refundedAt: string | null;
+  /** Supplies used, paid with the visit (migration 056): no commission is taken on them. */
+  supplies?: { visit: string; items: string[]; total: string } | null;
 };
 
 const methodNames: Record<string, string> = {
@@ -28,11 +30,19 @@ export function receiptLines(r: ReceiptInput): [string, string][] {
       (methodNames[r.method] ?? r.method) +
         (r.environment === "offline" ? " (paid to the professional)" : ""),
     ],
+    ...(r.supplies
+      ? ([
+          ["Visit", r.supplies.visit],
+          ...r.supplies.items.map((item) => ["Supply", item]),
+          ["Supplies total", r.supplies.total + " (no commission)"],
+        ] as [string, string][])
+      : []),
     ["Amount", r.amount],
     [
       "Commission",
       r.commissionPercent > 0
-        ? `${r.commissionPercent}% (${r.commission})`
+        ? `${r.commissionPercent}% (${r.commission})` +
+          (r.supplies ? " of the visit price" : "")
         : "none",
     ],
     ["Status", r.status],

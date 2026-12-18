@@ -47,6 +47,17 @@ export async function GET(
       : Promise.resolve({ data: null }),
   ]);
   const tz = config?.timezone ?? "Asia/Karachi";
+  const suppliesMinor = Number(p.supplies_minor ?? 0);
+  const supplyRows =
+    suppliesMinor > 0
+      ? (((await client.rpc("visit_supplies", { p_booking: p.booking_id }))
+          .data ?? []) as {
+          name: string;
+          quantity: number;
+          total_minor: number;
+          status: string;
+        }[])
+      : [];
   const lines = receiptLines({
     receipt: p.receipt_number,
     paidAt: dateTime(String(p.paid_at ?? p.created_at), tz),
@@ -54,7 +65,20 @@ export async function GET(
     professional: pro?.public_name ?? "Your professional",
     method: p.method,
     environment: p.environment,
-    amount: money(p.amount_minor, p.currency),
+    amount: money(p.amount_minor + suppliesMinor, p.currency),
+    supplies:
+      suppliesMinor > 0
+        ? {
+            visit: money(p.amount_minor, p.currency),
+            items: supplyRows
+              .filter((s) => s.status === "Approved")
+              .map(
+                (s) =>
+                  `${s.name} × ${s.quantity}: ${money(s.total_minor, p.currency)}`,
+              ),
+            total: money(suppliesMinor, p.currency),
+          }
+        : null,
     commissionPercent: Number(b?.commission_percent ?? 0),
     commission: money(
       Math.round((p.amount_minor * Number(b?.commission_percent ?? 0)) / 100),

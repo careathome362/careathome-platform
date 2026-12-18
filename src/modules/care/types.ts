@@ -54,6 +54,7 @@ export type OfferRow = {
   note: string | null;
   accepted_patient_price: boolean;
   created_at: string;
+  supplies_minor?: number | null;
 };
 /** An open or private request a professional may offer on (open_requests_for_me); no address. */
 export type OpenRequestRow = {
@@ -73,6 +74,9 @@ export type OpenRequestRow = {
   private_request: boolean;
   my_offer_minor: number | null;
   my_offer_note: string | null;
+  own_supplies?: boolean;
+  supplies_note?: string | null;
+  my_supplies_minor?: number | null;
 };
 /** An open request as the chosen professional sees it before accepting (no street address). */
 export type ProviderRequest = {
@@ -87,6 +91,8 @@ export type ProviderRequest = {
   patient_label: string;
   respond_by: string;
   course_id: string | null;
+  own_supplies?: boolean;
+  supplies_note?: string | null;
 };
 /** A concern report as the reporter or an administrator sees it. */
 export type ConcernReport = {

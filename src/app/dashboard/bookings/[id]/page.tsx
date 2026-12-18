@@ -1,6 +1,7 @@
 import { bookingStatusGuidance } from "@/modules/bookings/validation";
 import { CheckoutPanel } from "@/modules/payments/panel";
 import { VisitPayment } from "@/modules/payments/visit-payment";
+import { SuppliesPanel, loadSupplies } from "@/modules/supplies/panel";
 import { currentPayment } from "@/modules/payments/current";
 import { VisitProgress } from "@/components/visit-progress";
 import { TripMap } from "@/components/trip-map";
@@ -428,6 +429,11 @@ export default async function Visit({
     patient &&
     ["Confirmed", "In Progress", "Completed"].includes(b.status) &&
     !["Paid", "Refunded"].includes(payment?.status ?? "");
+  // The one bill includes supplies used once the visit has started (migration 056).
+  const suppliesDue =
+    payable && ["In Progress", "Completed"].includes(b.status)
+      ? (await loadSupplies(client, id)).total
+      : 0;
   const canMessage = !!chatThread && !chatThread.read_only;
   const next: {
     label: string;
@@ -457,7 +463,7 @@ export default async function Visit({
           : payable
             ? {
                 label: t("visit.nextPay"),
-                amount: money(b.price_minor, b.currency),
+                amount: money(b.price_minor + suppliesDue, b.currency),
                 button: t("visit.nextPayBtn"),
                 href: "#pay",
               }
@@ -1093,6 +1099,20 @@ export default async function Visit({
               />
             </div>
           )}
+          <SuppliesPanel
+            visit={b}
+            role={profile.role}
+            back={back}
+            client={client}
+            paid={
+              ["Paid", "Refunded"].includes(payment?.status ?? "") ||
+              Boolean(
+                payment?.status === "Pending" &&
+                (payment as { patient_paid_at?: string | null })
+                  .patient_paid_at,
+              )
+            }
+          />
           <VisitPayment
             visit={b}
             payment={payment as Parameters<typeof VisitPayment>[0]["payment"]}

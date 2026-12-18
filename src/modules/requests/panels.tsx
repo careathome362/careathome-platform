@@ -1,3 +1,4 @@
+import { SuppliesEstimate } from "@/modules/supplies/fields";
 import { ShieldCheck, Star } from "lucide-react";
 import { ActionForm, Avatar, Panel } from "@/components/care-ui";
 import { Countdown, LiveRefresh } from "@/components/live-refresh";
@@ -155,6 +156,10 @@ function offerList(
             </div>
             <span className="offer-price">
               <bdi>{money(o.price_minor, booking.currency)}</bdi>
+              <SuppliesEstimate
+                amount={o.supplies_minor}
+                currency={booking.currency}
+              />
             </span>
           </div>
           <p className="offer-facts">
