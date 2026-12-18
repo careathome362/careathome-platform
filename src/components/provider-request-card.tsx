@@ -9,6 +9,10 @@ import { declineReasons } from "@/modules/bookings/decline";
 import type { ProviderRequest } from "@/modules/care/types";
 import type { Band } from "@/modules/requests/price";
 import { OfferForm } from "./open-request-card";
+import {
+  OwnSuppliesNote,
+  SuppliesEstimateField,
+} from "@/modules/supplies/fields";
 
 /** The agreed decline reasons plus an optional note (required for Other). */
 export function DeclineReasonFields() {
@@ -74,6 +78,10 @@ export function ProviderRequestCard({
           {t("req.patient", { label: request.patient_label })}
         </span>
       </div>
+      <OwnSuppliesNote
+        own={request.own_supplies}
+        note={request.supplies_note}
+      />
       <p className="notice">
         {t("req.respondBy", { time: dateTime(request.respond_by, timezone) })}
       </p>
@@ -83,7 +91,9 @@ export function ProviderRequestCard({
           fields={{ p_booking: request.id }}
           back={back}
           label={t("req.accept")}
-        />
+        >
+          {!request.own_supplies && <SuppliesEstimateField />}
+        </ActionForm>
         {offer && (
           <OfferForm
             booking={request.id}
@@ -92,6 +102,7 @@ export function ProviderRequestCard({
             initial={offer.mine ?? request.price_minor}
             currency={request.currency}
             back={back}
+            supplies={request.own_supplies ? null : { initial: null }}
           />
         )}
         <details>

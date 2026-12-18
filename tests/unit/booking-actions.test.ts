@@ -8,11 +8,23 @@ const provider = "7a6b5c4d-3e2f-4a1b-9c8d-7e6f5a4b3c2d";
 
 describe("booking decision actions", () => {
   it("accept needs a booking id", () => {
-    expect(definitions.accept.rpc).toBe("accept_booking");
+    expect(definitions.accept.rpc).toBe("accept_visit");
     expect(
       definitions.accept.schema.safeParse({ p_booking: booking }).success,
     ).toBe(true);
     expect(definitions.accept.schema.safeParse({}).success).toBe(false);
+  });
+  it("accept takes an optional supplies estimate in whole rupees", () => {
+    const parse = (v: unknown) =>
+      definitions.accept.schema.safeParse({
+        p_booking: booking,
+        p_supplies: v,
+      });
+    expect(parse("500").data).toMatchObject({ p_supplies: 50000 });
+    expect(parse("").data).toMatchObject({ p_supplies: null });
+    expect(parse("0").data).toMatchObject({ p_supplies: null });
+    expect(parse("50001").success).toBe(false);
+    expect(parse("12.5").success).toBe(false);
   });
   it("decline needs a booking id and a reason", () => {
     expect(definitions.decline.rpc).toBe("decline_booking");

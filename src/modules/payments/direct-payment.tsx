@@ -2,6 +2,7 @@ import { Panel, ActionForm } from "@/components/care-ui";
 import { CopyButton } from "@/components/copy-button";
 import { money } from "@/lib/utils";
 import type { SectionProps } from "@/modules/care/screens/types";
+import { loadSupplies } from "@/modules/supplies/panel";
 
 export type DirectClient = SectionProps["account"]["client"];
 export const directMethods = [
@@ -26,6 +27,9 @@ type Payment = {
   patient_reference?: string | null;
 } | null;
 type Details = {
+  visit_minor?: number | null;
+  supplies_minor?: number | null;
+  amount_minor?: number | null;
   method: string | null;
   account_title: string | null;
   account_number: string | null;
@@ -87,6 +91,10 @@ export async function DirectPayment({
           </p>
         </Panel>
       );
+    const supplies = await loadSupplies(client, visit.id);
+    const total = money(visit.price_minor + supplies.total, visit.currency);
+    const waitingOnItems =
+      !patientSaid && supplies.pending + supplies.questioned > 0;
     return (
       <Panel
         id="pay"
@@ -100,7 +108,7 @@ export async function DirectPayment({
         {patientSaid ? (
           <div className="pay-claim" role="status">
             <strong>
-              The patient says they paid {price} by {patientSaid.patient_method}
+              The patient says they paid {total} by {patientSaid.patient_method}
             </strong>
             {patientSaid.patient_reference && (
               <span>Transaction ID: {patientSaid.patient_reference}</span>
@@ -108,26 +116,41 @@ export async function DirectPayment({
           </div>
         ) : (
           <p className="muted">
-            When you receive {price}, confirm it here. The patient gets a
+            When you receive {total}, confirm it here. The patient gets a
             receipt.
           </p>
         )}
-        <ActionForm
-          op="received"
-          fields={{ p_booking: visit.id }}
-          back={back}
-          label={`Received ${price}`}
-        >
-          {patientSaid ? (
-            <input
-              type="hidden"
-              name="p_method"
-              value={patientSaid.patient_method ?? "Cash"}
-            />
-          ) : (
-            <MethodChoice />
-          )}
-        </ActionForm>
+        {supplies.total > 0 && (
+          <PayBreakdown
+            visit={price}
+            items={money(supplies.total, visit.currency)}
+            total={total}
+          />
+        )}
+        {waitingOnItems ? (
+          <p className="notice" role="status">
+            {supplies.questioned > 0
+              ? "The patient questioned an item. Remove it, or talk to them and ask them to approve it."
+              : "Waiting for the patient to approve the items used. If they agreed in person, tap “Agreed in person” on each item."}
+          </p>
+        ) : (
+          <ActionForm
+            op="received"
+            fields={{ p_booking: visit.id }}
+            back={back}
+            label={`Received ${total}`}
+          >
+            {patientSaid ? (
+              <input
+                type="hidden"
+                name="p_method"
+                value={patientSaid.patient_method ?? "Cash"}
+              />
+            ) : (
+              <MethodChoice />
+            )}
+          </ActionForm>
+        )}
       </Panel>
     );
   }
@@ -146,12 +169,15 @@ export async function DirectPayment({
   const { data } = await client.rpc("pay_details", { p_booking: visit.id });
   const d = (Array.isArray(data) ? data[0] : null) as Details | null;
   const first = (d?.professional ?? "your professional").split(" ")[0];
+  const supplies = await loadSupplies(client, visit.id);
+  const itemsMinor = Number(d?.supplies_minor ?? supplies.total);
+  const total = money(visit.price_minor + itemsMinor, visit.currency);
   if (patientSaid)
     return (
       <Panel title="Payment">
         <div className="pay-claim" role="status">
           <strong>
-            You marked {price} as paid by {patientSaid.patient_method}
+            You marked {total} as paid by {patientSaid.patient_method}
           </strong>
           <span>
             Waiting for {first} to confirm. You will get a receipt as soon as
@@ -161,7 +187,14 @@ export async function DirectPayment({
       </Panel>
     );
   return (
-    <Panel title={`Pay ${first} ${price}`}>
+    <Panel title={`Pay ${first} ${total}`}>
+      {itemsMinor > 0 && (
+        <PayBreakdown
+          visit={price}
+          items={money(itemsMinor, visit.currency)}
+          total={total}
+        />
+      )}
       {d?.account_number ? (
         <div className="pay-account">
           <span className="pay-account-kind">{d.method}</span>
@@ -177,28 +210,69 @@ export async function DirectPayment({
       )}
       <ol className="pay-steps">
         <li>
-          Send <strong>{price}</strong> from your wallet or bank app, or pay in
+          Send <strong>{total}</strong> from your wallet or bank app, or pay in
           cash.
         </li>
         <li>Tap “I’ve paid” below. {first} confirms when it arrives.</li>
       </ol>
-      <ActionForm
-        op="mark_paid"
-        fields={{ p_booking: visit.id }}
-        back={back}
-        label={`I’ve paid ${price}`}
-      >
-        <MethodChoice initial={d?.method === "Raast" ? null : d?.method} />
-        <label>
-          Transaction ID (optional)
-          <input
-            name="p_reference"
-            maxLength={60}
-            autoComplete="off"
-            placeholder="From your Easypaisa, JazzCash or bank message"
-          />
-        </label>
-      </ActionForm>
+      {supplies.questioned > 0 ? (
+        <p className="notice" role="status">
+          You questioned an item used. Sort it out with {first} first: they can
+          remove it, or you can approve it in Items used.
+        </p>
+      ) : (
+        <ActionForm
+          op="mark_paid"
+          fields={{ p_booking: visit.id }}
+          back={back}
+          label={`I’ve paid ${total}`}
+        >
+          <MethodChoice initial={d?.method === "Raast" ? null : d?.method} />
+          <label>
+            Transaction ID (optional)
+            <input
+              name="p_reference"
+              maxLength={60}
+              autoComplete="off"
+              placeholder="From your Easypaisa, JazzCash or bank message"
+            />
+          </label>
+          {supplies.pending > 0 && (
+            <small className="muted">
+              This also approves the {supplies.pending} item
+              {supplies.pending === 1 ? "" : "s"} listed in Items used.
+            </small>
+          )}
+        </ActionForm>
+      )}
     </Panel>
+  );
+}
+
+/** Visit + items = total, for the one bill the patient pays (no commission on items). */
+function PayBreakdown({
+  visit,
+  items,
+  total,
+}: {
+  visit: string;
+  items: string;
+  total: string;
+}) {
+  return (
+    <dl className="pay-breakdown">
+      <div>
+        <dt>Visit</dt>
+        <dd>{visit}</dd>
+      </div>
+      <div>
+        <dt>Items used</dt>
+        <dd>{items}</dd>
+      </div>
+      <div className="pay-breakdown-total">
+        <dt>Total</dt>
+        <dd>{total}</dd>
+      </div>
+    </dl>
   );
 }

@@ -15,6 +15,7 @@ type Payment = {
   method: string;
   environment: string;
   amount_minor: number;
+  supplies_minor?: number | null;
   currency: string;
   receipt_number: string | null;
   patient_paid_at?: string | null;
@@ -72,9 +73,19 @@ export async function VisitPayment({
           {t(
             payment.status === "Paid" ? "visitPay.paid" : "visitPay.refunded",
             {
-              amount: money(payment.amount_minor, payment.currency),
+              amount: money(
+                payment.amount_minor + Number(payment.supplies_minor ?? 0),
+                payment.currency,
+              ),
               method: method(payment.method),
             },
+          )}
+          {Number(payment.supplies_minor ?? 0) > 0 && (
+            <>
+              {" "}
+              (visit {money(payment.amount_minor, payment.currency)} + items{" "}
+              {money(Number(payment.supplies_minor), payment.currency)})
+            </>
           )}
           {payment.environment === "demo" && <> · {t("visitPay.demoTag")}</>}
         </p>

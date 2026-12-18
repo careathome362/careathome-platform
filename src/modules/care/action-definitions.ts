@@ -18,6 +18,14 @@ const flag = z.preprocess(
 );
 const number = (min: number, max: number) =>
   z.coerce.number().int().min(min).max(max);
+/** Whole rupees from a form, stored in minor units (paisa); empty or 0 means none. */
+const rupees = (min: number, max: number) =>
+  z
+    .preprocess(
+      (v) => (v === "" || v === undefined || v === null ? null : v),
+      z.coerce.number().int().min(min).max(max).nullable(),
+    )
+    .transform((v) => (v ? v * 100 : null));
 const date = z.iso.date();
 const timestamp = z.string().datetime({ offset: true });
 export const definitions: Record<
@@ -271,6 +279,67 @@ export const definitions: Record<
     rpc: "set_commission_pause",
     tab: "collections",
   },
+  // Supplies used in a visit (migration 056): a direct patient-professional deal, no commission.
+  "supplies-preference": {
+    schema: z.object({
+      p_booking: uuid,
+      p_own: flag,
+      p_note: z.preprocess(
+        (v) => (typeof v === "string" && v.trim() === "" ? null : v),
+        text(1, 300).nullable(),
+      ),
+    }),
+    rpc: "set_supplies_preference",
+    tab: "bookings",
+  },
+  "supplies-estimate": {
+    schema: z.object({ p_booking: uuid, p_amount: rupees(0, 50000) }),
+    rpc: "set_supplies_estimate",
+    tab: "bookings",
+  },
+  "supply-add": {
+    schema: z.object({
+      p_booking: uuid,
+      p_name: text(0, 80),
+      p_quantity: number(1, 50),
+      p_unit_price: rupees(1, 50000).pipe(z.number()),
+      p_guide: nullableUuid,
+      p_in_person: flag,
+    }),
+    rpc: "add_supply",
+    tab: "bookings",
+  },
+  "supply-remove": {
+    schema: z.object({ p_item: uuid }),
+    rpc: "remove_supply",
+    tab: "bookings",
+  },
+  "supply-agree": {
+    schema: z.object({ p_item: uuid }),
+    rpc: "agree_supply_in_person",
+    tab: "bookings",
+  },
+  "supplies-approve": {
+    schema: z.object({ p_booking: uuid }),
+    rpc: "approve_supplies",
+    tab: "bookings",
+  },
+  "supply-question": {
+    schema: z.object({ p_item: uuid, p_reason: text(3, 300) }),
+    rpc: "question_supply",
+    tab: "bookings",
+  },
+  "supply-guide": {
+    schema: z.object({
+      p_id: nullableUuid,
+      p_name: text(2, 80),
+      p_min: rupees(1, 50000).pipe(z.number()),
+      p_max: rupees(1, 50000).pipe(z.number()),
+      p_active: flag,
+    }),
+    rpc: "save_supply_guide",
+    tab: "collections",
+  },
   cash: {
     schema: z.object({ p_booking: uuid }),
     rpc: "record_cash",
@@ -376,8 +445,8 @@ export const definitions: Record<
     tab: "bookings",
   },
   accept: {
-    schema: z.object({ p_booking: uuid }),
-    rpc: "accept_booking",
+    schema: z.object({ p_booking: uuid, p_supplies: rupees(0, 50000) }),
+    rpc: "accept_visit",
     tab: "bookings",
   },
   decline: {
@@ -446,8 +515,9 @@ export const definitions: Record<
       p_booking: uuid,
       p_price: number(10000, 100000000),
       p_note: text(0, 200),
+      p_supplies: rupees(0, 50000),
     }),
-    rpc: "make_offer",
+    rpc: "offer_visit",
     tab: "bookings",
   },
   "withdraw-offer": {

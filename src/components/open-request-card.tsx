@@ -7,6 +7,11 @@ import { PriceStepper } from "@/components/price-stepper";
 import { money } from "@/lib/utils";
 import type { Band } from "@/modules/requests/price";
 import type { OpenRequestRow } from "@/modules/care/types";
+import {
+  OwnSuppliesNote,
+  SuppliesEstimate,
+  SuppliesEstimateField,
+} from "@/modules/supplies/fields";
 
 /** "Offer my price": a price inside the band and an optional short note for the patient. */
 export function OfferForm({
@@ -16,6 +21,7 @@ export function OfferForm({
   initial,
   currency = "PKR",
   back,
+  supplies,
 }: {
   booking: string;
   band: Band;
@@ -23,6 +29,8 @@ export function OfferForm({
   initial: number | null;
   currency?: string;
   back: string;
+  /** Show the supplies estimate field, with this starting value (minor units). */
+  supplies?: { initial: number | null } | null;
 }) {
   const { t } = useI18n();
   return (
@@ -51,6 +59,7 @@ export function OfferForm({
             dir="auto"
           />
         </label>
+        {supplies && <SuppliesEstimateField initial={supplies.initial} />}
       </ActionForm>
     </details>
   );
@@ -115,12 +124,17 @@ export function OpenRequestCard({
           })}
         </span>
       </p>
+      <OwnSuppliesNote own={row.own_supplies} note={row.supplies_note} />
       {row.my_offer_minor != null && (
         <div className="security-row">
           <span className="badge-soft">
             {t("openreq.yourOffer", {
               price: money(row.my_offer_minor, currency),
-            })}
+            })}{" "}
+            <SuppliesEstimate
+              amount={row.my_supplies_minor}
+              currency={currency}
+            />
           </span>
           <ActionForm
             op="withdraw-offer"
@@ -153,6 +167,9 @@ export function OpenRequestCard({
           initial={row.my_offer_minor ?? row.patient_price_minor}
           currency={currency}
           back={back}
+          supplies={
+            row.own_supplies ? null : { initial: row.my_supplies_minor ?? null }
+          }
         />
       </div>
     </article>

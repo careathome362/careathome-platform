@@ -45,9 +45,74 @@ type Unconfirmed = {
   patient_paid_at: string;
 };
 
+type SupplyVisit = {
+  booking_id: string;
+  starts_at: string;
+  professional: string;
+  provider_id: string;
+  patient_first_name: string;
+  visit_minor: number;
+  supplies_minor: number;
+  items: number;
+  above_guide: number;
+  questioned: number;
+  heavy: boolean;
+  paid: boolean;
+};
+type GuideRow = {
+  id: string;
+  name: string;
+  min_minor: number;
+  max_minor: number;
+  active: boolean;
+};
+
+function GuideFields({ g }: { g?: GuideRow }) {
+  return (
+    <div className="guide-fields">
+      {g && <input type="hidden" name="p_id" value={g.id} />}
+      <label>
+        Item
+        <input name="p_name" required maxLength={80} defaultValue={g?.name} />
+      </label>
+      <label>
+        Usual from (Rs)
+        <input
+          name="p_min"
+          type="number"
+          min={1}
+          max={50000}
+          required
+          defaultValue={g ? g.min_minor / 100 : undefined}
+        />
+      </label>
+      <label>
+        Up to (Rs)
+        <input
+          name="p_max"
+          type="number"
+          min={1}
+          max={50000}
+          required
+          defaultValue={g ? g.max_minor / 100 : undefined}
+        />
+      </label>
+      <label className="check-label">
+        <input
+          type="checkbox"
+          name="p_active"
+          defaultChecked={g ? g.active : true}
+        />
+        In the list
+      </label>
+    </div>
+  );
+}
+
 const tabs = [
   ["check", "To check"],
   ["board", "Who owes"],
+  ["supplies", "Supplies"],
   ["accounts", "Our accounts"],
   ["history", "History"],
 ] as const;
@@ -132,6 +197,19 @@ export async function CollectionsSection({ account, query }: SectionProps) {
         ? client.rpc("commission_payments", {})
         : Promise.resolve({ data: [] }),
     ]);
+  const [suppliesBoard, guideRows] =
+    tab === "supplies"
+      ? await Promise.all([
+          client.rpc("supplies_board", {}),
+          client.rpc("supply_guide", {}),
+        ])
+      : [{ data: [] }, { data: [] }];
+  const supplyVisits = (
+    Array.isArray(suppliesBoard.data) ? suppliesBoard.data : []
+  ) as SupplyVisit[];
+  const guide = (
+    Array.isArray(guideRows.data) ? guideRows.data : []
+  ) as GuideRow[];
   const tz = config?.timezone ?? "Asia/Karachi";
   const currency = config?.currency ?? "PKR";
   const waiting = (
@@ -359,6 +437,131 @@ export async function CollectionsSection({ account, query }: SectionProps) {
             </ActionForm>
           </details>
         </Panel>
+      )}
+
+      {tab === "supplies" && (
+        <>
+          <Panel
+            title="Supplies in visits"
+            description="Supplies are paid to professionals directly, with no commission. Flagged visits have items above the usual price, items the patient questioned, or items costing more than the visit, which can be a way to avoid commission."
+          >
+            {supplyVisits.length ? (
+              <div className="table-wrap">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Visit</th>
+                      <th>Professional</th>
+                      <th>Visit price</th>
+                      <th>Items</th>
+                      <th>Flags</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {supplyVisits.map((v) => {
+                      const flags = [
+                        v.heavy ? "Items more than visit" : null,
+                        v.above_guide
+                          ? `${v.above_guide} above usual price`
+                          : null,
+                        v.questioned ? `${v.questioned} questioned` : null,
+                      ].filter(Boolean);
+                      return (
+                        <tr
+                          key={v.booking_id}
+                          className={flags.length ? "is-flagged" : undefined}
+                        >
+                          <td>
+                            <Link
+                              className="text-link"
+                              href={`/dashboard/bookings/${v.booking_id}#supplies`}
+                            >
+                              {dateTime(v.starts_at, tz)}
+                            </Link>
+                            <br />
+                            <small className="muted">
+                              {v.patient_first_name}
+                              {v.paid ? " · paid" : ""}
+                            </small>
+                          </td>
+                          <td>
+                            <Link
+                              className="text-link"
+                              href={`/dashboard/providers/${v.provider_id}`}
+                            >
+                              {v.professional}
+                            </Link>
+                          </td>
+                          <td>{money(v.visit_minor, currency)}</td>
+                          <td>
+                            {money(v.supplies_minor, currency)}{" "}
+                            <small className="muted">({v.items})</small>
+                          </td>
+                          <td>
+                            {flags.length ? (
+                              <span className="supply-flag">
+                                {flags.join(" · ")}
+                              </span>
+                            ) : (
+                              <span className="muted">—</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <Empty
+                title="No supplies listed yet"
+                description="Items professionals add to visits appear here."
+                kind="money"
+              />
+            )}
+          </Panel>
+          <Panel
+            title="Price guide"
+            description="Professionals pick from this list, and patients see a warning when an item costs more than the usual price."
+          >
+            <ul className="guide-list">
+              {guide.map((g) => (
+                <li key={g.id}>
+                  <div className="security-row">
+                    <strong>
+                      {g.name}
+                      {!g.active && <span className="muted"> · hidden</span>}
+                    </strong>
+                    <span>
+                      {money(g.min_minor, currency)} –{" "}
+                      {money(g.max_minor, currency)}
+                    </span>
+                  </div>
+                  <details>
+                    <summary className="text-link">Edit</summary>
+                    <ActionForm
+                      op="supply-guide"
+                      back={back + "?tab=supplies"}
+                      label="Save item"
+                    >
+                      <GuideFields g={g} />
+                    </ActionForm>
+                  </details>
+                </li>
+              ))}
+            </ul>
+            <details className="mt-4">
+              <summary className="text-link">Add an item</summary>
+              <ActionForm
+                op="supply-guide"
+                back={back + "?tab=supplies"}
+                label="Add item"
+              >
+                <GuideFields />
+              </ActionForm>
+            </details>
+          </Panel>
+        </>
       )}
 
       {tab === "accounts" && (
