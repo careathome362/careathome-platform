@@ -106,6 +106,7 @@ export async function sendSecurityOtp(
                 "account",
                 "account-role",
                 "request-policy",
+                "commission",
               ].includes(purpose),
             );
       email = session.user.email;
