@@ -1,4 +1,5 @@
 import { authenticationPool } from "@/lib/database/auth-server";
+import { getBrand } from "@/lib/brand-server";
 import { sendAccountMail } from "@/modules/accounts/email";
 import {
   deliverQueuedEmails,
@@ -19,6 +20,7 @@ export async function GET(request: Request) {
     request.headers.get("authorization"),
     process.env.CRON_SECRET,
     async () => {
+      await getBrand();
       const pool = authenticationPool();
       const count = async (sql: string) =>
         Number((await pool.query(sql)).rows[0]?.n ?? 0);

@@ -35,15 +35,24 @@ import {
   HandCoins,
   Activity,
   Plus,
+  Palette,
 } from "lucide-react";
 import { Brand } from "./site-chrome";
+import { featureOn, type FeatureKey } from "@/lib/brand";
 import { useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/messages/en";
 import { AppearanceControl } from "./appearance";
 import { AccountMenu, AccountPhoto } from "./account-menu";
 import { logout } from "@/modules/accounts/actions";
 import type { Profile } from "@/modules/care/types";
-const links = [
+const links: {
+  path: string;
+  label: MessageKey;
+  icon: typeof LayoutDashboard;
+  roles: Profile["role"][];
+  /** Hidden when the administrator switches this feature off. */
+  feature?: FeatureKey;
+}[] = [
   {
     path: "",
     label: "nav.overview",
@@ -61,12 +70,14 @@ const links = [
     label: "nav.courses",
     icon: Repeat,
     roles: ["patient", "provider", "admin"],
+    feature: "courses",
   },
   {
     path: "messages",
     label: "nav.messages",
     icon: MessageCircle,
     roles: ["patient", "provider"],
+    feature: "chat",
   },
   {
     path: "concerns",
@@ -104,6 +115,7 @@ const links = [
     label: "nav.family",
     icon: UsersRound,
     roles: ["patient", "provider"],
+    feature: "family",
   },
   {
     path: "records",
@@ -165,6 +177,7 @@ const links = [
     label: "nav.reviews",
     icon: Star,
     roles: ["patient", "provider", "admin"],
+    feature: "reviews",
   },
   {
     path: "support",
@@ -183,6 +196,12 @@ const links = [
     label: "nav.profile",
     icon: UserRound,
     roles: ["patient", "provider"],
+  },
+  {
+    path: "brand",
+    label: "nav.brand",
+    icon: Palette,
+    roles: ["admin"],
   },
   {
     path: "settings",
@@ -371,6 +390,7 @@ export function WorkspaceShell({
             const group = links.filter(
               (l) =>
                 l.roles.includes(profile.role) &&
+                (!l.feature || featureOn(l.feature)) &&
                 primary[profile.role].includes(l.path) === top,
             );
             if (!group.length) return null;
@@ -484,29 +504,34 @@ export function WorkspaceShell({
           </span>
         </div>
         <nav className="tabbar" aria-label={t("shell.tabs")}>
-          {tabs[profile.role].map((p) => {
-            const l = links.find((x) => x.path === p)!;
-            return (
-              <Link
-                key={p}
-                href={"/dashboard" + (p ? "/" + p : "")}
-                aria-current={isCurrent(p) ? "page" : undefined}
-              >
-                <l.icon size={22} />
-                {t(
-                  labelFor(
-                    p,
-                    profile.role,
-                    p === "bookings"
-                      ? "nav.visits"
-                      : p === "providers"
-                        ? "nav.pros"
-                        : l.label,
-                  ) as MessageKey,
-                )}
-              </Link>
-            );
-          })}
+          {tabs[profile.role]
+            .filter((p) => {
+              const l = links.find((x) => x.path === p);
+              return !l?.feature || featureOn(l.feature);
+            })
+            .map((p) => {
+              const l = links.find((x) => x.path === p)!;
+              return (
+                <Link
+                  key={p}
+                  href={"/dashboard" + (p ? "/" + p : "")}
+                  aria-current={isCurrent(p) ? "page" : undefined}
+                >
+                  <l.icon size={22} />
+                  {t(
+                    labelFor(
+                      p,
+                      profile.role,
+                      p === "bookings"
+                        ? "nav.visits"
+                        : p === "providers"
+                          ? "nav.pros"
+                          : l.label,
+                    ) as MessageKey,
+                  )}
+                </Link>
+              );
+            })}
           <button
             type="button"
             ref={menuButton}

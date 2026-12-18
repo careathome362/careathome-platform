@@ -1,3 +1,4 @@
+import { featureOn } from "@/lib/brand";
 import Link from "next/link";
 import { ArrowUpRight, HeartPulse } from "lucide-react";
 import { PageHeading, Panel, Empty, Avatar } from "@/components/care-ui";
@@ -66,108 +67,112 @@ export async function ProgressSection({ account }: SectionProps) {
         title={t("progress.title")}
         description={t("progress.intro")}
       />
-      <div className="progress-grid">
-        <Panel className="feeling-panel" title={t("feel.title")}>
-          {todays ? (
-            <p className="feeling-today">
-              {t("feel.saved", { feeling: feeling(todays.score) })}
+      {featureOn("wellbeing") && (
+        <div className="progress-grid">
+          <Panel className="feeling-panel" title={t("feel.title")}>
+            {todays ? (
+              <p className="feeling-today">
+                {t("feel.saved", { feeling: feeling(todays.score) })}
+              </p>
+            ) : (
+              <p className="muted">{t("feel.hint")}</p>
+            )}
+            <FeelingPicker today={todays?.score ?? null} note={todays?.note} />
+            <p className="feeling-unwell">
+              <HeartPulse size={14} aria-hidden /> {t("feel.unwell")}
             </p>
-          ) : (
-            <p className="muted">{t("feel.hint")}</p>
-          )}
-          <FeelingPicker today={todays?.score ?? null} note={todays?.note} />
-          <p className="feeling-unwell">
-            <HeartPulse size={14} aria-hidden /> {t("feel.unwell")}
-          </p>
-        </Panel>
+          </Panel>
 
-        <Panel title={t("feel.trend")} description={t("feel.trendText")}>
-          {filled.length >= 2 ? (
-            <>
-              <div className="feeling-summary">
-                <div>
-                  <small>{t("feel.thisWeek")}</small>
-                  <strong>
-                    {week.average !== null
-                      ? feeling(Math.round(week.average))
-                      : "—"}
-                  </strong>
-                  <span className="muted">
-                    {t("feel.average", { count: week.count })}
-                  </span>
+          <Panel title={t("feel.trend")} description={t("feel.trendText")}>
+            {filled.length >= 2 ? (
+              <>
+                <div className="feeling-summary">
+                  <div>
+                    <small>{t("feel.thisWeek")}</small>
+                    <strong>
+                      {week.average !== null
+                        ? feeling(Math.round(week.average))
+                        : "—"}
+                    </strong>
+                    <span className="muted">
+                      {t("feel.average", { count: week.count })}
+                    </span>
+                  </div>
+                  {change !== null && (
+                    <span
+                      className={
+                        "trend-chip " +
+                        (change > 0 ? "up" : change < 0 ? "down" : "flat")
+                      }
+                    >
+                      {(change > 0 ? "+" : "") + change + "% "}
+                      {t("trend.vsLastWeek")}
+                    </span>
+                  )}
                 </div>
-                {change !== null && (
-                  <span
-                    className={
-                      "trend-chip " +
-                      (change > 0 ? "up" : change < 0 ? "down" : "flat")
-                    }
-                  >
-                    {(change > 0 ? "+" : "") + change + "% "}
-                    {t("trend.vsLastWeek")}
-                  </span>
-                )}
-              </div>
-              <FeelingChart
-                series={series}
-                dayLabel={dayShort}
-                label={t("feel.chartLabel", {
-                  items: filled
-                    .map((p) => dayShort(p.day) + " " + feeling(p.score!))
-                    .join(", "),
-                })}
+                <FeelingChart
+                  series={series}
+                  dayLabel={dayShort}
+                  label={t("feel.chartLabel", {
+                    items: filled
+                      .map((p) => dayShort(p.day) + " " + feeling(p.score!))
+                      .join(", "),
+                  })}
+                />
+              </>
+            ) : (
+              <Empty
+                kind="chart"
+                title={t("feel.trend")}
+                description={t("feel.trendEmpty")}
               />
-            </>
+            )}
+          </Panel>
+        </div>
+      )}
+
+      {featureOn("courses") && (
+        <Panel title={t("progress.courses")} className="mt-6">
+          {active.length ? (
+            <div className="ring-list">
+              {active.map((c) => (
+                <Link
+                  key={c.id}
+                  href={"/dashboard/courses/" + c.id}
+                  className="ring-card"
+                >
+                  <ProgressRing
+                    done={c.completed}
+                    total={c.planned}
+                    label={t("progress.ring", {
+                      completed: c.completed,
+                      planned: c.planned,
+                    })}
+                  />
+                  <span>
+                    <strong>{c.service_name}</strong>
+                    <small>{c.provider_name ?? t("progress.tbc")}</small>
+                    <small>
+                      {t("progress.left", { remaining: c.remaining }).replace(
+                        /^·\s*/,
+                        "",
+                      )}
+                    </small>
+                  </span>
+                </Link>
+              ))}
+            </div>
           ) : (
             <Empty
-              kind="chart"
-              title={t("feel.trend")}
-              description={t("feel.trendEmpty")}
+              kind="courses"
+              title={t("progress.noCourses")}
+              description={t("courses.intro")}
+              href="/dashboard/new"
+              label={t("courses.book")}
             />
           )}
         </Panel>
-      </div>
-
-      <Panel title={t("progress.courses")} className="mt-6">
-        {active.length ? (
-          <div className="ring-list">
-            {active.map((c) => (
-              <Link
-                key={c.id}
-                href={"/dashboard/courses/" + c.id}
-                className="ring-card"
-              >
-                <ProgressRing
-                  done={c.completed}
-                  total={c.planned}
-                  label={t("progress.ring", {
-                    completed: c.completed,
-                    planned: c.planned,
-                  })}
-                />
-                <span>
-                  <strong>{c.service_name}</strong>
-                  <small>{c.provider_name ?? t("progress.tbc")}</small>
-                  <small>
-                    {t("progress.left", { remaining: c.remaining }).replace(
-                      /^·\s*/,
-                      "",
-                    )}
-                  </small>
-                </span>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <Empty
-            kind="courses"
-            title={t("progress.noCourses")}
-            description={t("courses.intro")}
-            href="/dashboard/new"
-            label={t("courses.book")}
-          />
-        )}
-      </Panel>
+      )}
 
       <Panel
         title={t("progress.recent")}

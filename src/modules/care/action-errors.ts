@@ -1,5 +1,8 @@
+import { featureOffMessage } from "../../lib/brand";
 // Database messages that are safe to show after a care action; anything else gets a general message.
 export function safeError(raw: string): string {
+  const off = featureOffMessage(raw);
+  if (off) return off;
   const allowed = [
     "Not permitted",
     // Doctor and platform-owner roles (migration 039).

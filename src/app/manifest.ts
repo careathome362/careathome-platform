@@ -1,10 +1,15 @@
 import type { MetadataRoute } from "next";
-import { brand } from "@/lib/brand";
-export default function manifest(): MetadataRoute.Manifest {
+import { brand, logoUrl, themeColours } from "@/lib/brand";
+import { getBrand } from "@/lib/brand-server";
+
+export const dynamic = "force-dynamic";
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const saved = await getBrand();
+  const icon192 = saved.hasLogo ? logoUrl(192) : "/icons/app-192.png";
   return {
     id: "/",
-    name: "CareAtHome — Home Care",
-    short_name: brand.name,
+    name: saved.name + " — Home Care",
+    short_name: brand.name.slice(0, 12),
     description: "Your home visits, care team and care records in one place.",
     start_url: "/dashboard",
     scope: "/",
@@ -12,7 +17,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display_override: ["standalone", "minimal-ui"],
     orientation: "any",
     background_color: "#fafaf7",
-    theme_color: "#0b5d4b",
+    theme_color: themeColours[saved.theme],
     lang: "en",
     dir: "ltr",
     categories: ["health", "medical", "lifestyle"],
@@ -22,36 +27,36 @@ export default function manifest(): MetadataRoute.Manifest {
         name: "My visits",
         short_name: "Visits",
         url: "/dashboard/bookings",
-        icons: [{ src: "/icons/app-192.png", sizes: "192x192" }],
+        icons: [{ src: icon192, sizes: "192x192" }],
       },
       {
         name: "Book a visit",
         short_name: "Book",
         url: "/dashboard/new",
-        icons: [{ src: "/icons/app-192.png", sizes: "192x192" }],
+        icons: [{ src: icon192, sizes: "192x192" }],
       },
       {
         name: "Notifications",
         short_name: "Alerts",
         url: "/dashboard/notifications",
-        icons: [{ src: "/icons/app-192.png", sizes: "192x192" }],
+        icons: [{ src: icon192, sizes: "192x192" }],
       },
     ],
     icons: [
       {
-        src: "/icons/app-192.png",
+        src: icon192,
         sizes: "192x192",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icons/app-512.png",
+        src: saved.hasLogo ? logoUrl(512) : "/icons/app-512.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icons/app-maskable-512.png",
+        src: saved.hasLogo ? logoUrl(512, true) : "/icons/app-maskable-512.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",

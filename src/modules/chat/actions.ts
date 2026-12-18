@@ -1,4 +1,5 @@
 "use server";
+import { featureOffMessage } from "@/lib/brand";
 import { z } from "zod";
 import { requireAccount } from "@/modules/accounts/session";
 import type { ChatMessage } from "@/modules/care/types";
@@ -25,9 +26,11 @@ export async function sendChatMessage(
   });
   if (error)
     return {
-      error: allowed.includes(error.message)
-        ? error.message
-        : "Your message was not sent. Check your connection and try again.",
+      error:
+        featureOffMessage(error.message) ??
+        (allowed.includes(error.message)
+          ? error.message
+          : "Your message was not sent. Check your connection and try again."),
     };
   return { id: String(data) };
 }

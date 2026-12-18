@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -17,7 +18,7 @@ export default function DeletionDone() {
       </div>
       <p>
         <Link className="text-link" href="/">
-          Back to CareAtHome
+          Back to {brand.name}
         </Link>
       </p>
     </main>

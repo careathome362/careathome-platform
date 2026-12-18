@@ -5,6 +5,7 @@ import { SuppliesPanel, loadSupplies } from "@/modules/supplies/panel";
 import { currentPayment } from "@/modules/payments/current";
 import { VisitProgress } from "@/components/visit-progress";
 import { TripMap } from "@/components/trip-map";
+import { featureOn } from "@/lib/brand";
 import { OnTheWay } from "@/components/on-the-way";
 import { mapTiles } from "@/modules/tracking/tiles";
 import type { Trip } from "@/modules/tracking/actions";
@@ -249,6 +250,7 @@ export default async function Visit({
   );
   // Chat for single visits once the professional has accepted (course chats live on the course page).
   const chatOpen =
+    featureOn("chat") &&
     !b.course_id &&
     !!b.accepted_at &&
     (profile.role === "patient" || profile.role === "provider");
@@ -521,12 +523,12 @@ export default async function Visit({
         }
         action={<Badge status={b.status} label={bookingDisplayLabel(b)} />}
       />
-      {trip && accepted && (
+      {trip && accepted && featureOn("tracking") && (
         <div id="trip" className="anchor-target">
           <OnTheWay booking={id} active={trip.active} name={patientName} />
         </div>
       )}
-      {trip && !provider && (
+      {trip && !provider && featureOn("tracking") && (
         <div id="trip" className="anchor-target">
           <TripMap
             booking={id}
@@ -1120,32 +1122,35 @@ export default async function Visit({
             back={back}
             client={client}
           />
-          {patient && b.status === "Completed" && !review.data && (
-            <Panel id="review" title={t("visit.reviewTitle")}>
-              <ActionForm
-                op="review"
-                fields={{ p_booking: id }}
-                back={back}
-                label={t("visit.reviewSend")}
-              >
-                <label>
-                  {t("visit.rating")}
-                  <select name="p_rating">
-                    {[5, 4, 3, 2, 1].map((n) => (
-                      <option key={n} value={n}>
-                        {n} / 5
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  {t("visit.experience")}
-                  <textarea name="p_comment" maxLength={2000} />
-                </label>
-                <small>{t("visit.reviewNote")}</small>
-              </ActionForm>
-            </Panel>
-          )}
+          {patient &&
+            b.status === "Completed" &&
+            !review.data &&
+            featureOn("reviews") && (
+              <Panel id="review" title={t("visit.reviewTitle")}>
+                <ActionForm
+                  op="review"
+                  fields={{ p_booking: id }}
+                  back={back}
+                  label={t("visit.reviewSend")}
+                >
+                  <label>
+                    {t("visit.rating")}
+                    <select name="p_rating">
+                      {[5, 4, 3, 2, 1].map((n) => (
+                        <option key={n} value={n}>
+                          {n} / 5
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {t("visit.experience")}
+                    <textarea name="p_comment" maxLength={2000} />
+                  </label>
+                  <small>{t("visit.reviewNote")}</small>
+                </ActionForm>
+              </Panel>
+            )}
           {!terminal && b.status !== "In Progress" && (patient || admin) && (
             <Panel title={t("visit.plans")}>
               {/* An open request is changed by re-posting or cancelling it, not by moving the time. */}

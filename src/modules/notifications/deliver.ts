@@ -1,4 +1,5 @@
 import type { Pool } from "pg";
+import { branded } from "../../lib/brand";
 
 export type OutgoingMail = {
   to: string;
@@ -84,8 +85,8 @@ export async function deliverQueuedPushes(
         endpoint: p.endpoint,
         keys: { p256dh: p.p256dh, auth: p.auth },
         payload: {
-          title: p.title.slice(0, 120),
-          body: "Open CareAtHome to see the details.",
+          title: branded(p.title).slice(0, 120),
+          body: branded("Open CareAtHome to see the details."),
           url: p.booking_id
             ? "/dashboard/bookings/" + p.booking_id
             : "/dashboard/notifications",

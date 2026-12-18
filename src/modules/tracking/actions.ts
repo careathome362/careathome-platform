@@ -1,4 +1,5 @@
 "use server";
+import { featureOffMessage } from "@/lib/brand";
 import { z } from "zod";
 import { requireAccount } from "@/modules/accounts/session";
 import {
@@ -54,9 +55,11 @@ export async function startTrip(
   if (error)
     return {
       ok: false,
-      error: error.message.startsWith("You can share")
-        ? error.message
-        : "Sharing could not start. Check your connection and try again.",
+      error:
+        featureOffMessage(error.message) ??
+        (error.message.startsWith("You can share")
+          ? error.message
+          : "Sharing could not start. Check your connection and try again."),
     };
   return { ok: true };
 }

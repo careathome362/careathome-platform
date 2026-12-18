@@ -12,6 +12,7 @@ import {
 import { CourseProgress } from "@/components/course-progress";
 import { CourseRequestCard } from "@/components/course-request-card";
 import { ChatPanel } from "@/components/chat-panel";
+import { featureOn } from "@/lib/brand";
 import { ReportConcern } from "@/components/report-concern";
 import { getI18n } from "@/i18n/server";
 import { preferenceText, weekdayText } from "@/i18n/labels";
@@ -206,7 +207,7 @@ export default async function CoursePage({
               </Link>
             ))}
           </Panel>
-          {chatThread && (
+          {chatThread && featureOn("chat") && (
             <Panel id="chat" title={t("chatp.label")}>
               <ChatPanel
                 thread={id}

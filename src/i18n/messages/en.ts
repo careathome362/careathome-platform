@@ -615,6 +615,7 @@ export const en = {
   "nav.notifications": "Notifications",
   "nav.profile": "My profile",
   "nav.settings": "Settings & security",
+  "nav.brand": "Brand and features",
   "nav.audit": "Audit activity",
   "shell.closeNav": "Close navigation",
   "shell.closeMenu": "Close menu",

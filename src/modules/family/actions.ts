@@ -1,4 +1,5 @@
 "use server";
+import { featureOffMessage } from "@/lib/brand";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAccount } from "@/modules/accounts/session";
@@ -25,9 +26,10 @@ const back = (key: "message" | "error", text: string, patient?: string) =>
 const failed = (message: string) =>
   back(
     "error",
-    shown.includes(message)
-      ? message + "."
-      : "That could not be saved. Please try again.",
+    featureOffMessage(message) ??
+      (shown.includes(message)
+        ? message + "."
+        : "That could not be saved. Please try again."),
   );
 const level = z.enum(["updates", "care"]);
 const id = z.uuid();

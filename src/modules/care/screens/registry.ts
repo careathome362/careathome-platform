@@ -26,6 +26,7 @@ import { ProgressSection } from "./progress";
 import { SearchSection } from "./search";
 import { PrivacySection } from "./privacy";
 import { FamilySection } from "./family";
+import { BrandSection } from "./brand";
 import type { ReactNode } from "react";
 import type { SectionProps } from "./types";
 // Navigation visibility is supplementary; database RLS remains authoritative.
@@ -70,6 +71,7 @@ export const dashboardSections: Record<
     roles: ["patient", "provider", "admin", "doctor", "owner"],
     render: SettingsSection,
   },
+  brand: { roles: ["admin"], render: BrandSection },
   providers: { roles: ["admin"], render: ProvidersSection },
   users: { roles: ["admin"], render: UsersSection },
   services: { roles: ["admin"], render: ServicesSection },

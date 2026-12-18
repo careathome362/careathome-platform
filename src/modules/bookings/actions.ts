@@ -1,4 +1,5 @@
 "use server";
+import { featureOffMessage } from "@/lib/brand";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -62,6 +63,8 @@ export async function requestBooking(
     return {
       error: `This visit is too soon for a professional to respond. Choose a time at least ${Number(settings.decision_lead_hours) + 1} hours from now.`,
     };
+  if (featureOffMessage(error?.message))
+    return { error: featureOffMessage(error?.message)! };
   if (
     error?.message ===
     "You have made many visit requests today. Try again tomorrow or contact support"

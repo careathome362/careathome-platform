@@ -1,4 +1,6 @@
 "use client";
+import { brand } from "@/lib/brand";
+import { BrandMark } from "./brand-mark";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
@@ -252,15 +254,9 @@ export function AppInstall() {
           >
             <X size={18} />
           </button>
-          <Image
-            src="/icons/app-192.png"
-            width={52}
-            height={52}
-            alt=""
-            unoptimized
-          />
+          <BrandMark size={52} />
           <h2 id="app-install-title">{t("install.title")}</h2>
-          <p>{rich("install.text", { app: <strong>CareAtHome</strong> })}</p>
+          <p>{rich("install.text", { app: <strong>{brand.name}</strong> })}</p>
           {available ? (
             <button
               type="button"

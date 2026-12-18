@@ -11,6 +11,7 @@ import { WelcomeArt } from "@/components/brand-art";
 import { startGoogle } from "@/modules/accounts/google-actions";
 import { GoogleMark, PasskeySignIn } from "@/components/social-sign-in";
 import type { MessageKey } from "@/i18n/messages/en";
+import { getBrand } from "@/lib/brand-server";
 
 /** Plain words for the codes Google sign-in can come back with. */
 const googleErrors: Record<string, MessageKey> = {
@@ -44,8 +45,17 @@ export default async function Auth({
         : "login";
   const google = configured() && googleConfigured();
   // "Register as a nurse / physiotherapist" links open the form with the professional choice already made.
+  const { features } = await getBrand();
+  const patientsOpen = features.signupPatients,
+    prosOpen = features.signupProfessionals;
   const profession =
-    p.as === "nurse" || p.as === "physiotherapist" ? p.as : null;
+    prosOpen &&
+    (p.as === "nurse" || p.as === "physiotherapist" || !patientsOpen)
+      ? p.as === "physiotherapist"
+        ? "physiotherapist"
+        : "nurse"
+      : null;
+  const signupClosed = mode === "register" && !patientsOpen && !prosOpen;
   return (
     <main className="auth-wrap">
       <section className="auth-intro">
@@ -117,13 +127,19 @@ export default async function Auth({
         {mode === "login" && google && (
           <p className="or-divider">{t("signin.orEmail")}</p>
         )}
-        <form action={authenticate}>
+        {signupClosed && (
+          <p className="notice" role="status">
+            New accounts are paused at the moment. If you already have an
+            account, sign in below.
+          </p>
+        )}
+        <form action={authenticate} hidden={signupClosed}>
           <input type="hidden" name="mode" value={mode} />
           {mode === "register" && (
             <>
               <fieldset className="role-choice">
                 <legend>{t("signin.whoFor")}</legend>
-                <label className="choice-card">
+                <label className="choice-card" hidden={!patientsOpen}>
                   <input
                     type="radio"
                     name="role"
@@ -133,7 +149,7 @@ export default async function Auth({
                   <strong>{t("signin.forPatient")}</strong>
                   <small>{t("signin.forPatientText")}</small>
                 </label>
-                <label className="choice-card">
+                <label className="choice-card" hidden={!prosOpen}>
                   <input
                     type="radio"
                     name="role"
@@ -144,7 +160,7 @@ export default async function Auth({
                   <small>{t("signin.forProText")}</small>
                 </label>
               </fieldset>
-              <label>
+              <label hidden={!prosOpen}>
                 {t("signin.profession")}
                 <select name="profession" defaultValue={profession ?? "nurse"}>
                   <option value="nurse">{t("pro.nurse")}</option>
@@ -236,7 +252,7 @@ export default async function Auth({
           {mode === "login" && (
             <Link href="/auth?mode=recover">{t("auth.forgot")}</Link>
           )}
-          {mode === "login" && (
+          {mode === "login" && prosOpen && (
             <Link href="/auth?mode=register&as=nurse">
               {t("join.loginLink")}
             </Link>

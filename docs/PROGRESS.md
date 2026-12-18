@@ -348,3 +348,12 @@ Light is now the first-visit theme and the fallback when nothing is saved or sto
 External email transport, scheduled backups, broader performance/browser/accessibility acceptance and the conditional/deferred SRS features remain open. Payments are simulated and summaries deterministic. The phrase "other app" still needs a project name/path before work can begin in another repository.
 
 
+
+## Brand and features — December 18
+
+New Home cross logo (chosen by the client) across the site, workspace, app icons and loading screen.
+Administrators can now rename the service, change its tagline, colour, logo, contact details and a
+site notice, switch eight optional features off and pause sign-ups, from Brand and features
+(migration 058, docs/BRAND_SETTINGS.md). Changes show on every page at once, and switched-off
+features are refused in the database as well as hidden. Tests: tests/db/brand-settings.test.ts,
+tests/unit/brand.test.ts, tests/e2e/brand-settings.spec.ts.

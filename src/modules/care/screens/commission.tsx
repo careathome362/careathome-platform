@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import Link from "next/link";
 import { PageHeading, Panel, Empty, Badge } from "@/components/care-ui";
 import { CopyButton } from "@/components/copy-button";
@@ -101,7 +102,7 @@ export async function CommissionSection({ account }: SectionProps) {
     <>
       <PageHeading
         title="Commission"
-        description="Patients pay you directly. CareAtHome's commission on each visit is worked out on the final agreed price."
+        description={`Patients pay you directly. ${brand.name}'s commission on each visit is worked out on the final agreed price.`}
       />
       <section
         className={
@@ -143,8 +144,8 @@ export async function CommissionSection({ account }: SectionProps) {
         </div>
         {waiting > 0 && (
           <p className="commission-waiting">
-            {money(waiting, currency)} sent and waiting for CareAtHome to check.
-            It does not count as unpaid.
+            {money(waiting, currency)} sent and waiting for {brand.name} to
+            check. It does not count as unpaid.
           </p>
         )}
       </section>
@@ -153,7 +154,7 @@ export async function CommissionSection({ account }: SectionProps) {
         <Panel
           id="pay-commission"
           title="Pay your commission"
-          description="1. Send the amount to one of CareAtHome's accounts. 2. Choose the visits, enter the transaction ID and add the screenshot."
+          description={`1. Send the amount to one of ${brand.name}'s accounts. 2. Choose the visits, enter the transaction ID and add the screenshot.`}
         >
           {owners.length ? (
             <div className="owner-accounts">
@@ -163,8 +164,8 @@ export async function CommissionSection({ account }: SectionProps) {
             </div>
           ) : (
             <p className="notice">
-              CareAtHome has not added its payment accounts yet. Please contact
-              support.
+              {brand.name} has not added its payment accounts yet. Please
+              contact support.
             </p>
           )}
           <form
@@ -230,7 +231,7 @@ export async function CommissionSection({ account }: SectionProps) {
               />
             </label>
             <small className="muted">
-              Only you and CareAtHome&rsquo;s administrators can see the
+              Only you and {brand.name}&rsquo;s administrators can see the
               screenshot.
             </small>
             <SubmitButton>Send for checking</SubmitButton>
