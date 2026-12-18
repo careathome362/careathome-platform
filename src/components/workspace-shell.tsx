@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Search,
   TrendingUp,
+  UsersRound,
   CalendarDays,
   FileHeart,
   Files,
@@ -95,6 +96,12 @@ const links = [
     label: "nav.progress",
     icon: TrendingUp,
     roles: ["patient"],
+  },
+  {
+    path: "family",
+    label: "nav.family",
+    icon: UsersRound,
+    roles: ["patient", "provider"],
   },
   {
     path: "records",

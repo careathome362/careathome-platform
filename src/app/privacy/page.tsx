@@ -26,6 +26,7 @@ export default async function Privacy() {
     { h: t("privacy.whyTitle"), body: t("privacy.whyText") },
     { h: t("privacy.whoTitle"), body: t("privacy.whoText") },
     { h: t("privacy.locationTitle"), body: t("privacy.locationText") },
+    { h: t("privacy.familyTitle"), body: t("privacy.familyText") },
     { h: t("privacy.protectTitle"), body: t("privacy.protectText") },
     { h: t("privacy.keepTitle"), body: t("privacy.keepText") },
     {
