@@ -7,6 +7,7 @@ import type { MessageKey } from "@/i18n/messages/en";
 import { startPayment } from "./ledger-actions";
 import { demoMethods } from "./methods";
 import { paymentMode } from "./safepay";
+import { DirectPayment, type DirectClient } from "./direct-payment";
 
 type Payment = {
   id: string;
@@ -16,6 +17,9 @@ type Payment = {
   amount_minor: number;
   currency: string;
   receipt_number: string | null;
+  patient_paid_at?: string | null;
+  patient_method?: string | null;
+  patient_reference?: string | null;
 } | null;
 type Visit = {
   id: string;
@@ -23,6 +27,7 @@ type Visit = {
   price_minor: number;
   currency: string;
   accepted_at: string | null;
+  commission_percent?: number | string | null;
 };
 
 const payable = ["Confirmed", "In Progress", "Completed"];
@@ -33,16 +38,33 @@ export async function VisitPayment({
   payment,
   role,
   back,
+  client,
 }: {
   visit: Visit;
   payment: Payment;
   role: "patient" | "provider" | "admin";
   back: string;
+  client?: DirectClient;
 }) {
   const { t } = await getI18n();
   const price = money(visit.price_minor, visit.currency);
   const method = (m: string) => t(("method:" + m) as MessageKey);
   if (role === "admin" || !payable.includes(visit.status)) return null;
+  // Without a merchant account (the default), patients pay the professional directly and both confirm.
+  if (
+    paymentMode() === "simulation" &&
+    client &&
+    !(payment && ["Paid", "Refunded"].includes(payment.status))
+  )
+    return (
+      <DirectPayment
+        visit={visit}
+        payment={payment}
+        role={role}
+        back={back}
+        client={client}
+      />
+    );
   if (payment && ["Paid", "Refunded"].includes(payment.status))
     return (
       <Panel id="pay" title={t("visitPay.title")}>
@@ -56,6 +78,25 @@ export async function VisitPayment({
           )}
           {payment.environment === "demo" && <> · {t("visitPay.demoTag")}</>}
         </p>
+        {role === "provider" &&
+          payment.status === "Paid" &&
+          payment.environment === "offline" &&
+          Number(visit.commission_percent ?? 0) > 0 && (
+            <p className="muted text-sm">
+              CareAtHome commission for this visit:{" "}
+              {money(
+                Math.round(
+                  (payment.amount_minor * Number(visit.commission_percent)) /
+                    100,
+                ),
+                payment.currency,
+              )}{" "}
+              ({Number(visit.commission_percent)}%).{" "}
+              <Link className="text-link" href="/dashboard/commission">
+                Pay commission
+              </Link>
+            </p>
+          )}
         {payment.receipt_number && (
           <a
             className="text-link mt-2"

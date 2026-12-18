@@ -17,6 +17,8 @@ import { MessagesSection } from "./messages";
 import { ConcernsSection } from "./concerns";
 import { EarningsSection } from "./earnings";
 import { PayoutsSection } from "./payouts";
+import { CommissionSection } from "./commission";
+import { CollectionsSection } from "./collections";
 import { RequestsSection } from "./requests";
 import { SharedSection } from "./shared";
 import { BusinessSection } from "./business";
@@ -54,6 +56,8 @@ export const dashboardSections: Record<
   payments: { roles: ["patient", "admin"], render: PaymentsSection },
   earnings: { roles: ["provider"], render: EarningsSection },
   payouts: { roles: ["admin"], render: PayoutsSection },
+  commission: { roles: ["provider"], render: CommissionSection },
+  collections: { roles: ["admin"], render: CollectionsSection },
   reviews: { roles: ["patient", "provider", "admin"], render: ReviewsSection },
   support: { roles: ["patient", "provider", "admin"], render: SupportSection },
   notifications: {

@@ -2126,3 +2126,311 @@ html[data-theme="dark"] .visit-tabs a[aria-current="page"] {
   line-height: 1.4;
   text-align: center;
 }
+
+/* ---------- Direct payments and commission (Dec 18) ---------- */
+:root .workspace .pay-account,
+:root .workspace .owner-account {
+  display: grid;
+  gap: 2px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(
+    180deg,
+    var(--surface) 0%,
+    var(--surface-soft) 100%
+  );
+}
+:root .workspace .owner-account.is-off {
+  opacity: 0.55;
+}
+:root .workspace .pay-account-kind {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand-text);
+}
+:root .workspace .pay-account-number {
+  font-family: "Inter Tight", Inter, system-ui, sans-serif;
+  font-size: clamp(22px, 4vw, 28px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  word-break: break-all;
+}
+:root .workspace .owner-iban {
+  font-size: 13px;
+  color: var(--muted);
+}
+:root .workspace .owner-iban code {
+  font-size: 13px;
+  color: var(--ink);
+  letter-spacing: 0.03em;
+}
+:root .workspace .owner-copy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+:root .workspace .pay-account .copy-button {
+  justify-self: start;
+  margin-top: 10px;
+}
+:root .workspace .copy-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+:root .workspace .copy-button:hover {
+  border-color: var(--brand);
+  color: var(--brand-text);
+}
+:root .workspace .owner-accounts {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+:root .workspace .pay-steps {
+  margin: 16px 0 4px;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+  color: var(--ink-2, var(--ink));
+  font-size: 14.5px;
+}
+:root .workspace .pay-methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+:root .workspace .pay-methods legend {
+  width: 100%;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+:root .workspace .pay-method {
+  position: relative;
+}
+:root .workspace .pay-method input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+}
+:root .workspace .pay-method span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+:root .workspace .pay-method input:checked + span {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+:root .workspace .pay-method input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+:root .workspace .pay-claim {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  margin-bottom: 12px;
+}
+:root .workspace .commission-hero {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+:root .workspace .commission-hero > div:first-child {
+  display: grid;
+  gap: 4px;
+}
+:root .workspace .commission-hero-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand-text);
+}
+:root .workspace .commission-hero-amount {
+  font-family: "Inter Tight", Inter, system-ui, sans-serif;
+  font-size: clamp(36px, 7vw, 52px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+:root .workspace .commission-hero.is-warn {
+  background: var(--warn-soft);
+  border-color: var(--warn-line);
+}
+:root .workspace .commission-hero.is-warn .commission-hero-label {
+  color: var(--warn-text);
+}
+:root .workspace .commission-hero.is-paused {
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
+}
+:root .workspace .commission-hero.is-paused .commission-hero-label {
+  color: var(--danger-text);
+}
+:root .workspace .commission-meter {
+  display: flex;
+  gap: 6px;
+}
+:root .workspace .commission-meter span {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line);
+}
+:root .workspace .commission-meter span.is-on {
+  background: var(--brand);
+}
+:root .workspace .commission-hero.is-warn .commission-meter span.is-on {
+  background: #c98a12;
+}
+:root .workspace .commission-hero.is-paused .commission-meter span.is-on {
+  background: var(--danger);
+}
+:root .workspace .commission-waiting {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+:root .workspace .due-list {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+:root .workspace .due-list legend {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+:root .workspace .due-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  cursor: pointer;
+}
+:root .workspace .due-row:has(input:checked) {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+:root .workspace .due-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+:root .workspace .collections-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+:root .workspace .collections-stats > div {
+  display: grid;
+  gap: 2px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+:root .workspace .collections-stats > div.is-warn {
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
+}
+:root .workspace .collections-stats span {
+  font-size: 13px;
+  color: var(--muted);
+}
+:root .workspace .collections-stats strong {
+  font-family: "Inter Tight", Inter, system-ui, sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+:root .workspace .collections-stats small {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+:root .workspace .check-card {
+  display: grid;
+  grid-template-columns: 1fr 160px;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+:root .workspace .check-card-main {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+:root .workspace .check-actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: end;
+  margin-top: 8px;
+}
+:root .workspace .check-proof img {
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+@media (max-width: 640px) {
+  :root .workspace .check-card,
+  :root .workspace .check-actions {
+    grid-template-columns: 1fr;
+  }
+}
+:root .workspace .request-callout.is-danger {
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
+  color: var(--danger-text);
+}

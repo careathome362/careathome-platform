@@ -59,10 +59,17 @@ export async function ProviderToday({
     client.from("settings").select("timezone,currency").single(),
   ]);
   const tz = settings.data?.timezone ?? "Asia/Karachi";
-  const [methods, openRequests] = await Promise.all([
+  const [methods, openRequests, standing] = await Promise.all([
     signInMethods(),
     loadOpenRequests(client),
+    client.rpc("commission_standing", {}),
   ]);
+  const due = (Array.isArray(standing.data) ? standing.data[0] : null) as {
+    unpaid_count: number;
+    unpaid_minor: number;
+    pause_after: number;
+    paused: boolean;
+  } | null;
   const currency = settings.data?.currency ?? "PKR";
   const now = requestTime();
   const bookings = (b.data ?? []) as Booking[];
@@ -106,6 +113,28 @@ export async function ProviderToday({
           </Link>
         }
       />
+      {due && Number(due.unpaid_count) > 0 && (
+        <Link
+          className={
+            "request-callout mb-5 flex items-center gap-3" +
+            (due.paused ? " is-danger" : "")
+          }
+          href="/dashboard/commission"
+        >
+          <ShieldAlert size={20} aria-hidden="true" />
+          <span>
+            <strong>
+              {due.paused
+                ? "Your account is paused"
+                : `Commission due: ${money(Number(due.unpaid_minor), currency)}`}
+            </strong>{" "}
+            {due.paused
+              ? `Pay ${money(Number(due.unpaid_minor), currency)} commission to receive new requests again.`
+              : `${due.unpaid_count} of ${due.pause_after} unpaid visits. Pay now to keep receiving requests.`}
+          </span>
+          <ArrowUpRight size={18} className="ml-auto" aria-hidden="true" />
+        </Link>
+      )}
       {!verified && (
         <Link
           className="request-callout mb-5 flex items-center gap-3"
