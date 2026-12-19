@@ -32,7 +32,7 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install PostgreSQL 18 client
         run: |
           sudo install -d /usr/share/postgresql-common/pgdg
@@ -77,7 +77,7 @@ jobs:
           rm careathome.dump live-counts.txt restored-counts.txt
           echo "BACKUP_FILE=careathome-${stamp}.dump.gpg" >> "$GITHUB_ENV"
           ls -l careathome-*.dump.gpg
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ env.BACKUP_FILE }}
           path: ${{ env.BACKUP_FILE }}
