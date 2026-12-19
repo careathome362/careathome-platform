@@ -1,39 +1,55 @@
-﻿# CareAtHome
+# CareAtHome
 
-A home-nursing and physiotherapy coordination application built with Next.js, TypeScript, React, Tailwind and Neon PostgreSQL, Better Auth and private Neon object storage.
+Home nursing and physiotherapy, booked in a few taps. Patients and families in Pakistan book verified nurses and
+physiotherapists for visits at home; professionals manage their visits and notes; the care team verifies
+professionals, watches safety and runs the service.
 
-The redesigned application includes:
-- Patient booking wizard, visit status/history, care timeline, reports and patient-controlled sharing.
-- Provider application/credentials, availability/time off, assigned visits and traceable session notes.
-- Administrator verification, assignment, user/service management, simulated refunds, review moderation, support and audit.
-- PDF exports, simulated payments, notifications and a local email worker.
+**Status (December 2026):** feature-complete and preparing for its first public launch. The app runs on Vercel
+and Neon PostgreSQL and installs as an app on Android phones (Play Store release planned). Until launch day it shows
+demonstration data; the switch to live mode and the launch steps are in the
+[launch checklist](docs/LAUNCH_CHECKLIST.md).
 
-**Current status:** the application runs on Neon without Docker. Live database, authentication, storage and browser checks are recorded in [test results](docs/TEST_RESULTS.md). Remaining release conditions are tracked in [progress](docs/PROGRESS.md). The public synthetic demonstration is available at https://careathome-platform.vercel.app.
+## What it does
 
-Open the local app at http://127.0.0.1:3000 while npm.cmd run dev is running. No Docker is required.
+- **Patients and families:** book a single visit or a weekly care course, choose a professional or post an
+  open request, follow the professional on a map on the way, chat, pay the professional directly by
+  Easypaisa, JazzCash, bank or cash, see care notes, progress and reports, invite family to follow, send an SOS.
+- **Professionals:** apply with documents, set availability, accept or offer a price, start and finish visits,
+  write care notes, add supplies used, track earnings and pay the platform's commission.
+- **Care team (administrators):** verify professionals, assign visits, check commission payments, handle
+  concerns, support, privacy requests and reviews, set prices, commission, the brand and which features are on.
+- **Security and privacy:** email codes, authenticator and fingerprint or face sign-in, row-level database
+  rules for every role, audit log, download-my-data and account deletion, abuse limits.
 
-See the [review guide](docs/REVIEW_GUIDE.md) for account access and a walkthrough.
+## Technology
 
-## Review and setup
+Next.js 16, React 19 and TypeScript; Neon PostgreSQL with role-restricted SQL functions (`database/migrations`);
+Better Auth; Neon object storage for documents; Vercel (Singapore region, daily cron); web push; Android app
+from `mobile/android`.
 
-- [Maintenance and contribution guide](docs/MAINTENANCE.md)
-- [Local runbook](docs/LOCAL_RUNBOOK.md)
-- [Progress and remaining work](docs/PROGRESS.md)
-- [Production and Android roadmap](docs/PRODUCTION_ROADMAP.md)
-- [Android test build and device checks](docs/ANDROID_TEST_GUIDE.md)
-- [Actual test results](docs/TEST_RESULTS.md)
-- [Requirement matrix](docs/REQUIREMENTS_MATRIX.md)
-- [SRS open issues and items for approval](docs/SRS_DECISIONS.md)
-- [Database backups](docs/BACKUP.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Design system](docs/DESIGN_SYSTEM.md)
-- [Desktop preview](docs/screenshots/home-1440.png)
-- [Mobile preview](docs/screenshots/home-390.png)
+## Running and checking
 
-Synthetic demo accounts use patient@careathome.test, provider@careathome.test and admin@careathome.test. Each account has its own generated password in ignored .env.demo; run `npm.cmd run local:seed-accounts -- --rotate` to replace older shared passwords. Never use real patient information or payment details.
+- Set up: [local runbook](docs/LOCAL_RUNBOOK.md) and [maintenance guide](docs/MAINTENANCE.md).
+- Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`; browser tests with `npm run test:e2e`
+  (see the runbook). Results are recorded in [test results](docs/TEST_RESULTS.md).
+- After every merge that adds a migration: `npm run db:migrate` with `.env.neon` (Vercel does not run migrations).
 
-## Checks
-Use npm.cmd run typecheck, npm.cmd run lint, npm.cmd test and npm.cmd run build.
-With the ignored Neon development configuration installed, run npm.cmd run test:integration, npm.cmd run test:workflows and the Chrome Playwright suite described in the runbook.
+## Running the live service
 
-The original private SRS/brief, local secrets, uploaded credentials, backups and generated clinical PDFs are not intended for source control.
+- [Launch checklist](docs/LAUNCH_CHECKLIST.md): the steps from demonstration to real users.
+- [Backups and restore drills](docs/BACKUP.md) and [error alerts and uptime](docs/MONITORING.md).
+- [Brand and feature settings](docs/BRAND_SETTINGS.md), [payments in Pakistan](docs/PAKISTAN_PAYMENTS.md),
+  [Android app](docs/ANDROID_TEST_GUIDE.md), [production roadmap](docs/PRODUCTION_ROADMAP.md).
+- Security: [standards](docs/SECURITY_STANDARDS.md), [review log](docs/SECURITY_REVIEW.md),
+  [account security](docs/ACCOUNT_SECURITY.md), [privacy data inventory](docs/PRIVACY_DATA_INVENTORY.md).
+
+## For the final-year project review
+
+- [Progress](docs/PROGRESS.md), [requirement matrix](docs/REQUIREMENTS_MATRIX.md),
+  [SRS decisions and items for approval](docs/SRS_DECISIONS.md), [client decisions](docs/CLIENT_DECISIONS.md),
+  [architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md), [design system](docs/DESIGN_SYSTEM.md),
+  [review guide](docs/REVIEW_GUIDE.md).
+
+Demonstration accounts (`patient@careathome.test`, `provider@careathome.test`, `admin@careathome.test`) exist
+only until launch day and have their own passwords in the ignored `.env.demo`. Never put real patient data,
+secrets or payment details in this repository.

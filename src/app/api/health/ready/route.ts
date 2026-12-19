@@ -2,6 +2,7 @@ import { authorizedOperator } from "@/lib/operations";
 import { applicationDatabaseConfig } from "@/lib/database/config";
 import { createExecutor } from "@/lib/database/executor";
 import { authenticationPool } from "@/lib/database/auth-server";
+import { sendOpsAlert } from "@/lib/ops-alert";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,9 @@ export async function GET(request: Request) {
     );
   } catch {
     console.error(JSON.stringify({ event: "database_readiness_failed" }));
+    await sendOpsAlert("database_unreachable", {
+      Check: "Protected readiness check (/api/health/ready)",
+    });
     return Response.json({ status: "unavailable" }, { status: 503, headers });
   }
 }

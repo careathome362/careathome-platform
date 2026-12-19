@@ -1,5 +1,22 @@
 # Current progress
 
+## Pre-launch safety net and phone round — December 19 (branch `feat/prelaunch`)
+
+- **Backups:** the daily backup now restores itself into a throwaway database and compares every table's rows
+  before it is stored; a new monthly **Restore drill** workflow decrypts and restores the newest stored backup
+  without touching Neon. Simple switch-on steps in `docs/BACKUP.md` (two secrets and one variable).
+- **Error alerts:** an email to `ALERT_EMAIL` when a page, action, screen, the daily job or the database check
+  fails. No personal data in alerts, no database use, at most one email per 15 minutes per server.
+  The uptime workflow takes the address from `SERVICE_ORIGIN` and checks the database only when
+  `CHECK_DATABASE=true`, so the free Neon hours are kept. Steps in `docs/MONITORING.md`.
+- **Phone round:** every screen for every role checked at 360 px (small Android). No sideways scrolling anywhere.
+  Fixed: tab bar labels ("Professionals" spilled out), notifications (title ran into the date, tiny text),
+  password and photo rows in Settings, the fingerprint button text, admin visit cards (long status and Assign
+  button were cut off), review date running into its link, help questions (small text and tap area), sign-in
+  links (three cramped columns), and the service price now typed in rupees instead of paisa.
+  New error screens say the team has been told; a last-resort error screen was added.
+- **Docs:** README rewritten for launch; this file, the launch checklist and the roadmap updated.
+
 ## December 16–18 summary (all merged except `feat/launch-ready`)
 
 - Premium redesign ("calm precision"), easy-use screens, live visit tracking (050), family access (051),

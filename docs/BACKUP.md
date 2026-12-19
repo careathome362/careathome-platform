@@ -2,34 +2,56 @@
 
 ## What runs
 
-`.github/workflows/backup.yml` takes a full `pg_dump` of the live Neon database every day at 02:30 Pakistan
-time. It checks that the dump can be read, encrypts it with AES-256 (gpg) and stores it as a GitHub Actions
-artifact for 30 days. Neon's own restore history stays on as a second layer.
+- **Every day at 02:30 Pakistan time** (`.github/workflows/backup.yml`): a full copy (`pg_dump`) of the live Neon
+  database. Before it is stored, the copy is restored into a throwaway database on GitHub's machine and every
+  table's rows are compared with the live database, so a broken backup fails loudly the same night. The copy is
+  then encrypted (AES-256, gpg) and kept in GitHub Actions for 30 days. It wakes Neon once a day for a few minutes.
+- **On the 1st of every month** (`.github/workflows/restore-drill.yml`): the newest stored backup is downloaded,
+  decrypted with your passphrase and restored into a throwaway database. This proves the stored file and the
+  passphrase both work. It does not touch Neon at all.
+- Neon's own restore history stays on as a second layer.
 
-The starting policy (daily, kept 30 days, restore drill every quarter) follows the suggestion in
-[CLIENT_DECISIONS.md](CLIENT_DECISIONS.md). The client can change it.
+If a backup or drill fails, GitHub emails you (like the uptime check, see [MONITORING.md](MONITORING.md)).
 
-## Switching it on (once)
+## Switch it on (about 5 minutes, once)
 
-In GitHub: **Settings → Secrets and variables → Actions**.
+You need: the Neon owner connection string (the `DATABASE_MIGRATION_URL` line in your `.env.neon`).
 
-1. Secret `BACKUP_DATABASE_URL`: the **direct** (not `-pooler`) connection string of a Neon role that can read
-   every table, for example the database owner. Copy it from the Neon console. Never commit it.
-2. Secret `BACKUP_PASSPHRASE`: a long random passphrase. Keep a copy in a password manager. Without it, the
-   backups can't be opened.
-3. Variable `BACKUP_ENABLED` = `true`.
-4. Open **Actions → Daily database backup → Run workflow** once and check that it finishes green.
+1. Make the passphrase. In Git Bash: `openssl rand -base64 32`. Copy the result. Save it in a password manager
+   (or write it down and keep it safe). **Without it, no backup can ever be opened.**
+2. GitHub → the repository → **Settings → Secrets and variables → Actions**.
+3. **Secrets** tab → **New repository secret**:
+   - Name `BACKUP_DATABASE_URL`, value: the `DATABASE_MIGRATION_URL` value from `.env.neon` (without quotes).
+     If it contains `-pooler`, remove `-pooler` from the host name (backups need the direct connection).
+   - Name `BACKUP_PASSPHRASE`, value: the passphrase from step 1.
+4. **Variables** tab → **New repository variable**: name `BACKUP_ENABLED`, value `true`.
+5. **Actions → Daily database backup → Run workflow**. After 2–3 minutes it should be green, and the step
+   "Prove the backup restores" says "Restore check passed".
 
-## Restoring
+## First restore drill (2 minutes, right after step 5)
 
-1. Download the artifact from the run you want and unzip it.
-2. Decrypt it: `gpg --decrypt careathome-<date>.dump.gpg > careathome.dump` (it asks for the passphrase).
-3. Restore into a **new** Neon branch or a local PostgreSQL 18, never straight over production:
-   `pg_restore --no-owner --no-privileges --dbname="<new database URL>" careathome.dump`
-4. Check the row counts of `profiles`, `bookings` and `session_records` against the source before you switch
-   anything over.
+1. **Actions → Restore drill → Run workflow**.
+2. When it is green, open the run. The summary says "Restore drill passed" with the number of tables and rows.
+3. Write the date and result in [TEST_RESULTS.md](TEST_RESULTS.md) (for the supervisor and the SRS).
 
-## Restore drill
+After that the drill runs by itself every month. Check its result when you get the monthly email or visit Actions.
 
-Every quarter, restore the latest backup into a temporary Neon branch, check the counts, then delete the
-branch. Record the date and result in [TEST_RESULTS.md](TEST_RESULTS.md). The last drill passed on December 9, 2026.
+## Restoring for real (only if data was lost)
+
+Never restore straight over the live database. Restore into a new Neon branch first, check it, then decide.
+
+1. Actions → Daily database backup → the run from the day you want → **Artifacts** → download and unzip it.
+2. Decrypt in Git Bash: `gpg --decrypt careathome-<date>.dump.gpg > careathome.dump` (it asks for the passphrase).
+3. Neon console → **Branches → Create branch** (an empty one), copy its direct connection string.
+4. `pg_restore --no-owner --no-privileges --dbname="<new branch URL>" careathome.dump`
+5. Compare the row counts of `profiles`, `bookings` and `session_records` with what you expect, then point the
+   app at the restored branch (Vercel environment variables) or copy the lost rows back. Ask for help for this step.
+
+Neon's free plan also keeps a short restore history: **Neon → Branches → production → Restore** can roll back to a
+point in time within that window, which is faster for a recent mistake.
+
+## History
+
+- December 9, 2026: manual restore drill passed (local copy, restore-tested).
+- December 19, 2026: automatic restore check added to the daily backup and a monthly restore drill workflow;
+  both tested in a container (75 tables restored with matching row counts; encryption round-trip checked).

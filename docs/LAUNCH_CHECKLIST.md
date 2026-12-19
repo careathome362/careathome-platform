@@ -32,7 +32,10 @@ paid services are planned separately.
 - Retention periods for care records, chats, audit logs and documents (see `CLIENT_DECISIONS.md` section 4).
 
 ## 7. Safety net
-- Backups: add the GitHub secrets in `docs/BACKUP.md` so the daily backup workflow runs; do one restore drill.
+- Backups: add the GitHub secrets in `docs/BACKUP.md` so the daily backup workflow runs; run the Restore drill
+  workflow once and note the result.
+- Alerts and uptime: `ALERT_EMAIL` in Vercel and `SERVICE_ORIGIN` + `OPERATIONS_MONITORING_ENABLED` in GitHub
+  (`docs/MONITORING.md`).
 - A named person for support and incidents, watching Collections, Concerns and Privacy requests daily.
 - Independent security test before handling real patient data at scale.
 

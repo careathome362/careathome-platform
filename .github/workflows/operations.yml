@@ -1,4 +1,8 @@
 name: Service monitoring
+# Hourly uptime check (docs/MONITORING.md). Off until the repository variable OPERATIONS_MONITORING_ENABLED
+# is "true". SERVICE_ORIGIN (variable) is the public address. Only the public liveness check runs, which
+# never wakes the database; set CHECK_DATABASE=true (variable) and the OPS_HEALTH_TOKEN secret to also check
+# the database (costs Neon compute every hour). GitHub emails the repository owner when a run fails.
 on:
   workflow_dispatch:
   schedule:
@@ -21,4 +25,6 @@ jobs:
       - name: Check uptime and configured database readiness
         run: node scripts/check-service.mjs
         env:
+          SERVICE_ORIGIN: ${{ vars.SERVICE_ORIGIN }}
+          CHECK_DATABASE: ${{ vars.CHECK_DATABASE }}
           OPS_HEALTH_TOKEN: ${{ secrets.OPS_HEALTH_TOKEN }}

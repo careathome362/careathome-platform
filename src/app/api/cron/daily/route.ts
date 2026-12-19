@@ -7,6 +7,7 @@ import {
 } from "@/modules/notifications/deliver";
 import { pushConfigured, sendWebPush } from "@/modules/notifications/web-push";
 import { runDailyJob } from "@/modules/verification/daily-job";
+import { sendOpsAlert } from "@/lib/ops-alert";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -50,6 +51,11 @@ export async function GET(request: Request) {
       return { reminders, visitReminders, tidied, sent, pushed };
     },
   );
+  // A failed run means no reminders or queued emails went out today: tell the team (docs/MONITORING.md).
+  if (result.status === 500)
+    await sendOpsAlert("daily_job_failed", {
+      Next: "Run it again from Vercel → Settings → Cron Jobs → Run, then check the logs.",
+    });
   return Response.json(result.body, {
     status: result.status,
     headers: { "Cache-Control": "no-store" },

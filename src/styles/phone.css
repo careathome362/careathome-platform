@@ -1,0 +1,118 @@
+/*
+ * Small Android phones (360 px wide and similar), from the December 19 phone round.
+ * Loaded last so these few fixes win over the earlier layers.
+ */
+
+/* Notifications: title, date and actions on their own lines, readable sizes. */
+:root .workspace .activity-item strong {
+  display: block;
+  font-size: 14px;
+  line-height: 1.4;
+}
+:root .workspace .activity-item small {
+  display: block;
+  margin-top: 4px;
+}
+/* A review's date and its "Related visit" link never run together. */
+.review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+@media (max-width: 760px) {
+  /* Tab bar labels fit four across, even "Professionals" when it is selected. */
+  :root .tabbar :is(a, button) {
+    padding-inline: 2px;
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Admin visit cards: the status sits under the date so long badges and the Assign button stay on screen. */
+  .admin-visits tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .admin-visits td:nth-child(5) {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    justify-self: start;
+  }
+
+  /* Settings rows (password, photo choice): the action drops under its label instead of squeezing it. */
+  .row-list > * {
+    flex-wrap: wrap;
+  }
+  .row-list > * > .row-main {
+    flex: 1 1 160px;
+  }
+  .row-list .light-link {
+    white-space: nowrap;
+  }
+  .row-list .form-stack,
+  .row-list > * > .stack {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  /* Notifications: "Mark read" goes under the text, full width, easy to tap. */
+  :root .workspace .activity-item {
+    flex-wrap: wrap;
+  }
+  :root .workspace .activity-item > form {
+    flex: 1 1 100%;
+    padding-inline-start: 19px;
+  }
+
+  /* Long button labels wrap inside the button instead of being cut off. */
+  :root .workspace :is(.primary-link, .light-link) {
+    height: auto;
+    min-height: 46px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  /* Help questions: bigger text and a full-size tap area. */
+  details.security-item > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    font-size: 15px;
+  }
+  details.security-item > summary strong {
+    font-size: 15px;
+  }
+  details.security-item > summary::after {
+    content: "+";
+    margin-inline-start: auto;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--brand-text);
+  }
+  details.security-item[open] > summary::after {
+    content: "−";
+  }
+
+  /* Sign-in links: one per line, each easy to tap. */
+  .auth-links {
+    flex-direction: column;
+    gap: 0;
+    font-size: 14px;
+  }
+  .auth-links > a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* A date followed by a link (support threads and similar): the link starts on its own line. */
+:root .workspace small + a.text-link {
+  display: flex;
+  width: fit-content;
+}
