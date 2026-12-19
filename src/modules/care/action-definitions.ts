@@ -181,7 +181,8 @@ export const definitions: Record<
       p_category: z.enum(["nurse", "physiotherapist"]),
       p_description: text(10, 2000),
       p_duration: number(15, 480),
-      p_price: number(0, 100000000),
+      // Typed in whole rupees, stored in minor units (paisa).
+      p_price: number(0, 1000000).transform((v) => v * 100),
       p_currency: z.string().regex(/^[A-Z]{3}$/),
       p_active: flag,
     }),

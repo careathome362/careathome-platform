@@ -11,7 +11,7 @@ October 22 update: Pakistan launch, 50 initial daily users and real payments are
 - A bounded public-load harness refuses known production aliases, follows no redirects and records status/p95/max without storing page content. It checks only anonymous GET traffic; authenticated booking/clinical capacity remains unverified.
 - An Android source project targets API 36, with the existing app artwork, no cleartext traffic and no native backup. GitHub builds a debug APK and unsigned AAB. No SDK is installed on the owner's laptop. See [Android build guide](../mobile/android/README.md).
 - A Digital Asset Links endpoint grants no app trust until the real package and app-signing certificate are explicitly configured.
-- A service-check workflow can run manually. Its hourly schedule is opt-in via `OPERATIONS_MONITORING_ENABLED=true`; database probing additionally requires `OPS_HEALTH_TOKEN`. Failure appears in GitHub Actions; configure owner notification preferences and escalation separately. GitHub scheduling is best-effort, not a production uptime SLA.
+- Monitoring (docs/MONITORING.md): hourly uptime workflow (opt-in via `OPERATIONS_MONITORING_ENABLED=true`, address in `SERVICE_ORIGIN`, database probing only with `CHECK_DATABASE=true` and `OPS_HEALTH_TOKEN`) and error alert emails to `ALERT_EMAIL`. GitHub scheduling is best-effort, not a production uptime SLA.
 - `npm run release:check` lists unresolved production prerequisites from [launch configuration](../release/launch.json). Passing this metadata check is not proof of the evidence or Play approval.
 
 ## Remaining acceptance and owner inputs

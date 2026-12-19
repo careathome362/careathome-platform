@@ -4,7 +4,7 @@ import { demoPassword } from "./demo-passwords";
 import { test, expect, type Page } from "@playwright/test";
 test.use({ trace: "off" });
 
-const widths = [375, 768, 1280];
+const widths = [360, 768, 1280];
 const pages: Record<string, string[]> = {
   public: [
     "/",
@@ -95,7 +95,7 @@ async function check(page: Page, role: string, extra: string[] = []) {
   const dir = process.env.LAYOUT_SCREENSHOTS ?? "test-results/layout";
   mkdirSync(dir, { recursive: true });
   for (const width of widths) {
-    await page.setViewportSize({ width, height: width === 375 ? 812 : 900 });
+    await page.setViewportSize({ width, height: width === 360 ? 740 : 900 });
     for (const path of [...pages[role], ...extra]) {
       await page.goto(path);
       // Phones show the sign-in card (an h2) without the large intro title, so any visible heading will do.

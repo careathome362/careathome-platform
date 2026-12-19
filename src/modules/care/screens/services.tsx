@@ -49,13 +49,15 @@ function ServiceForm({ service }: { service?: Service }) {
           />
         </label>
         <label>
-          Price, minor units (100 = 1 rupee)
+          Price, rupees
           <input
             name="p_price"
             type="number"
+            inputMode="numeric"
             min={0}
-            max={100000000}
-            defaultValue={service?.price_minor ?? 350000}
+            max={1000000}
+            step={1}
+            defaultValue={Math.round((service?.price_minor ?? 350000) / 100)}
             required
           />
         </label>

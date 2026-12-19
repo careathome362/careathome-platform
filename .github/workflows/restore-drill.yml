@@ -1,0 +1,69 @@
+name: Restore drill
+# Takes the newest stored backup (from "Daily database backup"), decrypts it with BACKUP_PASSPHRASE and restores
+# it into a throwaway PostgreSQL on the runner, then lists every table with its rows. This proves the stored
+# file and the passphrase both work, without touching Neon at all (no compute used). Runs on the 1st of each
+# month when BACKUP_ENABLED is "true", or any time from Actions → Restore drill → Run workflow.
+# Record the date and result in docs/TEST_RESULTS.md (docs/BACKUP.md).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 22 1 * *" # 1st of the month, 03:00 Pakistan time
+permissions:
+  contents: read
+  actions: read
+jobs:
+  drill:
+    if: github.event_name == 'workflow_dispatch' || vars.BACKUP_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      scratch:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: scratch-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL 18 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-18
+      - name: Download the newest backup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run=$(gh api "repos/${{ github.repository }}/actions/workflows/backup.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+          if [ -z "$run" ]; then echo "::error::No successful backup yet. Run 'Daily database backup' first."; exit 1; fi
+          gh run download "$run" --repo "${{ github.repository }}" --dir backup
+          file=$(find backup -name '*.dump.gpg' | head -1)
+          echo "Drilling $(basename "$file") from run $run"
+          echo "BACKUP_FILE=$file" >> "$GITHUB_ENV"
+      - name: Decrypt and restore
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          SCRATCH: postgresql://postgres:scratch-only@localhost:5432
+        run: |
+          set -euo pipefail
+          if [ -z "${BACKUP_PASSPHRASE}" ]; then echo "::error::Set the BACKUP_PASSPHRASE secret first."; exit 1; fi
+          bin=/usr/lib/postgresql/18/bin
+          gpg --batch --yes --decrypt --passphrase-fd 3 --output careathome.dump "$BACKUP_FILE" 3<<< "${BACKUP_PASSPHRASE}"
+          $bin/psql "$SCRATCH/postgres" -X -q -c "create database drill"
+          $bin/psql "$SCRATCH/drill" -X -q -f scripts/backup-roles.sql
+          $bin/pg_restore --no-owner --no-privileges --dbname="$SCRATCH/drill" careathome.dump 2> restore-errors.txt || true
+          echo "Restore messages: $(wc -l < restore-errors.txt) line(s)"; head -20 restore-errors.txt || true
+          $bin/psql "$SCRATCH/drill" -X -At -f scripts/backup-counts.sql > counts.txt
+          tables=$(wc -l < counts.txt)
+          rows=$(awk -F'|' '{s+=$2} END {print s+0}' counts.txt)
+          echo "Restored $tables tables and $rows rows:"
+          awk -F'|' '$1 ~ /^public\.(profiles|bookings|session_records|payments)$/ {print "  " $1 ": " $2}' counts.txt
+          if [ "$tables" -lt 50 ]; then echo "::error::Too few tables restored ($tables)."; exit 1; fi
+          echo "## Restore drill passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "$(basename "$BACKUP_FILE"): $tables tables, $rows rows restored on $(date -u +%F)." >> "$GITHUB_STEP_SUMMARY"
+          rm careathome.dump

@@ -1,11 +1,13 @@
 name: Daily database backup
-# SRS NFR-016. Takes a full pg_dump of the live database every day, encrypts it, and keeps it as a
-# workflow artifact for 30 days. Off until the repository variable BACKUP_ENABLED is "true" and both
-# secrets exist:
+# SRS NFR-016. Every day: a full pg_dump of the live database, a restore of that dump into a throwaway
+# PostgreSQL on the runner with every table's rows compared (an automatic restore check), then the dump is
+# encrypted and kept as a workflow artifact for 30 days. Off until the repository variable BACKUP_ENABLED is
+# "true" and both secrets exist:
 #   BACKUP_DATABASE_URL  a direct (non-pooler) Neon connection string for a role that can read every table
 #   BACKUP_PASSPHRASE    a long random passphrase kept somewhere safe outside GitHub
 # The dump is encrypted before upload because anyone who can see the repository's Actions can download
-# artifacts. Restore steps: docs/BACKUP.md.
+# artifacts. Setup and restore steps: docs/BACKUP.md. Monthly drill of a stored backup: restore-drill.yml.
+# Neon cost: one short connection a day (the database wakes for about 5 minutes).
 on:
   workflow_dispatch:
   schedule:
@@ -20,7 +22,17 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || vars.BACKUP_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      scratch:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: scratch-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
+      - uses: actions/checkout@v4
       - name: Install PostgreSQL 18 client
         run: |
           sudo install -d /usr/share/postgresql-common/pgdg
@@ -28,22 +40,41 @@ jobs:
           echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
           sudo apt-get update -qq
           sudo apt-get install -y -qq postgresql-client-18
-      - name: Dump and encrypt
+      - name: Dump the live database
         env:
           BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
           set -euo pipefail
           if [ -z "${BACKUP_DATABASE_URL}" ] || [ -z "${BACKUP_PASSPHRASE}" ]; then
-            echo "::error::Set the BACKUP_DATABASE_URL and BACKUP_PASSPHRASE secrets first."; exit 1
+            echo "::error::Set the BACKUP_DATABASE_URL and BACKUP_PASSPHRASE secrets first (docs/BACKUP.md)."; exit 1
           fi
-          stamp=$(date -u +%Y-%m-%dT%H%MZ)
-          /usr/lib/postgresql/18/bin/pg_dump --format=custom --no-owner --no-privileges \
+          bin=/usr/lib/postgresql/18/bin
+          $bin/psql "${BACKUP_DATABASE_URL}" -X -At -f scripts/backup-counts.sql > live-counts.txt
+          $bin/pg_dump --format=custom --no-owner --no-privileges \
             --dbname="${BACKUP_DATABASE_URL}" --file=careathome.dump
-          /usr/lib/postgresql/18/bin/pg_restore --list careathome.dump > /dev/null # proves the dump is readable
+      - name: Prove the backup restores
+        env:
+          SCRATCH: postgresql://postgres:scratch-only@localhost:5432/postgres
+        run: |
+          set -euo pipefail
+          bin=/usr/lib/postgresql/18/bin
+          $bin/psql "$SCRATCH" -X -q -c "create database drill"
+          $bin/psql "${SCRATCH%/postgres}/drill" -X -q -f scripts/backup-roles.sql
+          # Neon-only objects (if any) may report harmless errors; the row comparison below decides.
+          $bin/pg_restore --no-owner --no-privileges --dbname="${SCRATCH%/postgres}/drill" careathome.dump 2> restore-errors.txt || true
+          echo "Restore messages: $(wc -l < restore-errors.txt) line(s)"; head -20 restore-errors.txt || true
+          $bin/psql "${SCRATCH%/postgres}/drill" -X -At -f scripts/backup-counts.sql > restored-counts.txt
+          node scripts/compare-counts.mjs live-counts.txt restored-counts.txt
+      - name: Encrypt
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          stamp=$(date -u +%Y-%m-%dT%H%MZ)
           gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase-fd 3 \
             --output "careathome-${stamp}.dump.gpg" careathome.dump 3<<< "${BACKUP_PASSPHRASE}"
-          rm careathome.dump
+          rm careathome.dump live-counts.txt restored-counts.txt
           echo "BACKUP_FILE=careathome-${stamp}.dump.gpg" >> "$GITHUB_ENV"
           ls -l careathome-*.dump.gpg
       - uses: actions/upload-artifact@v4

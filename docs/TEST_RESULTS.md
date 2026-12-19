@@ -1,5 +1,21 @@
 # Test evidence
 
+## Pre-launch phone round, alerts and backups — December 19 (branch `feat/prelaunch`)
+
+- Target: a local PostgreSQL copy with migrations 001–058 and the demo seed (local review mode). Live database untouched.
+- Phone round: every screen for every role (61 screens) at 360 × 740 px, touch emulation. No sideways scrolling or
+  content off screen anywhere; cramped spots fixed (see PROGRESS). `layout.spec.ts` now checks 360 px instead of 375.
+- Slow network (production build, 4× slower CPU): first content on screen in about 1.7 s on slow 3G (400 kbps,
+  400 ms) and 0.6 s on fast 3G; pages fully loaded in about 9 s and 2.6 s; about 350 KB transferred on a first
+  visit (later visits use the app's cache).
+- Checks: typecheck, zero-warning lint, Prettier, 660 unit and database tests, production build. Playwright (Chrome)
+  28 passed: accessibility (WCAG 2 AA, light and dark, all roles), layout, workspace, public, admin console, CSP.
+- Error alerts: unit tests for throttling (one per 15 minutes, 12 a day) and alert text; `/api/client-error` accepts
+  only a known area (204), refuses anything else (400) and cross-site posts (403).
+- Backups: dump → restore into a fresh PostgreSQL with only the app's roles created → all 75 tables back with matching
+  row counts; gpg encrypt/decrypt round trip identical; the drill's restore and count steps run as written.
+  Not run here: the workflows on GitHub's machines (first run happens when the owner switches them on).
+
 ## Open requests with price offers — November 28 (branch, not deployed)
 
 - Target: the Neon `release-test` copy with migrations 031–035 applied. The live database is untouched (still at 029).

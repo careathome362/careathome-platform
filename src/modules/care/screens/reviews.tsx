@@ -50,13 +50,15 @@ export async function ReviewsSection({ account }: SectionProps) {
               <p className="text-sm mt-5 mb-4">
                 {r.comment || t("reviews.noComment")}
               </p>
-              <small>{dateTime(r.created_at, tz)}</small>
-              <Link
-                href={"/dashboard/bookings/" + r.booking_id}
-                className="text-link mt-4"
-              >
-                {t("reviews.related")} <ArrowUpRight size={14} />
-              </Link>
+              <div className="review-meta mt-4">
+                <small>{dateTime(r.created_at, tz)}</small>
+                <Link
+                  href={"/dashboard/bookings/" + r.booking_id}
+                  className="text-link"
+                >
+                  {t("reviews.related")} <ArrowUpRight size={14} />
+                </Link>
+              </div>
               {admin && (
                 <details className="mt-5">
                   <summary>Moderate this review</summary>
