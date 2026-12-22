@@ -39,7 +39,7 @@ from `mobile/android`.
 - [Launch checklist](docs/LAUNCH_CHECKLIST.md): the steps from demonstration to real users.
 - [Backups and restore drills](docs/BACKUP.md) and [error alerts and uptime](docs/MONITORING.md).
 - [Brand and feature settings](docs/BRAND_SETTINGS.md), [payments in Pakistan](docs/PAKISTAN_PAYMENTS.md),
-  [Android app](docs/ANDROID_TEST_GUIDE.md), [production roadmap](docs/PRODUCTION_ROADMAP.md).
+  [Android app and Google Play](docs/PLAY_STORE.md), [production roadmap](docs/PRODUCTION_ROADMAP.md).
 - Security: [standards](docs/SECURITY_STANDARDS.md), [review log](docs/SECURITY_REVIEW.md),
   [account security](docs/ACCOUNT_SECURITY.md), [privacy data inventory](docs/PRIVACY_DATA_INVENTORY.md).
 

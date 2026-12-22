@@ -1,8 +1,8 @@
 {
   "packageId": "app.careathome.demo",
   "host": "careathome-platform.vercel.app",
-  "name": "CareAtHome Demo",
-  "launcherName": "CareAtHome Demo",
+  "name": "CareAtHome",
+  "launcherName": "CareAtHome",
   "display": "standalone",
   "themeColor": "#195C50",
   "themeColorDark": "#000000",
@@ -20,7 +20,7 @@
     "path": "./upload.keystore",
     "alias": "upload"
   },
-  "appVersionName": "0.1.0",
+  "appVersionName": "1.0.0",
   "appVersionCode": 1,
   "shortcuts": [],
   "generatorApp": "unknown",
@@ -43,5 +43,5 @@
   "fileHandlers": [],
   "launchHandlerClientMode": "",
   "displayOverride": [],
-  "appVersion": "0.1.0"
+  "appVersion": "1.0.0"
 }
