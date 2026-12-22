@@ -1,6 +1,6 @@
 # CareAtHome mobile installation
 
-The same public website installs as **CareAtHome**, with the full app name **CareAtHome — Home Care** and a home/care-pulse icon. It launches `/dashboard`; signed-out users follow the existing sign-in flow. Patient, provider and administrator permissions remain unchanged.
+The same public website installs as **CareAtHome**, with the full app name **CareAtHome — Home Care** and a home/care-pulse icon. It opens on the home page (`/`, changed December 22, 2026); the **My care space** button in the header, visible on phones too, takes people to their workspace or to sign in. Patient, provider and administrator permissions remain unchanged.
 
 ## Installing
 

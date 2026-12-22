@@ -52,6 +52,11 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       {!workspace && (
         <header className={"header" + (menuOpen ? " menu-open" : "")}>
           <Brand />
+          {/* Phones: the workspace stays one tap away instead of hiding in the menu. */}
+          <Link className="phone-space" href="/dashboard">
+            {t("chrome.space")}
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
           <div className="public-appearance">
             <AppearanceControl />
           </div>
@@ -79,6 +84,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Link className="nav-signin" href="/dashboard">
               {t("chrome.space")} <ArrowUpRight size={15} />
             </Link>
+            <div className="menu-appearance">
+              <AppearanceControl />
+            </div>
           </nav>
         </header>
       )}
