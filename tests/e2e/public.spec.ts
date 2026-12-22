@@ -32,10 +32,16 @@ for (const viewport of [
     // Phones keep the links in a menu sheet instead of wrapping rows.
     const menu = page.getByRole("button", { name: "Menu", exact: true });
     if (viewport.width < 761) {
+      // "My care space" stays one tap away on phones, outside the menu.
       await expect(
         page.getByRole("link", { name: "My care space", exact: false }),
-      ).toBeHidden();
+      ).toBeVisible();
       await menu.click();
+      await expect(
+        page
+          .locator("#site-nav")
+          .getByRole("button", { name: "Appearance settings", exact: true }),
+      ).toBeVisible();
       await expect(
         page.getByRole("button", { name: "Close menu", exact: true }),
       ).toHaveAttribute("aria-expanded", "true");

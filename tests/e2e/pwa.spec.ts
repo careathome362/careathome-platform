@@ -19,7 +19,7 @@ test("install manifest, icons and worker headers are published", async ({
   expect(manifest).toMatchObject({
     short_name: "CareAtHome",
     display: "standalone",
-    start_url: "/dashboard",
+    start_url: "/",
     scope: "/",
   });
   expect(manifest.shortcuts.map((s: { url: string }) => s.url)).toEqual([

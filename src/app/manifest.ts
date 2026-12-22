@@ -11,7 +11,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     name: saved.name + " — Home Care",
     short_name: brand.name.slice(0, 12),
     description: "Your home visits, care team and care records in one place.",
-    start_url: "/dashboard",
+    start_url: "/",
     scope: "/",
     display: "standalone",
     display_override: ["standalone", "minimal-ui"],

@@ -12,7 +12,7 @@
   "navigationDividerColorDark": "#000000",
   "backgroundColor": "#F5F8F6",
   "enableNotifications": false,
-  "startUrl": "/dashboard",
+  "startUrl": "/",
   "iconUrl": "https://careathome-platform.vercel.app/icons/app-512.png",
   "maskableIconUrl": "https://careathome-platform.vercel.app/icons/app-maskable-512.png",
   "splashScreenFadeOutDuration": 300,

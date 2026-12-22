@@ -5,6 +5,9 @@ import { demoPassword } from "./demo-passwords";
 import { saveTheme } from "./theme-helpers";
 
 async function openAppearance(page: Page) {
+  // Phones keep the public appearance button in the menu sheet.
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  if (await menu.isVisible()) await menu.click();
   await page
     .getByRole("button", { name: "Appearance settings", exact: true })
     .click();

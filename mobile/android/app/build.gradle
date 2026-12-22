@@ -23,7 +23,7 @@ plugins {
 def twaManifest = [
     applicationId: 'app.careathome.demo',
     hostName: 'careathome-platform.vercel.app', // The domain being opened in the TWA.
-    launchUrl: '/dashboard', // The start path for the TWA. Must be relative to the domain.
+    launchUrl: '/', // The start path for the TWA. Must be relative to the domain.
     name: 'CareAtHome Demo', // The application name.
     launcherName: 'CareAtHome Demo', // The name shown on the Android Launcher.
     themeColor: '#195C50', // The color used for the status bar.
