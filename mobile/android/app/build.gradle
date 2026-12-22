@@ -23,7 +23,7 @@ plugins {
 // Release settings come from the build command (-P...) so the GitHub workflow can set them from repository
 // variables: the web address (ANDROID_HOST), the app ID and the version number. See docs/PLAY_STORE.md.
 def releaseHost = (project.findProperty('twaHost') ?: 'careathome-platform.vercel.app').toString()
-def releaseAppId = (project.findProperty('twaAppId') ?: 'app.careathome.demo').toString()
+def releaseAppId = (project.findProperty('twaAppId') ?: 'app.careathome').toString()
 def releaseVersionCode = (project.findProperty('twaVersionCode') ?: '1').toString().toInteger()
 def releaseVersionName = (project.findProperty('twaVersionName') ?: '1.0.0').toString()
 

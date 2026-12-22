@@ -1,5 +1,5 @@
 {
-  "packageId": "app.careathome.demo",
+  "packageId": "app.careathome",
   "host": "careathome-platform.vercel.app",
   "name": "CareAtHome",
   "launcherName": "CareAtHome",

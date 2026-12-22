@@ -15,8 +15,8 @@ Ready-made store files (screenshots, feature graphic, icon) are in the project f
 ## 1. Point the app at your domain (2 minutes, no code)
 GitHub → repository → **Settings → Secrets and variables → Actions → Variables**:
 - `ANDROID_HOST` = your domain without `https://`, for example `careathome.com`
-- `ANDROID_APP_ID` = `app.careathome` (the app's permanent ID: Google never lets it change after the first
-  upload; without this variable the old test ID `app.careathome.demo` is used)
+- The app ID is `app.careathome` (chosen December 22; Google never lets it change after the first upload).
+  Leave `ANDROID_APP_ID` unset; it exists only to override this.
 
 ## 2. Make your upload key (10 minutes, once)
 Google re-signs the app with its own key; you sign uploads with an **upload key**. Keep it and its password safe:
@@ -50,7 +50,7 @@ your own phone for a quick look). Every run gets a higher version number automat
 
 ## 5. Connect the app and the website (so it opens without a browser bar)
 Vercel → Settings → Environment Variables (Production), then redeploy:
-- `ANDROID_PACKAGE_ID` = the same value as `ANDROID_APP_ID`
+- `ANDROID_PACKAGE_ID` = `app.careathome`
 - `ANDROID_SHA256_CERT_FINGERPRINTS` = both fingerprints from step 4.4, separated by a comma
 
 Check: `https://<your domain>/.well-known/assetlinks.json` shows your app ID and fingerprints.
