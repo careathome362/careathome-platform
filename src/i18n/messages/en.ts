@@ -457,6 +457,8 @@ export const en = {
   "auth.passwordHint": "At least 12 characters.",
   "auth.privacyConsent":
     "I have read the {privacy} and will use made-up details only.",
+  "auth.privacyConsentLive":
+    "I have read the {privacy} and agree to how my information is used to arrange my care.",
   "auth.create": "Create account",
   "auth.sendRecovery": "Send recovery link",
   "auth.signIn": "Sign in",

@@ -20,12 +20,19 @@ plugins {
     id 'com.android.application'
 }
 
+// Release settings come from the build command (-P...) so the GitHub workflow can set them from repository
+// variables: the web address (ANDROID_HOST), the app ID and the version number. See docs/PLAY_STORE.md.
+def releaseHost = (project.findProperty('twaHost') ?: 'careathome-platform.vercel.app').toString()
+def releaseAppId = (project.findProperty('twaAppId') ?: 'app.careathome').toString()
+def releaseVersionCode = (project.findProperty('twaVersionCode') ?: '1').toString().toInteger()
+def releaseVersionName = (project.findProperty('twaVersionName') ?: '1.0.0').toString()
+
 def twaManifest = [
-    applicationId: 'app.careathome.demo',
-    hostName: 'careathome-platform.vercel.app', // The domain being opened in the TWA.
+    applicationId: releaseAppId,
+    hostName: releaseHost, // The domain being opened in the TWA.
     launchUrl: '/', // The start path for the TWA. Must be relative to the domain.
-    name: 'CareAtHome Demo', // The application name.
-    launcherName: 'CareAtHome Demo', // The name shown on the Android Launcher.
+    name: 'CareAtHome', // The application name.
+    launcherName: 'CareAtHome', // The name shown on the Android Launcher.
     themeColor: '#195C50', // The color used for the status bar.
     themeColorDark: '#000000', // The color used for the dark status bar.
     navigationColor: '#000000', // The color used for the navigation bar.
@@ -54,11 +61,11 @@ android {
     compileSdkVersion 36
     namespace "app.careathome.demo"
     defaultConfig {
-        applicationId "app.careathome.demo"
+        applicationId twaManifest.applicationId
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 1
-        versionName "0.1.0"
+        versionCode releaseVersionCode
+        versionName releaseVersionName
 
         // The name for the application
         resValue "string", "appName", twaManifest.name
@@ -150,9 +157,23 @@ android {
 
         
     }
+    // Play Store upload key: only when the workflow provides it (GitHub secrets, docs/PLAY_STORE.md).
+    // Without it the release bundle stays unsigned, as before.
+    def uploadStore = System.getenv('ANDROID_UPLOAD_KEYSTORE_FILE')
+    signingConfigs {
+        if (uploadStore) {
+            upload {
+                storeFile file(uploadStore)
+                storePassword System.getenv('ANDROID_UPLOAD_STORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_UPLOAD_KEY_ALIAS') ?: 'upload'
+                keyPassword System.getenv('ANDROID_UPLOAD_KEY_PASSWORD') ?: System.getenv('ANDROID_UPLOAD_STORE_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled true
+            if (uploadStore) signingConfig signingConfigs.upload
         }
     }
     compileOptions {
@@ -190,7 +211,7 @@ task generateShorcutsFile {
                     'intent'(
                             'android:action': 'android.intent.action.MAIN',
                             'android:targetPackage': twaManifest.applicationId,
-                            'android:targetClass': twaManifest.applicationId + '.LauncherActivity',
+                            'android:targetClass': 'app.careathome.demo.LauncherActivity', // the Java package, which never changes
                             'android:data': s.url)
                     'categories'('android:name': 'android.intent.category.LAUNCHER')
                 }

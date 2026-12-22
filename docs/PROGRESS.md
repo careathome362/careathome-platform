@@ -1,5 +1,14 @@
 # Current progress
 
+## Google Play ready — December 22 (branch `feat/play-store`)
+
+- The Android build signs the Play Store bundle with the owner's upload key (GitHub secrets), numbers every build
+  higher, and takes the web address and app ID from repository variables (`ANDROID_HOST`, `ANDROID_APP_ID`), so
+  the new domain needs no code change. App name is now "CareAtHome" (was "CareAtHome Demo").
+- Sign-up in live mode: consent text no longer asks for made-up details; real email placeholder.
+- `docs/PLAY_STORE.md`: step-by-step publishing, store listing text, content rating, health declaration and Data
+  safety answers; store screenshots, feature graphic and icon made from the app.
+
 ## Pre-launch safety net and phone round — December 19 (branch `feat/prelaunch`)
 
 - **Backups:** the daily backup now restores itself into a throwaway database and compares every table's rows

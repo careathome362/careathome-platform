@@ -2,7 +2,7 @@
 
 Written December 18, 2026, with the launch-finishing branch (`feat/launch-ready`). The app's features are
 complete; these are the steps to switch from the demonstration to real users. Play Store, the domain and
-paid services are planned separately.
+paid services are planned separately. Google Play steps: [PLAY_STORE.md](PLAY_STORE.md).
 
 ## 1. After every merge
 - `npm ci` when dependencies changed, then `npm run db:migrate` with `.env.neon` (Vercel does not run migrations).

@@ -171,17 +171,22 @@ export default async function Auth({
               <label className="check-label">
                 <input name="privacy_notice" type="checkbox" required />
                 <span>
-                  {rich("auth.privacyConsent", {
-                    privacy: (
-                      <Link
-                        href="/privacy"
-                        className="text-link"
-                        target="_blank"
-                      >
-                        {t("help.privacyLink")}
-                      </Link>
-                    ),
-                  })}
+                  {rich(
+                    liveMode
+                      ? "auth.privacyConsentLive"
+                      : "auth.privacyConsent",
+                    {
+                      privacy: (
+                        <Link
+                          href="/privacy"
+                          className="text-link"
+                          target="_blank"
+                        >
+                          {t("help.privacyLink")}
+                        </Link>
+                      ),
+                    },
+                  )}
                 </span>
               </label>
               {google && (
@@ -215,7 +220,7 @@ export default async function Auth({
               name="email"
               type="email"
               autoComplete={mode === "login" ? "username webauthn" : "email"}
-              placeholder="you@example.test"
+              placeholder={liveMode ? "you@example.com" : "you@example.test"}
               maxLength={254}
               required
             />
