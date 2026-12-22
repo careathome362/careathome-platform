@@ -15,6 +15,7 @@ import {
   securityNotice,
 } from "./otp";
 import { otpDigest } from "./otp-crypto";
+import { breachedPasswordMessage, passwordBreached } from "./breached-password";
 
 async function pendingSession() {
   const session = await getAuth().api.getSession({
@@ -193,6 +194,9 @@ export async function recoverWithOtp(
       .parse(form.get("new_password"));
     if (password !== form.get("confirm_password"))
       throw new Error("Enter matching new passwords.");
+    // Checked before the code is used, so the person can pick another password with the same code.
+    if (await passwordBreached(password))
+      return { error: breachedPasswordMessage };
     await consumeOtp(form, email, "recover");
     const pool = authenticationPool();
     const user = await pool.query(

@@ -31,7 +31,14 @@ paid services are planned separately.
 - The operating organisation's legal name, address, support email and phone.
 - Retention periods for care records, chats, audit logs and documents (see `CLIENT_DECISIONS.md` section 4).
 
-## 7. Safety net
+## 7. Account security (owner, 15 minutes)
+- Two-step sign-in (authenticator app) on GitHub, Vercel, Neon, the Gmail used for sending, Cloudflare/registrar.
+- Unique passwords for each, kept in a password manager.
+- Rotate the Neon owner password and `BETTER_AUTH_SECRET` once before launch if they were ever shared
+  (changing `BETTER_AUTH_SECRET` signs everyone out once).
+- GitHub → Settings → Code security: turn on secret scanning and push protection.
+
+## 8. Safety net
 - Backups: add the GitHub secrets in `docs/BACKUP.md` so the daily backup workflow runs; run the Restore drill
   workflow once and note the result.
 - Alerts and uptime: `ALERT_EMAIL` in Vercel and `SERVICE_ORIGIN` + `OPERATIONS_MONITORING_ENABLED` in GitHub

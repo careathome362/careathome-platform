@@ -12,6 +12,7 @@ import {
 } from "./security";
 import { sendAccountMail } from "./email";
 import { consumeOtp, securityNotice } from "./otp";
+import { breachedPasswordMessage, passwordBreached } from "./breached-password";
 
 export type SecurityState = { error?: string; message?: string };
 const passwordSchema = z
@@ -34,6 +35,8 @@ export async function changeOwnPassword(
   const current = String(form.get("current_password") ?? "");
   if (current === parsed.data)
     return { error: "Choose a password different from your current password" };
+  if (await passwordBreached(parsed.data))
+    return { error: breachedPasswordMessage };
   try {
     const session = await securitySession(current);
     await consumeOtp(form, session.user.email, "password", session.session.id);
@@ -299,6 +302,8 @@ export async function acceptAdminInvitation(
         };
       if (password.data !== form.get("confirm_password"))
         return { error: "The new passwords do not match" };
+      if (await passwordBreached(password.data))
+        return { error: breachedPasswordMessage };
       const result = await getAuth().api.signUpEmail({
         headers: await headers(),
         body: {

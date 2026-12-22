@@ -90,3 +90,32 @@ describe("authentication throttling", () => {
     expect(first[1].key).not.toContain("192.0.2.10");
   });
 });
+
+describe("long-window account lockout (ASVS 6.3.1)", () => {
+  it("adds an hourly per-account bucket for sign-in but not for anonymous calls", () => {
+    const buckets = authenticationBuckets(
+      "/sign-in/email",
+      { email: "Someone@Example.test" },
+      new Headers(),
+      "x".repeat(64),
+      true,
+    );
+    expect(buckets.map((b) => [b.max, b.window])).toEqual([
+      [5, 60],
+      [60, 60],
+      [20, 3600],
+    ]);
+    expect(
+      authenticationBuckets(
+        "/sign-in/email",
+        { email: "someone@example.test" },
+        new Headers(),
+        "x".repeat(64),
+        true,
+      )[2].key,
+    ).toBe(buckets[2].key);
+    expect(
+      authenticationBuckets("/verify-password", {}, new Headers(), "x", true),
+    ).toHaveLength(2);
+  });
+});

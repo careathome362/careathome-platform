@@ -28,7 +28,11 @@ export function authenticationBuckets(
         : (cookie ?? "anonymous");
   const hash = (value: string) =>
     createHmac("sha256", secret).update(value).digest("hex");
-  const buckets = [{ key: hash(path + ":" + identity), max: 5 }];
+  // window: seconds. Five tries a minute stops fast guessing; 20 an hour per account stops a slow,
+  // patient attack on one account (OWASP ASVS 6.3.1). Sign-in also needs the email code or passkey.
+  const buckets: { key: string; max: number; window: number }[] = [
+    { key: hash(path + ":" + identity), max: 5, window: 60 },
+  ];
   // Trust only the platform-provided IP header, not client X-Forwarded-For.
   if (hosted)
     buckets.push({
@@ -36,6 +40,14 @@ export function authenticationBuckets(
         "auth-ip:" + (headers?.get("x-vercel-forwarded-for") ?? "unknown"),
       ),
       max: 60,
+      window: 60,
+    });
+  // Hosted only: local test runs sign the same demo accounts in many times an hour.
+  if (hosted && identity !== "anonymous")
+    buckets.push({
+      key: hash("hour:" + path + ":" + identity),
+      max: 20,
+      window: 3600,
     });
   return buckets;
 }
