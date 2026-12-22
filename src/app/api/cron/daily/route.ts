@@ -48,6 +48,10 @@ export async function GET(request: Request) {
       const pushed = pushConfigured()
         ? (await deliverQueuedPushes(pool, sendWebPush)).sent
         : 0;
+      // Sign-in throttle counters are only needed for an hour; keep nothing older than a day.
+      await pool.query(
+        "delete from private.auth_attempts where window_started < now() - interval '1 day'",
+      );
       return { reminders, visitReminders, tidied, sent, pushed };
     },
   );

@@ -6,6 +6,7 @@ import { configured } from "@/lib/database/server";
 import { getAuth } from "@/lib/database/auth-server";
 import { loginSchema, registrationSchema } from "./validation";
 import { getBrand } from "@/lib/brand-server";
+import { breachedPasswordMessage, passwordBreached } from "./breached-password";
 function message(text: string, mode = "login"): never {
   redirect("/auth?mode=" + mode + "&message=" + encodeURIComponent(text));
 }
@@ -29,6 +30,8 @@ export async function authenticate(form: FormData) {
         "New accounts of this kind are paused at the moment. Please try again later or contact support.",
         "register",
       );
+    if (await passwordBreached(v.password))
+      message(breachedPasswordMessage, "register");
     let failed = false;
     try {
       await auth.api.signUpEmail({

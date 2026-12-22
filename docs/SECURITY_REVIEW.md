@@ -1,5 +1,61 @@
 # Security reviews
 
+## December 22, 2026 — full pre-launch audit against the standard frameworks (`feat/security-audit`)
+
+Scope: the whole application at master `e8a0714` plus `feat/app-home`, on a local copy (PostgreSQL 16, all 58
+migrations, synthetic accounts). Method: automated scanners, a framework-by-framework review, database
+privilege sweep and hands-on attacks against the running app. A thorough review, not a certified penetration
+test: no one can promise an application cannot be hacked, but every known class of attack below was checked.
+
+### Automated scans
+| Tool | Result |
+|---|---|
+| `npm audit` (all and production) | 0 known vulnerabilities |
+| gitleaks (all 206 commits) | No real secret; 1 hit is a test fixture value |
+| Semgrep (JavaScript, TypeScript, secrets, GitHub Actions rule sets) | Code hits all reviewed: HTML in PDFs and emails is escaped, no injection; actions were not pinned (fixed) |
+
+### Framework coverage
+| Framework | Area | Status |
+|---|---|---|
+| OWASP Top 10 (2025) A01 Broken access control | Row-level rules on every table, role checks on every page and API, other people's files/receipts/reports refused | Held (attack tests) |
+| A02 Security misconfiguration | Nonce CSP, HSTS, frame, referrer, permissions and isolation headers; no CORS; no stack traces | Held |
+| A03 Software supply chain | Lock file, Dependabot, audit gate in checks; **GitHub Actions now pinned to commit SHAs, checkout without stored credentials** | Fixed |
+| A04 Cryptographic failures | TLS only, secrets in env, HMAC-hashed throttle keys, AES-256-GCM test inbox, encrypted backups | Held |
+| A05 Injection | Parameterised SQL and RPC only, zod validation, escaped HTML in PDFs/emails, React output | Held |
+| A07 Authentication failures | Email code or passkey for every sign-in, TOTP for admins, 12+ characters; **breached-password check; 20 tries an hour per account** | Fixed |
+| A08 Integrity | Server actions with origin checks, signed upload URLs, sandboxed file responses | Held |
+| A09 Logging and alerting | Audit log, security alerts, error alert emails, no personal data in logs | Held |
+| A10 Exceptional conditions | Error screens report safely; database errors never shown | Held |
+| OWASP ASVS 5.0 V6 Authentication | 6.2.12 breached passwords and 6.3.1 slow brute force were the gaps | Fixed |
+| ASVS V7 Sessions | 24 h limit, idle sign-out, revoke on password change, HttpOnly/Secure/SameSite cookies | Held |
+| ASVS V5 Files | Size limits, re-encoding of images (pixel limits), private bucket, no-sniff and sandbox headers | Held |
+| OWASP API Security Top 10 | Object-level checks on every id, rate limits on auth, support, chat, uploads, bookings | Held |
+| OWASP MASVS (Android app) | No backup, no cleartext traffic, minified release, only required parts exported, verified site link | Held |
+| CWE Top 25 | XSS, SQLi, CSRF, path traversal, missing authorization, unrestricted upload: all probed | Held |
+| Health data privacy (HIPAA-style safeguards, Pakistan PECA 2016 / draft data protection bill) | Least privilege, audit trail, download my data, erasure, encrypted backups, family never sees address | Held |
+
+### Found and fixed
+| # | Severity | Issue | Fix | Proof |
+|---|---|---|---|---|
+| 1 | Medium | New, changed and reset passwords were not checked against known breached passwords (ASVS 6.2.12, NIST 800-63B). | Have I Been Pwned range check (only 5 hash characters leave the server) on sign-up, password change, recovery and admin invitations; on for Vercel. | `breached-password.test.ts` |
+| 2 | Medium | Sign-in throttling was 5 tries a minute per account, which still allows about 7,000 slow guesses a day (ASVS 6.3.1). | Extra limit of 20 tries an hour per account and action on the hosted site; old counters are deleted daily. | `request-security.test.ts` |
+| 3 | Medium | GitHub Actions used movable version tags and kept a token in the checkout (supply chain, OWASP A03). | Every action pinned to a commit SHA; `persist-credentials: false`. Dependabot keeps the pins current. | workflow files |
+
+### Probed and held (December 22)
+Cross-site sign-in post (403), CORS (no headers), open redirects (none), path traversal and SQL in ids (404/401),
+cron and readiness without secrets (503/401), oversized bodies (413), CSP refusing injected scripts, other
+patients' data, family names as text, data download and erasure, file and receipt access. Database sweep: every
+`public` table has row-level security except the sign-in tables, which only the separate authentication role can
+reach; every privileged function has a fixed search path; anonymous visitors can read only public profiles,
+services, public settings and the brand.
+
+### Still open (owner actions and accepted limits)
+- **Accounts are the biggest risk now:** turn on two-step sign-in for GitHub, Vercel, Neon, Google (Gmail) and
+  the domain registrar, and use unique passwords. See `docs/LAUNCH_CHECKLIST.md`.
+- Rotate the Neon owner password and `BETTER_AUTH_SECRET` once before launch if they were ever shared or pasted.
+- Independent penetration test before handling real patient data at scale; Vercel free plan has no WAF.
+- CSP keeps `unsafe-inline` for styles (React style attributes); styles cannot run code.
+
 ## December 18, 2026 — launch finishing (`feat/launch-ready`)
 
 - New abuse limits (migration 057, closes the "no caps on support/chat/upload" item from Dec 16): 10 support

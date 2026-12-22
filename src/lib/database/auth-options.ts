@@ -111,10 +111,10 @@ export function authenticationOptions(
           const result = await database.query(
             `insert into private.auth_attempts(key_hash) values($1)
         on conflict(key_hash) do update set
-        attempts=case when auth_attempts.window_started < now()-interval '60 seconds' then 1 else auth_attempts.attempts+1 end,
-        window_started=case when auth_attempts.window_started < now()-interval '60 seconds' then now() else auth_attempts.window_started end
+        attempts=case when auth_attempts.window_started < now()-make_interval(secs => $2) then 1 else auth_attempts.attempts+1 end,
+        window_started=case when auth_attempts.window_started < now()-make_interval(secs => $2) then now() else auth_attempts.window_started end
         returning attempts`,
-            [bucket.key],
+            [bucket.key, bucket.window],
           );
           if (result.rows[0].attempts > bucket.max) {
             // The first refusal in a window is recorded, which alerts administrators (migration 049).
@@ -123,7 +123,10 @@ export function authenticationOptions(
                 .query("select private.note_sign_in_throttled()")
                 .catch(() => undefined);
             throw new APIError("TOO_MANY_REQUESTS", {
-              message: "Too many attempts. Wait a minute and try again.",
+              message:
+                bucket.window > 60
+                  ? "Too many attempts for this account. Wait an hour, or reset your password."
+                  : "Too many attempts. Wait a minute and try again.",
             });
           }
         }
