@@ -6,6 +6,8 @@ import { PasswordField, SecurityForm } from "./security-form";
 import { getI18n } from "@/i18n/server";
 import { accountLinks, accountSessions } from "@/modules/accounts/security";
 import { accountEmailMode } from "@/modules/accounts/email";
+import { isPhoneOnlyEmail } from "@/lib/phone";
+import { saveMobileNumber } from "@/modules/accounts/phone-actions";
 import {
   requestEmailChange,
   inviteAdministrator,
@@ -20,13 +22,15 @@ export async function AccountEmailPanel({ email }: { email: string }) {
   return (
     <Panel title={t("acct.emailTitle")}>
       <p className="security-current">
-        {rich("acct.currentEmail", {
-          email: (
-            <strong>
-              <bdi>{email}</bdi>
-            </strong>
-          ),
-        })}
+        {isPhoneOnlyEmail(email)
+          ? t("acct.noEmail")
+          : rich("acct.currentEmail", {
+              email: (
+                <strong>
+                  <bdi>{email}</bdi>
+                </strong>
+              ),
+            })}
       </p>
       <DeliveryNotice />
       <SecurityForm
@@ -80,6 +84,63 @@ export async function AccountEmailPanel({ email }: { email: string }) {
             </div>
           ))}
       </div>
+    </Panel>
+  );
+}
+/** Settings: add or change the mobile number (SMS code to the new number). */
+export async function MobileNumberPanel({
+  status,
+  professional,
+}: {
+  status: {
+    has_phone: boolean;
+    verified: boolean;
+    masked: string | null;
+  } | null;
+  professional: boolean;
+}) {
+  const { t, rich } = await getI18n();
+  return (
+    <Panel id="mobile-number" title={t("acct.mobileTitle")}>
+      <p className="security-current">
+        {status?.has_phone && status.masked
+          ? rich(
+              status.verified ? "acct.mobileCurrent" : "acct.mobilePending",
+              {
+                phone: (
+                  <strong>
+                    <bdi>{status.masked}</bdi>
+                  </strong>
+                ),
+              },
+            )
+          : t("acct.mobileNone")}{" "}
+        {status?.verified && <Badge status="Verified" />}
+      </p>
+      {professional && !status?.verified && (
+        <p className="notice">{t("acct.mobileNeededPro")}</p>
+      )}
+      <SecurityForm
+        action={saveMobileNumber}
+        label={t("acct.mobileSave")}
+        otp="phone"
+      >
+        <label>
+          {t("acct.mobileNew")}
+          <input
+            name="p_phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel-national"
+            placeholder="0300 1234567"
+            maxLength={16}
+            pattern="^(\+?92|0)?\s?3\d{2}[\s-]?\d{7}$"
+            required
+          />
+        </label>
+        <PasswordField />
+        <p className="hint">{t("acct.mobileHint")}</p>
+      </SecurityForm>
     </Panel>
   );
 }

@@ -112,7 +112,10 @@ export async function accountSessions() {
 export function securityError(error: unknown) {
   const message = error instanceof Error ? error.message : "";
   const allowed = [
-    "Enter the six-digit email code before continuing.",
+    "Enter the six-digit code before continuing.",
+    "This mobile number is already linked to another account.",
+    "Enter a Pakistani mobile number, for example 0300 1234567.",
+    "Verify your mobile number first.",
     "Code is incorrect, expired or already used. Request a new code if needed.",
     "Sign in again to continue",
     "Check your current password and try again",

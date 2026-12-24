@@ -1,5 +1,14 @@
 # Current progress
 
+## Phone number sign-up and SMS codes — December 24 (branch `feat/phone-sign-in`, migration 059)
+
+- Sign up with email, mobile or both; one number or email opens one account; codes by email or SMS, picked by
+  the person, with an instant "send to my email instead" when SMS fails.
+- Administrator **Settings > SMS codes**: textbee senders from your own SIM, one-step Active/Backup switch,
+  automatic failover and pause, test SMS, daily limit and today's numbers.
+- Extras: SMS can't approve admin actions, optional bot check, sign-in alerts, Android one-tap code fill,
+  mobile number in Settings, professionals need a verified mobile before approval. See `docs/PHONE_SIGN_IN.md`.
+
 ## Google Play ready — December 22 (branch `feat/play-store`)
 
 - The Android build signs the Play Store bundle with the owner's upload key (GitHub secrets), numbers every build

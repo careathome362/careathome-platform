@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 // Synthetic development fixture helpers. Never imported by the application.
 import { Pool } from "pg";
 import { betterAuth } from "better-auth";
@@ -141,6 +142,13 @@ export async function createAccount(email, password, name, role, keep = false) {
       ...(role === "provider" ? { profession: "nurse" } : {}),
     },
   });
+  // Professionals need a verified mobile number before approval (migration 059). 0399… is not a
+  // Pakistani mobile range in use, so no real phone is ever involved.
+  if (role === "provider")
+    await owner.query(
+      'update public.identity_users set "phoneNumber"=$2,"phoneVerified"=true where id=$1',
+      [user.id, "+92399" + String(randomInt(0, 9999999)).padStart(7, "0")],
+    );
   if (role === "admin") {
     if (!keep) syntheticAdmins.push(user.id);
     await owner.query("update public.profiles set role='admin' where id=$1", [

@@ -17,7 +17,7 @@ export async function ProvidersSection({ account, query }: SectionProps) {
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";
 
-  const [p, c, h] = await Promise.all([
+  const [p, c, h, phones] = await Promise.all([
     client
       .from("provider_profiles")
       .select("*")
@@ -27,7 +27,19 @@ export async function ProvidersSection({ account, query }: SectionProps) {
       .from("verification_history")
       .select("*")
       .order("created_at", { ascending: false }),
+    client.rpc("providers_phone_verified", {}),
   ]);
+  // Approval needs a verified mobile number (migration 059).
+  const phoneVerified = new Set(
+    (
+      (Array.isArray(phones.data) ? phones.data : []) as {
+        provider_id: string;
+        verified: boolean;
+      }[]
+    )
+      .filter((row) => row.verified)
+      .map((row) => row.provider_id),
+  );
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(
     new Date(),
   );
@@ -109,6 +121,11 @@ export async function ProvidersSection({ account, query }: SectionProps) {
                     </p>
                   );
                 })()}
+                <p className="muted text-xs">
+                  {phoneVerified.has(p.id)
+                    ? "Mobile number verified"
+                    : "Mobile number not verified yet (needed before approval)"}
+                </p>
                 <Link
                   className="text-link mt-3"
                   href={"/dashboard/providers/" + p.id}

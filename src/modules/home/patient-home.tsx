@@ -18,6 +18,7 @@ import type { Booking, CourseOverview } from "@/modules/care/types";
 import type { SectionProps } from "@/modules/care/screens/types";
 import { LatestUpdates, whenText } from "./parts";
 import { PasskeyOffer } from "@/components/passkey-offer";
+import { MobileNumberCard } from "./mobile-card";
 import { signInMethods } from "@/modules/accounts/sign-in-methods";
 import { requestTime } from "./when";
 import { currentPayment } from "@/modules/payments/current";
@@ -112,6 +113,7 @@ export async function PatientHome({
           </Link>
         }
       />
+      <MobileNumberCard account={account} />
       <PasskeyOffer
         fresh={methods.fresh}
         hasPasskey={methods.passkeys.length > 0}

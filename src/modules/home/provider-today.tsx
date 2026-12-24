@@ -29,6 +29,7 @@ import type { SectionProps } from "@/modules/care/screens/types";
 import { directionsUrl, requestTime } from "./when";
 import { LatestUpdates, whenText } from "./parts";
 import { PasskeyOffer } from "@/components/passkey-offer";
+import { MobileNumberCard } from "./mobile-card";
 import { signInMethods } from "@/modules/accounts/sign-in-methods";
 
 /** Professional home ("Today"): requests waiting for a reply, the next patient, the week and earnings. */
@@ -145,6 +146,7 @@ export async function ProviderToday({
           <ArrowUpRight size={16} className="ms-auto" />
         </Link>
       )}
+      <MobileNumberCard account={account} />
       <PasskeyOffer
         fresh={methods.fresh}
         hasPasskey={methods.passkeys.length > 0}

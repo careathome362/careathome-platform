@@ -78,6 +78,17 @@ export async function createAccount(
     ],
   );
   const id = result.rows[0].id;
+  // From migration 059 on, professionals need a verified mobile number to be approved.
+  if (role === "provider") {
+    const phone = await db.query(
+      "select 1 from information_schema.columns where table_name='identity_users' and column_name='phoneNumber'",
+    );
+    if (phone.rows.length)
+      await db.query(
+        `update public.identity_users set "phoneNumber"=$2,"phoneVerified"=true where id=$1`,
+        [id, "+923" + String(Math.floor(Math.random() * 1e9)).padStart(9, "0")],
+      );
+  }
   if (role === "admin")
     await db.query("update public.profiles set role='admin' where id=$1", [id]);
   return id;

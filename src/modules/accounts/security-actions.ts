@@ -11,7 +11,7 @@ import {
   tokenHash,
 } from "./security";
 import { sendAccountMail } from "./email";
-import { consumeOtp, securityNotice } from "./otp";
+import { codeTo, consumeOtp, securityNotice } from "./otp";
 import { breachedPasswordMessage, passwordBreached } from "./breached-password";
 
 export type SecurityState = { error?: string; message?: string };
@@ -39,7 +39,12 @@ export async function changeOwnPassword(
     return { error: breachedPasswordMessage };
   try {
     const session = await securitySession(current);
-    await consumeOtp(form, session.user.email, "password", session.session.id);
+    await consumeOtp(
+      form,
+      await codeTo(session.user.id, "password"),
+      "password",
+      session.session.id,
+    );
     await getAuth().api.changePassword({
       headers: await headers(),
       body: {
@@ -80,7 +85,7 @@ export async function closeOwnAccount(
     );
     await consumeOtp(
       form,
-      session.user.email,
+      await codeTo(session.user.id, "close-account"),
       "close-account",
       session.session.id,
     );
@@ -121,7 +126,12 @@ export async function requestEmailChange(
     const session = await securitySession(
       String(form.get("current_password") ?? ""),
     );
-    await consumeOtp(form, session.user.email, "email", session.session.id);
+    await consumeOtp(
+      form,
+      await codeTo(session.user.id, "email"),
+      "email",
+      session.session.id,
+    );
     const message = await requestAccountLink(
       "email",
       email.data,
@@ -169,7 +179,7 @@ export async function revokeAccountLink(
     );
     await consumeOtp(
       form,
-      session.user.email,
+      await codeTo(session.user.id, "revoke-link"),
       "revoke-link",
       session.session.id,
     );
@@ -193,7 +203,12 @@ export async function revokeAccountSessions(
     const session = await securitySession(
       String(form.get("current_password") ?? ""),
     );
-    await consumeOtp(form, session.user.email, "sessions", session.session.id);
+    await consumeOtp(
+      form,
+      await codeTo(session.user.id, "sessions"),
+      "sessions",
+      session.session.id,
+    );
     await authenticationPool().query(
       "delete from private.trusted_email_devices where actor=$1",
       [session.user.id],
