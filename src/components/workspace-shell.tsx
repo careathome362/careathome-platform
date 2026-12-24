@@ -36,6 +36,7 @@ import {
   Activity,
   Plus,
   Palette,
+  MessageSquareText,
 } from "lucide-react";
 import { Brand } from "./site-chrome";
 import { featureOn, type FeatureKey } from "@/lib/brand";
@@ -201,6 +202,12 @@ const links: {
     path: "brand",
     label: "nav.brand",
     icon: Palette,
+    roles: ["admin"],
+  },
+  {
+    path: "sms",
+    label: "nav.sms",
+    icon: MessageSquareText,
     roles: ["admin"],
   },
   {

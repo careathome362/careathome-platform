@@ -94,7 +94,8 @@ describe("download my data", () => {
   });
   it("includes family invites, supplies and the newer payment details", async () => {
     const data = await exportFor(ayesha);
-    expect(data.format).toBe("CareAtHome personal data export, version 2");
+    expect(data.format).toBe("CareAtHome personal data export, version 3");
+    expect(data).toHaveProperty("mobile");
     expect(JSON.stringify(data.family_i_invited)).toContain("Omar Synthetic");
     expect(JSON.stringify(data.supplies_preferences)).toContain(
       "Synthetic gloves at home",

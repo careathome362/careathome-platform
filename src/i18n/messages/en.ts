@@ -246,7 +246,7 @@ export const en = {
     "CareAtHome is a final-year project demonstration that uses synthetic (made-up) data. Do not enter real patient names, addresses, health information or identity documents.",
   "privacy.collectTitle": "What we collect",
   "privacy.collectEveryone":
-    "Everyone: name, email address, role and sign-in security records.",
+    "Everyone: name, email address and/or mobile number, role and sign-in security records. If you choose SMS codes, the code message passes through our SMS sender (an Android phone gateway, textbee) to your mobile network.",
   "privacy.collectPatients":
     "Patients: visit address and area, bookings, visit records and reviews.",
   "privacy.collectPros":
@@ -511,6 +511,26 @@ export const en = {
   "otp.send": "Send verification code",
   "otp.expired": "Your code has expired. Request a new code to continue.",
   "otp.codeLabel": "Six-digit email code",
+  "otp.codeLabelSms": "Six-digit SMS code",
+  "otp.codeHelpSms":
+    "It comes by text message from a mobile number, starting with CareAtHome. Never share this code.",
+  "otp.headingSms": "SMS verification",
+  "otp.sendBy": "Send my code by",
+  "otp.byEmail": "Email",
+  "otp.bySms": "SMS",
+  "otp.useEmail": "Send it to my email instead",
+  "otp.notArrived": "Didn't get the SMS?",
+  "otp.robot": "Quick check that you're a person",
+  "auth.identifier": "Email address or mobile number",
+  "auth.identifierHint": "Use the email or mobile number you signed up with.",
+  "auth.emailOptional": "Email address (optional if you add a mobile)",
+  "auth.mobile": "Mobile number",
+  "auth.mobileHint":
+    "Pakistani mobile, for example 0300 1234567. One number can open only one account.",
+  "auth.mobileHintPro":
+    "Required for nurses and physiotherapists. One number can open only one account.",
+  "auth.codeTextChoose":
+    "Choose where we send your code. Your care workspace stays locked until you verify.",
   "otp.codeHelp": "Check your inbox and spam folder. Never share this code.",
   "sec.currentPassword": "Current password",
   "sec.newPassword": "New password",
@@ -618,6 +638,7 @@ export const en = {
   "nav.profile": "My profile",
   "nav.settings": "Settings & security",
   "nav.brand": "Brand and features",
+  "nav.sms": "SMS codes",
   "nav.audit": "Audit activity",
   "shell.closeNav": "Close navigation",
   "shell.closeMenu": "Close menu",
@@ -1308,6 +1329,22 @@ export const en = {
 
   // Account security panels
   "acct.emailTitle": "Your login email",
+  "home.mobilePatient":
+    "Add your mobile number (optional): get sign-in codes by SMS when email is slow.",
+  "home.mobilePro":
+    "Verify your mobile number. It's needed before your profile can be approved.",
+  "acct.noEmail":
+    "No email yet. Add one so you can also get codes by email if SMS fails.",
+  "acct.mobileTitle": "Your mobile number",
+  "acct.mobileCurrent": "Verified number: {phone}",
+  "acct.mobileNone": "No verified mobile number yet.",
+  "acct.mobilePending": "Not verified yet: {phone}",
+  "acct.mobileNew": "New mobile number",
+  "acct.mobileSave": "Verify and save number",
+  "acct.mobileHint":
+    "We send a code by SMS to the new number. One number can belong to only one account. Administrators always get codes by email.",
+  "acct.mobileNeededPro":
+    "Nurses and physiotherapists need a verified mobile number before an administrator can approve the profile.",
   "acct.currentEmail": "Current email: {email}",
   "acct.sendVerification": "Send verification email",
   "acct.newEmail": "New email address",

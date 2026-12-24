@@ -99,7 +99,7 @@ CareAtHome is a booking and coordination service, not an emergency service. In a
 
 | Data type | Collected | Why | Optional? |
 |---|---|---|---|
-| Name, email address, phone number | Yes | Account management, app functionality | Phone optional |
+| Name, email address, phone number | Yes | Account management, app functionality, sign-in codes by SMS | Email or mobile (at least one); mobile required for professionals |
 | Address | Yes | App functionality (home visits) | Required for booking |
 | Other IDs (CNIC, licence numbers, professionals only) | Yes | Fraud prevention, verification | Professionals only |
 | Health info (care notes, wellbeing check-ins) | Yes | App functionality | Check-ins optional |

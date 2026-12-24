@@ -70,3 +70,26 @@
   gap: 12px;
   flex-wrap: wrap;
 }
+
+/* Phone sign-in (migration 059): mobile field, email-or-SMS choice, bot check. */
+.phone-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.phone-field input {
+  flex: 1;
+  min-width: 0;
+}
+.code-channel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+.code-channel legend {
+  grid-column: 1 / -1;
+}
+.turnstile-box {
+  min-height: 65px;
+  margin-block: 8px;
+}

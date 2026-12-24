@@ -1,16 +1,25 @@
 "use client";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { MailCheck } from "lucide-react";
+import { MailCheck, MessageSquareText } from "lucide-react";
 import { sendSecurityOtp } from "@/modules/accounts/otp-actions";
 import type { OtpPurpose } from "@/modules/accounts/otp";
 import { useI18n } from "@/i18n/client";
+import { Turnstile } from "./turnstile";
+
+type OtpCredential = Credential & { code?: string };
 
 export function EmailOtp({
   purpose,
   autoSend = false,
+  channel,
+  onUseEmail,
 }: {
   purpose: OtpPurpose;
   autoSend?: boolean;
+  /** Where the code is going, when the screen already knows (sign-in). */
+  channel?: "email" | "sms";
+  /** Offered when an SMS fails or doesn't arrive: switch this screen to email. */
+  onUseEmail?: () => void;
 }) {
   const { t, text } = useI18n();
   const root = useRef<HTMLDivElement>(null);
@@ -24,7 +33,11 @@ export function EmailOtp({
     message?: string;
     error?: string;
     changed?: boolean;
+    channel?: "email" | "sms";
+    smsFailed?: boolean;
+    challenge?: string;
   }>({});
+  const [sentAt, setSentAt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
@@ -49,6 +62,9 @@ export function EmailOtp({
           "current_password",
           "password",
           "confirm_password",
+          "channel",
+          "channel_choice",
+          "cf-turnstile-response",
         ].includes(target.name)
       ) {
         setState((current) =>
@@ -86,6 +102,7 @@ export function EmailOtp({
       const result = await sendSecurityOtp(purpose, new FormData(form));
       setState(result);
       if (result.id) {
+        setSentAt(Date.now());
         deadline.current =
           autoSend && result.expiresAt
             ? Date.parse(result.expiresAt)
@@ -103,6 +120,33 @@ export function EmailOtp({
       setBusy(false);
     }
   }, [purpose, autoSend, t]);
+  const via = state.channel ?? channel ?? "email";
+  // One-tap fill: Android Chrome reads the "@site #code" line at the end of our SMS (Web OTP).
+  useEffect(() => {
+    if (via !== "sms" || !state.id || !("OTPCredential" in window)) return;
+    const stop = new AbortController();
+    navigator.credentials
+      .get({
+        otp: { transport: ["sms"] },
+        signal: stop.signal,
+      } as CredentialRequestOptions)
+      .then((credential) => {
+        const code = (credential as OtpCredential | null)?.code;
+        if (code && input.current && /^\d{6}$/.test(code)) {
+          input.current.value = code;
+          input.current.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      })
+      .catch(() => undefined);
+    return () => stop.abort();
+  }, [via, state.id]);
+  const [smsLate, setSmsLate] = useState(false);
+  // After a minute without the SMS, offer email.
+  useEffect(() => {
+    if (via !== "sms" || !sentAt) return;
+    const timer = setTimeout(() => setSmsLate(true), 60000);
+    return () => clearTimeout(timer);
+  }, [via, sentAt]);
   useEffect(() => {
     if (autoSend && !started.current) {
       started.current = true;
@@ -117,8 +161,14 @@ export function EmailOtp({
       data-auto-send={autoSend || undefined}
     >
       <div className="email-otp-heading">
-        <MailCheck size={20} aria-hidden="true" />
-        <strong>{t("otp.heading")}</strong>
+        {via === "sms" ? (
+          <MessageSquareText size={20} aria-hidden="true" />
+        ) : (
+          <MailCheck size={20} aria-hidden="true" />
+        )}
+        <strong>
+          {via === "sms" ? t("otp.headingSms") : t("otp.heading")}
+        </strong>
       </div>
       <p className="hint">
         {autoSend ? t("otp.autoHint") : t("otp.manualHint")}
@@ -147,7 +197,12 @@ export function EmailOtp({
         </p>
       )}
       <input type="hidden" name="otp_id" value={state.id ?? ""} />
-      <label htmlFor={labelId}>{t("otp.codeLabel")}</label>
+      {state.challenge && (
+        <Turnstile siteKey={state.challenge} label={t("otp.robot")} />
+      )}
+      <label htmlFor={labelId}>
+        {via === "sms" ? t("otp.codeLabelSms") : t("otp.codeLabel")}
+      </label>
       <input
         ref={input}
         id={labelId}
@@ -161,10 +216,20 @@ export function EmailOtp({
         required
         aria-describedby={`${labelId}-help`}
       />
-      <small id={`${labelId}-help`}>{t("otp.codeHelp")}</small>
+      <small id={`${labelId}-help`}>
+        {via === "sms" ? t("otp.codeHelpSms") : t("otp.codeHelp")}
+      </small>
       {state.error && (
         <p role="alert" className="notice error">
           {text(state.error)}
+        </p>
+      )}
+      {onUseEmail && (state.smsFailed || smsLate) && (
+        <p className="notice">
+          {smsLate && !state.smsFailed && <>{t("otp.notArrived")} </>}
+          <button type="button" className="text-link" onClick={onUseEmail}>
+            {t("otp.useEmail")}
+          </button>
         </p>
       )}
       {state.message && (

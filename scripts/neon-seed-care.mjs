@@ -250,6 +250,11 @@ try {
     }),
   );
   await seedVerification(provider, admin);
+  // Approval needs a verified mobile (migration 059): a test number whose SMS go to the demo inbox.
+  await owner.query(
+    'update public.identity_users set "phoneNumber"=\'+923000000001\',"phoneVerified"=true where id=$1 and not exists(select 1 from public.identity_users where "phoneNumber"=\'+923000000001\' and "phoneVerified" and id<>$1)',
+    [provider.id],
+  );
   await ok(
     await admin.client.rpc("verify_provider", {
       p_provider: provider.id,

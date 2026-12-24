@@ -17,7 +17,8 @@ export type AlertKind =
   | "server_error"
   | "browser_error"
   | "daily_job_failed"
-  | "database_unreachable";
+  | "database_unreachable"
+  | "sms_paused";
 
 const QUIET_MS = 15 * 60 * 1000;
 const DAILY_CAP = 12;
@@ -51,6 +52,8 @@ const titles: Record<AlertKind, string> = {
   browser_error: "A screen failed to load on someone's phone or computer",
   daily_job_failed: "The daily job (reminders and emails) failed",
   database_unreachable: "The database could not be reached",
+  sms_paused:
+    "SMS codes were paused after 3 failed sends in a row (people are offered email codes instead)",
 };
 
 export function alertText(

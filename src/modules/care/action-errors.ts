@@ -37,6 +37,8 @@ export function safeError(raw: string): string {
     "Reassign confirmed visits before adding time off",
     "Reassign or cancel associated visits first",
     "Complete profile, eligible service and current credential required",
+    // Phone sign-in (migration 059).
+    "The professional must verify a mobile number first",
     "Verify your authenticator before requiring MFA",
     "Professional unavailable",
     "Visit too soon for a decision",

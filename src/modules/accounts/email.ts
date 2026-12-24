@@ -5,6 +5,7 @@ import { createCipheriv, randomBytes } from "node:crypto";
 import nodemailer from "nodemailer";
 import { brand, branded } from "@/lib/brand";
 import { getBrand } from "@/lib/brand-server";
+import { isPhoneOnlyEmail } from "@/lib/phone";
 
 export function accountEmailMode() {
   if (
@@ -20,6 +21,8 @@ export function accountEmailMode() {
     : "development";
 }
 export function canDeliverAccountEmail(email: string) {
+  // Accounts made with only a mobile number have a placeholder address that can never receive mail.
+  if (isPhoneOnlyEmail(email)) return false;
   return (
     email.toLowerCase().endsWith(".test") ||
     accountEmailMode() !== "development"
@@ -42,6 +45,8 @@ export async function sendAccountMail(
     subject: branded(mail.subject),
     text: branded(mail.text),
   };
+  if (isPhoneOnlyEmail(mail.to))
+    throw new Error("This account has no email address");
   // Reserved synthetic recipients never leave the encrypted test inbox.
   if (mail.to.toLowerCase().endsWith(".test")) {
     const secret = process.env.BETTER_AUTH_SECRET;

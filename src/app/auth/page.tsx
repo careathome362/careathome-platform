@@ -12,6 +12,9 @@ import { startGoogle } from "@/modules/accounts/google-actions";
 import { GoogleMark, PasskeySignIn } from "@/components/social-sign-in";
 import type { MessageKey } from "@/i18n/messages/en";
 import { getBrand } from "@/lib/brand-server";
+import { ContactFields } from "@/components/contact-fields";
+import { smsOffered } from "@/modules/sms/send";
+import { authenticationPool } from "@/lib/database/auth-server";
 
 /** Plain words for the codes Google sign-in can come back with. */
 const googleErrors: Record<string, MessageKey> = {
@@ -56,6 +59,10 @@ export default async function Auth({
         : "nurse"
       : null;
   const signupClosed = mode === "register" && !patientsOpen && !prosOpen;
+  const sms =
+    mode === "register" && configured()
+      ? await smsOffered(authenticationPool()).catch(() => false)
+      : false;
   return (
     <main className="auth-wrap">
       <section className="auth-intro">
@@ -214,17 +221,32 @@ export default async function Auth({
               </label>
             </>
           )}
-          <label>
-            {t("auth.email")}
-            <input
-              name="email"
-              type="email"
-              autoComplete={mode === "login" ? "username webauthn" : "email"}
-              placeholder={liveMode ? "you@example.com" : "you@example.test"}
-              maxLength={254}
-              required
+          {mode === "register" ? (
+            <ContactFields
+              emailPlaceholder={
+                liveMode ? "you@example.com" : "you@example.test"
+              }
+              sms={sms}
+              professional={!!profession}
             />
-          </label>
+          ) : (
+            <label>
+              {t("auth.identifier")}
+              <input
+                name="email"
+                type="text"
+                inputMode="email"
+                autoComplete="username webauthn"
+                placeholder={
+                  liveMode
+                    ? "you@example.com or 0300 1234567"
+                    : "you@example.test or 0300 1234567"
+                }
+                maxLength={254}
+                required
+              />
+            </label>
+          )}
           {mode !== "recover" && (
             <label>
               {t("auth.password")}

@@ -41,7 +41,7 @@ export function pageCsp(
     "worker-src 'self'",
     "manifest-src 'self'",
     "media-src 'self'",
-    `frame-src ${safepay}`,
+    `frame-src ${safepay} https://challenges.cloudflare.com`,
     "object-src 'none'",
     "base-uri 'self'",
     "frame-ancestors 'none'",

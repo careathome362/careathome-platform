@@ -219,7 +219,7 @@ function makeAuth() {
             const remembered =
               trusted && /^[a-f0-9]{64}$/.test(trusted)
                 ? await connection.query(
-                    'select 1 from private.trusted_email_devices d join public.identity_users u on u.id=d.actor where d.token_hash=$1 and d.actor=$2 and d.expires_at>now() and u."emailVerified"',
+                    'select 1 from private.trusted_email_devices d join public.identity_users u on u.id=d.actor where d.token_hash=$1 and d.actor=$2 and d.expires_at>now() and (u."emailVerified" or u."phoneVerified")',
                     [otpDigest(trusted, secret), session.userId],
                   )
                 : null;

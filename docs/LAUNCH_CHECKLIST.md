@@ -38,6 +38,11 @@ paid services are planned separately. Google Play steps: [PLAY_STORE.md](PLAY_ST
   (changing `BETTER_AUTH_SECRET` signs everyone out once).
 - GitHub → Settings → Code security: turn on secret scanning and push protection.
 
+## 7a. SMS codes (docs/PHONE_SIGN_IN.md)
+- Testing: your own SIM through the textbee app; add it in **Settings > SMS codes** and send a test SMS.
+- Before public launch: switch to a local OTP SMS package (personal SIM bundles are for personal use and can be
+  blocked). Keep a backup sender, and set the daily limit to what your package allows.
+
 ## 8. Safety net
 - Backups: add the GitHub secrets in `docs/BACKUP.md` so the daily backup workflow runs; run the Restore drill
   workflow once and note the result.

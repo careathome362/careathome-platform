@@ -1,3 +1,4 @@
+import { isPhoneOnlyEmail } from "@/lib/phone";
 import type { Pool } from "pg";
 import { branded } from "../../lib/brand";
 
@@ -31,6 +32,11 @@ export async function deliverQueuedEmails(
   let failed = 0;
   for (const m of rows) {
     let ok = true;
+    // Accounts with only a mobile number read their notifications in the app; there's no address to email.
+    if (isPhoneOnlyEmail(m.email)) {
+      await pool.query("select public.finish_email($1,$2)", [m.id, true]);
+      continue;
+    }
     try {
       await send({
         to: m.email,

@@ -9,7 +9,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import QRCode from "qrcode";
 import { securitySession } from "./security";
-import { consumeOtp, securityNotice } from "./otp";
+import { codeTo, consumeOtp, securityNotice } from "./otp";
 
 type MfaState = {
   error?: string;
@@ -42,7 +42,7 @@ export async function mfaAction(
       const current = await securitySession(password);
       await consumeOtp(
         form,
-        current.user.email,
+        await codeTo(current.user.id, "mfa-enroll"),
         "mfa-enroll",
         current.session.id,
       );
@@ -117,7 +117,10 @@ export async function manageMfa(
       return { error: "Invalid operation." };
     await consumeOtp(
       form,
-      session.user.email,
+      await codeTo(
+        session.user.id,
+        operation === "disable" ? "mfa-disable" : "mfa-backup",
+      ),
       operation === "disable" ? "mfa-disable" : "mfa-backup",
       session.session.id,
     );

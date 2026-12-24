@@ -53,6 +53,15 @@ async function signup(name, role = "patient") {
     },
   });
   assert.ok(result.user.id);
+  if (role === "provider")
+    await owner.query(
+      'update public.identity_users set "phoneNumber"=$2,"phoneVerified"=true where id=$1',
+      [
+        result.user.id,
+        "+92399" +
+          String(randomBytes(4).readUInt32BE() % 10000000).padStart(7, "0"),
+      ],
+    );
   return { id: result.user.id, email };
 }
 const query = (user, sql, values = []) =>

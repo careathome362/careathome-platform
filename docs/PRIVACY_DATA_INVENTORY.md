@@ -4,7 +4,7 @@ This inventory describes the current demonstration architecture to support the o
 
 | Data category | Current purpose | Preparation before real-patient launch |
 |---|---|---|
-| Account name/email, password hash, role and profile | Authentication, contact and role authorization | Confirm operating organization, contact and lawful processing basis |
+| Account name/email, verified mobile number, password hash, role and profile | Authentication, contact and role authorization | Confirm operating organization, contact and lawful processing basis |
 | Session/device records, hashed OTP challenges, MFA material | Account protection and recovery | Document expiry, housekeeping, access and incident handling |
 | Daily wellbeing check-ins (1–5 score, optional short note) | Patient's own progress view; shared with the professional of a nearby accepted visit only if the patient turns sharing on (views audited) | Decide a retention period; include in data export; confirm consent wording with the client |
 | Patient visit address, contact/profile details, bookings | Deliver and coordinate home care | Establish consent, access boundaries and retention schedule |
@@ -14,7 +14,7 @@ This inventory describes the current demonstration architecture to support the o
 | Support tickets, notifications and security/audit records | Support, reminders and accountability | Assign response ownership and justified retention |
 | Report-sharing tokens | Expiring/revocable access to reviewed reports | Confirm sharing consent and recipient-verification policy |
 
-Current processors include Vercel (application), Neon (database/private storage), Gmail SMTP or the configured email adapter, and GitHub (private source/builds). GitHub is not intended to store patient records or production secrets in source. Android TWA content is rendered by the user's supporting browser. The current mobile package adds no advertising or analytics SDK.
+Current processors include Vercel (application), Neon (database/private storage), Gmail SMTP or the configured email adapter, textbee (SMS gateway; sees the SMS text and number when someone picks SMS codes), and GitHub (private source/builds). GitHub is not intended to store patient records or production secrets in source. Android TWA content is rendered by the user's supporting browser. The current mobile package adds no advertising or analytics SDK.
 
 ## Export and erasure (built 17 December 2026)
 

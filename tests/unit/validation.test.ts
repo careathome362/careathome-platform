@@ -41,6 +41,7 @@ describe("registration trust boundary", () => {
         ...patient,
         role: "provider",
         profession: "nurse",
+        phone: "0300 1234567",
       }).success,
     ).toBe(true));
   it("rejects short passwords and malformed email", () => {
@@ -50,6 +51,71 @@ describe("registration trust boundary", () => {
     expect(
       loginSchema.safeParse({ email: "invalid", password: "x" }).success,
     ).toBe(false);
+  });
+});
+describe("phone sign-up (migration 059)", () => {
+  const phoneOnly = {
+    name: "Phone Patient",
+    password: "SyntheticPass123!",
+    role: "patient",
+    phone: "0300 1234567",
+    via: "sms",
+  };
+  it("accepts a mobile number instead of an email and stores one form", () => {
+    const result = registrationSchema.safeParse(phoneOnly);
+    expect(result.success).toBe(true);
+    expect(result.data?.phone).toBe("+923001234567");
+    expect(result.data?.email).toBeUndefined();
+  });
+  it("needs at least one contact", () =>
+    expect(
+      registrationSchema.safeParse({ ...phoneOnly, phone: "", via: "email" })
+        .success,
+    ).toBe(false));
+  it("sends the first code only to a contact that was given", () => {
+    expect(
+      registrationSchema.safeParse({ ...patient, via: "sms" }).success,
+    ).toBe(false);
+    expect(
+      registrationSchema.safeParse({ ...phoneOnly, via: "email" }).success,
+    ).toBe(false);
+  });
+  it("accepts only Pakistani mobile numbers", () => {
+    for (const phone of [
+      "042 35761234",
+      "+44 7700 900123",
+      "0300 12345",
+      "12345678901",
+    ])
+      expect(
+        registrationSchema.safeParse({ ...phoneOnly, phone }).success,
+      ).toBe(false);
+  });
+  it("needs a mobile number for professionals", () =>
+    expect(
+      registrationSchema.safeParse({
+        ...patient,
+        role: "provider",
+        profession: "nurse",
+      }).success,
+    ).toBe(false));
+  it("lowercases the email so one address opens one account", () =>
+    expect(
+      registrationSchema.safeParse({
+        ...patient,
+        email: "Patient@Example.TEST",
+      }).data?.email,
+    ).toBe("patient@example.test"));
+  it("signs in with an email or a mobile number", () => {
+    expect(
+      loginSchema.safeParse({ email: "0300 1234567", password: "x" }).success,
+    ).toBe(true);
+    expect(
+      loginSchema.safeParse({ email: "+923001234567", password: "x" }).success,
+    ).toBe(true);
+    expect(
+      loginSchema.safeParse({ email: "a@b.test", password: "x" }).success,
+    ).toBe(true);
   });
 });
 describe("booking validation", () => {
