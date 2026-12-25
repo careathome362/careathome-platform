@@ -100,21 +100,34 @@ export function SessionEmailForm({
     </form>
   );
 }
-export function OtpRecoveryForm() {
+export function OtpRecoveryForm({ phone = false }: { phone?: boolean }) {
   const { t } = useI18n();
   return (
     <SecurityForm action={recoverWithOtp} label={t("otp.resetSecurely")}>
-      <label>
-        {t("auth.identifier")}
-        <input
-          type="text"
-          name="email"
-          autoComplete="username"
-          maxLength={254}
-          required
-        />
-        <small>{t("auth.identifierHint")}</small>
-      </label>
+      {phone ? (
+        <label>
+          {t("auth.identifier")}
+          <input
+            type="text"
+            name="email"
+            autoComplete="username"
+            maxLength={254}
+            required
+          />
+          <small>{t("auth.identifierHint")}</small>
+        </label>
+      ) : (
+        <label>
+          {t("auth.email")}
+          <input
+            type="email"
+            name="email"
+            autoComplete="email"
+            maxLength={254}
+            required
+          />
+        </label>
+      )}
       <PasswordField
         name="new_password"
         label={t("sec.newPassword")}

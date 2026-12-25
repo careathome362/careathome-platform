@@ -17,6 +17,8 @@ import {
   MobileNumberPanel,
 } from "@/components/account-security";
 import type { SectionProps } from "./types";
+import { authenticationPool } from "@/lib/database/auth-server";
+import { phoneSignInOn } from "@/modules/sms/send";
 import { SignInSecurity } from "@/components/sign-in-security";
 import { PushToggle } from "@/components/push-toggle";
 
@@ -25,10 +27,12 @@ export async function SettingsSection({ account }: SectionProps) {
   const { t } = await getI18n();
   const { data: config } = await client.from("settings").select("*").single();
   const tz = config?.timezone ?? "Asia/Karachi";
-  const { data: phone } =
-    profile.role === "admin"
-      ? { data: null }
-      : await client.rpc("my_phone_status", {});
+  const phoneOn =
+    profile.role !== "admin" &&
+    (await phoneSignInOn(authenticationPool()).catch(() => false));
+  const { data: phone } = phoneOn
+    ? await client.rpc("my_phone_status", {})
+    : { data: null };
   return (
     <>
       <PageHeading
@@ -93,7 +97,7 @@ export async function SettingsSection({ account }: SectionProps) {
         </h2>
         <div className="grid-2">
           <AccountEmailPanel email={account.user.email} />
-          {profile.role !== "admin" && (
+          {phoneOn && (
             <MobileNumberPanel
               status={
                 ((Array.isArray(phone) ? phone[0] : phone) ?? null) as {

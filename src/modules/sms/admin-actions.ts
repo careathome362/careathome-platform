@@ -202,6 +202,32 @@ export async function setSmsSenderRole(
   }
 }
 
+/** Turns the whole mobile number feature on or off for everyone (migration 060). Password only. */
+export async function switchPhoneSignIn(
+  _state: SecurityState,
+  form: FormData,
+): Promise<SecurityState> {
+  try {
+    const session = await securitySession(
+      String(form.get("current_password") ?? ""),
+      true,
+    );
+    const on = form.get("on") === "true";
+    await authenticationPool().query(
+      "select private.sms_set_phone_signin($1,$2)",
+      [session.session.id, on],
+    );
+    revalidatePath("/", "layout");
+    return done(
+      on
+        ? "Mobile number sign-in is on. People see the mobile field and can pick SMS codes."
+        : "Mobile number sign-in is off. Sign-up and sign-in are email only, as before.",
+    );
+  } catch (error) {
+    return problem(error);
+  }
+}
+
 /** Sends one test SMS through a chosen sender, to a number the administrator types. */
 export async function testSmsSender(
   _state: SecurityState,

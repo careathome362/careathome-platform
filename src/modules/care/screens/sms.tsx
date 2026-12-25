@@ -11,6 +11,7 @@ import {
   saveSmsSender,
   setSmsSenderRole,
   switchSms,
+  switchPhoneSignIn,
   testSmsSender,
 } from "@/modules/sms/admin-actions";
 import type { SectionProps } from "./types";
@@ -43,8 +44,9 @@ export async function SmsSection({ account }: SectionProps) {
       daily_cap: number;
       paused_at: Date | null;
       paused_reason: string | null;
+      phone_signin: boolean;
     }>(
-      "select enabled,daily_cap,paused_at,paused_reason from private.sms_settings",
+      "select enabled,daily_cap,paused_at,paused_reason,phone_signin from private.sms_settings",
     ),
     pool.query<Sender>(
       "select id,label,device_id,sim_slot,api_key_encrypted,role,last_ok_at,last_error_at,last_error,sent_count,failed_count from private.sms_senders order by case role when 'active' then 0 when 'backup' then 1 else 2 end, created_at",
@@ -97,6 +99,35 @@ export async function SmsSection({ account }: SectionProps) {
           value={`${Math.max(0, (settings?.daily_cap ?? 0) - (stats?.codes ?? 0))} of ${settings?.daily_cap ?? 0}`}
         />
       </div>
+      <Panel
+        title={
+          settings?.phone_signin
+            ? "Mobile number sign-in: On"
+            : "Mobile number sign-in: Off"
+        }
+        className="mb-6"
+      >
+        <p className="hint">
+          {settings?.phone_signin
+            ? "People can sign up with a mobile number and choose SMS codes. Professionals need a verified mobile before approval."
+            : "Off: sign-up, sign-in and Settings are email only, exactly as before, and professionals are approved without a mobile number. Turn on when you have an SMS sender ready. Nothing is deleted while off."}
+        </p>
+        <SecurityForm
+          action={switchPhoneSignIn}
+          label={
+            settings?.phone_signin
+              ? "Turn mobile sign-in off"
+              : "Turn mobile sign-in on"
+          }
+        >
+          <input
+            type="hidden"
+            name="on"
+            value={settings?.phone_signin ? "false" : "true"}
+          />
+          <PasswordField />
+        </SecurityForm>
+      </Panel>
       {settings?.paused_at && (
         <p className="notice error mb-6" role="alert">
           SMS paused automatically at{" "}

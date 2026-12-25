@@ -1,4 +1,5 @@
 "use server";
+import { phoneSignInOn } from "@/modules/sms/send";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { z } from "zod";
@@ -39,7 +40,17 @@ export async function authenticate(form: FormData) {
   if (mode === "register") {
     const parsed = registrationSchema.safeParse(Object.fromEntries(form));
     if (!parsed.success) message(parsed.error.issues[0].message, "register");
-    const v = parsed.data;
+    let v = parsed.data;
+    // While phone sign-in is switched off (migration 060), sign-up is email only, as before.
+    const phoneOn = await phoneSignInOn(authenticationPool());
+    if (!phoneOn) {
+      if (!v.email) message("Enter your email address.", "register");
+      v = { ...v, phone: undefined, via: "email" };
+    } else if (v.role === "provider" && !v.phone)
+      message(
+        "Enter your mobile number. Nurses and physiotherapists need one so patients' bookings can reach them.",
+        "register",
+      );
     // The administrator can pause new patient or professional accounts (the database refuses them too).
     const { features } = await getBrand();
     if (

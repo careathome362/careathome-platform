@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Smartphone, ArrowUpRight } from "lucide-react";
 import { getI18n } from "@/i18n/server";
 import type { SectionProps } from "@/modules/care/screens/types";
+import { authenticationPool } from "@/lib/database/auth-server";
+import { phoneSignInOn } from "@/modules/sms/send";
 
 /**
  * Home card: "Add your mobile number". Optional for patients (gives a second way to get codes);
@@ -14,6 +16,8 @@ export async function MobileNumberCard({
 }) {
   const { client, profile } = account;
   if (profile.role === "admin") return null;
+  if (!(await phoneSignInOn(authenticationPool()).catch(() => false)))
+    return null;
   const { data } = await client.rpc("my_phone_status", {});
   const status = (Array.isArray(data) ? data[0] : data) as
     { verified?: boolean } | null | undefined;

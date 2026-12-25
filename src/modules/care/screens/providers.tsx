@@ -1,3 +1,5 @@
+import { authenticationPool } from "@/lib/database/auth-server";
+import { phoneSignInOn } from "@/modules/sms/send";
 import Link from "next/link";
 import {
   PageHeading,
@@ -29,6 +31,7 @@ export async function ProvidersSection({ account, query }: SectionProps) {
       .order("created_at", { ascending: false }),
     client.rpc("providers_phone_verified", {}),
   ]);
+  const phoneOn = await phoneSignInOn(authenticationPool()).catch(() => false);
   // Approval needs a verified mobile number (migration 059).
   const phoneVerified = new Set(
     (
@@ -121,11 +124,13 @@ export async function ProvidersSection({ account, query }: SectionProps) {
                     </p>
                   );
                 })()}
-                <p className="muted text-xs">
-                  {phoneVerified.has(p.id)
-                    ? "Mobile number verified"
-                    : "Mobile number not verified yet (needed before approval)"}
-                </p>
+                {phoneOn && (
+                  <p className="muted text-xs">
+                    {phoneVerified.has(p.id)
+                      ? "Mobile number verified"
+                      : "Mobile number not verified yet (needed before approval)"}
+                  </p>
+                )}
                 <Link
                   className="text-link mt-3"
                   href={"/dashboard/providers/" + p.id}

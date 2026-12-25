@@ -328,5 +328,43 @@ describe("professionals need a verified number to be approved (migration 059)", 
       "select prosrc as src from pg_proc where proname='verify_provider'",
     );
     expect(r.rows[0].src).toContain("must verify a mobile number");
+    // Only while phone sign-in is on (migration 060).
+    expect(r.rows[0].src).toContain("private.phone_signin_on()");
+  });
+});
+
+describe("phone sign-in switch (migration 060)", () => {
+  it("starts off and only an administrator can turn it on, with an audit entry", async () => {
+    const on = async () =>
+      (
+        await db.query<{ on: boolean }>(
+          "select private.phone_signin_on() as on",
+        )
+      ).rows[0].on;
+    expect(await on()).toBe(false);
+    const patient = await createAccount(db, "patient", "Switch Patient");
+    expect(
+      await fails(
+        db.query("select private.sms_set_phone_signin($1,true)", [
+          await session(patient),
+        ]),
+      ),
+    ).not.toBe("");
+    expect(await on()).toBe(false);
+    const admin = await createAccount(db, "admin", "Switch Admin");
+    await db.query(
+      `update public.identity_users set "twoFactorEnabled"=true where id=$1`,
+      [admin],
+    );
+    await db.query("select private.sms_set_phone_signin($1,true)", [
+      await session(admin),
+    ]);
+    expect(await on()).toBe(true);
+    const audit = await db.query<{ action: string }>(
+      "select action from public.audit_log where actor=$1 and action like 'phone_signin%'",
+      [admin],
+    );
+    expect(audit.rows.map((r) => r.action)).toEqual(["phone_signin_on"]);
+    await db.query("update private.sms_settings set phone_signin=false");
   });
 });
