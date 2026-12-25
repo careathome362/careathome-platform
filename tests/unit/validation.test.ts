@@ -91,14 +91,6 @@ describe("phone sign-up (migration 059)", () => {
         registrationSchema.safeParse({ ...phoneOnly, phone }).success,
       ).toBe(false);
   });
-  it("needs a mobile number for professionals", () =>
-    expect(
-      registrationSchema.safeParse({
-        ...patient,
-        role: "provider",
-        profession: "nurse",
-      }).success,
-    ).toBe(false));
   it("lowercases the email so one address opens one account", () =>
     expect(
       registrationSchema.safeParse({

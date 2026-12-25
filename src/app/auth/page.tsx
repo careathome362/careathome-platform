@@ -13,7 +13,7 @@ import { GoogleMark, PasskeySignIn } from "@/components/social-sign-in";
 import type { MessageKey } from "@/i18n/messages/en";
 import { getBrand } from "@/lib/brand-server";
 import { ContactFields } from "@/components/contact-fields";
-import { smsOffered } from "@/modules/sms/send";
+import { phoneSignInOn, smsOffered } from "@/modules/sms/send";
 import { authenticationPool } from "@/lib/database/auth-server";
 
 /** Plain words for the codes Google sign-in can come back with. */
@@ -59,8 +59,12 @@ export default async function Auth({
         : "nurse"
       : null;
   const signupClosed = mode === "register" && !patientsOpen && !prosOpen;
+  // Phone sign-in can be switched off (migration 060): then the page is exactly as before.
+  const phoneOn = configured()
+    ? await phoneSignInOn(authenticationPool()).catch(() => false)
+    : false;
   const sms =
-    mode === "register" && configured()
+    mode === "register" && phoneOn
       ? await smsOffered(authenticationPool()).catch(() => false)
       : false;
   return (
@@ -221,7 +225,7 @@ export default async function Auth({
               </label>
             </>
           )}
-          {mode === "register" ? (
+          {mode === "register" && phoneOn ? (
             <ContactFields
               emailPlaceholder={
                 liveMode ? "you@example.com" : "you@example.test"
@@ -229,7 +233,7 @@ export default async function Auth({
               sms={sms}
               professional={!!profession}
             />
-          ) : (
+          ) : phoneOn ? (
             <label>
               {t("auth.identifier")}
               <input
@@ -242,6 +246,18 @@ export default async function Auth({
                     ? "you@example.com or 0300 1234567"
                     : "you@example.test or 0300 1234567"
                 }
+                maxLength={254}
+                required
+              />
+            </label>
+          ) : (
+            <label>
+              {t("auth.email")}
+              <input
+                name="email"
+                type="email"
+                autoComplete={mode === "login" ? "username webauthn" : "email"}
+                placeholder={liveMode ? "you@example.com" : "you@example.test"}
                 maxLength={254}
                 required
               />

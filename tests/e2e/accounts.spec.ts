@@ -101,10 +101,6 @@ test("provider registers as Pending", async ({ page }) => {
     .getByRole("combobox", { name: /care professional/ })
     .selectOption("nurse");
   await page.getByLabel("Email address").fill(email);
-  // Professionals need a mobile number (migration 059); 0399… is not a real mobile range.
-  await page
-    .getByLabel("Mobile number")
-    .fill("0399" + String(Math.floor(Math.random() * 1e7)).padStart(7, "0"));
   await page
     .getByLabel("Password", { exact: true })
     .fill("SyntheticOnlyPass123!");

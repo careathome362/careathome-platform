@@ -56,13 +56,6 @@ export const registrationSchema = z
         path: ["profession"],
         message: "Select your profession.",
       });
-    if (v.role === "provider" && !v.phone)
-      ctx.addIssue({
-        code: "custom",
-        path: ["phone"],
-        message:
-          "Enter your mobile number. Nurses and physiotherapists need one so patients' bookings can reach them.",
-      });
     if (!v.email && !v.phone)
       ctx.addIssue({
         code: "custom",

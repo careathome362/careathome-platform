@@ -44,8 +44,20 @@ export async function liveSenders(pool: Db) {
   return rows;
 }
 
+/**
+ * The mobile number feature as a whole (migration 060). Off: sign-up, sign-in and settings look as they
+ * did before phone sign-in, and approvals don't need a number. An administrator turns it on in SMS codes.
+ */
+export async function phoneSignInOn(pool: Db) {
+  const { rows } = await pool.query<{ on: boolean }>(
+    "select private.phone_signin_on() as on",
+  );
+  return rows[0]?.on === true;
+}
+
 /** Whether people may pick SMS: switched on, not paused, and a sender exists (or this is a test copy). */
 export async function smsOffered(pool: Db) {
+  if (!(await phoneSignInOn(pool))) return false;
   const [{ rows }, senders] = await Promise.all([
     pool.query<{ enabled: boolean; paused_at: string | null }>(
       "select enabled,paused_at from private.sms_settings",

@@ -76,6 +76,43 @@ async function enterSmsCode(page: Page, pool: Pool, phone: string) {
 
 const password = "SyntheticOnlyPass123!";
 
+// Phone sign-in starts switched off (migration 060); these journeys run with it on, then switch it back.
+test.beforeAll(async () => {
+  const pool = otpTestPool();
+  await pool.query("update private.sms_settings set phone_signin=true");
+  await pool.end();
+});
+test.afterAll(async () => {
+  const pool = otpTestPool();
+  await pool.query("update private.sms_settings set phone_signin=false");
+  await pool.end();
+});
+
+test("with phone sign-in off, sign-up and sign-in look as before", async ({
+  page,
+}) => {
+  const pool = otpTestPool();
+  await pool.query("update private.sms_settings set phone_signin=false");
+  try {
+    await page.goto("/auth?mode=register");
+    await expect(
+      page.getByLabel("Email address", { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Mobile number")).toHaveCount(0);
+    await page.goto("/auth");
+    await expect(
+      page.getByLabel("Email address", { exact: true }),
+    ).toBeVisible();
+    await page.goto("/auth/recovery");
+    await expect(
+      page.getByLabel("Email address", { exact: true }),
+    ).toBeVisible();
+  } finally {
+    await pool.query("update private.sms_settings set phone_signin=true");
+    await pool.end();
+  }
+});
+
 test("a patient signs up with only a mobile number, gets the code by SMS, and signs in with the number", async ({
   page,
 }) => {

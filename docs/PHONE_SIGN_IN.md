@@ -2,6 +2,10 @@
 
 Added December 24 (migration `059_phone_sign_in.sql`).
 
+**Switched off by default (migration 060, December 25):** no SMS budget yet. While off, sign-up, sign-in,
+password reset and Settings are email only, exactly as before, and professionals are approved without a
+mobile number. An administrator turns it on in **SMS codes > Mobile number sign-in** (password only).
+
 ## What people see
 
 - **Sign-up:** email, mobile number, or both (at least one). Pakistani mobiles only (03xx); typed any way
