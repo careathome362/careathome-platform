@@ -1,5 +1,6 @@
 import { PageHeading, Panel, Badge, ActionForm } from "@/components/care-ui";
 import type { SectionProps } from "./types";
+import { normalizePhone, shownPhone } from "@/lib/phone";
 import { AdministratorInvitations } from "@/components/account-security";
 
 export async function UsersSection({ account, query }: SectionProps) {
@@ -9,8 +10,24 @@ export async function UsersSection({ account, query }: SectionProps) {
     .from("profiles")
     .select("*")
     .order("created_at", { ascending: false });
-  const people = (data ?? []).filter(
-    (p) => !query.q || p.name.toLowerCase().includes(query.q.toLowerCase()),
+  // Every account's mobile number (migration 061), for calls about care and search by number.
+  const { data: phoneRows } = await client.rpc("admin_account_phones", {});
+  const phoneOf = new Map(
+    (
+      (Array.isArray(phoneRows) ? phoneRows : []) as {
+        user_id: string;
+        phone: string;
+      }[]
+    ).map((r) => [r.user_id, r.phone]),
+  );
+  const typed = query.q?.trim() ?? "";
+  const asPhone = typed ? normalizePhone(typed) : null;
+  const people = (data ?? []).filter((p) =>
+    !typed
+      ? true
+      : asPhone
+        ? phoneOf.get(p.id) === asPhone
+        : p.name.toLowerCase().includes(typed.toLowerCase()),
   );
   return (
     <>
@@ -21,7 +38,11 @@ export async function UsersSection({ account, query }: SectionProps) {
       <form className="search-form mb-6">
         <label>
           Find a person
-          <input name="q" defaultValue={query.q} placeholder="Search by name" />
+          <input
+            name="q"
+            defaultValue={query.q}
+            placeholder="Name or mobile number"
+          />
         </label>
         <button className="primary-link">Search accounts</button>
       </form>
@@ -78,6 +99,7 @@ export async function UsersSection({ account, query }: SectionProps) {
               <tr>
                 <th>Person</th>
                 <th>Role</th>
+                <th>Mobile</th>
                 <th>Status</th>
                 <th>Account access</th>
               </tr>
@@ -90,6 +112,34 @@ export async function UsersSection({ account, query }: SectionProps) {
                     <small>{p.id.slice(0, 8)}</small>
                   </td>
                   <td data-label={"Role"}>{p.role}</td>
+                  <td data-label={"Mobile"}>
+                    {phoneOf.get(p.id) ? (
+                      <>
+                        <a
+                          className="text-link"
+                          href={"tel:" + phoneOf.get(p.id)}
+                        >
+                          {shownPhone(phoneOf.get(p.id)!)}
+                        </a>
+                        <details>
+                          <summary>Free this number</summary>
+                          <small>
+                            Use when someone typed another person&apos;s number.
+                            They will be asked for their own number at their
+                            next sign-in.
+                          </small>
+                          <ActionForm
+                            op="free-mobile"
+                            fields={{ p_user: p.id }}
+                            label="Free number"
+                            variant="outline"
+                          />
+                        </details>
+                      </>
+                    ) : (
+                      <small>None yet</small>
+                    )}
+                  </td>
                   <td data-label={"Status"}>
                     <Badge status={p.active ? "Active" : "Inactive"} />
                   </td>

@@ -1,5 +1,29 @@
 # Phone number sign-up and SMS codes
 
+## Current mode: required mobile number, email codes (migration 061, December 28)
+
+Supervisor-approved. SMS is switched off (no budget), but every patient and professional gives an
+**active mobile number** with their email:
+
+- **Sign-up:** name, email, "Your active mobile number" (Pakistani 03xx) and password are required, plus
+  the box "I agree CareAtHome and my care professional may call me on this number about my care". The code
+  goes to the email. If the email **or** the number is already on an account, no account is made; the
+  message doesn't say which.
+- **Sign-in:** unchanged: email, password, email code.
+- **Accounts without a number** (older accounts, Google sign-ups) get a one-time "Add your active mobile
+  number" screen before the workspace opens. Administrators are not asked.
+- **Settings > Your mobile number:** change it with the password and an email code.
+- **Visits:** the patient may give a "Contact number for this visit" (empty = account number). From the
+  moment the professional accepts until a day after the visit, the professional sees a **Call patient**
+  button and the patient a **Call professional** button. Nobody else sees them; administrators always do.
+- **Administrators:** People and access shows every number with a call link, search by number, and
+  **Free this number** for a number typed by mistake (audited; the person is asked again next sign-in).
+- One number = one account, enforced by the database (verified or not). Numbers are not SMS-verified.
+- Download my data includes the number, the agreement time and visit contact numbers; erasure removes them.
+
+The SMS feature below is still in the code; an administrator can switch it on in **SMS codes**.
+
+
 Added December 24 (migration `059_phone_sign_in.sql`).
 
 **Switched off by default (migration 060, December 25):** no SMS budget yet. While off, sign-up, sign-in,

@@ -36,6 +36,7 @@ import {
   type Position,
 } from "@/modules/safety/location";
 import { requestBooking } from "@/modules/bookings/actions";
+import { MobileField } from "./mobile-field";
 import { requestCourse } from "@/modules/courses/actions";
 import { postOpenRequest } from "@/modules/requests/actions";
 import { clampToBand, priceBand } from "@/modules/requests/price";
@@ -611,6 +612,15 @@ export function BookingWizard({
                     rows={3}
                   />
                 </div>
+                {mode !== "course" && (
+                  <MobileField
+                    name="contact_phone"
+                    consent={false}
+                    required={false}
+                    label={t("visit.contactLabel")}
+                    hint={t("visit.contactHint")}
+                  />
+                )}
                 {mode !== "course" && (
                   <fieldset className="supplies-pick">
                     <legend>Supplies</legend>

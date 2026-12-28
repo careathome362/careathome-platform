@@ -223,6 +223,14 @@ const functions = new Set([
   "provider_profile",
   "provider_reviews",
   "provider_open_times",
+  // Phone sign-in and required mobile numbers (migrations 059, 061).
+  "my_phone_status",
+  "providers_phone_verified",
+  "mobile_needed",
+  "admin_account_phones",
+  "admin_free_mobile",
+  "set_visit_contact",
+  "visit_phones",
 ]);
 function identifier(value: string) {
   if (!/^[a-z][a-z0-9_]*$/.test(value))
@@ -362,6 +370,10 @@ class ReadQuery implements PromiseLike<Result<QueryResultRow[]>> {
 
 // Functions that return rows; everything else returns a single value.
 const setReturningFunctions = new Set([
+  "my_phone_status",
+  "providers_phone_verified",
+  "admin_account_phones",
+  "visit_phones",
   "pay_details",
   "visit_supplies",
   "supply_guide",

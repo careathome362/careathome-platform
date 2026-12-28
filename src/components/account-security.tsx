@@ -7,7 +7,12 @@ import { getI18n } from "@/i18n/server";
 import { accountLinks, accountSessions } from "@/modules/accounts/security";
 import { accountEmailMode } from "@/modules/accounts/email";
 import { isPhoneOnlyEmail } from "@/lib/phone";
-import { saveMobileNumber } from "@/modules/accounts/phone-actions";
+import {
+  changeMobileNumber,
+  saveMobileNumber,
+} from "@/modules/accounts/phone-actions";
+import { MobileField } from "./mobile-field";
+import { shownPhone } from "@/lib/phone";
 import {
   requestEmailChange,
   inviteAdministrator,
@@ -140,6 +145,38 @@ export async function MobileNumberPanel({
         </label>
         <PasswordField />
         <p className="hint">{t("acct.mobileHint")}</p>
+      </SecurityForm>
+    </Panel>
+  );
+}
+/** Settings: the active mobile number, changed with the password and an email code (migration 061). */
+export async function ActiveMobilePanel({ phone }: { phone: string | null }) {
+  const { t, rich } = await getI18n();
+  return (
+    <Panel id="mobile-number" title={t("mobile.settingsTitle")}>
+      <p className="security-current">
+        {phone
+          ? rich("mobile.current", {
+              phone: (
+                <strong>
+                  <bdi>{shownPhone(phone)}</bdi>
+                </strong>
+              ),
+            })
+          : t("mobile.none")}
+      </p>
+      <SecurityForm
+        action={changeMobileNumber}
+        label={t("mobile.change")}
+        otp="mobile"
+      >
+        <MobileField
+          name="p_phone"
+          consent={false}
+          label={t("mobile.new")}
+          hint={t("mobile.changeHint")}
+        />
+        <PasswordField />
       </SecurityForm>
     </Panel>
   );

@@ -38,20 +38,19 @@ const fails = (p: Promise<unknown>) =>
   );
 
 describe("one mobile number, one account (migration 059)", () => {
-  it("lets a number be typed by two people but verified by only one", async () => {
+  it("gives a number to one account only, typed or verified (migration 061)", async () => {
     const a = await createAccount(db, "patient", "Ayesha Khan");
     const b = await createAccount(db, "patient", "Sara Ahmed");
     await db.query("select private.set_pending_phone($1,'+923001112233')", [a]);
-    await db.query("select private.set_pending_phone($1,'+923001112233')", [b]);
+    expect(
+      await fails(
+        db.query("select private.set_pending_phone($1,'+923001112233')", [b]),
+      ),
+    ).not.toBe("");
     await db.query("select private.verify_phone($1,'+923001112233')", [a]);
     expect(
       await fails(
         db.query("select private.verify_phone($1,'+923001112233')", [b]),
-      ),
-    ).toMatch(/already linked/);
-    expect(
-      await fails(
-        db.query("select private.set_pending_phone($1,'+923001112233')", [b]),
       ),
     ).toMatch(/already linked/);
     const free = await db.query<{ ok: boolean }>(

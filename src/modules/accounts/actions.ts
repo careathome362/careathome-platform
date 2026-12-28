@@ -41,11 +41,29 @@ export async function authenticate(form: FormData) {
     const parsed = registrationSchema.safeParse(Object.fromEntries(form));
     if (!parsed.success) message(parsed.error.issues[0].message, "register");
     let v = parsed.data;
-    // While phone sign-in is switched off (migration 060), sign-up is email only, as before.
+    // SMS sign-in switched off (migration 060): the email gets the code, and an active mobile
+    // number is required with agreement to be contacted about care (migration 061).
     const phoneOn = await phoneSignInOn(authenticationPool());
+    const duplicate =
+      "An account already uses this email or mobile number. Sign in, or reset your password if you forgot it.";
     if (!phoneOn) {
       if (!v.email) message("Enter your email address.", "register");
-      v = { ...v, phone: undefined, via: "email" };
+      if (!v.phone)
+        message(
+          "Enter your active mobile number, for example 0300 1234567.",
+          "register",
+        );
+      if (form.get("phone_consent") !== "on")
+        message(
+          "Tick the box to agree we may call you on this number about your care.",
+          "register",
+        );
+      v = { ...v, via: "email" };
+      const taken = await authenticationPool().query(
+        "select 1 from public.identity_users where lower(email)=$1",
+        [v.email],
+      );
+      if (taken.rows.length) message(duplicate, "register");
     } else if (v.role === "provider" && !v.phone)
       message(
         "Enter your mobile number. Nurses and physiotherapists need one so patients' bookings can reach them.",
@@ -72,7 +90,9 @@ export async function authenticate(form: FormData) {
       );
       if (!free.rows[0]?.ok)
         message(
-          "This mobile number is already linked to an account. Sign in, or reset your password if you forgot it.",
+          phoneOn
+            ? "This mobile number is already linked to an account. Sign in, or reset your password if you forgot it."
+            : duplicate,
           "register",
         );
     }
@@ -90,11 +110,17 @@ export async function authenticate(form: FormData) {
           ...(v.role === "provider" ? { profession: v.profession } : {}),
         },
       });
+      // If someone took the number a moment ago, the account still opens and the
+      // "Add your mobile number" screen asks for another one.
       if (v.phone)
-        await authenticationPool().query(
-          "select private.set_pending_phone($1,$2)",
-          [created.user.id, v.phone],
-        );
+        await authenticationPool()
+          .query(
+            phoneOn
+              ? "select private.set_pending_phone($1,$2)"
+              : "select private.set_mobile($1,$2,true)",
+            [created.user.id, v.phone],
+          )
+          .catch(() => undefined);
       await auth.api.signInEmail({
         headers: requestHeaders,
         body: { email, password: v.password },

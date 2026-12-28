@@ -98,7 +98,8 @@ test("with phone sign-in off, sign-up and sign-in look as before", async ({
     await expect(
       page.getByLabel("Email address", { exact: true }),
     ).toBeVisible();
-    await expect(page.getByLabel("Mobile number")).toHaveCount(0);
+    await expect(page.getByText("Send my code by")).toHaveCount(0);
+    await expect(page.getByLabel("Your active mobile number")).toBeVisible();
     await page.goto("/auth");
     await expect(
       page.getByLabel("Email address", { exact: true }),

@@ -105,6 +105,7 @@ export async function verifyEmailGate(
   email: string,
   remember = false,
 ) {
+  await ensureSyntheticMobile(pool, email);
   const session = await (
     await page.request.get("/api/auth/get-session")
   ).json();
@@ -114,6 +115,7 @@ export async function verifyEmailGate(
   }
   // Auto-send can run before fillEmailCode; prepare the fixture before navigation.
   await ageFixtureRequests(pool, email);
+  await ensureSyntheticMobile(pool, email);
   await page.goto("/auth/email-code");
   const form = page.locator("form").filter({
     has: page.getByRole("button", {
@@ -130,6 +132,29 @@ export async function verifyEmailGate(
   await expect(page).toHaveURL(/\/dashboard$/);
 }
 
+/**
+ * Patients and professionals must have an active mobile number (migration 061), or the workspace
+ * asks for one first. Older journeys aren't about that screen, so their synthetic accounts get a
+ * 0399… number (not a real mobile range). tests/e2e/required-mobile.spec.ts covers the screen itself.
+ */
+export async function ensureSyntheticMobile(pool: Pool, email: string) {
+  if (!/@(careathome|example)\.test$/.test(email)) return;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await pool.query(
+        'update public.identity_users set "phoneNumber"=$2,"phoneConsentAt"=now() where lower(email)=lower($1) and "phoneNumber" is null',
+        [
+          email,
+          "+92399" + String(Math.floor(Math.random() * 1e7)).padStart(7, "0"),
+        ],
+      );
+      return;
+    } catch {
+      /* The random number was taken: try another. */
+    }
+  }
+}
+
 /** Exercise real OTP on older role journeys, without modifying their cooldowns. */
 export async function finishSyntheticSignIn(page: Page) {
   await expect(page).toHaveURL(/\/(dashboard|auth\/email-code)(\/|$)/, {
@@ -138,7 +163,15 @@ export async function finishSyntheticSignIn(page: Page) {
   const session = await (
     await page.request.get("/api/auth/get-session")
   ).json();
-  if (session?.session?.emailOtpVerified) return;
+  if (session?.session?.emailOtpVerified) {
+    if (typeof session?.user?.email === "string") {
+      const pool = otpTestPool();
+      await ensureSyntheticMobile(pool, session.user.email).finally(() =>
+        pool.end(),
+      );
+    }
+    return;
+  }
   // A sign-in can briefly visit /dashboard before its server-side OTP redirect.
   await expect(page).toHaveURL(/\/auth\/email-code(?:\?|$)/);
   const email = session?.user?.email;
@@ -176,6 +209,7 @@ export async function finishSyntheticSignIn(page: Page) {
       })
       .toBe(true);
     await page.getByLabel("Six-digit email code", { exact: true }).fill(code);
+    await ensureSyntheticMobile(pool, email);
     await page
       .getByRole("button", { name: "Verify and continue", exact: true })
       .click();
