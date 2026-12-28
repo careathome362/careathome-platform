@@ -1,5 +1,12 @@
 # Current progress
 
+## Required mobile number — December 28 (branch `feat/required-mobile`, migration 061)
+
+- Supervisor-approved: everyone gives an active mobile number with their email at sign-up (email codes, no
+  SMS cost); an email or number already in use opens no new account; older and Google accounts are asked once.
+- Visit contact number, Call buttons for the visit's professional and patient (from acceptance to a day
+  after), admin numbers with call links, search by number and "Free this number". See `docs/PHONE_SIGN_IN.md`.
+
 ## Phone number sign-up and SMS codes — December 24 (branch `feat/phone-sign-in`, migration 059)
 
 - Sign up with email, mobile or both; one number or email opens one account; codes by email or SMS, picked by

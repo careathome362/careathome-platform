@@ -2,7 +2,10 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAccount } from "@/modules/accounts/session";
-import { saveSuppliesPreference } from "@/modules/supplies/preference";
+import {
+  saveSuppliesPreference,
+  saveVisitContact,
+} from "@/modules/supplies/preference";
 import { scheduleEmailDelivery } from "@/modules/notifications/schedule";
 import {
   visitInstant,
@@ -68,6 +71,7 @@ export async function postOpenRequest(
     };
   }
   await saveSuppliesPreference(client, String(id), form);
+  await saveVisitContact(client, String(id), form);
   scheduleEmailDelivery();
   revalidatePath("/dashboard", "layout");
   redirect(

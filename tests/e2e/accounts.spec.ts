@@ -8,6 +8,11 @@ test("patient registers, requests, saves profile, cancels and signs out", async 
   await page.goto("/auth?mode=register");
   await page.getByLabel("Full name").fill("Browser Patient");
   await page.getByLabel("Email address").fill(email);
+  // Everyone gives an active mobile number (migration 061); 0399… is not a real mobile range.
+  await page
+    .getByLabel("Your active mobile number")
+    .fill("0399" + String(Math.floor(Math.random() * 1e7)).padStart(7, "0"));
+  await page.getByLabel(/call me on this number/).check();
   await page
     .getByLabel("Password", { exact: true })
     .fill("SyntheticOnlyPass123!");
@@ -101,6 +106,11 @@ test("provider registers as Pending", async ({ page }) => {
     .getByRole("combobox", { name: /care professional/ })
     .selectOption("nurse");
   await page.getByLabel("Email address").fill(email);
+  // Everyone gives an active mobile number (migration 061); 0399… is not a real mobile range.
+  await page
+    .getByLabel("Your active mobile number")
+    .fill("0399" + String(Math.floor(Math.random() * 1e7)).padStart(7, "0"));
+  await page.getByLabel(/call me on this number/).check();
   await page
     .getByLabel("Password", { exact: true })
     .fill("SyntheticOnlyPass123!");

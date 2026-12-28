@@ -65,6 +65,7 @@ export const otpPurposes = {
   "close-account": [],
   // Adding or changing the mobile number: the code goes to the new number (migration 059).
   phone: ["p_phone"],
+  mobile: ["p_phone"],
   // Administrators: SMS on/off and daily limit, and the phones that send SMS.
   "sms-settings": ["p_enabled", "p_daily_cap"],
   "sms-sender": ["p_id", "p_label", "p_device", "p_slot", "p_key"],

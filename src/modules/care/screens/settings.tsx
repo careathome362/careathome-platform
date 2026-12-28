@@ -15,6 +15,7 @@ import {
   CloseAccountPanel,
   DataExportPanel,
   MobileNumberPanel,
+  ActiveMobilePanel,
 } from "@/components/account-security";
 import type { SectionProps } from "./types";
 import { authenticationPool } from "@/lib/database/auth-server";
@@ -33,6 +34,15 @@ export async function SettingsSection({ account }: SectionProps) {
   const { data: phone } = phoneOn
     ? await client.rpc("my_phone_status", {})
     : { data: null };
+  const activeMobile =
+    profile.role === "admin"
+      ? null
+      : ((
+          await authenticationPool().query<{ phoneNumber: string | null }>(
+            'select "phoneNumber" from public.identity_users where id=$1',
+            [profile.id],
+          )
+        ).rows[0]?.phoneNumber ?? null);
   return (
     <>
       <PageHeading
@@ -97,6 +107,9 @@ export async function SettingsSection({ account }: SectionProps) {
         </h2>
         <div className="grid-2">
           <AccountEmailPanel email={account.user.email} />
+          {!phoneOn && profile.role !== "admin" && (
+            <ActiveMobilePanel phone={activeMobile} />
+          )}
           {phoneOn && (
             <MobileNumberPanel
               status={

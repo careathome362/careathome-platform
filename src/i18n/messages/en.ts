@@ -246,7 +246,7 @@ export const en = {
     "CareAtHome is a final-year project demonstration that uses synthetic (made-up) data. Do not enter real patient names, addresses, health information or identity documents.",
   "privacy.collectTitle": "What we collect",
   "privacy.collectEveryone":
-    "Everyone: name, email address and/or mobile number, role and sign-in security records. If you choose SMS codes, the code message passes through our SMS sender (an Android phone gateway, textbee) to your mobile network.",
+    "Everyone: name, email address, active mobile number, role and sign-in security records. Your mobile number is seen by administrators, who may call you about your care, and by the professional of a visit you booked (and you see theirs) from acceptance until a day after the visit, so you can call each other. A contact number you give for a visit is used the same way.",
   "privacy.collectPatients":
     "Patients: visit address and area, bookings, visit records and reviews.",
   "privacy.collectPros":
@@ -1329,6 +1329,30 @@ export const en = {
 
   // Account security panels
   "acct.emailTitle": "Your login email",
+  "mobile.label": "Your active mobile number",
+  "mobile.hint":
+    "The number you use every day and keep switched on. Your care team may call you on it about your care.",
+  "mobile.consent":
+    "I agree CareAtHome and my care professional may call me on this number about my care.",
+  "mobile.requiredTitle": "Add your active mobile number",
+  "mobile.requiredText":
+    "We now keep a mobile number for every account, so your care team can reach you about visits. It takes a few seconds.",
+  "mobile.save": "Save and continue",
+  "mobile.settingsTitle": "Your mobile number",
+  "mobile.current": "Current number: {phone}",
+  "mobile.none": "No mobile number yet.",
+  "mobile.new": "New mobile number",
+  "mobile.change": "Save new number",
+  "mobile.changeHint":
+    "We send a code to your email to confirm. One number can belong to only one account.",
+  "visit.contactLabel": "Contact number for this visit (optional)",
+  "visit.contactHint":
+    "Leave empty to use your account number. Or give the number of someone who will be at home.",
+  "visit.callPatient": "Call patient",
+  "visit.callPro": "Call professional",
+  "visit.phonesTitle": "Phone",
+  "visit.phonesHint":
+    "Numbers show from acceptance until a day after the visit.",
   "home.mobilePatient":
     "Add your mobile number (optional): get sign-in codes by SMS when email is slow.",
   "home.mobilePro":

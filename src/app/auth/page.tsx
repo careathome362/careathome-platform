@@ -13,6 +13,7 @@ import { GoogleMark, PasskeySignIn } from "@/components/social-sign-in";
 import type { MessageKey } from "@/i18n/messages/en";
 import { getBrand } from "@/lib/brand-server";
 import { ContactFields } from "@/components/contact-fields";
+import { MobileField } from "@/components/mobile-field";
 import { phoneSignInOn, smsOffered } from "@/modules/sms/send";
 import { authenticationPool } from "@/lib/database/auth-server";
 
@@ -251,17 +252,24 @@ export default async function Auth({
               />
             </label>
           ) : (
-            <label>
-              {t("auth.email")}
-              <input
-                name="email"
-                type="email"
-                autoComplete={mode === "login" ? "username webauthn" : "email"}
-                placeholder={liveMode ? "you@example.com" : "you@example.test"}
-                maxLength={254}
-                required
-              />
-            </label>
+            <>
+              <label>
+                {t("auth.email")}
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete={
+                    mode === "login" ? "username webauthn" : "email"
+                  }
+                  placeholder={
+                    liveMode ? "you@example.com" : "you@example.test"
+                  }
+                  maxLength={254}
+                  required
+                />
+              </label>
+              {mode === "register" && <MobileField />}
+            </>
           )}
           {mode !== "recover" && (
             <label>

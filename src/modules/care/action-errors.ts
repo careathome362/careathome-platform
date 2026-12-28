@@ -39,6 +39,7 @@ export function safeError(raw: string): string {
     "Complete profile, eligible service and current credential required",
     // Phone sign-in (migration 059).
     "The professional must verify a mobile number first",
+    "This account has no mobile number",
     "Verify your authenticator before requiring MFA",
     "Professional unavailable",
     "Visit too soon for a decision",

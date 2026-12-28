@@ -193,6 +193,16 @@ try {
   const patient = await login("patient"),
     provider = await login("provider"),
     admin = await login("admin");
+  // Every patient and professional keeps an active mobile number (migration 061). Test numbers
+  // 0300 0000000–0999 never reach a real phone.
+  for (const [who, phone] of [
+    [patient, "+923000000002"],
+    [provider, "+923000000001"],
+  ])
+    await owner.query(
+      'update public.identity_users set "phoneNumber"=$2,"phoneConsentAt"=coalesce("phoneConsentAt",now()) where id=$1 and "phoneNumber" is null and not exists(select 1 from public.identity_users where "phoneNumber"=$2)',
+      [who.id, phone],
+    );
   const existing = await ok(
     await patient.client.from("bookings").select("id").limit(1),
   );

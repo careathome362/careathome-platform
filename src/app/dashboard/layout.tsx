@@ -2,6 +2,7 @@ import { requireAccount } from "@/modules/accounts/session";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { MfaPanel } from "@/components/mfa-panel";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 export const dynamic = "force-dynamic";
 export default async function DashboardLayout({
   children,
@@ -42,6 +43,11 @@ export default async function DashboardLayout({
           </main>
         );
     }
+  }
+  // Every patient and professional keeps an active mobile number (migration 061).
+  if (profile.role !== "admin") {
+    const { data: needed } = await client.rpc("mobile_needed", {});
+    if ((needed as unknown) === true) redirect("/auth/mobile");
   }
   const { count } = await client
     .from("notifications")

@@ -32,6 +32,11 @@ test("a nurse finds registration from the home page and registers as Pending", a
   const email = "nurse-join-" + Date.now() + "@careathome.test";
   await page.getByLabel("Full name").fill("Joining Nurse");
   await page.getByLabel("Email address").fill(email);
+  // Everyone gives an active mobile number (migration 061); 0399… is not a real mobile range.
+  await page
+    .getByLabel("Your active mobile number")
+    .fill("0399" + String(Math.floor(Math.random() * 1e7)).padStart(7, "0"));
+  await page.getByLabel(/call me on this number/).check();
   await page
     .getByLabel("Password", { exact: true })
     .fill("SyntheticOnlyPass123!");

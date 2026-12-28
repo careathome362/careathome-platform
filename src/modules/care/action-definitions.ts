@@ -194,6 +194,12 @@ export const definitions: Record<
     rpc: "set_account_active",
     tab: "users",
   },
+  // Frees a mobile number typed by mistake on someone else's account (migration 061).
+  "free-mobile": {
+    schema: z.object({ p_user: uuid }),
+    rpc: "admin_free_mobile",
+    tab: "users",
+  },
   settings: {
     schema: z.object({
       p_timezone: z.enum(["Asia/Karachi", "UTC", "Asia/Dubai"]),

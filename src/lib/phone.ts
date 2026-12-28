@@ -28,6 +28,11 @@ export function localPhone(phone: string) {
   return "0" + phone.slice(3, 6) + " " + phone.slice(6);
 }
 
+/** A stored number for display: 0300 1234567 for our own form, anything else as written. */
+export function shownPhone(phone: string) {
+  return /^\+923\d{9}$/.test(phone) ? localPhone(phone) : phone;
+}
+
 /** 0300 ••••567: enough to recognise your own number, too little to give it away. */
 export function maskPhone(phone: string) {
   return "0" + phone.slice(3, 6) + " ••••" + phone.slice(-3);

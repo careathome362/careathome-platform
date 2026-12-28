@@ -1,3 +1,4 @@
+import { shownPhone } from "@/lib/phone";
 import { bookingStatusGuidance } from "@/modules/bookings/validation";
 import { CheckoutPanel } from "@/modules/payments/panel";
 import { VisitPayment } from "@/modules/payments/visit-payment";
@@ -364,6 +365,18 @@ export default async function Visit({
     Array.isArray(contactRows) ? contactRows : []
   ) as EmergencyContact[];
   const showSos = (patient || accepted) && sosWindowOpen(b);
+  // Phone numbers for a direct call (migration 061): the professional and the patient see each
+  // other's from acceptance until a day after the visit; administrators always.
+  const phoneRows =
+    admin || patient || accepted
+      ? (await client.rpc("visit_phones", { p_booking: id })).data
+      : null;
+  const phones = (Array.isArray(phoneRows) ? phoneRows[0] : null) as {
+    patient_phone: string | null;
+    provider_phone: string | null;
+  } | null;
+  const callPatient = (admin || accepted) && phones?.patient_phone;
+  const callPro = (admin || patient) && phones?.provider_phone;
   // The professional sees their patient's name, which the visit's (or course's) chat carries.
   const patientThreads = accepted
     ? chatOpen
@@ -756,6 +769,40 @@ export default async function Visit({
             professional={p.data?.public_name ?? t("who:Your professional")}
             lateMinutes={lateStartMinutes(b)}
           />
+          {(callPatient || callPro) && (
+            <Panel title={t("visit.phonesTitle")}>
+              <ul className="call-list">
+                {callPatient && phones?.patient_phone && (
+                  <li>
+                    <a
+                      className="call-button"
+                      href={
+                        "tel:" + phones.patient_phone.replace(/[^+0-9]/g, "")
+                      }
+                    >
+                      {t("visit.callPatient")} ·{" "}
+                      {shownPhone(phones.patient_phone)}
+                    </a>
+                  </li>
+                )}
+                {callPro && phones?.provider_phone && (
+                  <li>
+                    <a
+                      className="call-button"
+                      href={
+                        "tel:" + phones.provider_phone.replace(/[^+0-9]/g, "")
+                      }
+                    >
+                      {t("visit.callPro")} · {shownPhone(phones.provider_phone)}
+                    </a>
+                  </li>
+                )}
+              </ul>
+              {!admin && (
+                <small className="muted">{t("visit.phonesHint")}</small>
+              )}
+            </Panel>
+          )}
           {admin && contacts.length > 0 && (
             <Panel title="Emergency contacts (SOS on this visit)">
               <ul className="call-list">
